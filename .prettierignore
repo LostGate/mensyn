@@ -1,0 +1,7 @@
+node_modules
+dist
+.next
+*.db
+package-lock.json
+packages/db/drizzle
+next-env.d.ts

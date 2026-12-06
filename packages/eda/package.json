@@ -1,0 +1,11 @@
+{
+  "name": "@workspace/eda",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Elektronik Tasarım rolünün KiCad araçları (eda komutu).",
+  "bin": {
+    "eda": "./cli.mjs"
+  }
+}

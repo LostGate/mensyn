@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/yazici",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Bambu Lab P1S'e yerel ağdan erişim: durum, SD kart dosyaları, dilimleme ve onaylı baskı (yazici komutu).",
+  "bin": {
+    "yazici": "./cli.mjs",
+    "printer": "./cli.mjs"
+  }
+}

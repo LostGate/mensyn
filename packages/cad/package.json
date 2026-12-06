@@ -1,0 +1,11 @@
+{
+  "name": "@workspace/cad",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Mekanik Tasarım rolünün Blender'ı arka planda çalıştırıp modeli görsel ve ölçüsel doğrulaması için araçlar (cad komutu).",
+  "bin": {
+    "cad": "./cli.mjs"
+  }
+}

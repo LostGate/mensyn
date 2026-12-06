@@ -1,0 +1,1518 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Kenar çubuğu daraltıldığında (<html data-sidebar="kapali">) geçerli olan sınıflar. */
+@custom-variant collapsed (&:where([data-sidebar="kapali"] *));
+
+/*
+ * Telefon düzeni: dar ekran ya da yatay tutulan telefon (dokunmatik, alçak ekran). Masaüstü bunun
+ * tersi; tablet ve dokunmatik dizüstü masaüstü düzeninde kalır.
+ */
+@custom-variant mobil {
+  @media (max-width: 767.98px) {
+    @slot;
+  }
+  @media (pointer: coarse) and (max-height: 540px) {
+    @slot;
+  }
+}
+@custom-variant masaustu {
+  @media (min-width: 768px) and (pointer: fine) {
+    @slot;
+  }
+  @media (min-width: 768px) and (min-height: 541px) {
+    @slot;
+  }
+}
+/* Yatay tutulan telefon (mobil'in alt kümesi; mobil'den sonra tanımlı, onu ezer). */
+@custom-variant yatay {
+  @media (pointer: coarse) and (max-height: 540px) {
+    @slot;
+  }
+}
+/* Yazılım klavyesi açıkken (mobile-view.tsx, <html data-klavye="acik">). */
+@custom-variant klavye (&:where([data-klavye="acik"] *));
+/* Electron penceresi, sistem başlık şeridi yok (lib/pencere.ts, <html data-pencere="cercevesiz">). */
+@custom-variant cercevesiz (&:where([data-pencere="cercevesiz"] *));
+
+/*
+ * Tasarım belirteçleri — Claude Desktop görünümü (2026-10-30, Claude Desktop 3.1623 Windows'ta
+ * piksel ve UI Automation ile ölçüldü: veri/gecici/claude-desktop-gorunum/olcum.md).
+ * Nötr griler (renk tonu yok), arayüz ve yanıt yazısı sistem sans'ı (Segoe UI); serif yalnız
+ * karşılama başlığında. Kil turuncusu yalnız marka/gönder düğmesinde. "türetildi" yazan değerler
+ * ölçülemedi (üstüne gelme vb.), ölçülen komşu tonlardan çıkarıldı.
+ * Aynı belirteçler Ayarlar > Tema önizlemesinde [data-onizleme] kapsamında da tanımlanır: önizleme
+ * temanın gerçek renkleriyle çizilir (sections.tsx ThemePreview).
+ */
+:root,
+[data-onizleme="acik"],
+[data-onizleme="kagit"] {
+  --radius-card: 12px;
+  --radius-input: 10px;
+  /* Çerçevesiz Electron penceresi: pencere düğmeleri şeridinin yüksekliği (desktop/title-bar.cjs)
+     ve sağ üstte düğmelerin kapladığı genişlik (Window Controls Overlay; tarayıcıda 0). */
+  --baslik-h: 36px;
+  --pencere-sag: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  /* Güvenli bölge: tam ekran katmanlar (büyütülmüş terminal, önizleme, büyüteç, sesli mod) ve modal
+     pencereler çerçevesiz Electron'da bu yüksekliğin altından başlar; pencere düğmeleriyle çakışmaz.
+     Tarayıcı ve telefonda 0 (aşağıda yalnız data-pencere="cercevesiz" iken dolar). */
+  --guvenli-ust: 0px;
+  /* Sohbet gövde yazısı ağırlığı (koyu temada inceltilir, aşağıda). */
+  --govde-agirlik: 400;
+
+  --background: #ffffff; /* ölçüldü */
+  --foreground: #1a1a1a; /* claude.ai text-primary: %90 siyah (2026-12-01) */
+  --foreground-soft: #3d3d3d; /* türetildi */
+  --sidebar: #fafafa; /* ölçüldü */
+  --sidebar-hover: #ededed; /* claude.ai bg-neutral-hover: %7,5 siyah */
+  --sidebar-active: #ebebeb; /* türetildi */
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --muted: #f3f3f3;
+  --bubble: #f3f3f3; /* ölçüldü: kullanıcı balonu */
+  --muted-foreground: #666666; /* claude.ai text-secondary: %60 siyah, beyazda 5,7:1 */
+  --subtle-foreground: #737373; /* #fafafa üstünde 4,5:1 */
+  --border: #e6e6e6; /* claude.ai border-line-muted: %10 siyah */
+  --border-soft: #ebebeb; /* ölçüldü: kart / adım kutusu kenarı */
+  --border-strong: #cfcfcf; /* claude.ai border-strong: %20 */
+  --input: #ffffff; /* ölçüldü: giriş kutusu */
+  --ring: #257de0; /* claude.ai odak halkası (role-accent-fill) */
+  --primary: #191919;
+  --primary-foreground: #ffffff;
+  --brand: #d97757; /* kil turuncusu (akış noktaları) */
+  --brand-strong: #ba5938; /* gönder düğmesi, rozet; beyaz yazıyla 4,59:1 (önce #c6613f, 4,05:1) */
+  --avatar: #3d3d3d;
+  /* Menü (profil, tema, proje): ölçüldü zemin/kenar; vurgulu öğe türetildi. */
+  --popover: #ffffff;
+  --popover-border: #d6d6d6;
+  --popover-hover: #f0f0f0;
+  --danger: #a42528; /* claude.ai text-danger */
+  --code-inline: #c0392b;
+  --code-bg: #f5f5f5;
+  --code-border: #ebebeb;
+  --link: #1757ac; /* claude.ai text-accent */
+  --border-input: #dbdbdb; /* ölçüldü */
+
+  /* proje vurgu paleti (sıcak zemine uyumlu, hafif kısık) */
+  --accent-blue: #1757ac;
+  --accent-amber: #c58200;
+  --accent-green: #53852f;
+  --accent-purple: #8764c0;
+  --accent-pink: #c35177;
+  --accent-teal: #2b8c83;
+
+  /* durum renkleri */
+  --status-running: #1757ac;
+  --status-waiting: #c58200;
+  --status-error: #b3262a;
+  --status-done: #47861c;
+  --status-idle: #727067; /* beyaz ve #f5f5f4 üstünde ≥4,5:1 (2026-11-16) */
+
+  --diff-add: #37760e;
+  --diff-del: #b3262a;
+  /* Fark görünümü satır zeminleri (açık: koyu ölçümün açık karşılığı, türetildi). */
+  --diff-add-bg: #e7f3e4;
+  --diff-add-word: #c3e5bc;
+  --diff-del-bg: #fbeceb;
+  --diff-serit: #36ad42;
+  /* Kod sözdizimi (açık: koyu ölçümün aynı tonlarının koyulaştırılmışı, türetildi). */
+  --kod-anahtar: #9338c8;
+  --kod-islev: #1f6fc0;
+  --kod-sayi: #0f8282;
+  --kod-dize: #9a5f12;
+  --kod-yorum: #8a8a8a;
+  /* Sohbet kod bloğu (chat.css --s-kod-*): her temada koyu yüzey; açık temada nötr koyu gri. */
+  --kod-blok: #1f1f1f;
+  --kod-blok-serit: #272727;
+  --kod-blok-cizgi: #333333;
+  --kod-blok-yazi: #efefef;
+  --kod-blok-soluk: #a6a6a6;
+  /* Marka renginde yazı (rozet, sekme simgesi); zemin olarak --brand-strong kullanılır. */
+  --brand-yazi: var(--brand-strong);
+
+  --shadow-card: none;
+  --shadow-composer: 0 4px 20px rgb(0 0 0 / 0.075); /* claude.ai composer */
+  --shadow-composer-focus: 0 2px 16px rgb(0 0 0 / 0.09);
+  --shadow-pop:
+    inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.06); /* claude.ai menü gölgesinin açık karşılığı */
+
+  /* Terminal panelleri her temada koyu (Claude Code görünümü) */
+  --terminal-bg: #1b1a19;
+  --terminal-raised: #262522;
+  --terminal-fg: #faf9f5;
+  --terminal-soft: #c2c0b6;
+  --terminal-muted: #898781; /* kart zemininde 4,8:1; --terminal-bosta ile aynı ton */
+  /* Terminal kartı (tasarım A, 2026-10-10): durum rozeti; kart koyu olduğundan iki temada aynı */
+  --terminal-calisiyor: #da7250;
+  --terminal-onay: #e3a53b;
+  /* Ekip kartı durum renkleri (paletin koyu tonları; kartlar iki temada da koyu). */
+  --terminal-dusunuyor: #ae91e0;
+  --terminal-bekliyor: #66beb3;
+  /* İnternette araştırma: paletin koyu tema mavisi (accent-blue). */
+  --terminal-arastiriyor: #66a7e3;
+  --terminal-hata: #e97468;
+  --terminal-bitti: #84b35a;
+  /* Durum göstergeleri (2026-10-22): görsel ailesi (render, görsel üretim) paletin pembesi; boşta
+     etiketi açık temadaki kart zemininde de 4,5:1 üstü kalsın diye #898781. */
+  --terminal-gorsel: #e388a6;
+  --terminal-bosta: #898781;
+  /* Kart derinliği (2026-10-10; karta 2026-11-16'da bağlandı): katmanlı yumuşak gölge + üst kenarda
+     hafif ışık; cam yok. İnce iç kenar kartın halkasından gelir (üzerine gelince o değişir). */
+  --terminal-golge:
+    0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 8px -2px rgb(0 0 0 / 0.06),
+    0 14px 28px -10px rgb(0 0 0 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.07);
+  /* Kapalı terminalin kartı: kart zemininden bir basamak koyu. */
+  --terminal-bg-kapali: #161514;
+  /* Boştaki kart: açık temada koyu zemin ağırlaşmasın diye kartla aynı ton; koyu temada bir basamak geri. */
+  --terminal-bg-bosta: var(--terminal-bg);
+  /* Üzerine gelinen kart: bir yüzey basamağı açık. */
+  --terminal-bg-hover: #211f1e;
+  /* Ekip kartının saç teli kenarı (team-view.tsx); boştaki kartta daha silik. */
+  --terminal-halka: rgb(255 255 255 / 0.06);
+  --terminal-halka-bosta: rgb(255 255 255 / 0.04);
+  --terminal-ust-isik: linear-gradient(to bottom, rgb(255 255 255 / 0.022), transparent 72px);
+
+  /*
+   * Panel dili (Durum, Teslimler, Kullanım, Workspace — 2026-10-07): sade modern dashboard. Renkler
+   * uygulamanın mevcut paletine bağlı (Direktör, 2026-10-07): yüzeyler zemin/kart/çizgi, vurgular
+   * proje ve durum renkleri. Adlar bileşenlerde anlam taşır (teal süren, peach bekleyen, lavender
+   * ekip, mint biten, rose hata, sky bilgi/teslim); açık/koyu tema kaynak belirteçlerden gelir.
+   */
+  --panel-bg: var(--background);
+  --panel-card: var(--card);
+  --panel-raised: var(--muted);
+  --panel-line: var(--border);
+  --pastel-teal: var(--accent-teal);
+  --pastel-peach: var(--status-waiting);
+  --pastel-lavender: var(--accent-purple);
+  --pastel-mint: var(--status-done);
+  --pastel-rose: var(--status-error);
+  --pastel-sky: var(--accent-blue);
+}
+
+/*
+ * Koyu tema: <html data-tema="koyu">. layout.tsx'teki satır içi betik ilk boyamadan önce seçimi
+ * (Sistem / Açık / Koyu, theme-button.tsx) çözer; Sistem seçiliyken cihazı izler.
+ * 2026-10-30: Claude Desktop 3.1623 koyu teması, ölçüldü (olcum.md); nötr griler, renk tonu yok.
+ */
+:root[data-tema="koyu"],
+[data-onizleme="koyu"],
+[data-onizleme="oled"],
+[data-onizleme="gece"],
+[data-onizleme="kontrast"] {
+  color-scheme: dark;
+  --terminal-golge:
+    0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -14px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --terminal-bg-kapali: #101010;
+  --terminal-bg-bosta: var(--terminal-bg-kapali);
+  --terminal-bg-hover: #181818;
+  --background: #191919; /* ölçüldü: ana zemin */
+  --govde-agirlik: 400;
+  --foreground: #efefef; /* ölçüldü: gövde (beyaz %93) */
+  --foreground-soft: #dcdcdc; /* türetildi: seçili olmayan kenar öğesi */
+  --sidebar: #1f1f1f; /* ölçüldü */
+  --sidebar-hover: #303030; /* claude.ai bg-neutral-hover: %7,5 beyaz */
+  --sidebar-active: #414141; /* claude.ai seçili kenar öğesi: %15 beyaz */
+  --card: #202020; /* claude.ai kart: zemin + %3 beyaz */
+  --muted: #252525; /* claude.ai bg-neutral: %5 beyaz */
+  --bubble: #252525; /* ölçüldü: kullanıcı balonu */
+  --muted-foreground: #9c9c9c; /* claude.ai text-secondary: %57 beyaz */
+  --subtle-foreground: #8c8c8c; /* zaman ve sayılar; #1f1f1f üstünde 4,9:1 */
+  --border: #303030; /* ölçüldü: kenar çubuğu ayırıcısı */
+  --border-soft: #262626; /* kart halkası: claude.ai %4 beyaz halka + kart katmanı */
+  --border-strong: #474747; /* claude.ai border-strong: %20 */
+  --border-input: #404040; /* ölçüldü: giriş kutusu kenarı */
+  --input: #303030; /* ölçüldü: giriş kutusu */
+  --ring: #257de0; /* claude.ai odak halkası */
+  --primary: #efefef;
+  --primary-foreground: #191919;
+  --brand: #d97757;
+  --brand-strong: #ba5938;
+  --avatar: #dcdcdc;
+  --popover: #303030; /* ölçüldü: menü */
+  --popover-border: #383838; /* ölçüldü */
+  --popover-hover: #454545; /* menüde vurgulu öğe (claude.ai %15 beyaz, menü yüzeyinde yumuşatıldı) */
+  --danger: #fa8080; /* claude.ai text-danger */
+  --code-inline: #ec7e7e;
+  --code-bg: #1f1f1f;
+  --code-border: #222222; /* ölçüldü */
+  --link: #6aabf1; /* claude.ai text-accent */
+  --accent-blue: #6aabf1;
+  --accent-amber: #e3a53b;
+  --accent-green: #84b35a;
+  --accent-purple: #ae91e0;
+  --accent-pink: #e388a6;
+  --accent-teal: #66beb3;
+  --status-running: #6aabf1;
+  --status-waiting: #e3a53b;
+  --status-error: #e97468;
+  --status-done: #84b35a;
+  --status-idle: #94928b; /* #191919 ve #252525 üstünde ≥4,9:1 (2026-11-16) */
+  --diff-add: #84b35a;
+  --diff-del: #e97468;
+  --diff-add-bg: #253a24; /* ölçüldü */
+  --diff-add-word: #28592c; /* ölçüldü */
+  --diff-del-bg: #2e1f1e; /* ölçüldü */
+  --diff-serit: #36ad42; /* ölçüldü: 6 px sol şerit */
+  --kod-anahtar: #cc7bf4; /* ölçüldü */
+  --kod-islev: #70b8ff; /* ölçüldü */
+  --kod-sayi: #5eeded; /* ölçüldü */
+  --kod-dize: #eacb9d; /* ölçüldü */
+  --kod-yorum: #8a8a8a; /* türetildi */
+  /* Kod yüzeyi zeminden (#191919) bir kademe açık: ortak --code-bg ile aynı ton ailesi. */
+  --kod-blok-serit: #252525;
+  --kod-blok-cizgi: #303030;
+  --shadow-card: none;
+  --shadow-composer: 0 4px 0 #181818; /* ölçüldü: altta 4 px koyu gölge */
+  --shadow-composer-focus: 0 4px 0 #181818;
+  --shadow-pop:
+    inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32),
+    0 2px 6px rgb(0 0 0 / 0.2); /* claude.ai menü (2026-12-01) */
+  /* Terminal kartları zeminden bir kademe koyu kalsın. */
+  --terminal-bg: #141414;
+  --terminal-raised: #1f1f1f;
+  --terminal-fg: #efefef;
+  --terminal-soft: #c4c4c4;
+  --terminal-muted: #9e9e9e;
+}
+
+/*
+ * Ek temalar (2026-12-05): <html data-tema="koyu|acik" data-palet="...">. Taban (açık/koyu) kuralları
+ * aynen geçerli kalır, palet yalnız yüzey ve yazı tonlarını ezer. Vurgu ve durum renkleri tabanın
+ * paletinden gelir (Yüksek Kontrast'ta aynı tonların açığı). Kontrast ölçümü:
+ * veri/gecici/yeni-temalar/kontrast.md (scripts/theme-contrast.mjs).
+ */
+
+/* OLED Siyah: saf siyah zemin; yüzeyler siyahtan birer basamak, ayrım ince çizgiyle. */
+:root[data-palet="oled"],
+[data-onizleme="oled"] {
+  --background: #000000;
+  --foreground: #ededed;
+  --foreground-soft: #d6d6d6;
+  --sidebar: #0a0a0a;
+  --sidebar-hover: #1a1a1a;
+  --sidebar-active: #2a2a2a;
+  --card: #0a0a0a;
+  --muted: #141414;
+  --bubble: #1a1a1a;
+  --muted-foreground: #a1a1a1;
+  --subtle-foreground: #8f8f8f;
+  --border: #262626;
+  --border-soft: #1a1a1a;
+  --border-strong: #3d3d3d;
+  --border-input: #2e2e2e;
+  --input: #141414;
+  --primary: #ededed;
+  --primary-foreground: #000000;
+  --avatar: #d6d6d6;
+  --popover: #141414;
+  --popover-border: #2a2a2a;
+  --popover-hover: #262626;
+  --code-bg: #0a0a0a;
+  --code-border: #1a1a1a;
+  --shadow-composer: 0 0 #0000;
+  --shadow-composer-focus: 0 0 #0000;
+  --shadow-pop:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+  --terminal-bg: #0a0a0a;
+  --terminal-raised: #171717;
+  --terminal-bg-kapali: #050505;
+  --terminal-bg-hover: #121212;
+  --terminal-halka: rgb(255 255 255 / 0.09);
+  --terminal-halka-bosta: rgb(255 255 255 / 0.06);
+  --terminal-golge: 0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --kod-blok: #0a0a0a;
+  --kod-blok-serit: #141414;
+  --kod-blok-cizgi: #262626;
+}
+
+/* Gece Mavisi: lacivert tonlu nötrler (ton 220°, düşük doygunluk); vurgular koyu temanınki. */
+:root[data-palet="gece"],
+[data-onizleme="gece"] {
+  --background: #0f1420;
+  --foreground: #e8ecf3;
+  --foreground-soft: #d0d7e2;
+  --sidebar: #131a28;
+  --sidebar-hover: #1f2939;
+  --sidebar-active: #2a3548;
+  --card: #141b2a;
+  --muted: #1a2232;
+  --bubble: #1c2537;
+  --muted-foreground: #98a3b6;
+  --subtle-foreground: #8a95a8;
+  --border: #232d3f;
+  --border-soft: #1c2535;
+  --border-strong: #3a465c;
+  --border-input: #313c51;
+  --input: #1a2232;
+  --primary: #e8ecf3;
+  --primary-foreground: #0f1420;
+  --avatar: #d0d7e2;
+  --popover: #1a2232;
+  --popover-border: #2b3649;
+  --popover-hover: #283346;
+  --code-bg: #131a28;
+  --code-border: #1a2232;
+  --diff-add-bg: #173426;
+  --diff-add-word: #1f5233;
+  --diff-del-bg: #2f1d24;
+  /* Marka renginde yazı lacivert zeminde açık kil tonuyla (5,9:1). */
+  --brand-yazi: var(--brand);
+  --shadow-composer: 0 4px 0 #0b0f19;
+  --shadow-composer-focus: 0 4px 0 #0b0f19;
+  --shadow-pop:
+    inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 8px 24px rgb(2 6 16 / 0.5),
+    0 2px 6px rgb(2 6 16 / 0.3);
+  --terminal-bg: #0b101b;
+  --terminal-raised: #151c2b;
+  --terminal-fg: #e8ecf3;
+  --terminal-soft: #c0c8d6;
+  --terminal-muted: #8f9ab0;
+  --terminal-bg-kapali: #080c15;
+  --terminal-bg-hover: #111827;
+  --terminal-golge:
+    0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -14px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --kod-blok: #131a28;
+  --kod-blok-serit: #1a2232;
+  --kod-blok-cizgi: #263045;
+  --kod-blok-yazi: #e8ecf3;
+  --kod-blok-soluk: #a3adbf;
+}
+
+/* Kâğıt: sıcak kırık beyaz (ton 40°); yazı ve çizgiler aynı sıcak aileden, vurgular açık temanınki. */
+:root[data-palet="kagit"],
+[data-onizleme="kagit"] {
+  --background: #f7f4ee;
+  --foreground: #24211c;
+  --foreground-soft: #433d35;
+  --sidebar: #f0ece4;
+  --sidebar-hover: #e6e0d5;
+  --sidebar-active: #e2dbcf;
+  --card: #fbfaf6;
+  --muted: #ede8df;
+  --bubble: #ece6db;
+  --muted-foreground: #6b6357;
+  --subtle-foreground: #706759;
+  --border: #e2dccf;
+  --border-soft: #e8e2d6;
+  --border-strong: #c9c0af;
+  --border-input: #d8d0c1;
+  --input: #fdfcf9;
+  --primary: #24211c;
+  --primary-foreground: #fbfaf6;
+  --avatar: #433d35;
+  --popover: #fdfcf9;
+  --popover-border: #d8d0c1;
+  --popover-hover: #f1ece3;
+  --code-bg: #f0ebe2;
+  --code-border: #e4ddd0;
+  --diff-add-bg: #e6f0dc;
+  --diff-add-word: #c8e2b8;
+  --diff-del-bg: #f8e8e3;
+  /* Krem zeminde 4,5:1 altına düşen tonlar aynı renk ailesinde bir basamak koyulaştırıldı (ölçüldü). */
+  --brand-yazi: #ad5333;
+  --accent-amber: #b27600;
+  --status-waiting: #8f6000;
+  --status-done: #3f7516;
+  --status-idle: #66645c;
+  --kod-islev: #1a64b0;
+  --kod-dize: #8a540f;
+  --kod-yorum: #6b665c;
+  --terminal-muted: #94928b;
+  --shadow-composer: 0 4px 20px rgb(60 45 20 / 0.08);
+  --shadow-composer-focus: 0 2px 16px rgb(60 45 20 / 0.1);
+  --shadow-pop:
+    inset 0 0 0 1px rgb(60 45 20 / 0.08), 0 8px 24px rgb(60 45 20 / 0.1),
+    0 2px 6px rgb(60 45 20 / 0.06);
+  --kod-blok: #22201d;
+  --kod-blok-serit: #2a2824;
+  --kod-blok-cizgi: #36332e;
+  --kod-blok-yazi: #f3f0ea;
+  --kod-blok-soluk: #aaa59b;
+}
+
+/*
+ * Yüksek Kontrast (WCAG AAA hedefi): saf siyah zemin, beyaz yazı; ikincil yazı ≥ 7:1, kenarlar
+ * ≥ 3:1 görünür çizgi. Vurgu ve durum renkleri koyu paletin aynı tonlarının açığı (≥ 7:1).
+ * Marka zemini koyulaştırıldı: beyaz yazıyla ≥ 7:1; marka renginde yazı ayrı (--brand-yazi).
+ */
+:root[data-palet="kontrast"],
+[data-onizleme="kontrast"] {
+  --background: #000000;
+  --foreground: #ffffff;
+  --foreground-soft: #f2f2f2;
+  --sidebar: #0a0a0a;
+  --sidebar-hover: #262626;
+  --sidebar-active: #3a3a3a;
+  --card: #0a0a0a;
+  --muted: #1a1a1a;
+  --bubble: #1f1f1f;
+  --muted-foreground: #d4d4d4;
+  --subtle-foreground: #c7c7c7;
+  --border: #7a7a7a;
+  --border-soft: #5c5c5c;
+  --border-strong: #a6a6a6;
+  --border-input: #a6a6a6;
+  --input: #000000;
+  --ring: #71b7ff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --brand: #a3472a;
+  --brand-strong: #8a3719;
+  --brand-yazi: #ffa587;
+  --avatar: #f2f2f2;
+  --popover: #0a0a0a;
+  --popover-border: #a6a6a6;
+  --popover-hover: #2e2e2e;
+  --danger: #ff9a92;
+  --code-inline: #ff9a92;
+  --code-bg: #0a0a0a;
+  --code-border: #7a7a7a;
+  --link: #8cc8ff;
+  --accent-blue: #8cc8ff;
+  --accent-amber: #f2bd5c;
+  --accent-green: #a3d977;
+  --accent-purple: #cbb2f5;
+  --accent-pink: #f5a8c2;
+  --accent-teal: #85ddd2;
+  --status-running: #8cc8ff;
+  --status-waiting: #f2bd5c;
+  --status-error: #ff9a92;
+  --status-done: #a3d977;
+  --status-idle: #c2c0b8;
+  --diff-add: #a3d977;
+  --diff-del: #ff9a92;
+  --diff-add-bg: #0f2e12;
+  --diff-add-word: #1d5524;
+  --diff-del-bg: #3a1412;
+  --diff-serit: #4cd45a;
+  --kod-anahtar: #dda6ff;
+  --kod-islev: #9ccfff;
+  --kod-sayi: #7ff5f5;
+  --kod-dize: #f5dcb3;
+  --kod-yorum: #bdbdbd;
+  --shadow-composer: 0 0 #0000;
+  --shadow-composer-focus: 0 0 #0000;
+  --shadow-pop: 0 0 0 1px #a6a6a6, 0 8px 24px rgb(0 0 0 / 0.6);
+  --terminal-bg: #050505;
+  --terminal-raised: #1a1a1a;
+  --terminal-fg: #ffffff;
+  --terminal-soft: #ebebeb;
+  --terminal-muted: #c7c7c7;
+  --terminal-calisiyor: #ff9a73;
+  --terminal-onay: #f2bd5c;
+  --terminal-dusunuyor: #cbb2f5;
+  --terminal-bekliyor: #85ddd2;
+  --terminal-arastiriyor: #8cc8ff;
+  --terminal-hata: #ff9a92;
+  --terminal-bitti: #a3d977;
+  --terminal-gorsel: #f5a8c2;
+  --terminal-bosta: #c2c0b8;
+  --terminal-bg-kapali: #000000;
+  --terminal-bg-hover: #0f0f0f;
+  --terminal-halka: #7a7a7a;
+  --terminal-halka-bosta: #5c5c5c;
+  --terminal-golge: 0 0 #0000; /* "none" Tailwind gölge listesini (ve halkayı) bozar */
+  --terminal-ust-isik: none;
+  --kod-blok: #0a0a0a;
+  --kod-blok-serit: #1a1a1a;
+  --kod-blok-cizgi: #7a7a7a;
+  --kod-blok-yazi: #ffffff;
+  --kod-blok-soluk: #d4d4d4;
+}
+
+/* Panel ayırıcısı sürüklenirken (panel-divider.tsx): imleç her yerde col-resize, metin seçilmez,
+   gömülü çerçeveler fareyi yutmaz, kenar çubuğu genişliği geçişsiz izler. */
+:root[data-panel-surukle],
+:root[data-panel-surukle] * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+:root[data-panel-surukle] iframe {
+  pointer-events: none;
+}
+:root[data-panel-surukle] [data-kenar] {
+  transition: none !important;
+}
+
+/* Tema değişirken renk geçişleri tek tek oynamasın (theme-button.tsx bir kare için ekler). */
+.tema-gecisi *,
+.tema-gecisi *::before,
+.tema-gecisi *::after {
+  transition: none !important;
+}
+
+/* Ekip kartının ışık rengi: kayıtlı renk, böylece durumdan duruma geçişi canlandırılabilir. */
+@property --kart-isik {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@theme inline {
+  --color-terminal-bg-kapali: var(--terminal-bg-kapali);
+  --color-terminal-bg-bosta: var(--terminal-bg-bosta);
+  --radius-card: var(--radius-card);
+  --radius-input: var(--radius-input);
+  --color-background: var(--background);
+  --color-terminal-bg: var(--terminal-bg);
+  --color-terminal-raised: var(--terminal-raised);
+  --color-terminal-fg: var(--terminal-fg);
+  --color-terminal-soft: var(--terminal-soft);
+  --color-terminal-muted: var(--terminal-muted);
+  --color-terminal-calisiyor: var(--terminal-calisiyor);
+  --color-terminal-onay: var(--terminal-onay);
+  --color-terminal-dusunuyor: var(--terminal-dusunuyor);
+  --color-terminal-bekliyor: var(--terminal-bekliyor);
+  --color-terminal-arastiriyor: var(--terminal-arastiriyor);
+  --color-terminal-hata: var(--terminal-hata);
+  --color-terminal-bitti: var(--terminal-bitti);
+  --color-foreground: var(--foreground);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-bubble: var(--bubble);
+  --color-border-strong: var(--border-strong);
+  --color-border-soft: var(--border-soft);
+  --color-popover: var(--popover);
+  --color-popover-border: var(--popover-border);
+  --color-popover-hover: var(--popover-hover);
+  --color-danger: var(--danger);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-avatar: var(--avatar);
+  --color-code-inline: var(--code-inline);
+  --color-code-bg: var(--code-bg);
+  --color-code-border: var(--code-border);
+  --color-link: var(--link);
+  --color-border-input: var(--border-input);
+  --shadow-composer: var(--shadow-composer);
+  --shadow-composer-focus: var(--shadow-composer-focus);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-green: var(--accent-green);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-pink: var(--accent-pink);
+  --color-accent-teal: var(--accent-teal);
+  --color-status-running: var(--status-running);
+  --color-status-waiting: var(--status-waiting);
+  --color-status-error: var(--status-error);
+  --color-status-done: var(--status-done);
+  --color-status-idle: var(--status-idle);
+  --color-diff-add: var(--diff-add);
+  --color-diff-del: var(--diff-del);
+  --color-diff-add-bg: var(--diff-add-bg);
+  --color-diff-add-word: var(--diff-add-word);
+  --color-diff-del-bg: var(--diff-del-bg);
+  --color-diff-serit: var(--diff-serit);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --color-panel-bg: var(--panel-bg);
+  --color-panel-card: var(--panel-card);
+  --color-panel-raised: var(--panel-raised);
+  --color-panel-line: var(--panel-line);
+  --color-pastel-teal: var(--pastel-teal);
+  --color-pastel-peach: var(--pastel-peach);
+  --color-pastel-lavender: var(--pastel-lavender);
+  --color-pastel-mint: var(--pastel-mint);
+  --color-pastel-rose: var(--pastel-rose);
+  --color-pastel-sky: var(--pastel-sky);
+  /* Ağırlık ölçeği (2026-12-01): claude.ai denetim yazısı 435, bölüm başlığı 520; değişken yazı
+     tipinde Tailwind'in medium/semibold sınıfları bu ara değerlere oturur. */
+  --font-weight-medium: 435;
+  --font-weight-semibold: 540;
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Hareket dili (2026-10-18): güçlü ease-out giriş/tepki, ease-in-out ekranda yer değiştirme. */
+  --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1); /* claude.ai ease-out */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Döngüler için simetrik, yumuşak giriş/çıkış (Mensyn işaretinin dalgası). */
+  --ease-dongu: cubic-bezier(0.45, 0, 0.55, 1);
+  /* iOS çekmece/itme eğrisi: sayfa ve alt sayfa (sheet) geçişleri. */
+  --ease-cekmece: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Üç süre (2026-11-16): hızlı tepki, orta geçiş, yüzey (kart/çekmece) hareketi. JS karşılığı lib/hareket.ts. */
+  --sure-hizli: 150ms;
+  --sure-orta: 220ms;
+  --sure-yuzey: 340ms;
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02);
+  /* Claude'un arayüz yazısı Anthropic Sans/Serif (özel lisanslı, kullanılamaz). En yakın açık
+     lisanslı karşılıklar (2026-12-01, yan yana karşılaştırma): Hanken Grotesk ve Source Serif 4,
+     ikisi de SIL OFL 1.1; layout.tsx'te next/font ile uygulamayla birlikte paketlenir. */
+  --font-sans:
+    var(--font-hanken), "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont,
+    ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-fade-in: fade-in 220ms var(--ease-out) backwards;
+  --animate-spark: spark 2.4s var(--ease-soft) infinite;
+
+  @keyframes spark {
+    0% {
+      transform: rotate(0deg) scale(1);
+    }
+    50% {
+      transform: rotate(90deg) scale(0.82);
+    }
+    100% {
+      transform: rotate(180deg) scale(1);
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes tl-kay {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+  --animate-sayfa: sayfa-gir var(--sure-orta) var(--ease-out) backwards;
+  /* Telefon: sekme değişimi sık yapılır, yalnız kısa belirme; ayrıntı sayfası sağdan gelir (iOS itme). */
+  --animate-sekme: sekme-gir var(--sure-hizli) var(--ease-out) backwards;
+  @keyframes sekme-gir {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Telefon alt sayfası (ekip şeridi): alttan kayarak gelir. */
+  --animate-alt-sayfa: alt-sayfa-gir var(--sure-yuzey) var(--ease-cekmece) backwards;
+  @keyframes alt-sayfa-gir {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  --animate-it: it-gir var(--sure-yuzey) var(--ease-cekmece) backwards;
+  @keyframes it-gir {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  --animate-kademe: kademe-gir var(--sure-orta) var(--ease-out) backwards;
+  --animate-rozet: rozet-gir var(--sure-orta) var(--ease-out) backwards;
+  --animate-nokta: nokta-gir var(--sure-orta) var(--ease-out) backwards;
+  --animate-buyu: buyu-gir var(--sure-orta) var(--ease-out) backwards;
+  --animate-ortu: ortu-gir var(--sure-orta) var(--ease-out) backwards;
+  --animate-calisma-cizgisi: calisma-cizgisi 1.8s var(--ease-in-out) infinite;
+
+  /* Sayfa değişince içerik: hafif yükselerek belirir (geçiş hissi, okumayı bölmez). */
+  @keyframes sayfa-gir {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  /* Kartların kademeli girişi (--kademe: sıra; .kademeli kapsayıcısı). */
+  @keyframes kademe-gir {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.99);
+    }
+  }
+  /* Durum rozetinde yeni etkinlik: bulanıklıktan netleşerek aşağıdan gelir. */
+  @keyframes rozet-gir {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+      filter: blur(3px);
+    }
+  }
+  /* Okunmamış noktası: bir kez küçükten büyüyerek belirir (sürekli animasyon yok). */
+  @keyframes nokta-gir {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+  /* Büyütülen terminal: yerinden hafifçe büyüyerek açılır. */
+  @keyframes buyu-gir {
+    from {
+      opacity: 0.6;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes ortu-gir {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Çalışan terminalin üst kenarında soldan sağa akan ince ışık. */
+  @keyframes calisma-cizgisi {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--ring) 28%, transparent);
+  }
+  :focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Kaydırma çubuğu: 6 px tutamak (ölçüldü, koyuda #626262). */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--foreground) 32%, transparent);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--foreground) 44%, transparent);
+    background-clip: padding-box;
+  }
+  /* Dokunmatikte basış tepkisi: parmak değdiği anda söner (bırakınca yumuşak döner). Fare ile
+     üstüne gelme durumları dokunmatikte yapışmasın diye hover yalnız hover destekleyen cihazda
+     (Tailwind hover: varyantı). Yardımcı sınıflar bu kuralın önüne geçebilir (taban katmanı). */
+  @media (pointer: coarse) {
+    :where(button, summary, [role="button"], [role="tab"], a[data-kontrol]) {
+      transition: opacity var(--sure-orta) var(--ease-out);
+    }
+    :where(button, summary, [role="button"], [role="tab"], a[data-kontrol]):active:not(:disabled) {
+      opacity: 0.55;
+      transition-duration: 0ms;
+    }
+  }
+}
+
+@layer utilities {
+  /* Kapsayıcıdaki doğrudan çocuklar sırayla belirir (30 ms arayla; 8. ve sonrası birlikte). */
+  .kademeli > * {
+    animation: var(--animate-kademe);
+    animation-delay: calc(var(--kademe, 0) * 30ms);
+  }
+  .kademeli > :nth-child(1) {
+    --kademe: 0;
+  }
+  .kademeli > :nth-child(2) {
+    --kademe: 1;
+  }
+  .kademeli > :nth-child(3) {
+    --kademe: 2;
+  }
+  .kademeli > :nth-child(4) {
+    --kademe: 3;
+  }
+  .kademeli > :nth-child(5) {
+    --kademe: 4;
+  }
+  .kademeli > :nth-child(6) {
+    --kademe: 5;
+  }
+  .kademeli > :nth-child(7) {
+    --kademe: 6;
+  }
+  .kademeli > :nth-child(n + 8) {
+    --kademe: 7;
+  }
+  /* Basılabilir öğe: basınca hafifçe içe göçer, bırakınca hızla döner. */
+  .basilir {
+    transition-property: transform, background-color, color, opacity, box-shadow;
+    transition-duration: var(--sure-hizli);
+    transition-timing-function: var(--ease-out);
+  }
+  .basilir:active {
+    transform: scale(0.97);
+  }
+  /* Kenar çubuğunda proje sürüklenirken (proje-listesi) imleç her yerde "tutuyor" kalır. */
+  html[data-surukleme],
+  html[data-surukleme] * {
+    cursor: grabbing !important;
+  }
+  /*
+   * Ekip kartının ortası (2026-12-03): kart gövdesi boyut kabıdır; kısa kartta (1366×768) bekleyen
+   * sorunun metni tek satıra iner.
+   */
+  .kart-orta {
+    container: kart-orta / size;
+  }
+  @container kart-orta (max-height: 200px) {
+    [data-kart-soru] {
+      -webkit-line-clamp: 1;
+    }
+  }
+  /*
+   * Kart etkileşimi (2026-11-16): üzerine gelince bir yüzey basamağı açılır ve halka belirginleşir
+   * (yalnız fare; dokunmatikte yapışmasın), basınca hafif çöker. Kullanıcıyı bekleyen kartın dış
+   * halkası 2,4 sn'de nefes alır; "az hareket"te sabit kalır.
+   */
+  .kart-etkilesim {
+    outline: 3px solid transparent;
+    transition:
+      background-color var(--sure-hizli) var(--ease-out),
+      box-shadow var(--sure-hizli) var(--ease-out),
+      scale var(--sure-hizli) var(--ease-out);
+  }
+  .kart-etkilesim:active {
+    scale: 0.98;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .kart-etkilesim:hover {
+      background-color: var(--terminal-bg-hover);
+    }
+    .kart-etkilesim:not(.kart-bekliyor):hover {
+      --tw-ring-color: rgb(255 255 255 / 0.14);
+    }
+  }
+  .kart-bekliyor {
+    outline-color: color-mix(in srgb, var(--terminal-onay) 11%, transparent);
+    animation: kart-bekle 1.2s var(--ease-in-out) infinite alternate;
+  }
+  @keyframes kart-bekle {
+    from {
+      outline-color: color-mix(in srgb, var(--terminal-onay) 6%, transparent);
+    }
+    to {
+      outline-color: color-mix(in srgb, var(--terminal-onay) 14%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kart-bekliyor {
+      animation: none;
+    }
+  }
+  /*
+   * Mensyn işareti (components/mensyn-mark.tsx). Giriş arayüzün kendi süreleriyle: gövde --sure-yuzey'de
+   * çizilir, orta sap ardından, ajanlar koordinatörden dışa 60 ms arayla --sure-orta'da belirir (toplam 0,6 sn);
+   * koordinatör zaten çalışıyorsa giriş atlanır, doğrudan dalga başlar.
+   * Bekleme: koordinatör noktasından dışa sakin bir dalga; her halka 140 ms sonra gelir, gövde durur.
+   * Döngü eski yıldızla aynı tempoda (2,4 sn).
+   */
+  .mensyn-mark .mm-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .mensyn-mark[data-animate] .mm-dot {
+    animation: mensyn-dalga 2.4s var(--ease-dongu) infinite;
+    animation-delay: calc(var(--i) * 140ms);
+  }
+  @keyframes mensyn-dalga {
+    0%,
+    48%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    20% {
+      opacity: 0.32;
+      transform: scale(0.68);
+    }
+  }
+  .mensyn-mark[data-intro]:not([data-animate]) .mm-govde,
+  .mensyn-mark[data-intro]:not([data-animate]) .mm-orta {
+    stroke-dasharray: 1;
+    animation: mensyn-ciz var(--sure-yuzey) var(--ease-out) backwards;
+  }
+  .mensyn-mark[data-intro]:not([data-animate]) .mm-orta {
+    animation-duration: var(--sure-orta);
+    animation-delay: 160ms;
+  }
+  .mensyn-mark[data-intro]:not([data-animate]) .mm-taban {
+    animation: mensyn-belir 1ms 159ms backwards;
+  }
+  .mensyn-mark[data-intro]:not([data-animate]) .mm-dot {
+    animation: mensyn-belir var(--sure-orta) var(--ease-out) backwards;
+    animation-delay: calc(200ms + var(--i) * 60ms);
+  }
+  /* 16/24 px piksel ızgarası: ölçek yok, yalnız saydamlık (2 px nokta ölçeklenince bulanır). */
+  .mensyn-mark[data-px][data-animate] .mm-dot {
+    animation-name: mensyn-dalga-px;
+  }
+  .mensyn-mark[data-px][data-intro]:not([data-animate]) .mm-dot,
+  .mensyn-mark[data-px][data-intro]:not([data-animate]) .mm-taban {
+    animation-name: mensyn-sol;
+  }
+  @keyframes mensyn-dalga-px {
+    0%,
+    48%,
+    100% {
+      opacity: 1;
+    }
+    20% {
+      opacity: 0.3;
+    }
+  }
+  @keyframes mensyn-sol {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes mensyn-ciz {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes mensyn-belir {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mensyn-mark[data-animate] .mm-dot,
+    .mensyn-mark[data-intro] .mm-dot,
+    .mensyn-mark[data-intro] .mm-govde,
+    .mensyn-mark[data-intro] .mm-orta,
+    .mensyn-mark[data-intro] .mm-taban {
+      animation: none;
+    }
+  }
+  /*
+   * Ekip kartının ışığı (2026-11-16): ışık yüzün arkasından yayılır, üst kenarda aynı renkte ince iz
+   * ve gezen ışık. Renk `--kart-isik`ten okunur; kayıtlı renk olduğu için araç değişince katman
+   * yeniden kurulmadan renkten renge geçer. Katman kart boştayken de yerinde, yalnız görünmez.
+   */
+  .kart-isik {
+    opacity: 0;
+    transition:
+      opacity var(--sure-yuzey) var(--ease-out),
+      --kart-isik var(--sure-yuzey) var(--ease-out);
+  }
+  .kart-isik[data-acik] {
+    opacity: 1;
+  }
+  /* Üst kenar: sabit ince iz, üstünde gezen ışık; yalnız iş sürerken görünür. */
+  .kart-isik-kenar {
+    opacity: 0;
+    transition: opacity var(--sure-yuzey) var(--ease-out);
+  }
+  .kart-isik-kenar[data-acik] {
+    opacity: 1;
+  }
+  .kart-isik-iz {
+    background: color-mix(in srgb, var(--kart-isik) 16%, transparent);
+  }
+  .kart-isik-gezen {
+    background: linear-gradient(to right, transparent, var(--kart-isik), transparent);
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--kart-isik) 90%, transparent))
+      drop-shadow(0 0 12px color-mix(in srgb, var(--kart-isik) 50%, transparent));
+  }
+  /*
+   * "Bitti": tek seferlik ışık; renk geçişsiz yeşile döner. Yüz yeşile oturana dek (≈0,3 sn) belirir,
+   * kıvılcımlar çıkarken yumuşakça söner; toplam 1,4 sn. Döngü yok.
+   */
+  .kart-isik[data-bitti] {
+    --kart-isik-guc: 30%;
+    --kart-isik-guc-dis: 10%;
+    opacity: 0;
+    transition: none;
+    animation: kart-bitti-isik 1400ms backwards;
+  }
+  @keyframes kart-bitti-isik {
+    from {
+      opacity: 0;
+      animation-timing-function: var(--ease-out);
+    }
+    20% {
+      opacity: 1;
+      animation-timing-function: var(--ease-in-out);
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  /* Kapalı terminalin yüzü söner; boşta kart bugünkü gibi kalır. */
+  .kart-yuz-tonu {
+    /* Karakterin yer gölgesi ve ışığı tuvalin kenarında kesilmez, kartın zeminine söner. */
+    mask-image:
+      linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+      linear-gradient(to bottom, #000 86%, transparent);
+    mask-composite: intersect;
+    transition:
+      opacity var(--sure-yuzey) var(--ease-out),
+      filter var(--sure-yuzey) var(--ease-out);
+  }
+  .kart-yuz-sonuk {
+    /* Sönük ama aynı karakter: renk çamura dönmesin diye saydamlık değil, düşük doygunluk. */
+    filter: saturate(0.68) brightness(0.92);
+  }
+  /*
+   * Büyüyen terminal tıklanan kartın yerinden açılır (transform-origin kartın merkezi); fareyle
+   * kapatınca aynı noktaya döner. Esc anında kapatır.
+   */
+  .kart-buyu {
+    animation: kart-buyu-gir 300ms var(--ease-cekmece) backwards;
+  }
+  .kart-buyu[data-kapaniyor] {
+    animation: kart-buyu-cik 200ms var(--ease-out) forwards;
+  }
+  @keyframes kart-buyu-gir {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  @keyframes kart-buyu-cik {
+    to {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+  .kart-perde[data-kapaniyor] {
+    animation: kart-perde-cik 200ms var(--ease-out) forwards;
+  }
+  /*
+   * "Arkada ne var" penceresi kenar çubuğundaki haptan büyür (2026-12-03): --hap-x/--hap-y hapın
+   * merkezine kayma, --hap-sx/--hap-sy hapın boyuna küçülme; kapanırken aynı yere döner.
+   */
+  .hap-buyu {
+    animation: hap-buyu-gir 300ms var(--ease-out) backwards;
+  }
+  .hap-buyu[data-kapaniyor] {
+    animation: hap-buyu-cik 200ms var(--ease-out) forwards;
+  }
+  @keyframes hap-buyu-gir {
+    from {
+      opacity: 0;
+      transform: translate(var(--hap-x, 0), var(--hap-y, 0))
+        scale(var(--hap-sx, 0.94), var(--hap-sy, 0.94));
+    }
+  }
+  @keyframes hap-buyu-cik {
+    to {
+      opacity: 0;
+      transform: translate(var(--hap-x, 0), var(--hap-y, 0))
+        scale(var(--hap-sx, 0.94), var(--hap-sy, 0.94));
+    }
+  }
+  @keyframes kart-perde-cik {
+    to {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hap-buyu,
+    .hap-buyu[data-kapaniyor],
+    .kart-buyu,
+    .kart-buyu[data-kapaniyor] {
+      animation: ortu-gir var(--sure-orta) var(--ease-out) backwards;
+    }
+  }
+  /*
+   * Ekip kartının alt ortasındaki yardımcı ajan işareti (2026-10-22): nokta nabzı iki vuruş (1,2 s),
+   * giriş 220 ms, çıkış 200 ms; eğri uygulamanın --ease-out'u (yuz-motoru ritmiyle aynı).
+   */
+  .yardimci-isaret {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+    transition:
+      opacity var(--sure-orta) var(--ease-out),
+      transform var(--sure-orta) var(--ease-out),
+      filter var(--sure-orta) var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(4px);
+      filter: blur(2px);
+    }
+  }
+  .yardimci-isaret-gizli {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+    transition-duration: var(--sure-orta);
+  }
+  .yardimci-nokta {
+    animation: yardimci-nabiz 1.2s var(--ease-in-out) infinite;
+  }
+  @keyframes yardimci-nabiz {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .yardimci-isaret,
+    .yardimci-isaret-gizli {
+      transform: none;
+      filter: none;
+      @starting-style {
+        transform: none;
+        filter: none;
+      }
+    }
+    .yardimci-nokta {
+      animation: none;
+    }
+  }
+  /* Akış durum satırı noktaları (chat/stream-status.tsx): sırayla solup parlar. */
+  .akis-noktasi {
+    animation: akis-noktasi 1.2s ease-in-out infinite;
+  }
+  @keyframes akis-noktasi {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* Akan yanıtta yeni gelen kelime soluktan tam opaklığa belirir (Claude Desktop, ~400 ms ölçüldü). */
+  .akis-kelime {
+    animation: akis-kelime var(--sure-yuzey) var(--ease-out) backwards;
+  }
+  @keyframes akis-kelime {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .akis-noktasi,
+    .akis-kelime {
+      animation: none;
+    }
+  }
+  /* Sohbet gövde yazısı (asistan, kullanıcı balonu, ekip mesajı, yazma kutusu). */
+  .govde-yazi {
+    font-weight: var(--govde-agirlik);
+  }
+  .transition-soft {
+    transition-duration: var(--sure-orta);
+    transition-timing-function: var(--ease-soft);
+  }
+  /*
+   * Sohbet yazma kutusu (2026-10-19): odakta kenar marka rengine doğru ısınır, dışında ince bir hale
+   * belirir; renk ve gölge 220 ms ease-out ile yumuşak geçer. Yalnız mevcut palet (kil turuncusu).
+   */
+  .yazma-kutusu {
+    transition-property: border-color, box-shadow, background-color;
+    transition-duration: var(--sure-orta);
+    transition-timing-function: var(--ease-out);
+  }
+  .yazma-kutusu:focus-within {
+    border-color: color-mix(in oklch, var(--brand) 45%, var(--border-strong));
+    box-shadow:
+      0 0 0 3px color-mix(in oklch, var(--brand) 12%, transparent),
+      var(--shadow-composer-focus);
+  }
+  /* Ses düğmesi ve kartı dinlerken: dışa doğru sönen yumuşak halka (yalnız transform/opacity). */
+  .ses-nabiz {
+    position: relative;
+    isolation: isolate;
+  }
+  .ses-nabiz::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--brand);
+    opacity: 0;
+    pointer-events: none;
+    animation: ses-nabiz 1.8s var(--ease-out) infinite;
+  }
+  .ses-kart-nabiz {
+    position: relative;
+  }
+  .ses-kart-nabiz::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid var(--brand);
+    pointer-events: none;
+    animation: ses-kart-nabiz 2.4s ease-in-out infinite;
+  }
+  @keyframes ses-nabiz {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.55);
+    }
+  }
+  @keyframes ses-kart-nabiz {
+    0%,
+    100% {
+      opacity: 0.15;
+    }
+    50% {
+      opacity: 0.6;
+    }
+  }
+  /* Süren işin metni: soluk zemin üzerinde kayan parıltı (ChatGPT/Claude "düşünüyor" kalıbı). */
+  .text-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--muted-foreground) 0%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer);
+  }
+  /* Koordinatör sohbeti: soluk yazının üstünden soldan sağa geçen dar parıltı bandı (~1,8 sn). */
+  .text-shimmer-dar {
+    background-image: linear-gradient(
+      90deg,
+      var(--muted-foreground) 0%,
+      var(--muted-foreground) 40%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 60%,
+      var(--muted-foreground) 100%
+    );
+    background-size: 250% 100%;
+    animation: shimmer-dar 1.8s linear infinite;
+  }
+  @keyframes shimmer-dar {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -150% 0;
+    }
+  }
+  /* Hareket azaltılmışsa parıltı yok: yazı sabit, soluk renkte durur. */
+  @media (prefers-reduced-motion: reduce) {
+    .text-shimmer-dar {
+      animation: none;
+      background: none;
+      color: var(--muted-foreground);
+    }
+  }
+}
+
+/*
+ * Dokunmatik ekran (katmansız: Tailwind yardımcı sınıflarının önüne geçer).
+ * - Dokunuş gecikmesi ve çift dokunma yakınlaştırması yok; iki parmakla yakınlaştırma açık kalır.
+ * - iOS 16 px altındaki giriş kutusuna odaklanınca sayfayı büyütür: girişler en az 16 px.
+ * - Dokunma hedefi en az 44 × 44 px (Apple HIG). Anahtar (switch) ve onay kutuları etiketleriyle
+ *   birlikte dokunulur, onlara dokunulmaz.
+ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Sayfanın kendisi kaymaz (kabuk görünür alanı doldurur, içerik kendi kutusunda kayar): çek-yenile ve
+   bütün sayfanın lastik gibi esnemesi olmaz; iç kaydırıcılar kendi esnemesini korur. */
+html,
+body {
+  overscroll-behavior: none;
+}
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+  button:not([role="switch"], [data-dokunma="serbest"]),
+  [role="button"],
+  select,
+  summary {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* Denetimler metin değildir: uzun basınca yazı seçilmez, bağlantı baloncuğu çıkmaz. İçerik
+     (mesaj, özet, dosya adı) seçilebilir kalır. */
+  button,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  nav a,
+  [data-kontrol] {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+/* Telefon alt sekme çubuğu: seçili sekme koyu yazı + kil turuncusu ikon. Dokunulan sekme sayfa
+   gelmeden seçili görünür, eski seçili aynı anda söner (SekmeBekliyor, nav-pending.tsx). */
+.mobil-sekmeler a {
+  color: var(--muted-foreground);
+}
+.mobil-sekmeler .sekme-ikon {
+  transition: transform var(--sure-hizli) var(--ease-out);
+}
+.mobil-sekmeler a:active .sekme-ikon {
+  transform: scale(0.9);
+}
+.mobil-sekmeler a[aria-current="page"],
+.mobil-sekmeler a:has([data-bekliyor]) {
+  color: var(--foreground);
+}
+.mobil-sekmeler a[aria-current="page"] .sekme-ikon > svg,
+.mobil-sekmeler a:has([data-bekliyor]) .sekme-ikon > svg {
+  color: var(--brand-yazi);
+  stroke-width: 2;
+}
+.mobil-sekmeler:has([data-bekliyor]) a[aria-current="page"]:not(:has([data-bekliyor])) {
+  color: var(--muted-foreground);
+}
+.mobil-sekmeler:has([data-bekliyor])
+  a[aria-current="page"]:not(:has([data-bekliyor]))
+  .sekme-ikon
+  > svg {
+  color: inherit;
+  stroke-width: 1.75;
+}
+
+/*
+ * Telefon yazı ölçeği: 6 boy (11 · 13 · 14 · 15 · 17 · 20). Masaüstünün ara boyları telefonda en
+ * yakın boya toplanır; yardımcı metin 12 px'ten 13 px'e çıkar (kol boyu mesafede okunurluk).
+ * 11 px yalnız sekme etiketi ve rozet sayısında kalır. Giriş alanları hariç (16 px kuralı, yukarıda).
+ */
+@media (max-width: 767.98px) {
+  .text-xs:not(input, select, textarea),
+  .text-\[12px\]:not(input, select, textarea) {
+    font-size: 13px;
+  }
+  .text-sm:not(input, select, textarea) {
+    font-size: 14px;
+  }
+  /* Masaüstünde 16 px okuma metni (sohbet, önizleme) telefonda 15 px. */
+  .text-\[16px\]:not(input, select, textarea) {
+    font-size: 15px;
+  }
+  .text-\[22px\]:not(input, select, textarea) {
+    font-size: 20px;
+  }
+}
+
+/* Hareket azaltma: yer değiştiren hareket yok; renk/opaklık geçişleri kısa kalır. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Çerçevesiz Electron penceresi (2026-12-03, Claude masaüstü uygulaması gibi): Windows'un başlık
+ * şeridi yok; pencerenin en üstündeki --baslik-h yüksekliğindeki bant sürüklenir (çift tık büyütür),
+ * bu banttaki denetimler tıklanabilir kalır. Bant tıklamayı yutmaz (pointer-events: none); Electron
+ * sürükleme bölgesini görünürlükten değil app-region'dan hesaplar. Tarayıcı ve telefonda yok.
+ */
+[data-pencere-surukle] {
+  display: none;
+}
+:root[data-pencere="cercevesiz"] {
+  --guvenli-ust: var(--baslik-h);
+}
+/* Ortalanan modal pencereler (m-auto) uzasa da üst bandın altında kalır: iki yandan bant kadar pay. */
+:root[data-pencere="cercevesiz"] dialog:modal {
+  max-height: calc(100dvh - 2 * var(--guvenli-ust) - 8px);
+}
+:root[data-pencere="cercevesiz"] [data-pencere-surukle] {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--baslik-h);
+  pointer-events: none;
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+:root[data-pencere="cercevesiz"]
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    label,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="separator"],
+    [role="combobox"],
+    [contenteditable="true"]
+  ) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* Sayfanın kaydırma çubuğu pencere düğmelerinin altından başlar (tutamak düğmelere girmez). */
+:root[data-pencere="cercevesiz"] main::-webkit-scrollbar-track {
+  margin-top: var(--baslik-h);
+}

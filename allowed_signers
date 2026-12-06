@@ -1,0 +1,3 @@
+# Mensyn release signing keys (SSH). User installs only install version tags signed by a key listed here.
+# Format: principal namespaces="git" key. Maintainer: scripts/release.mjs.
+release@mensyn namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGbKKZf+Vnmd7d58yE62FDXMHPOxIBJrPamRqQKdGM3X

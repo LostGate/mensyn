@@ -1,0 +1,61 @@
+# Windows pipeline: install, typecheck, lint, the full test suite (both vitest projects) and the web build.
+# Needs no secrets. Tests that depend on the owner's machine (live C:\Workspace data, Blender, ffmpeg,
+# Python, a Claude sign-in, Tailscale) skip themselves when that dependency is missing; see docs/ci.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows (Node 24)
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      # No test starts the Electron binary; skip the ~100 MB download.
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Tests create throwaway git repos and commit to them; the runner has no git identity.
+      - name: Git identity
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.invalid"
+          git config --global init.defaultBranch main
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        timeout-minutes: 15
+
+      - name: Typecheck
+        run: npm run typecheck
+        timeout-minutes: 15
+
+      - name: Lint
+        run: npm run lint
+        timeout-minutes: 10
+
+      - name: Test
+        run: npm test
+        timeout-minutes: 40
+
+      - name: Build web
+        run: npm run build:web
+        timeout-minutes: 15

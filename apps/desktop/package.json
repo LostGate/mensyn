@@ -1,0 +1,15 @@
+{
+  "name": "@workspace/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Mensyn masaüstü uygulaması (Electron penceresi)",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "kure": "esbuild ../web/src/components/voice/live-light.ts --bundle --format=iife --global-name=Kure --target=es2022 --outfile=mini-kure.js"
+  },
+  "devDependencies": {
+    "electron": "^44.4.5"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1790379053743,
+      "tag": "0000_familiar_elektra",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1790381586878,
+      "tag": "0001_parched_gorgon",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1790382211298,
+      "tag": "0002_young_rocket_racer",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1790388485882,
+      "tag": "0003_tearful_black_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1790391328470,
+      "tag": "0004_remarkable_next_avengers",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1790438218580,
+      "tag": "0005_sohbet",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1790454469649,
+      "tag": "0006_hizli_yol",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1790457520419,
+      "tag": "0007_ornek-proje",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1790458313351,
+      "tag": "0008_boyut_gerekcesi",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1790459177569,
+      "tag": "0009_sohbet_takip",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1790459922983,
+      "tag": "0010_tahmini_dosyalar",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1790469414524,
+      "tag": "0011_push_abonelik",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1790469860679,
+      "tag": "0012_abonelik_donem",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1790471017082,
+      "tag": "0013_hatirlaticilar",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1790478752715,
+      "tag": "0014_kuyruk",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1790480272492,
+      "tag": "0015_sohbet",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1791447242298,
+      "tag": "0016_onay_kartlari",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1791557087386,
+      "tag": "0017_sohbet_proje",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1791631112548,
+      "tag": "0018_onay_karti_gorseller",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1794657040645,
+      "tag": "0019_yapilacaklar",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796260828342,
+      "tag": "0020_yol_haritasi",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796379005520,
+      "tag": "0021_english_names",
+      "breakpoints": true
+    }
+  ]
+}

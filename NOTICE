@@ -1,0 +1,16 @@
+Mensyn
+Copyright 2026 The Mensyn Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Mensyn logos in apps/desktop/ikon/marka/ use glyph outlines of the Schibsted Grotesk
+typeface, converted to paths (the font itself is not included), Copyright 2023 The
+Schibsted-Grotesk Project Authors, licensed under the SIL Open Font License, Version 1.1
+(see apps/desktop/ikon/SchibstedGrotesk-OFL.txt).
+
+Third-party software that Mensyn installs, downloads or calls, including the
+proprietary Claude Agent SDK and Claude Code, is not part of this product and stays
+under its own terms. See THIRD-PARTY-NOTICES.md.
+
+"Claude" and "Anthropic" are trademarks of Anthropic PBC. Mensyn is not affiliated
+with or endorsed by Anthropic.

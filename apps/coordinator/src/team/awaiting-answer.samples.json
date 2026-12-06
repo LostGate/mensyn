@@ -1,0 +1,87 @@
+[
+  {
+    "not": "Pixel: Karar sizde, izin verirseniz commit’lerim (soru işareti yok)",
+    "bekliyor": true,
+    "metin": "Yasal sayfa ve doküman düzeltmeleri bitti. Sunucudaki indirme dosyaları için silme listesi hazır, ama hiçbir şey silinmedi. Yaptığım hiçbir değişiklik henüz commit'lenmedi.\n\n- **Yasal sayfa (TR+EN):** Mesafeli satış, ön bilgilendirme ve iade bölümleri, bunların menü ve alt bilgi bağlantıları ve sayfanın arama motoru açıklaması kaldırıldı. Lisans, KVKK ve çerez bölümleri duruyor. KVKK'dan sipariş, fatura ve ödeme kuruluşu (iyzico, Polar) satırlarını; çerez metninden sepet ve ödeme cümlesini çıkardım. Site içi bağlantı denetimi hatasız.\n- **Doküman:** Studio kurulum adımındaki `setup.exe` dosya adı TR+EN kaldırıldı; sitede `.exe`/`.hex` geçen yer kalmadı.\n- **\"Uygun fiyat\" kartı:** Kararınız gereği dokunmadım.\n- **Sunucudaki dosyalar (updates.ornek-proje.com):** 6 dosya hâlâ herkese açık: `latest.json`, `latest.json.sig`, Studio 0.6.1 ve 0.6.0 kurulum dosyaları, firmware 0.9.0 ve 0.8.0. Bu liste sürüm kayıtlarından çıkarıldı; sunucudaki tüm dosyaları dışarıdan listeleyemiyorum, başka dosya varsa Cloudflare panelinde görünür.\n- **Studio'nun davranışı:** `latest.json` bulunamayınca Studio çökmüyor. Sistem panelinde yalnız \"Güncelleme: denetlenemedi\" yazıyor, güncelleme düğmeleri hata metni gösteriyor. Bunu koddan doğruladım; ilgili test de geçti.\n\nKarar sizde:\n- **Silme:** Kurallarım gereği silme işlemini yalnız sizin bu terminalden vereceğiniz onayla yapabilirim; koordinatörden gelen onay sayılmıyor. Buraya \"sil\" yazarsanız komutları sırayla çalıştırır, her dosyanın 404 döndüğünü kontrol ederim. Silinen dosyaların yerelde yedeği olup olmadığını doğrulamadım; geri yükleme yolu listede yazılı.\n- **Commit:** Commit komutu izin denetimine takıldı (\"Modify Shared Resources\"); bunu aşmaya çalışmadım. İzin verirseniz bütün değişiklikleri istediğiniz durum notuyla birlikte `calisan1/acik-tema` dalına commit'lerim. Durum notunu (2 satır) worktree'deki `.hafiza\\durum.md`'ye yazdım. Birleştirme ve yayın yok.\n\nDosyalar `C:\\Workspace\\veri\\gecici\\stl-kucuk-resim\\site\\` içinde:\n- `r2-silme-listesi.md` (dosya listesi, kod satırları, sıralı silme komutları)\n- `grep-kanit.txt`\n- `denetim.json`"
+  },
+  {
+    "not": "Pixel: commit’e de izin verirseniz (son paragraf, soru işareti yok)",
+    "bekliyor": true,
+    "metin": "Sunucudaki 6 güncelleme dosyası silindi. Altı adresin hepsi artık 404 dönüyor:\n\n- `latest.json` ve `latest.json.sig`\n- `Örnek ProjeStudio-0.6.1-setup.exe` ve `Örnek ProjeStudio-0.6.0-setup.exe`\n- `robot_firmware-0.9.0.hex` ve `robot_firmware-0.8.0.hex`\n\nStudio açıldığında güncelleme denetiminde artık \"denetlenemedi\" yazacak; çökmüyor. Silinen dosyaların yerelde yedeği olup olmadığını hâlâ doğrulamadım; geri yükleme komutları `C:\\Workspace\\veri\\gecici\\stl-kucuk-resim\\site\\r2-silme-listesi.md` dosyasında. Durum notunu `.hafiza\\durum.md`'de güncelledim ve koordinatöre bildirdim.\n\nSite değişiklikleri hâlâ commit'lenmedi: commit komutu izin denetimine takılmıştı ve \"sil\" onayı yalnız silmeyi kapsıyor. Commit'e de izin verirseniz bütün değişiklikleri durum notuyla birlikte `calisan1/acik-tema` dalına commit'lerim."
+  },
+  {
+    "not": "Pixel: teslim özeti, koordinatöre bildirdim",
+    "bekliyor": false,
+    "metin": "İki commit `calisan1/acik-tema` dalına atıldı:\n\n- **`994a29b`:** \"Dijital dosyalar\" görselindeki diskler temaya göre değişiyor: açık temada siyah, koyu temada beyaz.\n- **`40fec29`:** Site \"Geliştirme aşamasında\" düzenine geçti. Bu commit'te 34 dosya değişti.\n  - Fiyat, sepet, indirme ve satıcı bağlantıları kalktı.\n  - Yasal sayfada yalnız lisans, KVKK ve çerez bölümleri kaldı.\n  - Disk malzemesi her yerde PLA.\n  - Durum notu `.hafiza\\durum.md`'ye yazıldı.\n\nCommit'lenmemiş tek klasör önceki işten kalan `uygulama/docs/kart-kitapcik/`; ona dokunmadım. Birleştirme ve yayın yapılmadı. Koordinatöre bildirdim."
+  },
+  {
+    "not": "Pixel: yeni görüntüler, tek satırla bildirdim",
+    "bekliyor": false,
+    "metin": "Sitenin şu anki hâlinde (`40fec29`) alt bilgide satış ve iade bağlantıları yok; koordinatörün baktığı görüntü yasal metinler kaldırılmadan önce çekilmişti. Ana sayfa, mağaza ve indirmeler için 12 ekran görüntüsünü yeniden aldım (TR/EN, açık/koyu, 1366). Hepsinde alt bilginin Yasal sütununda yalnız \"Lisans\" ve \"KVKK\" var. Bunu sayfa metnini tarayarak ve iki alt bilgiye gözle bakarak doğruladım.\n\nYeni görüntüler: `C:\\Workspace\\veri\\gecici\\stl-kucuk-resim\\site\\son\\{ana,magaza,indirmeler}-{tr,en}-{acik,koyu}-1366.png`\n\nKoordinatöre tek satırla bildirdim."
+  },
+  {
+    "not": "düzenlemeyi onaylıyor musunuz?",
+    "bekliyor": true,
+    "metin": "`settings.json` bozuk JSON olduğu için okunamıyor. Claude Code bu yüzden ayarlar nesnesi yerine \"undefined\" alıyor ve şu hatayı veriyor: **\"Expected object, but received undefined\"**.\n\n**Neden:** `permissions.allow` listesinde son üç satırın arasında virgül yok:\n\n```\n      \"PowerShell(node pipeline/upload.mjs *)\"      ← virgül eksik\n      \"PowerShell(git merge --no-edit:*)\"           ← virgül eksik\n      \"Bash(git merge --no-edit:*)\"\n```\n\n**Düzeltme:** Bu iki satırın sonuna birer virgül eklenecek. Başka hiçbir şey değişmeyecek: izinler, model, tema ve bildirim ayarları aynen kalacak. Değişiklikten önce dosyayı `settings.json.bak` adıyla yedekleyeceğim. Sonra dosyanın geçerli JSON olup olmadığını kontrol edeceğim.\n\nBu dosya genel yapılandırmanız. Düzenlemeyi onaylıyor musunuz? (evet/hayır)\n\nAyrıca: izin listesinde `git -C C:\\Workspace\\sistem push origin main` da var. Bu kural, sistem deposunun main dalına sormadan push yapılmasına izin veriyor. Bilerek eklediyseniz sorun yok. Bilerek eklemediyseniz düzeltme sırasında çıkarabilirim."
+  },
+  {
+    "not": "başlayayım mı?",
+    "bekliyor": true,
+    "metin": "İki iş tamam, üçüncüsüne henüz başlamadım.\n\n- **Sesli mod kartı (onay #82):** Onayladınız, main'e girdi. Kart artık takılmadan açılıp kapanıyor; referans olarak da kaydettim.\n- **Son proje seçimi:** main'e girdi. Başka sayfadan sohbete dönünce ve uygulama yeniden açılınca son konuştuğunuz proje seçili geliyor. Başka sayfadan açılan sesli mod da o projeye bağlanıyor. Testler geçti.\n- **Canlı koordinatöre bağlanma:** Denemem bir kez canlı koordinatöre kısa bir ses bağlantısı açmıştı; düzelttim. Bundan sonra denemeler canlıya dokunmayacak.\n- **Sırada performans işi var:** Sohbet sayfası boştayken her saniye gereksiz yeniden çizim yapıyor, ses modeli yüklenirken de sayfa bir kez yaklaşık 0,35 sn donuyor. Önce ölçeceğim, sonra düzelteceğim; süre 25 dk.\n\nBaşlayayım mı, yoksa önce başka bir işiniz var mı?"
+  },
+  {
+    "not": "\"Evet\" derseniz eklerim",
+    "bekliyor": true,
+    "metin": "Banttaki tohum keselerinin nadirlik kapağını büyüttüm ve yanıp sönmeyi güçlendirdim. Kod derleniyor ama oyunun içinde henüz bakılmadı; dal `elektronik/kese-serit`, commit 768d2b3. Koordinatöre bildirdim.\n\n- **Kapak:** Kesenin üstündeki renk bandı daha yüksek ve kesenin kenarlarından taşan bir kapağa dönüştü. Altına uzaktan okunmasını kolaylaştıran ince koyu bir çizgi ekledim. Tepedeki kıvrım da artık nadirlik renginde.\n- **Yanıp sönme:** Yaygın tohumlarda kapak sabit kalıyor. Nadirde hafif, epikte orta yanıp sönüyor. Efsanevi ve mitikte kapak kendinden parlıyor ve daha hızlı yanıp sönüyor.\n- **Bilinen sorun:** Önizlemede efsanevi ve mitik kapak nabzın en parlak anında bembeyaz görünüyor. Değeri biraz geri çektim ama Blender'da hâlâ beyaz. Oyundaki parlaklık Blender'dakinden farklı olabilir; bunu Studio'da görmek gerekiyor.\n- **Performans:** Koordinatörün istediği gibi ek ışık ya da parçacık eklemedim.\n- **Test:** Yanıp sönme kuralının testi Studio'da çalışıyor, burada çalıştırılmadı. Kurala göre geçmesi gerekiyor.\n\nBilmeniz gereken bir şey: Kese modellerini üreten araç, çalışınca 16 bitkinin modelini de yeniden yazdı ve bunlar depodakinden farklı çıktı. Büyük olasılıkla yalnız satır sonu farkı, ama bunu doğrulamadım. Bu iş bitkilerle ilgili olmadığı için onları geri aldım; dalda yalnız keseler ve kurallar var.\n\nÖz değerlendirme 4/5. Eksik kalan: efsanevi ve mitik kapağın tepe anında rengini koruyup korumadığı.\n\n`settings.json` için onayınız hâlâ bekliyor: iki eksik virgül eklenecek. \"Evet\" derseniz eklerim.\n\nÖnizleme dosyaları `C:\\Workspace\\veri\\gecici\\kese-serit\\` klasöründe:\n- `kese-serit.png`: eski / yeni / nabız tepesi\n- `kese-serit-uzak.png`: uzaktan görünüm"
+  },
+  {
+    "not": "sizden bir onay gerekiyor",
+    "bekliyor": true,
+    "metin": "Ali, yeni satıcı ve tezgâh hazır ama henüz oyuna almadım; Studio'da kendi gözümle görmeden teslim etmek istemiyorum. Dalı `calisan1/satici-v2`. Testler 39/39 geçti.\n\nÖnizlemeyi oyun sahnesiyle değil, Blender'da kurduğum aynı ölçülerle aldım (`C:\\Workspace\\veri\\gecici\\satici-v2\\onizleme-*.png`):\n- **Tezgâh:** Çizgili tenteli, fistolu saçaklı bir stant; çatıda büyük \"UPGRADES\" tabelası var. Tezgâh bel hizasında, üstünde kasa, koliler ve para destesi duruyor; arkada raf, yanda sandık ve fıçı var.\n- **Satıcı:** Şapkalı ve önlüklü R15 bir karakter, kıyafeti hangarın renginde. Boşta hafifçe kıpırdıyor, siz yaklaşınca el sallıyor.\n- **Hatasızlık:** Parça ölçüleri bir testte denetleniyor: havada duran, birbirine giren ya da satıcıya çarpan parça yok. Bilerek bozduğum bir parçayı testin yakaladığını da denedim.\n\nGörmediğim için emin olamadığım tek yer, şapka ve önlüğün gerçek R15 bedene oturuşu. Önizlemede satıcı yerine kutu gibi bir yer tutucu kullandım; el sallama da hiç oynatılmadı. Bu yüzden öz değerlendirmem şimdilik 5 üzerinden 3,5.\n\nBir de eksik: diğer oyunlardan dükkân görseli indiremedim, siteler engelledi. Tasarımı bu tür oyunların bilinen dükkân görünümüne göre yaptım; notları `C:\\Workspace\\veri\\gecici\\satici-v2\\ref\\NOTLAR.md`'de.\n\n**Sizden bir onay gerekiyor:** Studio'yu şu an kullanmıyorsanız, açık Studio'da Play'i ben başlatıp ekran görüntüsü alabilir miyim? Play'i başlatmak istedim, izin reddedildi; sizin açık Studio'nuzu bölmek istemedim. \"Evet\" derseniz Play'i başlatıp tezgâhı ve satıcıyı yakından çekeceğim, varsa sorunu düzeltip teslim edeceğim."
+  },
+  {
+    "not": "onayınızı hâlâ bekliyorum",
+    "bekliyor": true,
+    "metin": "\"Loading your garden\" ekranına ekin simgeli ilerleme çubuğu eklendi. Proje derleniyor, ama Studio'da göremedim ve testleri çalıştıramadım.\n\n- **Görünüm:**\n  - Yazının altında Lego dokulu, tahta renkli bir şerit var.\n  - Üstünde 16 ekin, nadirlik sırasıyla soldan sağa dizili (Wheat … Prism Bloom). Simgeler önce koyu siluet; ilerleme geldikçe sırayla kendi renklerine dönüp küçük bir zıplama yapıyor.\n  - Altta ince bir dolum şeridi akıcı biçimde ilerliyor.\n  - Küçük ekranda şerit sığacak kadar küçülüyor.\n- **İlerleme gerçek adımlardan geliyor, sahte süre yok:**\n  - oyun dosyalarının yüklenmesi\n  - ekin modellerinin gelmesi\n  - karakterin doğması\n  - bahçede kaç bitki olduğunun bilinmesi\n  - bitkilerin tek tek gelmesi\n- **Ekranın ne zaman kalktığı değişmedi:** Bahçe hazır olunca ya da en geç 30 saniyede kalkıyor. Kalkmadan önce son simgelerin dolması için kısa bir an bekliyor.\n- **`@yazilim`:** Karakter doğma düzeltmesi yalnız sunucu tarafında, bu dosyaya dokunmadığını teyit etti; çakışma yok.\n\nDeğişiklik `yazilim2/acilis-cubuk` dalında (cfa3620), ilerleme hesabı için `tests/LoadProgress.spec.luau` testi var. Dalı koordinatöre bildirdim; önizlemeye alınca Studio'da görebilirsiniz.\n\nÖz değerlendirme: 4/5. Studio'da simgelerin açılış sırasında zamanında yüklenip yüklenmediğine ve çubuğun gerçekten adım adım dolduğuna bakılmalı.\n\n`C:\\Users\\user\\.claude\\settings.json` içindeki iki eksik virgül için onayınızı hâlâ bekliyorum; 4. satırdaki push iznini de kaldırmamı isterseniz söyleyin. Dosyaya dokunmadım."
+  },
+  {
+    "not": "başka üyelerin cevabını bekliyor",
+    "bekliyor": false,
+    "metin": "Tamamdır efendim."
+  },
+  {
+    "not": "kart #100 Ali’nin onayını bekliyor (kartın kendi rozeti var)",
+    "bekliyor": false,
+    "metin": "Hafıza notu yazmadım: kural, onay kartı açıldıktan sonra dala commit eklenmemesini söylüyor, eklenen commit birleştirmeyi durdurur. Devam edecek iş de yok, kart #100 Ali'nin onayını bekliyor."
+  },
+  {
+    "not": "koordinatöre sordum: …?",
+    "bekliyor": false,
+    "metin": "Play testini yarıda durdurdum: test sırasında Studio değişti. Hiçbir kodu değiştirmedim ve commit atmadım.\n\n- **Rojo:** Worktree'yi main'e (3dca45a, yeni hangar yerleşimi) güncelledim. Rojo (PID 3840) ayakta ve yeni harita Studio'ya geldi.\n- **Koli taşıma:** Çalışıyor. E basılı tutunca koli ele geçiyor, yürüme hızı 16'dan 12'ye düşüyor. Hangar alanına girince koli elden çıkıyor.\n- **Neden durdum:**\n  - Koli teslim edilince tezgâhta \"Open\" düğmesi çıkmadı. Onun yerine iki standda eşya duruyordu ve para 11.099 $ olmuştu. Bu, aynı Play oturumunda başka birinin de işlem yaptığını düşündürüyor (belki Çalışan 5), ama doğrulamadım.\n  - Hemen ardından Place1 kapandı. Şimdi \"Template_95206881_AutoRecovery_0.rbxl\" açık.\n- **Koşulmayanlar:** Açılış gösterisi, stand ve satış, itme, terminal tabelası, telefon boyutu ve gece görüntüsü.\n\nBu turda yeni ekran görüntüsü yok; öz puan da vermedim, iş yarım.\n\nKoordinatöre sordum: Studio'yu şu an kim kullanıyor, açılan kurtarma dosyasında mı devam edeyim, yoksa Place1 yeniden mi açılsın? Studio bana boş kalınca kalan adımları koşacağım."
+  },
+  {
+    "not": "yardımcıların sonucunu bekliyorum",
+    "bekliyor": false,
+    "metin": "İki yardımcının sonucunu bekliyorum; gelince raporu yazacağım."
+  },
+  {
+    "not": "İstersen onu da eklerim (teklif)",
+    "bekliyor": false,
+    "metin": "Üç skill de kuruldu: Hallmark, Emil Kowalski skills (15 klasör) ve Anthropic doc-coauthoring, hepsi `~/.claude/skills` altında.\n\n- Kopyalanan 131 dosyanın tamamı `.md`; betik, kanca ya da ayar değişikliği eklenmedi.\n- Kaynaklar denetlediğim commit'lerdi: Hallmark `13ac0ec`, Emil `2d22863`.\n- Anthropic frontend-design'ı kopyalamadım, çünkü onayın üç aday içindi. İstersen onu da eklerim.\n- Skill'ler yeni oturumlarda görünür, açık oturumlarda yeniden başlatma gerekebilir."
+  },
+  {
+    "not": "kurulum Ali’nin onayını gerektiriyor (koordinatöre bilgi)",
+    "bekliyor": false,
+    "metin": "Videodaki 7 aracı araştırdım ve raporu yazdım; hiçbirini kurmadım. Rapor: `C:\\Workspace\\veri\\gecici\\skill-arastirma\\rapor.md`\n\n- **Kur:**\n  - **Humanizer:** yapay zekâ kokan kalıpları metinden temizler. Tek bir dosya, arka planda kod çalıştırmıyor, internete bağlanmıyor. Kalıplar İngilizceye göre yazılmış, Türkçe çıktıya yine elle bakmak gerekiyor.\n  - **watch:** Claude'a video izletiyor. Yalnız bilgisayarda çalışan modda kurulmalı; Google'a gönderen modu kullanılmamalı. Açılışta yalnız kurulumu kontrol eden zararsız bir betiği var. Gerektirdiği yt-dlp ve ffmpeg zaten kurulu.\n- **Belki:**\n  - **HyperFrames:** video üretiyor ama bizdeki Remotion aynı işi görüyor. Ayrıca kullanım verisi gönderiyor (kapatılabiliyor).\n  - **Apify MCP:** sosyal medya ve Google Haritalar verisi çekiyor. Ayda $5 ücretsiz, kendi başına para harcayabiliyor, harcama sınırı şart. Somut bir veri işi çıkınca düşünülebilir.\n  - **agent-skills:** 25 skill'in 11'i zaten kurulu. Yalnız 2–3 eksik olanı (spec yazma, git akışı, karar kayıtları) eklenebilir.\n- **Kurma:**\n  - **Firecrawl:** bulut hizmeti ücretli, lisansı da kısıtlayıcı (AGPL); bizdeki web okuma aracı bu işi büyük ölçüde görüyor.\n  - **Playwright:** tarayıcı testi için gerekenler zaten var.\n\nKurulum Ali'nin onayını gerektiriyor. Firecrawl ve Apify fiyatları üçüncü taraf sitelerden, doğrulanmadı. Öz değerlendirme 4/5. Koordinatöre 5 satırlık özeti gönderdim."
+  },
+  {
+    "not": "iş kapandı",
+    "bekliyor": false,
+    "metin": "Ali onayladı, kart sayacı main'e alındı; bu iş kapandı. Bana açık iş kalmadı."
+  },
+  {
+    "not": "Byte 2026-12-01: onay kartı açık, \"Onaylarsanız … birleştireceğim\" + durum cümlesi (yanlış alarm)",
+    "bekliyor": false,
+    "metin": "#111 için onay kartı #161 açıldı ve Onaylar sayfasında bekliyor. Koordinatöre tek satırla bildirdim.\n\n- **Dal:** `calisan2/claude-gorunum` main ile güncel, commit'lenmemiş dosya yok.\n- **Kartın kontrolleri geçti:** tam test ve web derlemesi. İki test ilk koşuda düştü, yeniden denemede geçti; ikisi de bu dalın dışındaki kararsız testler.\n- **Kartta:** koyu ve açık temanın önce/sonra kareleri ile iki pano.\n- **#110'a bırakılanlar:** koordinatörün dediği gibi `chat/yazi-tipi.ts` dosyasına ve gönder düğmesinin rengine dokunmadım.\n\nOnaylarsanız dalı `calisma teslim` ile main'e birleştireceğim. Kart açık olduğu için dala yeni commit eklemiyorum."
+  }
+]

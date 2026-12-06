@@ -1,0 +1,919 @@
+/*
+ * Sohbet kapsayıcısına özel görünüm: cevapta serif gövde yazısı, katlanan adımlar, kod bloğu,
+ * tablo, kaynak çipi, yan panel (düzen Claude sohbetine yakın). Renkler ortak paletten gelir.
+ * Ölçek: boşluk 4'ün katı, yazı 12/13/14/15/18/20.
+ */
+@layer components {
+  .sohbet-kok {
+    /*
+     * Renkler uygulamanın ortak paletinden (globals.css) gelir; sohbet kendi zemin ya da yüzey
+     * tonunu tanımlamaz (2026-12-01, Direktör kararı: koyu tonda sohbet eskisi gibi kalır). Düzen, yazı ve
+     * bileşenler Claude sohbetine yakın kalır. Tek vurgu kil turuncusu (--brand): gönder düğmesi,
+     * akış noktası, seçili seçenek, odak çizgisi. Bağlantı ve satır içi kod renk taşımaz.
+     */
+    --s-zemin: var(--background);
+    --s-yuzey: var(--card);
+    --s-yuzey-2: var(--muted);
+    --s-balon: var(--bubble);
+    --s-yazi: var(--foreground);
+    --s-yazi-2: var(--foreground-soft);
+    --s-soluk: var(--muted-foreground);
+    --s-cizgi: var(--border);
+    --s-cizgi-2: var(--border-strong);
+    --s-vurgu: var(--brand);
+    --s-vurgu-koyu: var(--brand-strong);
+    /* Kod bloğu her temada koyu yüzeydir; tonlar temadan (globals.css --kod-blok-*). */
+    --s-kod-zemin: var(--kod-blok);
+    --s-kod-serit: var(--kod-blok-serit);
+    --s-kod-cizgi: var(--kod-blok-cizgi);
+    --s-kod-yazi: var(--kod-blok-yazi);
+    --s-kod-soluk: var(--kod-blok-soluk);
+    --s-kod-anahtar: #cc7bf4;
+    --s-kod-islev: #70b8ff;
+    --s-kod-sayi: #5eeded;
+    --s-kod-dize: #eacb9d;
+    --s-kod-yorum: #969696;
+    --s-ici-kod: var(--foreground-soft);
+    --s-golge: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 20px rgb(0 0 0 / 0.06);
+    --s-golge-panel: 0 2px 6px rgb(0 0 0 / 0.05), 0 16px 48px rgb(0 0 0 / 0.12);
+    /* Ortak tema Source Serif 4 yüklediyse (--font-source-serif) o kullanılır. */
+    --s-serif:
+      var(--font-source-serif, var(--font-sohbet-serif)), Georgia, Cambria, "Times New Roman", serif;
+    --s-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --s-egri: var(--ease-out);
+
+    --code-inline: var(--s-ici-kod);
+    --link: var(--s-yazi);
+    color: var(--s-yazi);
+  }
+  :root[data-tema="koyu"] .sohbet-kok {
+    --s-golge: 0 1px 2px rgb(0 0 0 / 0.25), 0 4px 20px rgb(0 0 0 / 0.22);
+    --s-golge-panel: 0 2px 6px rgb(0 0 0 / 0.3), 0 16px 48px rgb(0 0 0 / 0.45);
+  }
+  /* Yüksek Kontrast: kod sözdizimi aynı tonların açığı, kod zemininde ≥ 7:1. */
+  :root[data-palet="kontrast"] .sohbet-kok {
+    --s-kod-anahtar: #dda6ff;
+    --s-kod-islev: #9ccfff;
+    --s-kod-sayi: #7ff5f5;
+    --s-kod-dize: #f5dcb3;
+    --s-kod-yorum: #bdbdbd;
+  }
+
+  /* Alana sığmayan soru kartında liste kartın başına sabitlenir; altta yarım kesilen bekleme
+     satırı (küre + "Cevabınızı bekliyor") gizlenir, kart zaten aynı şeyi söyler. */
+  [data-kart-sigmiyor] [data-sohbet-sonu][data-soru-bekliyor="true"] {
+    visibility: hidden;
+  }
+
+  /* Açılır menüler (+, model, kip, / ve @ önerileri): düğmenin üstünde hafifçe yükselerek belirir. */
+  @keyframes s-menu-gir {
+    from {
+      opacity: 0;
+      transform: translateY(4px) scale(0.98);
+    }
+  }
+  .s-menu-gir {
+    transform-origin: bottom center;
+    animation: s-menu-gir var(--sure-hizli) var(--ease-out) backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .s-menu-gir {
+      animation: none;
+    }
+  }
+
+  /* ---- Cevap gövdesi (Claude Code gibi sans; başlıklar da aynı aile) ---- */
+  .s-yazi {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 24px;
+    font-weight: var(--s-govde-agirlik, 400);
+    color: var(--s-yazi);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-feature-settings: "kern", "liga";
+    text-rendering: optimizeLegibility;
+  }
+  .s-yazi p {
+    white-space: pre-line;
+    text-wrap: pretty;
+  }
+  .s-yazi strong {
+    font-weight: 600;
+    color: var(--s-yazi);
+  }
+  .s-yazi h1,
+  .s-yazi h2,
+  .s-yazi h3 {
+    font-weight: 600;
+    text-wrap: balance;
+    margin-top: 8px;
+  }
+  .s-yazi > :first-child {
+    margin-top: 0;
+  }
+  .s-yazi h1 {
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+  }
+  .s-yazi h2 {
+    font-size: 18px;
+    line-height: 26px;
+    letter-spacing: -0.005em;
+  }
+  .s-yazi h3 {
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .s-yazi ul,
+  .s-yazi ol {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 24px;
+  }
+  .s-yazi ul {
+    list-style: disc;
+  }
+  .s-yazi ul ul {
+    list-style: circle;
+  }
+  .s-yazi ol {
+    list-style: decimal;
+  }
+  .s-yazi li {
+    padding-left: 4px;
+    line-height: 22px;
+  }
+  .s-yazi li > ul,
+  .s-yazi li > ol {
+    margin-top: 4px;
+  }
+  .s-yazi li::marker {
+    color: var(--s-soluk);
+    font-variant-numeric: tabular-nums;
+  }
+  .s-yazi blockquote {
+    border-left: 2px solid var(--s-cizgi-2);
+    padding-left: 16px;
+    color: var(--s-yazi-2);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s-yazi hr {
+    border: 0;
+    border-top: 1px solid var(--s-cizgi);
+    margin: 4px 0;
+  }
+  .s-yazi a.s-bag {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 150ms var(--s-egri);
+  }
+  .s-yazi a.s-bag:hover {
+    text-decoration-color: currentColor;
+  }
+  .s-yazi a.s-bag:focus-visible,
+  .s-cip:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--s-vurgu) 60%, transparent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .s-yazi code.s-ici {
+    font-family: var(--s-mono);
+    font-size: 13px;
+    color: var(--s-ici-kod);
+    background: var(--code-bg);
+    border: 1px solid var(--s-cizgi);
+    border-radius: 4px;
+    padding: 0 4px;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- Kaynak çipi ---- */
+  .s-cip {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    max-width: 16ch;
+    padding: 0 8px;
+    /* Sağda boşluk yok: çipten sonra gelen nokta ya da virgül çipe yapışık durur. */
+    margin: 0 0 0 4px;
+    border-radius: 9999px;
+    background: var(--s-balon);
+    color: var(--s-soluk);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 500;
+    vertical-align: 2px;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background-color 150ms var(--s-egri),
+      color 150ms var(--s-egri);
+  }
+  .s-cip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .s-cip:hover {
+    background: var(--s-cizgi-2);
+    color: var(--s-yazi);
+  }
+  .s-cip:active {
+    scale: 0.97;
+  }
+
+  /* ---- Tablo ---- */
+  .s-tablo-sarmal {
+    overflow-x: auto;
+    max-width: 100%;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .s-tablo {
+    border-collapse: collapse;
+    min-width: 100%;
+  }
+  .s-tablo th {
+    padding: 8px 12px 8px 0;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--s-soluk);
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--s-cizgi-2);
+  }
+  .s-tablo td {
+    padding: 8px 12px 8px 0;
+    vertical-align: top;
+    color: var(--s-yazi);
+    border-bottom: 1px solid var(--s-cizgi);
+    overflow-wrap: break-word;
+    min-width: 6ch;
+  }
+  .s-tablo th:last-child,
+  .s-tablo td:last-child {
+    padding-right: 0;
+  }
+  .s-tablo tr:last-child td {
+    border-bottom: 0;
+  }
+  .s-tablo [data-hiza="sag"] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .s-tablo [data-hiza="orta"] {
+    text-align: center;
+  }
+  .s-tablo td:first-child {
+    font-weight: 500;
+  }
+  /* Akan (sabit sütunlu) tabloda başlık da kelime arasından satıra geçer; genişlik kelimeye göre. */
+  .s-tablo[data-sabit] th {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  /* Bağlantı ve satır içi kod tek parça uzun metindir: sütunu genişletmeden her yerden bölünür. */
+  .s-tablo td a,
+  .s-tablo td code {
+    overflow-wrap: anywhere;
+  }
+  /* Satır adı: çok sütunlu tabloda daralıp kelime kelime kırılmasın (tablo zaten yatay kayar). */
+  .s-tablo[data-genis] td:first-child {
+    min-width: min(20ch, 40vw);
+  }
+
+  /* ---- Kod bloğu (açık temada da koyu zemin) ---- */
+  .s-kod {
+    font-family: var(--font-sans);
+    background: var(--s-kod-zemin);
+    border: 1px solid var(--s-kod-cizgi);
+    border-radius: 8px;
+    overflow: hidden;
+    max-width: 100%;
+    color: var(--s-kod-yazi);
+  }
+  .s-kod-serit {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 36px;
+    padding: 0 4px 0 12px;
+    background: var(--s-kod-serit);
+    color: var(--s-kod-soluk);
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .s-kod[data-acik="true"] .s-kod-serit {
+    border-bottom: 1px solid var(--s-kod-cizgi);
+  }
+  .s-kod-dil {
+    font-family: var(--s-mono);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s-kod-dugme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Yalnız simge: bütün şerit düğmeleri aynı kare (28 px), aynı çizgi, zeminsiz. */
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--s-kod-soluk);
+    transition:
+      background-color 150ms var(--s-egri),
+      color 150ms var(--s-egri),
+      scale 150ms var(--s-egri);
+  }
+  .s-kod-dugme:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: #ffffff;
+  }
+  .s-kod-dugme:active {
+    scale: 0.97;
+  }
+  .s-kod-dugme:focus-visible {
+    outline: 2px solid var(--s-vurgu);
+    outline-offset: -2px;
+  }
+  .s-kod pre {
+    margin: 0;
+    padding: 12px 16px;
+    max-height: 384px;
+    overflow: auto;
+    font-family: var(--s-mono);
+    font-size: 13px;
+    line-height: 20px;
+    tab-size: 2;
+    overscroll-behavior-x: contain;
+  }
+  .s-j-yorum {
+    color: var(--s-kod-yorum);
+    font-style: italic;
+  }
+  .s-j-dize {
+    color: var(--s-kod-dize);
+  }
+  .s-j-sayi {
+    color: var(--s-kod-sayi);
+  }
+  .s-j-anahtar {
+    color: var(--s-kod-anahtar);
+  }
+  .s-j-islev {
+    color: var(--s-kod-islev);
+  }
+
+  /* ---- Katlanan satır (adımlar, ekip mesajları) ---- */
+  .s-satir {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    max-width: 100%;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--s-soluk);
+    text-align: left;
+    border-radius: 4px;
+    transition: color 150ms var(--s-egri);
+  }
+  button.s-satir:hover,
+  button.s-satir[aria-expanded="true"] {
+    color: var(--s-yazi);
+  }
+  button.s-satir:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--s-vurgu) 60%, transparent);
+    outline-offset: 2px;
+  }
+  .s-ok {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    transition: rotate 200ms var(--s-egri);
+  }
+  [aria-expanded="true"] > .s-ok {
+    rotate: 90deg;
+  }
+  /* Açılır gövde: yükseklik ızgara satırıyla açılır (yalnız kullanıcı tıklayınca oynar). */
+  .s-acilir {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 220ms var(--s-egri);
+  }
+  .s-acilir[data-acik="true"] {
+    grid-template-rows: 1fr;
+  }
+  .s-acilir > div {
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 220ms var(--s-egri);
+  }
+  .s-acilir[data-acik="true"] > div {
+    opacity: 1;
+  }
+
+  /*
+   * İş listeleri panelinin gövdesi (koordinator/task-lists.tsx): sohbete yer kalsın diye boyu
+   * sınırlı, fazlası içeride kayar. Koordinatörün kendi yapılacaklar kutusu da açıkken daha kısa;
+   * kısa ekranda yalnız proje başlığı + iş satırı kadar.
+   */
+  .s-is-govde {
+    /* İki panelin toplamı sohbet alanının yarısını geçmez (yazma kutusu + başlıklar düşülür). */
+    max-height: max(3.5rem, min(36vh, 20rem, 50vh - 11rem));
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+  /* Altta devamı varsa içerik kartın zeminine doğru solar (kaydırma ipucu); sonda yalnız boşluğu örter. */
+  .s-is-govde::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 16px;
+    margin-top: -8px;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--s-yuzey), transparent);
+  }
+  /* İki kutu birlikte açıkken kalan pay 3'e 2 bölünür; fazlası içeride kayar. */
+  [data-is-kutusu]:has(~ [data-yapilacaklar] ul) .s-is-govde {
+    max-height: max(3rem, min(26vh, 13rem, (50vh - 17rem) * 0.6));
+  }
+  [data-is-kutusu]:has(.s-is-govde) ~ [data-yapilacaklar] ul {
+    /* Tailwind max-h yardımcı sınıfını ezer (katman sırası). */
+    max-height: max(3rem, min(11.5rem, (50vh - 17rem) * 0.4)) !important;
+  }
+  /* Kısa ekranda pay bölünmez: iş paneli bir tam iş satırı gösterir, koordinatörün listesi tek satıra iner. */
+  @media (max-height: 820px) {
+    [data-is-kutusu]:has(~ [data-yapilacaklar] ul) .s-is-govde {
+      max-height: 4.75rem;
+    }
+    [data-is-kutusu]:has(.s-is-govde) ~ [data-yapilacaklar] ul {
+      max-height: 1.85rem !important;
+    }
+  }
+
+  /* Metin değişince yalnız opacity belirir; sonradan eklenen satır opacity + 4 px kayarak girer. */
+  .s-belir {
+    animation: s-belir var(--sure-hizli) var(--s-egri) backwards;
+  }
+  @keyframes s-belir {
+    from {
+      opacity: 0;
+    }
+  }
+  .s-gir {
+    animation: s-gir 200ms var(--s-egri) backwards;
+  }
+  @keyframes s-gir {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+  /* Ekip satırı: açılınca özet solar, yerinde kalır (ok oynamaz). */
+  .s-ozet {
+    transition: opacity var(--sure-hizli) var(--s-egri);
+  }
+  .s-ozet[data-gizli="true"] {
+    opacity: 0;
+  }
+
+  /* Adım listesi (Claude Code düzeni): çerçeveli kart, satırlar ince çizgiyle ayrılır, simge yok. */
+  .s-adimlar {
+    display: flex;
+    flex-direction: column;
+    margin-top: 8px;
+    border: 1px solid var(--s-cizgi);
+    border-radius: 12px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .s-adim {
+    min-width: 0;
+    padding: 8px 12px;
+  }
+  .s-adim + .s-adim {
+    border-top: 1px solid var(--s-cizgi);
+  }
+  .s-adim-baslik {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    min-width: 0;
+    width: 100%;
+    text-align: left;
+    color: var(--s-yazi-2);
+    border-radius: 4px;
+    transition: color 150ms var(--s-egri);
+  }
+  button.s-adim-baslik:hover {
+    color: var(--s-yazi);
+  }
+  button.s-adim-baslik:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--s-vurgu) 60%, transparent);
+    outline-offset: 2px;
+  }
+  .s-kutu {
+    background: var(--s-yuzey-2);
+    border-radius: 8px;
+    padding: 8px 12px 12px;
+    margin-top: 8px;
+    min-width: 0;
+  }
+  .s-kutu-etiket {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--s-soluk);
+    margin-bottom: 4px;
+  }
+  .s-kutu pre {
+    margin: 0;
+    font-family: var(--s-mono);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--s-yazi);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 280px;
+    overflow: auto;
+  }
+  .s-rozet {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 4px;
+    background: var(--s-yuzey-2);
+    color: var(--s-soluk);
+    font-family: var(--s-mono);
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  /* Süren adım: yazının üstünden geçen ışık (yalnız background-position; düzen oynamaz). */
+  .s-isilti {
+    background: linear-gradient(
+        90deg,
+        var(--s-soluk) 0%,
+        var(--s-soluk) 40%,
+        var(--s-yazi) 50%,
+        var(--s-soluk) 60%,
+        var(--s-soluk) 100%
+      )
+      0 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: s-isilti 1.8s linear infinite;
+  }
+  @keyframes s-isilti {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -66% 0;
+    }
+  }
+
+  /* Akan yazının ucundaki imleç yerine yumuşak nokta. */
+  .s-imlec {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 4px;
+    border-radius: 9999px;
+    background: var(--s-vurgu);
+    vertical-align: 1px;
+    animation: s-nabiz 1.1s ease-in-out infinite;
+  }
+  @keyframes s-nabiz {
+    0%,
+    100% {
+      opacity: 0.35;
+      scale: 0.8;
+    }
+    50% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  /* ---- Yan panel ---- */
+  .s-panel {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    background: var(--s-yuzey);
+    border: 1px solid var(--s-cizgi);
+    border-radius: 12px;
+    box-shadow: var(--s-golge-panel);
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--s-yazi);
+    animation: s-panel-gir 280ms var(--ease-cekmece) backwards;
+  }
+  .s-panel[data-kapaniyor="true"] {
+    animation: s-panel-cik 180ms var(--s-egri) forwards;
+  }
+  @keyframes s-panel-gir {
+    from {
+      opacity: 0;
+      translate: 24px 0;
+    }
+  }
+  @keyframes s-panel-cik {
+    to {
+      opacity: 0;
+      translate: 16px 0;
+    }
+  }
+  .s-panel[data-telefon="true"] {
+    inset: 0;
+    border: 0;
+    border-radius: 0;
+    animation-name: s-panel-gir-alt;
+  }
+  .s-panel[data-telefon="true"][data-kapaniyor="true"] {
+    animation-name: s-panel-cik-alt;
+  }
+  @keyframes s-panel-gir-alt {
+    from {
+      opacity: 0;
+      translate: 0 32px;
+    }
+  }
+  @keyframes s-panel-cik-alt {
+    to {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
+  .s-panel-ust {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 8px 0 16px;
+    border-bottom: 1px solid var(--s-cizgi);
+  }
+  .s-panel-dugme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: var(--s-soluk);
+    font-size: 13px;
+    font-weight: 500;
+    transition:
+      background-color 150ms var(--s-egri),
+      color 150ms var(--s-egri),
+      scale 150ms var(--s-egri);
+  }
+  .s-panel-dugme:hover {
+    background: var(--s-yuzey-2);
+    color: var(--s-yazi);
+  }
+  .s-panel-dugme:active {
+    scale: 0.97;
+  }
+  .s-panel-dugme:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--s-vurgu) 60%, transparent);
+    outline-offset: -2px;
+  }
+  .s-sekme {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--s-yuzey-2);
+  }
+  .s-sekme button {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--s-soluk);
+    transition:
+      background-color 150ms var(--s-egri),
+      color 150ms var(--s-egri);
+  }
+  .s-sekme button[aria-selected="true"] {
+    background: var(--s-yuzey);
+    color: var(--s-yazi);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+  .s-panel-govde {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  /* Kod gösteren panelde kaydırma çubuğu da koyu yüzeye uyar (açık temada beyaz şerit kalmasın). */
+  .s-panel-govde:has(> .s-panel-kod) {
+    background: var(--s-kod-zemin);
+  }
+  /* Koyu kod yüzeyinde tutamak açık renk; biçim genel ince çubuktan (globals.css) gelir. */
+  .s-kod pre::-webkit-scrollbar-thumb,
+  .s-panel-govde:has(> .s-panel-kod)::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.28);
+    background-clip: padding-box;
+  }
+  .s-kod pre::-webkit-scrollbar-corner,
+  .s-panel-govde::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  .s-panel-kod {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    font-family: var(--s-mono);
+    font-size: 13px;
+    line-height: 20px;
+    padding: 12px 0;
+    min-width: max-content;
+    /* Sohbetteki kod bloğuyla aynı yüzey ve renkler: aynı kod iki yerde aynı görünür. */
+    min-height: 100%;
+    background: var(--s-kod-zemin);
+  }
+  .s-panel-kod .s-no {
+    padding: 0 12px 0 16px;
+    text-align: right;
+    color: var(--s-kod-soluk);
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+  }
+  .s-panel-kod pre {
+    margin: 0;
+    padding-right: 24px;
+    color: var(--s-kod-yazi);
+    tab-size: 2;
+  }
+  /* ---- Soru kartı ---- */
+  .s-secenek {
+    position: relative;
+    display: flex;
+    /* Kaydırılan listede ezilmez: dokunmatikte düğmeye verilen min-height: 44px flex'in
+       min-height: auto korumasını kaldırıyordu, açıklama alttaki seçeneğin üstüne taşıyordu. */
+    flex: none;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    text-align: left;
+    transition:
+      background-color 150ms var(--s-egri),
+      scale 150ms var(--s-egri);
+  }
+  /* Satırlar arası ince çizgi; üzerine gelinen ve komşusunda görünmez. */
+  .s-secenek + .s-secenek::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 0;
+    height: 1px;
+    background: var(--s-cizgi);
+    transition: opacity 150ms var(--s-egri);
+  }
+  .s-secenek:hover,
+  .s-secenek[data-secili="true"],
+  .s-secenek:focus-within {
+    background: var(--s-yuzey-2);
+  }
+  .s-secenek:hover::before,
+  .s-secenek:hover + .s-secenek::before,
+  .s-secenek[data-secili="true"]::before,
+  .s-secenek[data-secili="true"] + .s-secenek::before,
+  .s-secenek:focus-within::before,
+  .s-secenek:focus-within + .s-secenek::before {
+    opacity: 0;
+  }
+  button.s-secenek:active {
+    scale: 0.995;
+  }
+  .s-secenek:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--s-vurgu) 60%, transparent);
+    outline-offset: -2px;
+  }
+  .s-secenek-no {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--s-balon);
+    color: var(--s-yazi-2);
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 150ms var(--s-egri),
+      color 150ms var(--s-egri);
+  }
+  .s-secenek:hover .s-secenek-no {
+    background: var(--s-cizgi);
+  }
+  .s-secenek[data-secili="true"] .s-secenek-no {
+    background: var(--s-vurgu-koyu);
+    color: #ffffff;
+  }
+  /* Önerilen seçenek (Gündem gelen kutusu): ince çerçeve, numara kutusu koyu; ayırıcı çizgi kalkar. */
+  .s-secenek[data-onerilen] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 22%, transparent);
+  }
+  .s-secenek[data-onerilen]::before,
+  .s-secenek[data-onerilen] + .s-secenek::before {
+    opacity: 0;
+  }
+  .s-secenek[data-onerilen] .s-secenek-no {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .s-secenek-ok {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    color: var(--s-soluk);
+    opacity: 0;
+    translate: -4px 0;
+    transition:
+      opacity 150ms var(--s-egri),
+      translate 150ms var(--s-egri);
+  }
+  .s-secenek:hover .s-secenek-ok {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Uzun listede ekran dışındaki mesajların düzeni ve çizimi atlanır. */
+  .s-oge {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 72px;
+    /* Boya sınırı: kenardan taşan düğme ve odak halkası kırpılmasın. */
+    padding-inline: 8px;
+    margin-inline: -8px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .s-isilti,
+    .s-imlec {
+      animation: none;
+    }
+    .s-isilti {
+      color: var(--s-soluk);
+      background: none;
+    }
+    .s-acilir,
+    .s-ok {
+      transition: none;
+    }
+    /* Yükseklik ve kayma kapalı; opacity belirmesi kalır. */
+    .s-gir {
+      animation-name: s-belir;
+    }
+    .s-panel,
+    .s-panel[data-kapaniyor="true"] {
+      animation-duration: 1ms;
+    }
+  }
+  @media (hover: none) {
+    .s-secenek-ok {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/nazik",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Ağır işleri (render, tam test, derleme, yük testi) makine genelinde tek sırada, düşük öncelikte ve oyunu kasmadan çalıştırır (nazik komutu).",
+  "bin": {
+    "nazik": "./cli.mjs",
+    "throttle": "./cli.mjs"
+  }
+}

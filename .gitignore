@@ -1,0 +1,30 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+
+# Ortam
+.env
+.env.*
+!.env.example
+
+# Veri (SQLite, loglar, worktree'ler) — C:\Workspace\veri altında tutulur
+veri/
+*.db
+*.db-wal
+*.db-shm
+
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Çalışan servis kayıtları (start.ps1)
+scripts/.calisan.pids
+
+# Python önbelleği
+__pycache__/
+*.pyc

@@ -1,0 +1,665 @@
+/* Workspace rapor teması. Varsayılan koyu gri; yazdırma için <html data-tema="acik">.
+   Palet: data-palet="deniz|kehribar|adacayi" · Yazı: data-yazi="sade|editoryal".
+   Renkler yalnız buradaki değişkenlerden gelir; grafikler (rapor.py) de bu sınıfları kullanır. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+:root {
+  /* koyu gri zemin (saf siyah değil) */
+  --zemin: #1e1f22;
+  --yuzey: #25272b; /* kart, tablo başlığı, kutu */
+  --yuzey2: #2c2e33; /* iç içe yüzey, çip */
+  --cizgi: #393b41; /* ayraç, ızgara */
+  --cizgi-guclu: #5a5d64;
+  --metin: #e6e4df; /* gövde: ölçülen kontrast belge kontrast ile */
+  --metin2: #b9b6af; /* ikincil */
+  --metin3: #9a978f; /* not, kaynak, sayfa altı */
+  --m-gri: #565960; /* geri plandaki veri işaretleri */
+  --m-gri2: #44474d;
+  --gorsel-filtre: brightness(1.08) contrast(1.02);
+  --gorsel-kenar: rgba(255, 255, 255, 0.2);
+  color-scheme: dark;
+}
+/* paletler: vurgu (veri işareti), ikinci (yalnız iki seri gerekiyorsa), vurgu-metin (yazı olarak vurgu) */
+:root,
+[data-palet="deniz"] {
+  --vurgu: #3f8bcc;
+  --ikinci: #bd8a33;
+  --vurgu-metin: #8cbbe6;
+  --vurgu-zemin: #1f3245;
+}
+[data-palet="kehribar"] {
+  --vurgu: #bd8a33;
+  --ikinci: #3f8bcc;
+  --vurgu-metin: #e2b56a;
+  --vurgu-zemin: #3a2f1c;
+}
+[data-palet="adacayi"] {
+  --vurgu: #45a179;
+  --ikinci: #9a78c8;
+  --vurgu-metin: #86c9a8;
+  --vurgu-zemin: #1c3529;
+}
+
+/* açık tema (yazdırma) */
+[data-tema="acik"] {
+  --zemin: #ffffff;
+  --yuzey: #f4f3f0;
+  --yuzey2: #ebeae6;
+  --cizgi: #e2e0db;
+  --cizgi-guclu: #8f8d86;
+  --metin: #1a1a19;
+  --metin2: #4d4c49;
+  --metin3: #66655f;
+  --m-gri: #c3c1ba;
+  --m-gri2: #d9d7d1;
+  --gorsel-filtre: none;
+  --gorsel-kenar: rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
+[data-tema="acik"],
+[data-tema="acik"][data-palet="deniz"] {
+  --vurgu: #2a6fbf;
+  --ikinci: #b07a12;
+  --vurgu-metin: #1f5fa8;
+  --vurgu-zemin: #e7eff9;
+}
+[data-tema="acik"][data-palet="kehribar"] {
+  --vurgu: #b07a12;
+  --ikinci: #2a6fbf;
+  --vurgu-metin: #85590a;
+  --vurgu-zemin: #f8f0e0;
+}
+[data-tema="acik"][data-palet="adacayi"] {
+  --vurgu: #23875a;
+  --ikinci: #7b52b8;
+  --vurgu-metin: #1b6d48;
+  --vurgu-zemin: #e4f2ea;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--metin);
+  font-family: "Segoe UI", "Segoe UI Variable Text", Arial, sans-serif;
+  font-size: 10.2pt;
+  line-height: 1.52;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+:root {
+  --baslik-font: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif;
+  --baslik-agirlik: 600;
+  --sayi-font: "Bahnschrift", "Segoe UI", sans-serif;
+}
+[data-yazi="editoryal"] {
+  --baslik-font: Georgia, "Times New Roman", serif;
+  --baslik-agirlik: 700;
+}
+
+/* sayfa iskeleti */
+.page {
+  width: 210mm;
+  height: 297mm;
+  padding: 17mm 19mm 18mm;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  background: var(--zemin);
+}
+.page:last-child {
+  page-break-after: auto;
+}
+.ust {
+  font-size: 7.6pt;
+  color: var(--metin3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6mm;
+  display: flex;
+  justify-content: space-between;
+}
+.ust b {
+  color: var(--vurgu-metin);
+  font-weight: 600;
+}
+.alt {
+  position: absolute;
+  left: 19mm;
+  right: 19mm;
+  bottom: 9mm;
+  font-size: 7.4pt;
+  color: var(--metin3);
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--cizgi);
+  padding-top: 2mm;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--baslik-font);
+  font-weight: var(--baslik-agirlik);
+  color: var(--metin);
+}
+h1 {
+  font-size: 20pt;
+  line-height: 1.2;
+  margin: 0 0 4mm;
+  letter-spacing: -0.012em;
+}
+h2 {
+  font-size: 15pt;
+  line-height: 1.25;
+  margin: 0 0 3mm;
+  letter-spacing: -0.006em;
+}
+h3 {
+  font-size: 10.2pt;
+  margin: 5mm 0 1.6mm;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-weight: 600;
+  color: var(--metin2);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 8.2pt;
+}
+h4 {
+  font-size: 10pt;
+  margin: 0 0 1.4mm;
+}
+p {
+  margin: 0 0 2.4mm;
+}
+.giris {
+  color: var(--metin2);
+  font-size: 10.4pt;
+  margin-bottom: 4.5mm;
+  max-width: 150mm;
+}
+.not {
+  font-size: 8.6pt;
+  color: var(--metin2);
+}
+.kaynak {
+  font-size: 7.4pt;
+  color: var(--metin3);
+  margin-top: 1.6mm;
+  line-height: 1.4;
+}
+a {
+  color: var(--vurgu-metin);
+  text-decoration: none;
+}
+b,
+strong {
+  font-weight: 600;
+  color: var(--metin);
+}
+code {
+  font-family: Consolas, monospace;
+  font-size: 0.96em;
+  color: var(--metin2);
+}
+sup {
+  font-size: 7pt;
+  color: var(--metin3);
+}
+
+/* ilk sayfa: sonuç / karar / bulgular */
+.ozet {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3mm;
+  margin: 2mm 0 0;
+}
+.ozet .sonuc {
+  font-size: 11.4pt;
+  line-height: 1.5;
+  color: var(--metin);
+  border-left: 2px solid var(--vurgu);
+  padding: 0 0 0 5mm;
+  margin: 0 0 2mm;
+}
+.ozet .karar {
+  background: var(--yuzey);
+  border-radius: 6px;
+  padding: 3.5mm 5mm;
+}
+.ozet .karar p:last-child {
+  margin: 0;
+}
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: l;
+}
+.liste li {
+  position: relative;
+  padding: 0 0 2.2mm 8mm;
+  font-size: 9.8pt;
+  counter-increment: l;
+}
+.liste li::before {
+  content: counter(l);
+  position: absolute;
+  left: 0;
+  top: 0.1mm;
+  font-family: var(--sayi-font);
+  color: var(--vurgu-metin);
+  font-size: 10pt;
+}
+
+/* büyük sayı kartları */
+.sayilar {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), 1fr);
+  gap: 0;
+  margin: 5mm 0;
+  border-top: 1px solid var(--cizgi);
+  border-bottom: 1px solid var(--cizgi);
+}
+.sayi {
+  padding: 4mm 4mm 4mm 0;
+}
+.sayi + .sayi {
+  border-left: 1px solid var(--cizgi);
+  padding-left: 5mm;
+}
+.sayi b {
+  display: block;
+  font-family: var(--sayi-font);
+  font-weight: 400;
+  font-size: 26pt;
+  line-height: 1;
+  color: var(--metin);
+  margin-bottom: 2mm;
+  font-variant-numeric: tabular-nums;
+}
+.sayi.vurgu b {
+  color: var(--vurgu-metin);
+}
+.sayi span {
+  font-size: 8.6pt;
+  color: var(--metin2);
+  line-height: 1.38;
+  display: block;
+}
+
+/* kutular, kolonlar */
+.kutu {
+  background: var(--yuzey);
+  border-radius: 6px;
+  padding: 3.5mm 5mm;
+  margin: 3.5mm 0;
+}
+.kutu p:last-child,
+.kutu ol:last-child,
+.kutu ul:last-child {
+  margin-bottom: 0;
+}
+.kolonlar {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: 5mm;
+  margin: 3mm 0 1mm;
+}
+.kolon {
+  border-top: 2px solid var(--cizgi-guclu);
+  padding: 2.5mm 0 0;
+}
+.kolon.vurgu {
+  border-top-color: var(--vurgu);
+}
+.kolon p {
+  font-size: 8.9pt;
+  margin: 0 0 1.4mm;
+  line-height: 1.42;
+}
+.kolon small {
+  display: block;
+  color: var(--metin3);
+  font-size: 7.6pt;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* tablolar */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.4pt;
+  margin: 2mm 0 1mm;
+}
+th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--metin2);
+  border-bottom: 1px solid var(--cizgi-guclu);
+  padding: 1.4mm 2.5mm 1.4mm 0;
+  vertical-align: bottom;
+  font-size: 7.8pt;
+}
+td {
+  border-bottom: 1px solid var(--cizgi);
+  padding: 1.6mm 2.5mm 1.6mm 0;
+  vertical-align: top;
+  line-height: 1.4;
+}
+td.ikincil,
+td.kanit {
+  color: var(--metin2);
+  font-size: 7.6pt;
+  word-break: break-word;
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+tr.vurgu td {
+  background: var(--vurgu-zemin);
+}
+
+/* durum çipleri: anlamı yazı taşır, renk yalnız destek */
+.cip {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2mm;
+  font-size: 7.4pt;
+  font-weight: 600;
+  padding: 0.3mm 2mm 0.4mm 1.6mm;
+  border-radius: 3mm;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.cip::before {
+  content: "";
+  width: 1.7mm;
+  height: 1.7mm;
+  border-radius: 50%;
+  display: inline-block;
+}
+.cip.var {
+  background: var(--yuzey2);
+  color: var(--metin);
+}
+.cip.var::before {
+  background: var(--metin2);
+}
+.cip.kismen {
+  background: transparent;
+  color: var(--metin2);
+  box-shadow: inset 0 0 0 1px var(--cizgi-guclu);
+}
+.cip.kismen::before {
+  background: linear-gradient(90deg, var(--metin2) 50%, transparent 50%);
+  box-shadow: inset 0 0 0 1px var(--metin2);
+}
+.cip.yok {
+  background: var(--vurgu-zemin);
+  color: var(--vurgu-metin);
+}
+.cip.yok::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.2px var(--vurgu-metin);
+}
+
+/* görseller: zemine yumuşak otursun, beyaz kutu yok */
+figure {
+  margin: 0;
+}
+img.gorsel,
+.galeri img,
+.aciklamali img,
+td.kare img {
+  width: 100%;
+  display: block;
+  border-radius: 4px;
+  filter: var(--gorsel-filtre);
+  box-shadow: 0 0 0 1px var(--gorsel-kenar);
+}
+figcaption {
+  font-size: 8.1pt;
+  color: var(--metin2);
+  margin-top: 1.6mm;
+  line-height: 1.38;
+}
+figcaption b {
+  color: var(--metin);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.galeri {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: 5mm 5mm;
+  margin-top: 3mm;
+}
+td.kare span {
+  font-size: 7pt;
+  color: var(--metin3);
+}
+
+/* açıklamalı görüntü */
+.aciklamali {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 5mm;
+  align-items: start;
+  margin: 3mm 0;
+}
+.aciklamali.alt-alta {
+  grid-template-columns: 1fr;
+}
+.aciklamali .resim {
+  position: relative;
+}
+.aciklamali .isaret {
+  position: absolute;
+  width: 5.4mm;
+  height: 5.4mm;
+  margin: -2.7mm 0 0 -2.7mm;
+  border-radius: 50%;
+  background: var(--vurgu-metin);
+  color: var(--zemin);
+  font:
+    600 7.4pt/5.4mm "Segoe UI",
+    sans-serif;
+  text-align: center;
+  box-shadow: 0 0 0 1.2px var(--zemin);
+}
+.aciklamali ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aciklamali li {
+  display: grid;
+  grid-template-columns: 7mm 1fr;
+  font-size: 8.7pt;
+  line-height: 1.4;
+  margin-bottom: 2.4mm;
+  color: var(--metin2);
+}
+.aciklamali li i {
+  font-style: normal;
+  width: 5.4mm;
+  height: 5.4mm;
+  border-radius: 50%;
+  background: var(--vurgu-metin);
+  color: var(--zemin);
+  font:
+    600 7.4pt/5.4mm "Segoe UI",
+    sans-serif;
+  text-align: center;
+}
+.aciklamali li b {
+  display: block;
+  color: var(--metin);
+}
+
+/* karşılaştırma matrisi */
+.matris {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 1.2mm;
+  margin: 2mm -1.2mm 1mm;
+  width: calc(100% + 2.4mm);
+}
+.matris th {
+  border: 0;
+  text-align: center;
+  padding: 0 0 1mm;
+  color: var(--metin2);
+}
+.matris th:first-child {
+  text-align: left;
+}
+.matris td {
+  border: 0;
+  background: var(--yuzey);
+  border-radius: 4px;
+  padding: 2mm 2.5mm;
+  font-size: 8.3pt;
+  vertical-align: top;
+}
+.matris td:first-child {
+  background: transparent;
+  padding-left: 0;
+  font-weight: 600;
+  color: var(--metin);
+}
+.matris td.vurgu {
+  background: var(--vurgu-zemin);
+}
+.matris td.bos {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--cizgi);
+  color: var(--metin3);
+}
+
+/* zaman çizelgesi ve grafikler (SVG) */
+.grafik {
+  margin: 3mm 0 1mm;
+}
+.grafik-baslik {
+  font-size: 9.4pt;
+  font-weight: 600;
+  color: var(--metin);
+  margin: 0 0 0.6mm;
+}
+.grafik-alt {
+  font-size: 8pt;
+  color: var(--metin2);
+  margin: 0 0 2mm;
+}
+svg text {
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+svg .t1 {
+  fill: var(--metin);
+}
+svg .t2 {
+  fill: var(--metin2);
+}
+svg .t3 {
+  fill: var(--metin3);
+}
+svg .tv {
+  fill: var(--vurgu-metin);
+}
+svg .m-vurgu {
+  fill: var(--vurgu);
+}
+svg .m-ikinci {
+  fill: var(--ikinci);
+}
+svg .m-gri {
+  fill: var(--m-gri);
+}
+svg .m-gri2 {
+  fill: var(--m-gri2);
+}
+svg .c-vurgu {
+  stroke: var(--vurgu);
+  fill: none;
+}
+svg .c-gri {
+  stroke: var(--m-gri);
+  fill: none;
+}
+svg .izgara {
+  stroke: var(--cizgi);
+  stroke-width: 0.6;
+}
+svg .eksen {
+  stroke: var(--cizgi-guclu);
+  stroke-width: 0.8;
+}
+svg .zemin-halka {
+  stroke: var(--zemin);
+}
+.kucuk-coklu {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), 1fr);
+  gap: 4mm 6mm;
+  margin: 3mm 0;
+}
+.kucuk-coklu .kc-baslik {
+  font-size: 8.6pt;
+  font-weight: 600;
+  margin-bottom: 0.6mm;
+}
+.kucuk-coklu .kc-deger {
+  font-family: var(--sayi-font);
+  font-size: 13pt;
+  color: var(--metin);
+}
+.kucuk-coklu .kc-deger.vurgu {
+  color: var(--vurgu-metin);
+}
+
+.kaynaklar {
+  font-size: 7.6pt;
+  line-height: 1.45;
+  color: var(--metin2);
+}
+.kaynaklar ol {
+  margin: 0;
+  padding-left: 6mm;
+}
+.kaynaklar li {
+  margin-bottom: 1mm;
+  word-break: break-all;
+}
+.kaynaklar li span {
+  word-break: normal;
+  color: var(--metin);
+}
+
+/* kapak çeşitleri */
+.kapak-sayi {
+  margin: 14mm 0 6mm;
+}
+.kapak-sayi .dev {
+  font-family: var(--sayi-font);
+  font-size: 64pt;
+  line-height: 0.95;
+  color: var(--vurgu-metin);
+}
+.kapak-sayi .dev-alt {
+  font-size: 11pt;
+  color: var(--metin2);
+  max-width: 120mm;
+  margin-top: 2mm;
+}

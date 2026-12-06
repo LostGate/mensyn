@@ -1,0 +1,229 @@
+<!doctype html>
+<!-- Bağlantı yok kabuğu: servis çalışanı (sw.js) sunucuya ulaşamayınca istenen sayfanın yerine bunu
+     gösterir. Kendi kendine yeter (dış dosya yok); sunucu dönünce istenen sayfayı kendisi açar.
+     Renkler globals.css paletinden; metinler burada (servis çalışanı metinler.ts'i okuyamaz). -->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" id="tema-rengi" content="#ffffff" />
+    <title>Mensyn</title>
+    <script>
+      (function () {
+        var t;
+        try {
+          t = localStorage.getItem("ws-tema");
+        } catch (e) {}
+        var koyu = t === "koyu" || (t !== "acik" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.tema = koyu ? "koyu" : "acik";
+        document.getElementById("tema-rengi").setAttribute("content", koyu ? "#191919" : "#ffffff");
+      })();
+    </script>
+    <style>
+      :root {
+        --zemin: #ffffff;
+        --yazi: #191919;
+        --ikincil: #6b6b6b;
+        --cizgi: #e5e5e5;
+        --dugme: #191919;
+        --dugme-yazi: #ffffff;
+        --iz: #ececec;
+        color-scheme: light;
+      }
+      :root[data-tema="koyu"] {
+        --zemin: #191919;
+        --yazi: #efefef;
+        --ikincil: #9e9e9e;
+        --cizgi: #303030;
+        --dugme: #efefef;
+        --dugme-yazi: #191919;
+        --iz: #2a2a2a;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior: none;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px))
+          calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+        background: var(--zemin);
+        color: var(--yazi);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-align: center;
+      }
+      main {
+        display: flex;
+        max-width: 320px;
+        flex-direction: column;
+        align-items: center;
+      }
+      .isaret {
+        width: 64px;
+        height: 64px;
+      }
+      h1 {
+        margin: 24px 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin: 0;
+        color: var(--ikincil);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      button {
+        margin-top: 24px;
+        min-height: 48px;
+        width: 100%;
+        border: 0;
+        border-radius: 12px;
+        background: var(--dugme);
+        color: var(--dugme-yazi);
+        font: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
+        cursor: pointer;
+        transition:
+          transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+          opacity 120ms;
+      }
+      button:active {
+        transform: scale(0.97);
+        opacity: 0.85;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--ikincil);
+        outline-offset: 2px;
+      }
+      .durum {
+        margin-top: 16px;
+        display: flex;
+        min-height: 20px;
+        align-items: center;
+        gap: 8px;
+        color: var(--ikincil);
+        font-size: 13px;
+      }
+      .nokta {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ikincil);
+        animation: nabiz 1.6s ease-in-out infinite;
+      }
+      @keyframes nabiz {
+        50% {
+          opacity: 0.25;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .nokta {
+          animation: none;
+        }
+        button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- Mensyn simgesi (public/ikon-512.png ile aynı çizim). -->
+      <svg class="isaret" viewBox="0 0 512 512" aria-hidden="true">
+        <rect width="512" height="512" rx="114" fill="#151515" />
+        <circle cx="256" cy="256" r="54" fill="#da7250" />
+        <g fill="#f0efec">
+          <circle cx="256" cy="114" r="33" />
+          <circle cx="379" cy="185" r="33" />
+          <circle cx="379" cy="327" r="33" />
+          <circle cx="256" cy="398" r="33" />
+          <circle cx="133" cy="327" r="33" />
+          <circle cx="133" cy="185" r="33" />
+        </g>
+      </svg>
+      <h1>Mensyn'e ulaşılamıyor</h1>
+      <p id="aciklama">
+        Bilgisayar kapalı ya da uykuda olabilir. Telefonun internet ve Tailscale bağlantısını da kontrol edin.
+      </p>
+      <button type="button" id="dene">Yeniden dene</button>
+      <div class="durum" role="status" aria-live="polite">
+        <span class="nokta" aria-hidden="true"></span>
+        <span id="durum">Bağlantı bekleniyor, gelince kendiliğinden açılır</span>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var durum = document.getElementById("durum");
+        var aciklama = document.getElementById("aciklama");
+        var deniyor = false;
+        function cihazCevrimdisi() {
+          return navigator.onLine === false;
+        }
+        function metin() {
+          aciklama.textContent = cihazCevrimdisi()
+            ? "Telefon internete bağlı değil. Bağlantı gelince Mensyn kendiliğinden açılır."
+            : "Bilgisayar kapalı ya da uykuda olabilir. Telefonun internet ve Tailscale bağlantısını da kontrol edin.";
+        }
+        // Sunucu cevap veriyorsa istenen sayfa (adres çubuğundaki) yeniden yüklenir.
+        function dene(elle) {
+          if (deniyor) return;
+          deniyor = true;
+          if (elle) durum.textContent = "Deneniyor…";
+          var kontrol = new AbortController();
+          var sure = setTimeout(function () {
+            kontrol.abort();
+          }, 6000);
+          fetch("/api/saglik", { cache: "no-store", signal: kontrol.signal })
+            .then(function (r) {
+              if (r.ok) location.reload();
+              else throw new Error("kapali");
+            })
+            .catch(function () {
+              durum.textContent = "Bağlantı bekleniyor, gelince kendiliğinden açılır";
+            })
+            .then(function () {
+              clearTimeout(sure);
+              deniyor = false;
+            });
+        }
+        document.getElementById("dene").addEventListener("click", function () {
+          dene(true);
+        });
+        addEventListener("online", function () {
+          metin();
+          dene(false);
+        });
+        addEventListener("offline", metin);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") dene(false);
+        });
+        setInterval(function () {
+          if (document.visibilityState === "visible") dene(false);
+        }, 5000);
+        metin();
+      })();
+    </script>
+  </body>
+</html>

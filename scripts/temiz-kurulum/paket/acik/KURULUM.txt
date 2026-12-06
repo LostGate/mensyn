@@ -1,0 +1,70 @@
+Mensyn - kurulum
+====================================
+
+Gerekenler: Windows 10/11 (64 bit), internet bağlantısı, kendi Claude aboneliğiniz (birkaç oturum aynı
+anda çalıştığı için Max planı önerilir). Node.js 24, Git ve Claude Code yoksa kurulum resmi kaynaktan kurar.
+
+A) Mensyn-Setup.exe ile (önerilen)
+------------------------------------
+1. Mensyn-Setup.exe'yi açın.
+   Exe henüz dijital imzalı değil; Windows "Windows bilgisayarınızı korudu" (SmartScreen) diyebilir.
+   "Ek bilgi"ye, sonra "Yine de çalıştır"a tıklayın.
+2. Hoş geldiniz ekranında İleri'ye tıklayın.
+3. Klasörü onaylayın (varsayılan C:\Mensyn) ve Kur'a tıklayın. Yolda boşluk olmasın; Masaüstü,
+   Belgeler ya da OneDrive içinde olmasın (uygun değilse ekran nedenini söyler).
+4. Kurulum birkaç dakika sürer. Node.js ya da Git eksikse Windows bir kez yönetici izni sorar: Evet.
+5. Bitiş ekranında "Bitti"ye tıklayın. Claude girişi yapılmamışsa bir pencere açılır: tarayıcıda kendi
+   hesabınızla oturum açın, "Do you trust the files in this folder?" sorusuna Yes deyin, /exit yazın.
+   Ardından Mensyn açılır. Sonra Başlat menüsünden "Mensyn" ile açabilirsiniz.
+
+   Bir sorun çıkarsa ekran nedenini söyler; "Kurulum günlüğünü aç" düğmesi günlüğü gösterir
+   (C:\Mensyn\data\logs\setup-<zaman>.log). Exe'yi yeniden açmak güvenlidir: biten adımlar atlanır.
+   Kaldırmak için: Ayarlar > Uygulamalar > Yüklü uygulamalar > Mensyn > Kaldır. Projeleriniz ve
+   verileriniz (data, projects) silinmez.
+
+   Exe Akıllı Uygulama Denetimi tarafından engellenirse
+   Windows "Akıllı Uygulama Denetimi bu uygulamayı engelledi" der ve "Yine de çalıştır" seçeneği
+   sunmaz. Aynı kurulumu Windows'un kendi PowerShell'iyle yapın: Başlat'a "PowerShell" yazıp açın,
+   şu satırı yapıştırıp Enter'a basın:
+     $env:MENSYN_KIND = "user"; irm https://<mensyn-adresi>/get-mensyn.ps1 | iex
+   Kurulum klasörünü sorar (Enter = C:\Mensyn), eksik Node.js/Git/Claude Code'u sorarak kurar ve
+   exe ile aynı kurulumu yapar; Programlar'dan aynı şekilde kaldırılır. Akıllı Uygulama Denetimi'ni
+   kapatmayın: Windows'ta çoğu zaman yeniden açılamaz.
+
+B) Zip'ten (geliştirici kurulumu)
+------------------------------------
+1. Kök klasörü seçin
+   Varsayılan C:\Workspace. Yolda boşluk olmasın; OneDrive, Masaüstü ya da Belgeler içinde olmasın.
+
+2. Zip'i açın
+   mensyn.zip içindeki "system" klasörünü kök klasörün içine çıkarın. Sonuç şöyle olmalı:
+     C:\Workspace\system\package.json
+   ("system" klasöründe tek commit'lik bir git deposu vardır; ayrıca git clone gerekmez.)
+
+3. Kurulumu çalıştırın (PowerShell)
+     cd C:\Workspace\system
+     npm run setup
+   Node.js henüz yoksa npm çalışmaz; aynı kurulumu doğrudan başlatın (Node'u sorarak kendisi kurar):
+     powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+
+   Kurulum bir şey kurmadan önce sorar. Sırasıyla:
+   - Node.js 24, Git ve Claude Code'u denetler, eksik olanı resmi kaynaktan kurmayı önerir.
+   - Kök klasörü sorar (system klasörünün bir üstünü önerir).
+   - projects ve data klasörlerini, .env, data\setup.json ve sahip profilini yazar; boş bir port
+     seçer (4100 ya da sonraki boş port) ve ekibin size hitap edeceği adı sorar (boş bırakılabilir).
+   - Paketleri kurar, masaüstü uygulamasının çalışma ortamını indirir ve arayüzü derler (birkaç dakika).
+   - Başlat menüsüne Mensyn kısayolu ekler, oturum açılınca başlasın mı diye sorar.
+   - Claude Code'da oturum açık değilse "claude" penceresi açar: kendi hesabınızla tarayıcıda oturum
+     açın, klasör güveni sorusuna Yes deyin, /exit yazın.
+   - Mensyn'i başlatır ve masaüstü uygulamasını açar.
+
+   Kurulumu yeniden çalıştırmak güvenlidir: biten adımlar atlanır, var olan .env, setup.json, profil
+   ve veri ezilmez. Günlük: data\logs\setup-<zaman>.log
+
+4. Günlük kullanım
+   Başlat menüsünden Mensyn'i açın. PowerShell'den (system klasöründe):
+     Başlat : powershell -ExecutionPolicy Bypass -File scripts\start.ps1
+     Durdur : powershell -ExecutionPolicy Bypass -File scripts\stop.ps1
+     Arayüz : http://127.0.0.1:4100 (ya da kurulumun seçtiği port)
+
+Ayrıntı: system\README.md

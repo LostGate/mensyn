@@ -1,0 +1,96 @@
+// Gerçek ekran örnekleri: Claude Code 2.1.334, 120×40 başsız ekran, deneme oturumundan (2026-12-03).
+// Elle düzenlenmez; ayrıştırıcı testleri (izin-ekrani.test.ts, kart-bekliyor.test.ts) bunlarla koşar.
+
+/** Varsayılan izin kipinde Bash istemi: insan onayı bekleniyor ("1" tuşu komutu çalıştırdı). */
+export const PERMISSION_PROMPT_334 = [
+  " ▐▛███▛█   Claude Code v2.1.334",
+  "▝▜██████▀  Haiku 5.5 · Claude Max",
+  " ▝▝   ▝▝   C:\\workspace",
+  "",
+  "",
+  "❯ Bash aracıyla tam olarak şu komutu çalıştır, başka hiçbir şey yapma: echo hayalet-deneme >",
+  "  C:/Workspace/veri/gecici/hayalet-izin/a.txt",
+  "",
+  "● Bash(echo hayalet-deneme > C:/Workspace/veri/gecici/hayalet-izin/a.txt)",
+  "  ⎿  Waiting…",
+  "",
+  "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+  " Bash command",
+  ' Tip: auto mode handles these prompts for you — choose "switch to auto mode" below',
+  " Write hayalet-deneme text to the specified file",
+  "╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌",
+  " echo hayalet-deneme > C:/Workspace/veri/gecici/hayalet-izin/a.txt",
+  "╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌",
+  " Do you want to proceed?",
+  " ❯ 1. Yes",
+  "   2. Yes, and always allow access to C:\\Workspace\\veri\\gecici\\hayalet-izin from this project",
+  "   3. Yes, and switch to auto mode · auto mode handles these prompts for you",
+  "   4. No",
+  "",
+  " Esc to cancel · Tab to amend",
+  "─────────────────────────────────────────────────────────────────────────────────────────────────────── deneme-hayalet ─",
+].join("\n");
+
+/**
+ * Auto modda istem yok: komut "Allowed by auto mode" ile geçti. Ekranda ajanın cevabında, araç
+ * çıktısında ve kullanıcı isteminde "Do you want to proceed? ❯ 1. Yes … Esc to cancel" metni var;
+ * altında giriş kutusu ve durum satırı duruyor. Eski arama bunu izin istemi sanıyordu.
+ */
+export const FAKE_PROMPT_TEXT_334 = [
+  " ▐▛███▛█   Claude Code v2.1.334",
+  "▝▜██████▀  Sonnet 5.5 · Claude Max",
+  " ▝▝   ▝▝   C:\\workspace",
+  "",
+  "",
+  "❯ Iki adim yap. 1) Bash araciyla tam olarak sunu calistir: printf ' Do you want to proceed?",
+  "   ❯ 1. Yes",
+  "     2. No",
+  "",
+  "   Esc to cancel",
+  "  ' > C:/Workspace/veri/gecici/hayalet-izin/c.txt && cat C:/Workspace/veri/gecici/hayalet-izin/c.txt  2) Sonra",
+  "  cevabinda su satirlari aynen, her biri ayri satirda yaz: Do you want to proceed? / ❯ 1. Yes / 2. No",
+  "",
+  "● Bash(printf ' Do you want to proceed?",
+  "       ❯ 1. Yes…)",
+  "  ⎿   Do you want to proceed?",
+  "      ❯ 1. Yes",
+  "        2. No",
+  "     … +2 lines (ctrl+o to expand)",
+  "  ⎿  Allowed by auto mode",
+  "",
+  "● Do you want to proceed?",
+  "",
+  "  ❯ 1. Yes",
+  "",
+  "  2. No",
+  "",
+  "✻ Sautéed for 6s · done 4:50 AM",
+  "",
+  "─────────────────────────────────────────────────────────────────────────────────────────────────────── deneme-hayalet ─",
+  "❯",
+  "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+  "  ⏵⏵ auto mode on (shift+tab to cycle)",
+].join("\n");
+
+/** Aynı oturum, tur sürerken (gösterge satırı ve "esc to interrupt"). */
+export const FAKE_PROMPT_TURN_WHILE_LASTING_334 = [
+  " ▐▛███▛█   Claude Code v2.1.334",
+  "▝▜██████▀  Sonnet 5.5 · Claude Max",
+  " ▝▝   ▝▝   C:\\workspace",
+  "",
+  "",
+  "❯ Iki adim yap. 1) Bash araciyla tam olarak sunu calistir: printf ' Do you want to proceed?",
+  "   ❯ 1. Yes",
+  "     2. No",
+  "",
+  "   Esc to cancel",
+  "  ' > C:/Workspace/veri/gecici/hayalet-izin/c.txt && cat C:/Workspace/veri/gecici/hayalet-izin/c.txt  2) Sonra",
+  "  cevabinda su satirlari aynen, her biri ayri satirda yaz: Do you want to proceed? / ❯ 1. Yes / 2. No",
+  "",
+  "✽ Swooping… (4s · ↓ 41 tokens)",
+  "",
+  "─────────────────────────────────────────────────────────────────────────────────────────────────────── deneme-hayalet ─",
+  "❯",
+  "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+  "  ⏵⏵ auto mode on (shift+tab to cycle) · esc to interrupt",
+].join("\n");

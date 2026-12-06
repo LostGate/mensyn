@@ -1,0 +1,3 @@
+#!/bin/sh
+here="$(dirname "$0")"
+exec node "$here/../../../node_modules/tsx/dist/cli.mjs" "$here/../src/cli/todo.ts" "$@"

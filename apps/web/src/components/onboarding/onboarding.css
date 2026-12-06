@@ -1,0 +1,2316 @@
+/* Karşılama akışı. Renkler uygulamanın belirteçlerinden (globals.css); kil turuncusu yalnız logo ve
+   gönder düğmesinde. Boşluklar 4 px ölçeğinde; geçişler var(--ease-out) / var(--ease-in-out);
+   cam ve bulanıklık yok. Hareket yalnız transform/opacity (ve kırpma). */
+
+.ob-root {
+  --ease-ob-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ob-col: 560px;
+  --ob-radius: 12px;
+  --ob-sel: var(--foreground);
+  --ob-sel-bg: color-mix(in oklch, var(--foreground) 4%, var(--card));
+  /* Durum metni: vurgu rengi yazıyla karışır; iki temada küçük yazıda ≥ 4,5:1 (açıkta 6,3:1). */
+  --ob-ok: color-mix(in srgb, var(--accent-green) 75%, var(--foreground));
+  --ob-bad: color-mix(in srgb, var(--accent-pink) 75%, var(--foreground));
+  --ob-warn: color-mix(in srgb, var(--accent-amber) 60%, var(--foreground));
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ob-drag {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 36px;
+  -webkit-app-region: drag;
+}
+
+/* :where ile sıfır özgüllük: düğme sınıflarının renkleri bu sıfırlamayı ezebilsin. */
+.ob-root :where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+.ob-root :where(button) {
+  -webkit-app-region: no-drag;
+  cursor: pointer;
+}
+
+.ob-root :where(button:disabled) {
+  cursor: default;
+}
+
+.ob-root :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* --- Üst şerit ----------------------------------------------------------------------------- */
+
+.ob-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+
+.ob-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Mensyn işareti (components/mensyn-mark, piksel ızgaralı 16/24 px). */
+.ob-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.ob-brand-mark.is-sm {
+  width: 16px;
+  height: 16px;
+}
+
+.ob-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  -webkit-app-region: no-drag;
+}
+
+.ob-seg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--muted);
+}
+
+.ob-seg button {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.ob-seg button[aria-checked="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.ob-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.ob-list + .ob-link {
+  margin-top: 16px;
+}
+
+.ob-link:disabled {
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-link:not(:disabled):hover {
+    color: var(--foreground);
+  }
+}
+
+/* --- Düğmeler ------------------------------------------------------------------------------ */
+
+.ob-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.ob-btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.ob-btn:disabled {
+  opacity: 0.35;
+}
+
+.ob-btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.ob-btn-ghost {
+  background: transparent;
+  color: var(--muted-foreground);
+  padding: 0 12px;
+}
+
+.ob-btn-outline {
+  background: var(--card);
+  border-color: var(--border-strong);
+  color: var(--foreground);
+}
+
+.ob-btn-sm {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.ob-btn-lg {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-btn-primary:not(:disabled):hover {
+    background: color-mix(in oklch, var(--primary) 86%, var(--background));
+  }
+  .ob-btn-ghost:not(:disabled):hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .ob-btn-outline:not(:disabled):hover {
+    border-color: var(--foreground);
+  }
+}
+
+.ob-kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  transition: opacity 150ms ease;
+}
+
+.ob-kbd-hint.is-off {
+  opacity: 0;
+}
+
+.ob-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted-foreground);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-icon-btn:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+}
+
+/* --- Yazı ---------------------------------------------------------------------------------- */
+
+.ob-eyebrow {
+  margin: 0 0 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ob-title,
+.ob-display {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.ob-title {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.ob-display {
+  font-size: 44px;
+  line-height: 1.12;
+}
+
+.ob-body,
+.ob-lead {
+  margin: 12px 0 0;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.ob-body {
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 52ch;
+}
+
+.ob-lead {
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 46ch;
+}
+
+.ob-label {
+  margin: 24px 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground-soft);
+}
+
+.ob-count {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ob-error {
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: var(--ob-bad);
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.ob-error.is-on {
+  opacity: 1;
+}
+
+.ob-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--muted);
+  color: var(--foreground-soft);
+  font-size: 13px;
+}
+
+.ob-footnote {
+  margin: 12px 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+/* --- Giriş hareketi: alt öğeler sırayla, 8 px yukarı kayarak ------------------------------------ */
+
+.ob-in {
+  animation: ob-in 280ms var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 40ms);
+}
+
+.ob-pop {
+  animation: ob-pop 420ms var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 90ms + 120ms);
+}
+
+.ob-scroll,
+.ob-hero {
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+
+.ob-scroll.is-leaving,
+.ob-hero.is-leaving {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@keyframes ob-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes ob-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@keyframes ob-pulse {
+  50% {
+    transform: scale(0.75);
+    opacity: 0.6;
+  }
+}
+
+@keyframes ob-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ob-spin {
+  animation: ob-spin 800ms linear infinite;
+}
+
+/* --- Üç sütunlu düzen ------------------------------------------------------------------------- */
+
+.ob-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) minmax(340px, 440px);
+  min-height: 0;
+}
+
+.ob-rail {
+  padding: 40px 24px 24px 32px;
+  overflow-y: auto;
+}
+
+.ob-rail-count {
+  margin: 0 0 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ob-rail-track {
+  height: 3px;
+  margin-bottom: 28px;
+  border-radius: 9999px;
+  background: var(--muted);
+}
+
+.ob-rail-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--foreground);
+  transition: clip-path 300ms var(--ease-in-out);
+}
+
+.ob-rail-list,
+.ob-rail-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ob-rail-sec {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.ob-rail-dot {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--border-strong);
+  color: var(--background);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.ob-rail-sec.is-active .ob-rail-dot {
+  border-color: var(--foreground);
+  box-shadow: inset 0 0 0 3px var(--background);
+  background: var(--foreground);
+}
+
+.ob-rail-sec.is-done .ob-rail-dot {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+
+.ob-rail-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition: color 200ms ease;
+}
+
+.ob-rail-sec.is-active .ob-rail-title,
+.ob-rail-sec.is-done .ob-rail-title {
+  color: var(--foreground);
+}
+
+.ob-rail-steps {
+  grid-column: 2;
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.ob-rail-step {
+  width: calc(100% + 8px);
+  padding: 4px 8px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  text-align: left;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.ob-rail-step.is-here {
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.ob-rail-step.is-passed {
+  color: var(--foreground-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-rail-step.is-passed:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+}
+
+.ob-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ob-scroll {
+  overflow-y: auto;
+  padding: 56px 40px 24px;
+  scrollbar-gutter: stable;
+}
+
+.ob-step {
+  max-width: var(--ob-col);
+  margin: 0 auto;
+}
+
+.ob-step:has(.ob-panel-wide) {
+  max-width: 640px;
+}
+
+.ob-head {
+  margin-bottom: 28px;
+}
+
+.ob-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: calc(var(--ob-col) + 80px);
+  margin: 0 auto;
+  padding: 16px 40px 28px;
+}
+
+.ob-foot.is-inline {
+  position: sticky;
+  bottom: 0;
+  max-width: none;
+  padding: 16px 0 20px;
+  margin-top: 8px;
+  background: linear-gradient(to bottom, transparent, var(--background) 16px);
+}
+
+.ob-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* --- Seçenekler ------------------------------------------------------------------------------ */
+
+.ob-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ob-list {
+  display: grid;
+  gap: 8px;
+}
+
+.ob-opt,
+.ob-own-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 16px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--ob-radius);
+  background: var(--card);
+  text-align: left;
+  transition:
+    transform 150ms var(--ease-out),
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ob-opt:active,
+.ob-own-toggle:active {
+  transform: scale(0.985);
+}
+
+.ob-opt.is-on {
+  border-color: var(--ob-sel);
+  background: var(--ob-sel-bg);
+  box-shadow: inset 0 0 0 0.5px var(--ob-sel);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-opt:not(.is-on):hover {
+    border-color: var(--border-strong);
+  }
+}
+
+.ob-opt-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--foreground-soft);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.ob-opt.is-on .ob-opt-icon {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.ob-opt-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ob-opt-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ob-opt-hint {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.ob-opt-mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 9999px;
+  border: 1.5px solid var(--border-strong);
+  color: var(--background);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.ob-opt-mark.is-box {
+  border-radius: 5px;
+}
+
+.ob-opt-mark svg {
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--ease-ob-pop);
+}
+
+.ob-opt.is-on .ob-opt-mark {
+  border-color: var(--foreground);
+  background: var(--foreground);
+}
+
+.ob-opt.is-on .ob-opt-mark svg {
+  opacity: 1;
+  transform: none;
+}
+
+/* Kendi cümlesi: kesik çerçeve, yerinde açılan metin alanı (yükseklik 0fr → 1fr) */
+.ob-own {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--ob-radius);
+  background: transparent;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.ob-grid + .ob-own {
+  margin-top: 0;
+}
+
+.ob-own .ob-own-toggle {
+  border: 0;
+  background: transparent;
+  min-height: 56px;
+}
+
+.ob-own.is-open,
+.ob-own.is-on {
+  border-style: solid;
+  background: var(--card);
+}
+
+.ob-own.is-on {
+  border-color: var(--ob-sel);
+}
+
+.ob-own-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-out);
+}
+
+.ob-own.is-open .ob-own-body {
+  grid-template-rows: 1fr;
+}
+
+.ob-own-body > div {
+  overflow: hidden;
+}
+
+.ob-own textarea {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 0 12px 12px;
+  padding: 12px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  background: var(--background);
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.ob-own textarea:focus {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 18%, transparent);
+}
+
+/* --- Çipler ve girişler ---------------------------------------------------------------------- */
+
+.ob-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ob-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--card);
+  font-size: 13px;
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.ob-chip:active {
+  transform: scale(0.97);
+}
+
+.ob-chip.is-dashed {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  color: var(--foreground-soft);
+}
+
+.ob-chip.is-on {
+  border-color: var(--foreground);
+  border-style: solid;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.ob-chips.is-sm .ob-chip {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-chip:not(.is-on):hover {
+    border-color: var(--border-strong);
+    color: var(--foreground);
+  }
+}
+
+.ob-input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 14px;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ob-input-lg {
+  height: 56px;
+  margin-top: 0;
+  padding: 0 16px;
+  font-size: 17px;
+  border-radius: 12px;
+}
+
+.ob-input:focus {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 18%, transparent);
+}
+
+.ob-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    opacity 200ms ease;
+}
+
+.ob-reveal.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ob-reveal > div {
+  overflow: hidden;
+  padding: 0 4px 4px;
+}
+
+/* --- Kendini anlat ----------------------------------------------------------------------------- */
+
+.ob-about {
+  border: 1px solid var(--border-input);
+  border-radius: var(--ob-radius);
+  background: var(--card);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ob-about:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 18%, transparent);
+}
+
+.ob-about textarea {
+  display: block;
+  width: 100%;
+  min-height: 188px;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.ob-about textarea:focus {
+  outline: none;
+}
+
+.ob-about-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 12px;
+}
+
+/* --- Ekip adları ------------------------------------------------------------------------------- */
+
+.ob-team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.ob-team-card {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--ob-radius);
+  background: var(--card);
+  cursor: text;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ob-team-card:focus-within {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 18%, transparent);
+}
+
+.ob-team-card > i,
+.ob-cv-agent > i,
+.ob-mock-agent > i,
+.ob-mock-tasks i,
+.ob-mock-card-head > i,
+.ob-done-team i {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  color: #fff;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.ob-team-card > i {
+  grid-row: 1 / 3;
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+
+.ob-team-meta {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.ob-team-card input {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ob-team-card input:focus {
+  outline: none;
+}
+
+/* --- Programlar -------------------------------------------------------------------------------- */
+
+.ob-tools {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ob-tools.is-optional {
+  margin-top: 12px;
+}
+
+.ob-tool {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--ob-radius);
+  background: var(--card);
+  transition: border-color 200ms ease;
+}
+
+.ob-tool.is-error {
+  border-color: color-mix(in oklch, var(--accent-pink) 45%, var(--border));
+}
+
+.ob-tool-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--foreground-soft);
+}
+
+.ob-tool-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ob-tool-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ob-tool-name em {
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.ob-tool-hint {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.ob-tool-missing {
+  color: var(--ob-warn);
+  font-size: 12px;
+}
+
+.ob-tool-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ob-bad);
+  font-size: 12px;
+}
+
+.ob-tool-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.ob-tool-state.is-ok {
+  color: var(--ob-ok);
+  font-weight: 500;
+}
+
+.ob-tool-state.is-muted {
+  color: var(--muted-foreground);
+}
+
+.ob-tool-state code {
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--foreground-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.ob-tool-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ob-tool-progress {
+  display: grid;
+  gap: 8px;
+  width: 148px;
+}
+
+.ob-tool-progress-label {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.ob-tool-progress-label b {
+  color: var(--foreground);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ob-bar {
+  display: block;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--muted);
+}
+
+.ob-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--foreground);
+  transition: clip-path 300ms var(--ease-out);
+}
+
+.ob-tools-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  color: var(--foreground-soft);
+  font-size: 13px;
+}
+
+/* --- Sohbet -------------------------------------------------------------------------------- */
+
+.ob-chat {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  max-height: min(44vh, 400px);
+  min-height: 160px;
+  overflow-y: auto;
+  padding: 4px 4px 8px;
+}
+
+.ob-msg {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.ob-msg p {
+  margin: 0;
+}
+
+.ob-msg.is-assistant p {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.ob-msg.is-assistant .ob-brand-mark {
+  margin-top: 4px;
+}
+
+.ob-msg.is-user {
+  justify-content: flex-end;
+}
+
+.ob-msg.is-user p {
+  max-width: 80%;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--muted);
+  font-size: 14px;
+}
+
+.ob-msg.is-assistant p.ob-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.ob-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--muted-foreground);
+  animation: ob-pulse 1s var(--ease-in-out) infinite;
+}
+
+.ob-typing i:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.ob-typing i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.ob-chat-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border-input);
+  border-radius: 16px;
+  background: var(--card);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.ob-chat-input:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.06);
+}
+
+.ob-chat-input textarea {
+  flex: 1;
+  min-height: 32px;
+  max-height: 120px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 20px;
+  resize: none;
+}
+
+.ob-chat-input textarea:focus {
+  outline: none;
+}
+
+.ob-send {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand-strong);
+  color: #fff;
+  transition:
+    transform 150ms var(--ease-out),
+    opacity 150ms ease;
+}
+
+.ob-send:disabled {
+  opacity: 0.35;
+}
+
+.ob-send:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.ob-chat-skip {
+  margin-top: 12px;
+}
+
+.ob-chat-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: var(--ob-radius);
+  background: var(--muted);
+  font-size: 14px;
+}
+
+.ob-chat-status svg {
+  flex: none;
+  margin-top: 4px;
+}
+
+.ob-chat-status.is-ok svg {
+  color: var(--ob-ok);
+}
+
+.ob-chat-status.is-warn svg {
+  color: var(--ob-warn);
+}
+
+/* --- Özet ---------------------------------------------------------------------------------- */
+
+.ob-summary {
+  display: grid;
+  gap: 12px;
+}
+
+.ob-sum-sec {
+  padding: 16px 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--ob-radius);
+  background: var(--card);
+}
+
+.ob-sum-sec h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground-soft);
+}
+
+.ob-sum-sec ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ob-sum-sec li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 -8px;
+  padding: 0 4px 0 8px;
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.ob-sum-sec li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  margin-top: 16px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--border-strong);
+}
+
+.ob-sum-sec li.is-new::before {
+  background: var(--accent-green);
+}
+
+.ob-sum-sec li:focus-within {
+  background: var(--muted);
+}
+
+.ob-sum-sec li .ob-icon-btn {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.ob-sum-sec li:focus-within .ob-icon-btn {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ob-sum-sec li:hover .ob-icon-btn {
+    opacity: 1;
+  }
+}
+
+.ob-sum-sec textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 20px;
+  resize: none;
+  field-sizing: content;
+}
+
+.ob-sum-sec textarea:focus {
+  outline: none;
+}
+
+.ob-sum-sec em {
+  margin-top: 8px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--accent-green) 14%, transparent);
+  color: var(--ob-ok);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.ob-sum-sec .ob-icon-btn {
+  height: 20px;
+  margin-top: 8px;
+}
+
+.ob-sum-add {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+/* --- Sağ sütun: canlı önizleme ----------------------------------------------------------------- */
+
+.ob-canvas {
+  padding: 16px 24px 24px 0;
+  min-height: 0;
+}
+
+.ob-cv-window {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  border-radius: 16px;
+  background: var(--muted);
+  overflow: hidden;
+}
+
+.ob-cv-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ob-cv-body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+}
+
+.ob-cv-sec {
+  padding: 12px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--ob-radius);
+  background: var(--card);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.ob-cv-sec.is-focus {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--foreground) 6%, transparent);
+}
+
+.ob-cv-h {
+  margin: 0 0 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ob-cv-ph {
+  margin: 0;
+  color: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.ob-cv-you {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ob-cv-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-weight: 600;
+}
+
+.ob-cv-you-text {
+  display: grid;
+  min-width: 0;
+}
+
+.ob-cv-you-text strong {
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ob-cv-you-text span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.ob-cv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ob-cv-chip {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12px;
+  font-weight: 500;
+  animation: ob-pop 260ms var(--ease-out) both;
+}
+
+.ob-cv-chip.is-soft {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.ob-cv-quote {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--foreground-soft);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.ob-cv-programs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.ob-cv-programs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+}
+
+.ob-cv-programs li.is-ready {
+  color: var(--foreground);
+}
+
+.ob-cv-tick {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 1.5px dashed var(--border-strong);
+  color: #fff;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.ob-cv-programs li.is-ready .ob-cv-tick {
+  border: 0;
+  background: var(--accent-green);
+}
+
+.ob-cv-programs li.is-skipped .ob-cv-tick {
+  border-style: solid;
+  color: var(--muted-foreground);
+}
+
+.ob-cv-team {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ob-cv-agent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ob-cv-agent > i {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  font-size: 12px;
+}
+
+/* --- Tam ekran: karşılama, tanıtım, kutlama ----------------------------------------------------- */
+
+.ob-hero {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 40px 56px;
+}
+
+.ob-hero-inner {
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.ob-welcome,
+.ob-done {
+  display: grid;
+  justify-items: center;
+  max-width: 680px;
+  text-align: center;
+}
+
+.ob-welcome .ob-lead,
+.ob-done .ob-lead {
+  margin-inline: auto;
+}
+
+.ob-welcome .ob-logo,
+.ob-done .ob-logo {
+  margin-bottom: 32px;
+}
+
+.ob-welcome-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.ob-meta {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.ob-meta li + li::before {
+  content: "·";
+  margin-right: 16px;
+}
+
+/* Logo: Mensyn işareti (components/mensyn-mark); çizim animasyonu globals.css'te. */
+.ob-logo {
+  position: relative;
+}
+
+/* Tanıtım: solda metin, sağda gerçek arayüz parçalarından sahne */
+.ob-tour {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 64px;
+  width: 100%;
+  max-width: 1120px;
+}
+
+.ob-tour-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.ob-tour-dots {
+  display: flex;
+  gap: 8px;
+  margin-right: auto;
+}
+
+.ob-tour-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+  transition:
+    width 240ms var(--ease-in-out),
+    background-color 200ms ease;
+}
+
+.ob-tour-dots i.is-on {
+  width: 20px;
+  background: var(--foreground);
+}
+
+.ob-tour-dots i.is-past {
+  background: var(--foreground-soft);
+}
+
+.ob-tour-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  max-height: calc(100vh - 168px);
+  padding: 40px;
+  border-radius: 20px;
+  background: var(--muted);
+}
+
+.ob-mock {
+  width: 100%;
+  max-width: 440px;
+}
+
+.ob-mock-coord {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.ob-mock-lines {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+
+.ob-mock-lines path {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ob-draw 520ms var(--ease-out) forwards;
+  animation-delay: calc(var(--d) * 70ms + 120ms);
+}
+
+@keyframes ob-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ob-mock-agents {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ob-mock-agent {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ob-mock-agent > i,
+.ob-mock-tasks i,
+.ob-mock-card-head > i {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  font-size: 12px;
+}
+
+.ob-mock-live {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent-green);
+  animation: ob-pulse 1.6s var(--ease-in-out) infinite;
+}
+
+.ob-mock-msg {
+  width: max-content;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.ob-mock-split {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ob-mock-tasks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ob-mock-tasks li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  row-gap: 8px;
+  align-items: center;
+  padding: 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.ob-mock-tasks li > i {
+  grid-row: 1 / 3;
+}
+
+.ob-mock-task-name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ob-mock-who {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.ob-mock-bar {
+  grid-column: 2 / 4;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+
+.ob-mock-bar b {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--foreground);
+  transform-origin: left;
+  animation: ob-grow 1.2s var(--ease-out) both;
+  animation-delay: 700ms;
+}
+
+@keyframes ob-grow {
+  from {
+    transform: scaleX(0.1);
+  }
+}
+
+.ob-mock-card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+.ob-mock-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ob-mock-card-head div {
+  display: grid;
+}
+
+.ob-mock-card-head strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ob-mock-card-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.ob-mock-preview {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--muted);
+}
+
+.ob-mock-pv-hero {
+  height: 64px;
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--foreground) 10%, var(--muted));
+}
+
+.ob-mock-pv-line {
+  height: 6px;
+  width: 70%;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--foreground) 14%, var(--muted));
+}
+
+.ob-mock-pv-line.is-short {
+  width: 42%;
+}
+
+.ob-mock-pv-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.ob-mock-pv-row b {
+  height: 28px;
+  border-radius: 6px;
+  background: color-mix(in oklch, var(--foreground) 7%, var(--muted));
+}
+
+.ob-mock-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ob-mock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ob-mock-btn.is-ghost {
+  border: 1px solid var(--border-strong);
+}
+
+.ob-mock-btn.is-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  animation: ob-press 2.4s var(--ease-in-out) 1.1s infinite;
+}
+
+@keyframes ob-press {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+  88% {
+    transform: scale(0.95);
+  }
+}
+
+/* Kutlama: ajanlar sırayla uyanır (soluk → canlı, durum noktası yeşil) */
+.ob-done-team {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 32px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ob-done-team li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ob-done-team i {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+
+.ob-done-team em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ob-ok);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.ob-done-team em::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+.ob-wake {
+  animation: ob-wake 520ms var(--ease-out) both;
+  animation-delay: calc(var(--d) * 110ms + 420ms);
+}
+
+.ob-wake em {
+  animation: ob-wake-dot 300ms ease both;
+  animation-delay: calc(var(--d) * 110ms + 700ms);
+}
+
+@keyframes ob-wake {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ob-wake-dot {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Tanıtım sahnelerinin ek parçaları: ajan durumu, akış, koordinatör cevabı, onay yığını */
+.ob-mock-agent-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.ob-mock-agent-text b {
+  font-weight: 500;
+}
+
+.ob-mock-agent-text small {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ob-mock-agent.is-idle .ob-mock-live {
+  background: var(--border-strong);
+  animation: none;
+}
+
+.ob-mock-feed {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  list-style: none;
+}
+
+.ob-mock-feed li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  font-size: 12px;
+}
+
+.ob-mock-feed li > i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.ob-mock-feed b {
+  font-weight: 500;
+}
+
+.ob-mock-feed time {
+  color: var(--muted-foreground);
+}
+
+.ob-mock-reply {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.ob-mock-reply .ob-brand-mark {
+  margin-top: 4px;
+}
+
+.ob-mock-reply p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ob-mock-approve > .ob-mock-split {
+  margin-top: 0;
+}
+
+.ob-mock-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12px;
+}
+
+.ob-mock-stack {
+  display: grid;
+}
+
+.ob-mock-stack > .ob-mock-card {
+  grid-area: 1 / 1;
+}
+
+.ob-mock-card.is-back {
+  align-self: start;
+  margin: 0 16px;
+  transform: translateY(-12px) scale(0.96);
+  opacity: 0.7;
+  box-shadow: none;
+}
+
+.ob-mock-card.is-back > * {
+  visibility: hidden;
+}
+
+.ob-mock-card.is-back.ob-pop {
+  animation-name: ob-pop-back;
+}
+
+@keyframes ob-pop-back {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.94);
+  }
+}
+
+.ob-mock-stack > .ob-mock-card:not(.is-back) {
+  margin-top: 12px;
+}
+
+/* Geniş ekran: tanıtım ekranı dengeli doldursun; sahne bütün olarak büyür (zoom düzeni de ölçekler). */
+@media (min-width: 1600px) {
+  .ob-tour {
+    max-width: 1520px;
+    gap: 96px;
+  }
+  .ob-tour .ob-title {
+    font-size: 44px;
+    line-height: 1.12;
+  }
+  .ob-tour .ob-lead {
+    max-width: 30ch;
+  }
+  .ob-tour-art {
+    padding: 56px;
+    border-radius: 24px;
+  }
+  .ob-mock {
+    max-width: 480px;
+    zoom: 1.4;
+  }
+}
+
+/* --- Ekran boyları ----------------------------------------------------------------------------- */
+
+@media (max-width: 1480px) {
+  .ob-shell {
+    grid-template-columns: 216px minmax(0, 1fr) minmax(300px, 340px);
+  }
+  .ob-rail {
+    padding: 32px 16px 16px 24px;
+  }
+  .ob-scroll {
+    padding: 40px 32px 16px;
+  }
+  .ob-foot {
+    padding: 12px 32px 20px;
+  }
+  .ob-title {
+    font-size: 28px;
+  }
+  .ob-display {
+    font-size: 38px;
+  }
+  .ob-head {
+    margin-bottom: 20px;
+  }
+  .ob-opt,
+  .ob-own-toggle {
+    min-height: 54px;
+    padding: 8px 12px 8px 8px;
+  }
+  .ob-opt-icon,
+  .ob-tool-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .ob-tool {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    min-height: 56px;
+    padding: 8px 12px 8px 8px;
+  }
+  .ob-tour {
+    gap: 48px;
+  }
+  .ob-tour-art {
+    padding: 28px;
+  }
+}
+
+@media (max-height: 820px) {
+  .ob-scroll {
+    padding-top: 28px;
+  }
+  .ob-welcome .ob-logo,
+  .ob-done .ob-logo {
+    margin-bottom: 20px;
+  }
+  .ob-done-team {
+    margin: 24px 0;
+  }
+  .ob-about textarea {
+    min-height: 148px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .ob-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ob-rail,
+  .ob-canvas {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-in,
+  .ob-pop,
+  .ob-wake,
+  .ob-cv-chip,
+  .ob-logo.is-anim .ob-logo-core,
+  .ob-logo.is-anim .ob-logo-dot {
+    animation: ob-fade 200ms ease both;
+  }
+  .ob-mock-lines path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .ob-mock-btn.is-primary,
+  .ob-mock-live,
+  .ob-mock-bar b {
+    animation: none;
+  }
+  .ob-scroll.is-leaving,
+  .ob-hero.is-leaving {
+    transform: none;
+  }
+}
+
+@keyframes ob-fade {
+  from {
+    opacity: 0;
+  }
+}

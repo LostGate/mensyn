@@ -1,0 +1,34 @@
+{
+  "name": "@workspace/shared",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./beyin-ag": "./src/beyin-ag.ts",
+    "./env-file": "./src/env-file.ts",
+    "./kurulum-yukle": "./src/kurulum-yukle.ts",
+    "./profile-file": "./src/profile-file.ts",
+    "./sonuc-dosya": "./src/sonuc-dosya.ts",
+    "./uploads": "./src/uploads.ts",
+    "./geri-donusum": "./src/geri-donusum.ts",
+    "./teslim-arsivi": "./src/teslim-arsivi.ts",
+    "./teslim-kaydi": "./src/teslim-kaydi.ts",
+    "./teslimler": "./src/teslimler.ts",
+    "./komut-adlari": "./src/komut-adlari.mjs",
+    "./yerlesim": "./src/yerlesim.mjs",
+    "./core-version": "./src/core-version.mjs",
+    "./core-lock": "./src/core-lock.mjs",
+    "./install-kind": "./src/install-kind.mjs",
+    "./safe-defaults": "./src/safe-defaults.mjs",
+    "./makine": "./src/makine.mjs",
+    "./brain-files": "./src/brain-files.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  }
+}
