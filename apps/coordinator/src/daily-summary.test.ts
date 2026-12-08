@@ -38,24 +38,24 @@ import { notificationKind, payloadFor } from "./push";
 const log = { info() {}, warn() {}, debug() {}, error() {} } as unknown as Logger;
 
 const PROFILE = `# Profil
-- Öncelik (2026-10-19): 1) Sample Robotics / robot kol (donanım + Studio uygulaması + site), 2) Workspace, 3) Roblox oyunu (oyun-projesi), 4) Video Lab (video hattı, süren), 5) gelecek mühendislik projeleri.
-- Bırakılanlar (yeniden önerme): kişisel pano, eski-site, borsa aracı, bahçe oyunu (silindi, 2026-10-19), Uzay Oyunu (stake-oyun içindeki oyun, 2026-10-22). Rafta: yeni-proje (2026-10-19; Ali açmadıkça çalışma). Teknofest Tower ekip dışında.
-- **yeni-proje (rafta):** koyu zemin + turuncu.
+- Öncelik (2026-10-19): 1) Skyfield / drone kiti (donanım + yer istasyonu uygulaması + site), 2) Workspace, 3) Kart oyunu (kart-oyunu), 4) Podcast Studio (ses kurgusu, süren), 5) gelecek mühendislik projeleri.
+- Bırakılanlar (yeniden önerme): not uygulaması, eski-site, hava durumu botu, bulmaca oyunu (silindi, 2026-10-19), Yarış Oyunu (oyun-paketi içindeki oyun, 2026-10-22). Rafta: atolye-dukkan (2026-10-19; Ali açmadıkça çalışma). Okul yarışması ekip dışında.
+- **atolye-dukkan (rafta):** koyu zemin + turuncu.
 `;
 
 const PROJECTS = [
   { slug: "cad-projesi", name: "CAD Project", repoPath: "C:/p/cad-projesi", category: "aktif", priority: 7 },
   {
-    slug: "video-projesi",
-    name: "Video Lab",
-    repoPath: "C:/p/video-deposu",
+    slug: "podcast",
+    name: "Podcast Studio",
+    repoPath: "C:/p/podcast-studio",
     category: "aktif",
     priority: 3,
   },
   {
-    slug: "oyun-projesi",
-    name: "Cargo Drop",
-    repoPath: "C:/p/oyun-projesi",
+    slug: "kart-oyunu",
+    name: "Card Quest",
+    repoPath: "C:/p/kart-oyunu",
     category: "aktif",
     priority: 5,
   },
@@ -67,16 +67,16 @@ const PROJECTS = [
     priority: 2,
   },
   {
-    slug: "robot-projesi",
-    name: "Sample Robotics",
-    repoPath: "C:/p/robot-projesi",
+    slug: "drone-kit",
+    name: "Skyfield",
+    repoPath: "C:/p/drone-kit",
     category: "aktif",
     priority: 1,
   },
   {
-    slug: "yeni-proje",
-    name: "yeni-proje",
-    repoPath: "C:/p/yeni-proje",
+    slug: "atolye-dukkan",
+    name: "atolye-dukkan",
+    repoPath: "C:/p/atolye-dukkan",
     category: "aktif",
     priority: 4,
   },
@@ -87,13 +87,13 @@ describe("profil önceliği", () => {
   it("projeleri profildeki sıraya dizer, raftakini ve kapalıyı çıkarır", () => {
     const o = profilePriority(PROFILE);
     expect(o.sira).toHaveLength(5);
-    expect(o.outside).toContain("yeni-proje");
+    expect(o.outside).toContain("atolye-dukkan");
     expect(o.outside).toContain("eski-site");
     expect(projectOrder(PROJECTS, o).map((p) => p.slug)).toEqual([
-      "robot-projesi",
+      "drone-kit",
       "workspace",
-      "oyun-projesi",
-      "video-projesi",
+      "kart-oyunu",
+      "podcast",
       "cad-projesi",
     ]);
   });
@@ -148,18 +148,18 @@ describe("model cevabı", () => {
         bitenler: ["Workspace: sohbet hızlandı (a1b2c3d, 42/42 geçti)"],
         bekleyenler: [{ metin: "Planet setini bas", proje: "cad-projesi" }],
         oneriler: [
-          suggestion("video-projesi", "T"),
-          suggestion("yeni-proje", "Raf"),
-          suggestion("robot-projesi", "R1"),
-          suggestion("robot-projesi", "R2"),
-          suggestion("robot-projesi", "R3"),
+          suggestion("podcast", "T"),
+          suggestion("atolye-dukkan", "Raf"),
+          suggestion("drone-kit", "R1"),
+          suggestion("drone-kit", "R2"),
+          suggestion("drone-kit", "R3"),
           suggestion("workspace", "W"),
         ],
       }),
       raw,
     )!;
     expect(c.oneriler.map((o) => o.title)).toEqual(["R1", "R2", "W"]);
-    expect(c.oneriler[0]!.task).toBe("[Daily summary suggestion · Sample Robotics] Görev");
+    expect(c.oneriler[0]!.task).toBe("[Daily summary suggestion · Skyfield] Görev");
     expect(c.bitenler).toEqual(["Workspace: sohbet hızlandı"]);
     expect(c.bekleyenler).toEqual([{ text: "Planet setini bas", source: "CAD Project" }]);
   });
@@ -188,12 +188,12 @@ describe("GunlukOzetci", () => {
     });
 
   const writeStatus = (text: string) =>
-    writeFileSync(join(dir, "robot-projesi", ".hafiza", "durum.md"), text);
+    writeFileSync(join(dir, "drone-kit", ".hafiza", "durum.md"), text);
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "gunluk-ozet-"));
     writeFileSync(join(dir, "profil.md"), PROFILE);
-    const repo = join(dir, "robot-projesi");
+    const repo = join(dir, "drone-kit");
     mkdirSync(join(repo, ".hafiza"), { recursive: true });
     writeFileSync(join(repo, ".hafiza", "durum.md"), "# Durum\n- Açık: servo notu yazılacak");
     const o = openDatabase({
@@ -204,8 +204,8 @@ describe("GunlukOzetci", () => {
     close = () => o.sqlite.close();
     db.insert(projects)
       .values({
-        slug: "robot-projesi",
-        name: "Sample Robotics",
+        slug: "drone-kit",
+        name: "Skyfield",
         repoPath: repo,
         category: "aktif",
         priority: 1,
@@ -222,7 +222,7 @@ describe("GunlukOzetci", () => {
     bekleyenler: [],
     oneriler: [
       {
-        proje: "robot-projesi",
+        proje: "drone-kit",
         baslik: "Servo notunu yaz",
         fayda: "Kurulum hızlanır",
         buyukluk: "kucuk",
@@ -239,7 +239,7 @@ describe("GunlukOzetci", () => {
     const card = lastLogSummary(db)!;
     expect(card.id).toBe("gunluk-ozet-2026-11-16");
     expect(card.summary.suggestions[0]).toMatchObject({
-      projectName: "Sample Robotics",
+      projectName: "Skyfield",
       status: "bekliyor",
     });
     expect(card.summary.finished).toEqual([]);
@@ -251,7 +251,7 @@ describe("GunlukOzetci", () => {
     expect(notificationKind(b[0]!.content, [])).toBe("ozet");
     expect(payloadFor(b[0]!.content, [], 1)).toMatchObject({
       title: "Günlük özet",
-      body: "1 suggestion(s) · Sample Robotics: Servo notunu yaz",
+      body: "1 suggestion(s) · Skyfield: Servo notunu yaz",
       url: "/toplanti?sekme=ozet",
     });
   });
@@ -307,8 +307,8 @@ describe("GunlukOzetci", () => {
       JSON.stringify({
         bitenler: [],
         bekleyenler: [
-          { metin: bekleyen, proje: "robot-projesi" },
-          { metin: "Logo rengini seçmeniz bekleniyor", proje: "robot-projesi" },
+          { metin: bekleyen, proje: "drone-kit" },
+          { metin: "Logo rengini seçmeniz bekleniyor", proje: "drone-kit" },
         ],
         oneriler: JSON.parse(ANSWER).oneriler,
       });
@@ -320,9 +320,9 @@ describe("GunlukOzetci", () => {
     topicClose(db, {
       kind: "not",
       text: "Motor sürücü testini basıp denemeniz bekleniyor",
-      source: "Sample Robotics",
+      source: "Skyfield",
     });
-    topicClose(db, { kind: "oneri", text: "Sample Robotics: Servo notunu yaz", source: "Sample Robotics" });
+    topicClose(db, { kind: "oneri", text: "Skyfield: Servo notunu yaz", source: "Skyfield" });
     writeStatus("# Durum\n- Açık: servo notu yazılacak\n- Ali motor testini basıp denesin");
     const prompts: string[] = [];
     const o = new LogSummarizer({
@@ -361,7 +361,7 @@ describe("GunlukOzetci", () => {
         time: "",
         candidates: [{ project: project, name: project, score: 5, topic: null }],
         projects: [
-          { project: "robot-projesi", name: "Sample Robotics" },
+          { project: "drone-kit", name: "Skyfield" },
           { project: "workspace", name: "Workspace" },
         ],
       });
@@ -383,12 +383,12 @@ describe("GunlukOzetci", () => {
     expect(prompts[0]).toContain("Ali is currently concentrating on the Workspace project");
     suggestionStart(db, "gunluk-ozet-2026-11-16", "o1", new Date("2026-11-16T12:30:00+03:00"));
 
-    signal("robot-projesi");
+    signal("drone-kit");
     // Aralık dolmadan tazelenmez.
     expect(await o.tick(new Date("2026-11-16T13:00:00+03:00"))).toBeNull();
     expect(await o.tick(new Date("2026-11-16T16:30:00+03:00"))).toBe("tazelendi");
     const card = lastLogSummary(db)!;
-    expect(card.summary.focus).toBe("Sample Robotics");
+    expect(card.summary.focus).toBe("Skyfield");
     // Başlatılan öneri kartta kalır; aynı iş ikinci kez önerilmez.
     expect(card.summary.suggestions.map((x) => x.status)).toEqual(["baslatildi"]);
     expect(db.select().from(chatMessages).all()).toHaveLength(1);
@@ -454,7 +454,7 @@ describe("GunlukOzetci", () => {
     const r = suggestionStart(db, "gunluk-ozet-2026-11-16", "o1", now);
     expect(r.ok).toBe(true);
     const q = listQueue(db);
-    expect(q[0]).toMatchObject({ projectId: "robot-projesi", status: "bekliyor" });
+    expect(q[0]).toMatchObject({ projectId: "drone-kit", status: "bekliyor" });
     expect(q[0]!.text).toContain("Servo notunu yaz.");
 
     // iş çalışırken haftalık kullanım 30 → 52: dakikalık tick kartı dolu bütçeyle günceller

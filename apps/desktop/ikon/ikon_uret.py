@@ -1,6 +1,6 @@
 """Mensyn logosu: uygulama simge seti üretici (2026-12-06, #184 M3 Açık halka).
 Fikir: m'yi çizen iki ajan omuz omuza; koordinatör tepede, öteki ajanlar m'nin çevresinde nokta.
-Renk kil turuncusu #D97757; simgede kil zemin üstünde koyu işaret (#0E0E12, 6,2:1). Flat, gradyan yok.
+Renk canlı kil turuncusu #EF6535 (2026-12-08, önce #D97757); simgede kil zemin üstünde koyu işaret (#0E0E12, 6,2:1). Flat, gradyan yok.
 Kaynak: bu klasördeki SVG'ler (ana çizim deliverables/mensyn-logo-v2/kaynak/final.py'den gelir):
   mensyn-ikon.svg (64 px ve üstü), mensyn-ikon-32/40/48.svg (kalın çizim, saplar tam piksele oturur), 16/20/24 px aşağıdaki PIXEL16/PIXEL24 ızgaraları.
 Kullanım: python apps/desktop/ikon/ikon_uret.py   → simge dosyaları + marka/ altındaki SVG'lerin PDF ve PNG'leri
@@ -8,7 +8,7 @@ Kullanım: python apps/desktop/ikon/ikon_uret.py   → simge dosyaları + marka/
 import math, os, re
 from PIL import Image, ImageDraw
 
-BRAND, MARK = "#D97757", "#0E0E12"  # simgede koyu işaret (6,2:1)
+BRAND, MARK = "#EF6535", "#0E0E12"  # simgede koyu işaret (6,2:1)
 SS, CORNER = 4, 224  # süpersample, Windows 11 simge köşesi (1024'te ~%22)
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -21,12 +21,12 @@ def _dot(x, y):
 
 PIXEL16 = sorted(set(
     _dot(7, 2) + _dot(5, 5) + _dot(9, 5) + _dot(1, 6) + _dot(13, 6)        # koordinatör, iki baş, iki yan ajan
-    + [(x, 8) for x in (4, 5, 6, 9, 10, 11)] + [(x, 9) for x in range(3, 13)]  # kemerler (dış köşeler ve orta oyuk boş)
+    + [(x, 8) for x in (3, 4, 6, 7, 10, 11)] + [(x, 9) for x in range(3, 13)]  # sol sap tepesi, çentik (x=5), sağa kayık kemer tepeleri
     + [(x, y) for y in range(10, 14) for x in (3, 4, 7, 8, 11, 12)]          # üç sap
 ))
 PIXEL24 = sorted(set(
     _dot(11, 4) + _dot(8, 7) + _dot(14, 7) + _dot(2, 9) + _dot(20, 9)
-    + [(x, 10) for x in (7, 8, 9, 10, 13, 14, 15, 16)] + [(x, 11) for x in range(6, 18)]  # iki basamaklı yuvarlak kemer
+    + [(x, 10) for x in (5, 6, 8, 9, 10, 14, 15, 16)] + [(x, 11) for x in range(5, 18)]  # sol sap tepesi, çentikler, yumuşak omuz
     + [(x, y) for y in range(12, 20) for x in (5, 6, 11, 12, 17, 18)]
 ))
 

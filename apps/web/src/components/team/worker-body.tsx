@@ -57,10 +57,12 @@ export function WorkerBody({
   return (
     <div
       data-kart-govde="calisiyor"
-      className="kart-orta pointer-events-none absolute inset-0 z-10 flex flex-col px-4 pt-1 pb-10"
+      className="kart-orta pointer-events-none absolute inset-0 z-10 flex flex-col justify-center px-4 pt-1 pb-9"
     >
-      <div className="flex min-h-0 items-start gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1">
+      {/* Metin sütunu satırın boyunu alır ve taşanı keser: kısa kartta başlık ilerlemenin üstüne binmez
+          (yüz kendi yerinde, self-start). Satır sayıları kart boyuna göre globals.css'te (kart-orta). */}
+      <div className="flex min-h-0 gap-3">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1 overflow-hidden pt-1">
           {g.proje && (
             <span data-kart-proje className="truncate text-[12px] leading-4 text-terminal-muted">
               {g.proje}
@@ -70,7 +72,9 @@ export function WorkerBody({
             <span
               data-is-basligi="net"
               title={g.baslik}
-              className="line-clamp-2 text-[15px] leading-[21px] font-medium tracking-[-0.012em] text-pretty text-terminal-fg [overflow-wrap:anywhere]"
+              // Büyük kartta 19 px'e kadar büyür; yükseklik payıyla (10cqh) sınırlı: 150 px iç
+              // yüksekliğin altında 15 px kalır, satır sınırı hesabı (globals.css) bozulmaz.
+              className="line-clamp-2 text-[length:clamp(15px,min(4.6cqw,10cqh),19px)] leading-[1.4] font-medium tracking-[-0.012em] text-pretty text-terminal-fg [overflow-wrap:anywhere]"
             >
               <span key={g.baslik} className="animate-rozet">
                 {g.baslik}
@@ -80,8 +84,10 @@ export function WorkerBody({
         </div>
         {face}
       </div>
-      {/* Başlıkla ilerleme arası 16–40 px: büyük kartta içerik üstte toplanır, ortada boşluk açılmaz. */}
-      <span aria-hidden className="max-h-10 min-h-4 flex-1" />
+      {/* Başlıkla ilerleme arası 4–24 px; blok gövdede dikey ortalı (bekleyen ve boştaki kart gibi):
+          büyük kartta boşluk üstte ve altta eşit kalır, ortada ya da altta delik açılmaz. En kısa
+          kartta (184 px) ara 4 px, yer başlığa kalır. */}
+      <span aria-hidden className="max-h-6 min-h-1 flex-1" />
       <button
         type="button"
         data-kart-ilerleme={numbered ? `${g.tamam}/${g.toplam}` : "yok"}
@@ -125,10 +131,10 @@ export function WorkerBody({
 /** Adım listesi: biten onay işaretli ve sönük, süren durum renginde nokta, bekleyen boş halka. */
 export function StepList({ adimlar: steps, renk: color }: { adimlar: TaskStep[]; renk: string }) {
   return (
-    <ol data-adim-listesi className="flex flex-col gap-0.5 text-[13px] leading-[19px]">
+    <ol data-adim-listesi className="flex flex-col text-[13px] leading-[19px]">
       {steps.map((a, i) => (
         <li key={i} className="flex items-start gap-3 py-1">
-          <span className="mt-[2px] flex size-3.5 shrink-0 items-center justify-center" aria-hidden>
+          <span className="flex h-[19px] w-3.5 shrink-0 items-center justify-center" aria-hidden>
             {a.status === "bitti" ? (
               <Check className="size-3 text-terminal-muted" strokeWidth={2.5} />
             ) : a.status === "suruyor" ? (
@@ -147,7 +153,7 @@ export function StepList({ adimlar: steps, renk: color }: { adimlar: TaskStep[];
                   : "text-terminal-soft",
             )}
           >
-            <span className="mr-1.5 text-terminal-muted tabular-nums">{i + 1}.</span>
+            <span className="mr-2 text-terminal-muted tabular-nums">{i + 1}.</span>
             {a.text}
           </span>
         </li>

@@ -1,5 +1,5 @@
 "use client";
-// Kenar çubuğunda ayrı masaüstü uygulamasını açan giriş (ör. Video Lab). Sayfa değil: bu bilgisayarda
+// Kenar çubuğunda ayrı masaüstü uygulamasını açan giriş (liste: lib/external-app.ts). Sayfa değil: bu bilgisayarda
 // uygulamayı başlatır ya da açıksa öne getirir.
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";

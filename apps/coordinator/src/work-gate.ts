@@ -9,7 +9,8 @@
 //  2) Uygulama içi yeniden başlatma: önceki koordinatör kapıyı açık bırakmış ve terminal sunucusu
 //     aynıysa (bilgisayar kapanmadı, yalnız koordinatör yenilendi) kapı hemen açılır.
 //  3) WORKSPACE_GATE=acik (elle/deneme).
-// Durum her tik KAPI_DURUMU'na yazılır; Video Lab zamanlayıcısı da buna bakar (taze ve açıksa çalışır).
+// Durum her tik KAPI_DURUMU'na yazılır; başka yerel uygulamaların zamanlayıcıları da buna bakabilir
+// (taze ve açıksa çalışır).
 import { writeAtomic, readJson } from "./shutdown";
 import { WORK_GATE_STATUS_KEYS, GATE_REQUEST_KEYS } from "@workspace/shared";
 import { stateFile } from "@workspace/shared/yerlesim";
@@ -136,7 +137,7 @@ export function writeGateRequest(stateDir: string, source?: string, now = Date.n
 /**
  * Kapı açıldıktan sonra her döngünün bekleme süresi (ms): açılışta işler aynı anda yığılmaz, sırayla
  * başlar. Önce yarım işlerin devamı, sonra kullanıcının kararları ve kuyruk, en son ağır işler.
- * Video Lab zamanlayıcısı (video-deposu) `thoughtLab` kadar sonra başlar.
+ * Kapı durumuna bakan dış zamanlayıcılar için önerilen bekleme `external`.
  */
 export const GATE_DELAY = {
   devam: 0,
@@ -147,7 +148,7 @@ export const GATE_DELAY = {
   toplanti: 60_000,
   refresh: 90_000,
   logSummary: 120_000,
-  thoughtLab: 150_000,
+  external: 150_000,
   claudeVersion: 180_000,
   canli: 240_000,
   yedek: 300_000,

@@ -1,6 +1,6 @@
 "use client";
 
-// Durdurma düğmesi (Claude Desktop kalıbı, ölçüldü): akış sürerken yazma kutusunun sağında zeminsiz,
+// Durdurma düğmesi: akış sürerken yazma kutusunun sağında zeminsiz,
 // küçük dolu kare; renk gövde yazısı (koyuda beyaz). Üstüne gelince yalnız hafif zemin belirir.
 import { cn } from "@/lib/utils";
 

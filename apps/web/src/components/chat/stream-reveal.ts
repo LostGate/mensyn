@@ -1,5 +1,5 @@
 /**
- * Akan yanıtta yeni gelen metnin belirmesi (Claude Desktop hissi): her güncellemede gelen parça
+ * Akan yanıtta yeni gelen metnin belirmesi: her güncellemede gelen parça
  * soluktan tam opaklığa geçer, parçanın içindeki kelimeler soldan sağa sırayla başlar.
  *
  * Konumlar "basılan düz metin" karakterleriyle sayılır (Markdown işaretleri hariç). Yalnız opaklık

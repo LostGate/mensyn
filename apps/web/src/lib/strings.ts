@@ -56,9 +56,6 @@ const textsTr = {
     yapilacaklar: "Yapılacaklar",
     durum: "Durum",
     kullanim: "Kullanım",
-    thoughtLab: "Video Lab",
-    openThoughtLab: "Video Lab uygulamasını aç",
-    noThoughtLab: "Video Lab uygulaması kurulu değil.",
     dosyalar: "Dosyalar",
     beyin: "Beyin",
     teslimler: "Teslimler",
@@ -214,24 +211,10 @@ const textsTr = {
     searching: "Aranıyor…",
     noCommand: "Uyan komut yok",
     noFile: "Uyan dosya yok",
-    /** Model ve izin kipi seçicileri. */
-    selectModel: "Model",
-    modelDefault: "Varsayılan (önerilen)",
-    modelHint: "Modeli değiştir",
-    kip: "İzin kipi",
-    modeHint: "İzin kipini değiştir",
-    modes: {
-      default: {
-        ad: "Sor",
-        aciklama: "Dosya düzenlemeden ve komut çalıştırmadan önce sorar",
-      },
-      acceptEdits: {
-        ad: "Düzenlemeleri kabul et",
-        aciklama: "Dosya düzenlemelerini sormadan yapar, diğer komutlarda sorar",
-      },
-      plan: { ad: "Plan", aciklama: "Yalnız okur ve plan önerir, dosya değiştirmez" },
-      auto: { ad: "Otomatik", aciklama: "Rutin işlerde sormadan çalışır, riskli adımı denetler" },
-    },
+    /** "Derin düşün" anahtarı (koordinatörün düşünme seviyesi). */
+    deepThink: "Derin düşün",
+    deepThinkOff: "Derin düşün kapalı: koordinatör orta seviyede düşünür",
+    deepThinkOn: "Derin düşün açık: koordinatör daha uzun ve derin düşünür",
     /** Mesaj işlemleri. */
     duzenle: "Düzenle",
     editNote: "Sonraki mesajlar silinir, cevap yeniden yazılır.",
@@ -288,6 +271,7 @@ const textsTr = {
       sonraki: "Sonraki görsel",
       dosyaSayisi: (n: number) => `${n} dosya`,
       dahaFazla: (n: number) => `+${n} dosya daha`,
+      ayrinti: "Ayrıntı",
     },
     dailySummary: {
       baslik: "Günlük özet",
@@ -514,7 +498,7 @@ const textsTr = {
   kullanim: {
     tokenTable: {
       baslik: "Çalışan başına token",
-      not: "Kaynak: Claude Code oturum kayıtları (bu bilgisayardaki ~/.claude/projects). Token = giriş + önbellek yazma + çıkış; önbellekten okunan token ayrı sütunda, toplama katılmaz. Yardımcı ajanlar sahibinin satırında sayılır, ayrı sütun bu kısmı gösterir. Diğer: Video Lab video hattı, koordinatörün sistem çağrıları, deneme yığınları ve elle açılan oturumlar. claude.ai ve diğer cihazlar dahil değil.",
+      not: "Kaynak: Claude Code oturum kayıtları (bu bilgisayardaki ~/.claude/projects). Token = giriş + önbellek yazma + çıkış; önbellekten okunan token ayrı sütunda, toplama katılmaz. Yardımcı ajanlar sahibinin satırında sayılır, ayrı sütun bu kısmı gösterir. Diğer: Video Studio video hattı, koordinatörün sistem çağrıları, deneme yığınları ve elle açılan oturumlar. claude.ai ve diğer cihazlar dahil değil.",
       pencere: "Zaman aralığı",
       windows: { "5s": "5 saat", hafta: "Hafta", "30g": "30 gün" } as Record<string, string>,
       aciklama: {

@@ -66,6 +66,8 @@ export const workshopText: Loosen<TurkishLibTexts["workshopText"]> = {
     yenileniyor: "Restarting terminal",
   },
   statusUnknown: "Status unknown",
+  coordinatorAnswer: "Waiting for the coordinator's answer",
+  coordinatorAnswerShort: "Awaiting coordinator",
   terminalClosed: "Terminal offline",
   calisiyor: "Working",
   bosta: "Idle",

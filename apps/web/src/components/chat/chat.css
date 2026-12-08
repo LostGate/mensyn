@@ -1,14 +1,13 @@
 /*
  * Sohbet kapsayıcısına özel görünüm: cevapta serif gövde yazısı, katlanan adımlar, kod bloğu,
- * tablo, kaynak çipi, yan panel (düzen Claude sohbetine yakın). Renkler ortak paletten gelir.
+ * tablo, kaynak çipi, yan panel. Renkler ortak paletten gelir.
  * Ölçek: boşluk 4'ün katı, yazı 12/13/14/15/18/20.
  */
 @layer components {
   .sohbet-kok {
     /*
      * Renkler uygulamanın ortak paletinden (globals.css) gelir; sohbet kendi zemin ya da yüzey
-     * tonunu tanımlamaz (2026-12-01, Direktör kararı: koyu tonda sohbet eskisi gibi kalır). Düzen, yazı ve
-     * bileşenler Claude sohbetine yakın kalır. Tek vurgu kil turuncusu (--brand): gönder düğmesi,
+     * tonunu tanımlamaz (2026-12-01, Direktör kararı: koyu tonda sohbet eskisi gibi kalır). Tek vurgu kil turuncusu (--brand): gönder düğmesi,
      * akış noktası, seçili seçenek, odak çizgisi. Bağlantı ve satır içi kod renk taşımaz.
      */
     --s-zemin: var(--background);

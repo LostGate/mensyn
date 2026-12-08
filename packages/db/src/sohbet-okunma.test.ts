@@ -65,17 +65,30 @@ describe("okunmamış türü", () => {
     expect(unreadType([{ tur: "kullanici" }, { tur: "arac" }, { tur: "arac" }])).toBeNull();
   });
 
-  it("koordinatör mesajı, ekip cevabı ve sistem bildirimi kırmızı (yeni)", () => {
+  it("koordinatör mesajı ve sistem bildirimi kırmızı (yeni)", () => {
     expect(t(assistant("a"))).toBe("yeni");
-    expect(t(team("e"))).toBe("yeni");
     expect(t(system("s"))).toBe("yeni");
+  });
+
+  it("ekip mesajı sessiz tur açar: ne kendisi ne koordinatörün düz cevabı gösterge çıkarır", () => {
+    expect(t(team("e"))).toBeNull();
+    expect(t(team("e"), assistant("a"))).toBeNull();
+    expect(t(team("e1"), assistant("a1"), team("e2"), assistant("a2"))).toBeNull();
+    // o turdaki sonuç kartı ve soru yine sayılır
+    expect(t(team("e"), result("r"))).toBe("sonuc");
+    expect(t(team("e"), assistant("a"), question("q"))).toBe("soru");
+    expect(t(team("e"), question("q", "cevaplandi"))).toBe("yeni");
+    // kullanıcı mesajı turu eskisi gibi; önceki gerçek tur korunur
+    expect(t(user("k"), assistant("a"))).toBe("yeni");
+    expect(t(team("e"), user("k"), assistant("a"))).toBe("yeni");
+    expect(t(assistant("a"), team("e"), assistant("a2"))).toBe("yeni");
   });
 
   it("sessiz sistem notu (oturum yaşam döngüsü) ve ona verilen cevap gösterge çıkarmaz", () => {
     expect(t(silentSystem("s"))).toBeNull();
     expect(t(silentSystem("s"), assistant("a"))).toBeNull();
-    // sessiz tur yalnız koordinatör metnini susturur: ekip cevabı, soru ve sonuç kartı sayılır
-    expect(t(silentSystem("s"), team("e"))).toBe("yeni");
+    // sessiz tur yalnız koordinatör metnini susturur: soru ve sonuç kartı sayılır
+    expect(t(silentSystem("s"), team("e"))).toBeNull();
     expect(t(silentSystem("s"), result("r"))).toBe("sonuc");
     expect(t(silentSystem("s"), question("q"))).toBe("soru");
     // önceki gerçek tur korunur
@@ -90,6 +103,7 @@ describe("okunmamış türü", () => {
   it("bekleyen soru sarı ve her şeyden önce gelir; cevaplanmış soru kırmızı", () => {
     expect(t(result("r"), assistant("a"), question("q"))).toBe("soru");
     expect(t(question("q"), team("e"))).toBe("soru");
+    expect(t(question("q", "cevaplandi"), team("e"))).toBe("yeni");
     expect(t(question("q", "cevaplandi"))).toBe("yeni");
   });
 
@@ -119,7 +133,7 @@ describe("okunma kaydı", () => {
     upsertChatItem(db, assistant("genel-eski"));
     expect(unreadMap(db)).toEqual({});
 
-    upsertChatItem(db, team("e1"), "robot");
+    upsertChatItem(db, assistant("a1"), "robot");
     upsertChatItem(db, question("q1"), "oyun");
     upsertChatItem(db, result("r1"));
     expect(unreadMap(db)).toEqual({ robot: "yeni", oyun: "soru", "": "sonuc" });
@@ -134,11 +148,16 @@ describe("okunma kaydı", () => {
     sqlite.close();
   });
 
-  it("sessiz sistem notu kayıtta da gösterge çıkarmaz; gerçek mesaj çıkarır", () => {
+  it("sessiz sistem notu ve ekip mesajı kayıtta da gösterge çıkarmaz; gerçek mesaj çıkarır", () => {
     const { db, sqlite } = open();
     chatRead(db, "robot");
     upsertChatItem(db, silentSystem("s1"), "robot");
     expect(unreadMap(db)).toEqual({});
+    upsertChatItem(db, team("e1"), "robot");
+    upsertChatItem(db, assistant("a1"), "robot");
+    expect(unreadMap(db)).toEqual({});
+    upsertChatItem(db, result("r1"), "robot");
+    expect(unreadMap(db)).toEqual({ robot: "sonuc" });
     upsertChatItem(db, system("s2"), "robot");
     expect(unreadMap(db)).toEqual({ robot: "yeni" });
     sqlite.close();

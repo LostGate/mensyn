@@ -453,7 +453,9 @@ export class RemoteTeam implements SessionRepo {
           const b = u.action?.kind === "cevap" ? u.action.pending : undefined;
           const sk =
             b?.kind === "ekran-anket" ? { kart: b, time: u.action!.time } : this.questionCard(id, u);
-          if (sk) action = { kind: "cevap", time: sk.time, pending: sk.kart };
+          // Yönlendirme (koordinatöre) sunucunun eyleminden; eski sunucuda bilinmez, kullanıcıya gider.
+          const route = u.action?.routedTo;
+          if (sk) action = { kind: "cevap", time: sk.time, pending: sk.kart, ...(route ? { routedTo: route } : {}) };
         }
         const task = this.isler.is(id);
         const busy = action !== undefined && !PENDING.has(action.kind);

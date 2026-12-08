@@ -1,5 +1,5 @@
-// Düz metinle soru algılayıcısı: gerçek tur sonu mesajları (ekip dökümlerinden, Pixel'in 2026-10-22
-// "izin verirseniz commit'lerim" mesajları dahil) ve elle yazılmış sınır durumları.
+// Düz metinle soru algılayıcısı: gerçek tur sonu mesajlarının yapısında yazılmış örnekler
+// ("izin verirseniz commit'lerim" türü dahil) ve elle yazılmış sınır durumları.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -26,6 +26,7 @@ describe("sınır durumları", () => {
     "İki dosyanın da silinmesi sizin kararınız.",
     "Sizin cevabınızı bekliyorum.",
     "Onay kartı #161 açıldı. Renk koyu mu kalsın, açık mı?",
+    "Taslakları teslim ettim.\n\nBaşlık İngilizce mi kalsın?",
   ];
   const no = [
     "Teslim bloğu koordinatöre gitti.",
@@ -39,6 +40,8 @@ describe("sınır durumları", () => {
     "Kart #161 açık. Onaylarsanız dalı birleştiririm. Testler geçti.",
     "Onay kartını açtım; izin verirseniz birleştiririm.",
     "Uygulama sürüm 2'ye geçti; yeni sürüm sorunsuz.",
+    "Taslakları teslim ettim.\n\nDal birleştirilmedi; sizin onayınızı bekliyor.",
+    "Done: rapor hazır · Files: a.md\nEvidence: npm test → geçti\nSelf-score: 4/5\n\nYayın sizin onayınızı bekliyor.",
     "",
   ];
   it.each(yes)("cevap bekliyor: %s", (m) => expect(isAnswerWaiting(m)).toBe(true));

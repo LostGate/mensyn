@@ -82,6 +82,7 @@ export function cliOptionsOf(o: Options, exe?: string): CliOptions {
     ...systemPromptOf(sp),
     ...(o.allowedTools?.length ? { allowedTools: o.allowedTools.map(toCliToolName) } : {}),
     ...(o.permissionMode ? { permissionMode: o.permissionMode } : {}),
+    ...(o.effort !== undefined ? { effort: String(o.effort) } : {}),
     permissionPromptTool: "stdio",
     resume: o.resume,
     sessionId: o.sessionId,

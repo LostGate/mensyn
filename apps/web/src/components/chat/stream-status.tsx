@@ -1,6 +1,6 @@
 "use client";
 
-// Akış durum satırı (Claude Desktop kalıbı, ölçüldü): kil turuncusu üç nokta, ardından ikincil
+// Akış durum satırı: kil turuncusu üç nokta, ardından ikincil
 // yazıda "8 sn · Düşünüyor" ya da metin akarken "13 sn · 78 token". Süre her saniye güncellenir.
 import { useEffect, useState } from "react";
 import { backgroundExtraText } from "@/lib/strings-extra";

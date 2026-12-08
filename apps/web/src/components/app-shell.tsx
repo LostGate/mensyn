@@ -1,4 +1,4 @@
-// Uygulama kabuğu: Claude Desktop kalıbı. Solda daraltılabilir kenar çubuğu (gezinme, projeler,
+// Uygulama kabuğu. Solda daraltılabilir kenar çubuğu (gezinme, projeler,
 // altta profil menüsü), sağda içerik. Telefonda (mobil) ince üst şerit (ad + profil) ve altta
 // sekme çubuğu; çentik ve alt çubuk için safe-area boşlukları, yükseklik klavyeye göre (--app-h).
 // Ortak yerleşimde (app/(kabuk)/layout.tsx) bir kez kurulur: gezinmede kenar çubuğu yerinde kalır,
@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useLayoutEffect, useState } from "react";
 import {
+  AppWindow,
   Brain,
   ChevronLeft,
   Clapperboard,
@@ -18,6 +19,8 @@ import {
   UsersRound,
 } from "lucide-react";
 import type { Project } from "@workspace/db";
+import type { ExternalApp } from "@/lib/external-app";
+import { select } from "@/lib/language";
 import { isGeneralCoordinator } from "@workspace/shared";
 import { shellSetting, type ShellPage } from "@/lib/shell-settings";
 import { texts } from "@/lib/strings";
@@ -49,7 +52,7 @@ export interface ShellProps {
   /** İlk açılışta "/" sayfasının ?proje= yoksa gösterdiği proje (sunucu: çerez + geliş yeri). */
   firstChatSelection: string | null;
   /** Bu bilgisayarda kısayolu bulunan dış uygulamalar; boşsa kenar çubuğunda kısayol grubu hiç çıkmaz. */
-  externalApps?: string[];
+  externalApps?: ExternalApp[];
   children: React.ReactNode;
 }
 
@@ -237,19 +240,25 @@ export function AppShell({
               />
               {/* Dış uygulama: sayfa değil, ayrı grup (seçim zemini buraya gelmez). Yalnız bu
                   bilgisayarda kısayolu varsa görünür; yeni kurulumda grup hiç yok. */}
-              {externalApps.includes("video-projesi") && (
+              {externalApps.length > 0 && (
                 <>
                   <div
                     className="collapsed:mx-auto collapsed:w-6 bg-border-soft mx-2.5 my-1.5 h-px"
                     aria-hidden
                   />
-                  <ExternalAppButton
-                    ad="video-projesi"
-                    label={t.thoughtLab}
-                    title={t.openThoughtLab}
-                    missingMessage={t.noThoughtLab}
-                    icon={<Clapperboard className={iconClass} strokeWidth={1.5} aria-hidden />}
-                  />
+                  {externalApps.map((app) => {
+                    const Icon = app.icon === "clapperboard" ? Clapperboard : AppWindow;
+                    return (
+                      <ExternalAppButton
+                        key={app.name}
+                        ad={app.name}
+                        label={select(app.label.tr, app.label.en)}
+                        title={select(app.title.tr, app.title.en)}
+                        missingMessage={select(app.missing.tr, app.missing.en)}
+                        icon={<Icon className={iconClass} strokeWidth={1.5} aria-hidden />}
+                      />
+                    );
+                  })}
                 </>
               )}
             </nav>

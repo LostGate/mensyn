@@ -10,7 +10,7 @@ import type { Logger } from "../logger";
 import { awarenessPath, type StatusView } from "../team/awareness-run";
 import { TOKEN_TITLE, openTerminalServer } from "../team/terminal-server";
 import type { TeamTerminals } from "../team/terminals";
-import { HANDOVER_MESSAGE, kirliCalismalar, reset, resetDecision } from "./team";
+import { HANDOVER_MESSAGE, HANDOVER_MIN_MS, kirliCalismalar, reset, resetDecision } from "./team";
 
 type Member = StatusView["uyeler"][number];
 const member = (o: Partial<Member>): Member => ({
@@ -36,15 +36,88 @@ describe("sıfırlama kararı", () => {
     expect(resetDecision(member({ isler: [is] }), clean).tur).toBe("devir");
     const requested = { kirli: [], handoverRequested: "2026-10-18T13:05:00.000Z" };
     expect(
-      resetDecision(member({ durum: "calisiyor", sonEtkinlik: "2026-10-18T13:06:00.000Z" }), requested)
-        .tur,
+      resetDecision(
+        member({ durum: "calisiyor", sonEtkinlik: "2026-10-18T13:06:00.000Z" }),
+        requested,
+      ).tur,
     ).toBe("reddet");
     expect(
-      resetDecision(member({ isler: [is], sonEtkinlik: "2026-10-18T13:00:00.000Z" }), requested).tur,
+      resetDecision(member({ isler: [is], sonEtkinlik: "2026-10-18T13:00:00.000Z" }), requested)
+        .tur,
     ).toBe("reddet");
     expect(
       resetDecision(member({ isler: [is], sonEtkinlik: "2026-10-18T13:07:00.000Z" }), requested),
     ).toEqual({ tur: "sifirla" });
+  });
+
+  it("açık görevi süren (waiting, task) üye: devir notu istenir; not sonrası turu bitince sıfırlanır", () => {
+    const task = {
+      kind: "task",
+      job: "other",
+      detail: "#12",
+      task: "open",
+      since: "2026-10-18T12:00:00.000Z",
+    } as const;
+    const waiting = (sonEtkinlik: string) =>
+      member({ durum: "waiting", waiting: task, isler: [is], sonEtkinlik });
+    expect(resetDecision(waiting("2026-10-18T13:00:00.000Z"), clean)).toEqual({
+      tur: "devir",
+      neden: "working",
+    });
+    const requested = {
+      kirli: [],
+      handoverRequested: "2026-10-18T13:05:00.000Z",
+      now: Date.parse("2026-10-18T13:10:00.000Z"),
+    };
+    // not istendikten sonra etkinlik yok → hâlâ bekleniyor
+    expect(resetDecision(waiting("2026-10-18T13:00:00.000Z"), requested).tur).toBe("reddet");
+    // not yazıldı, tur bitti (hâlâ waiting/task) → sıfırla
+    expect(resetDecision(waiting("2026-10-18T13:07:00.000Z"), requested)).toEqual({
+      tur: "sifirla",
+    });
+    // istekten hemen sonra (iletinin yankısı) devir tamam sayılmaz
+    const tooSoon = {
+      ...requested,
+      now: Date.parse("2026-10-18T13:05:00.000Z") + HANDOVER_MIN_MS - 1,
+    };
+    expect(resetDecision(waiting("2026-10-18T13:05:01.000Z"), tooSoon).tur).toBe("reddet");
+    // soru sormuş (task: question) üye de aynı kurala uyar
+    const question = member({
+      durum: "waiting",
+      waiting: { ...task, task: "question" },
+      sonEtkinlik: "2026-10-18T13:07:00.000Z",
+    });
+    expect(resetDecision(question, requested)).toEqual({ tur: "sifirla" });
+    // devir tamam ama commit'lenmemiş değişiklik → ret
+    expect(
+      resetDecision(waiting("2026-10-18T13:07:00.000Z"), { ...requested, kirli: ["w (1 file)"] })
+        .tur,
+    ).toBe("reddet");
+  });
+
+  it("işi süren (kind ≠ task) üye devir sonrası da reddedilir; çalışan üye de", () => {
+    const requested = {
+      kirli: [],
+      handoverRequested: "2026-10-18T13:05:00.000Z",
+      now: Date.parse("2026-10-18T13:10:00.000Z"),
+    };
+    const after = "2026-10-18T13:07:00.000Z";
+    const heavy = { kind: "heavy", job: "test", detail: "vitest", since: after } as const;
+    const background = { kind: "background", job: "helper", detail: "", since: after } as const;
+    for (const w of [heavy, background]) {
+      const k = resetDecision(
+        member({ durum: "waiting", waiting: w, sonEtkinlik: after }),
+        requested,
+      );
+      expect(k.tur).toBe("reddet");
+      expect(k.tur === "reddet" && k.neden).toMatch(/still running/);
+    }
+    expect(resetDecision(member({ durum: "calisiyor", sonEtkinlik: after }), requested).tur).toBe(
+      "reddet",
+    );
+    expect(resetDecision(member({ durum: "cevap", sonEtkinlik: after }), requested).tur).toBe(
+      "reddet",
+    );
   });
 
   it("commit'lenmemiş değişiklik → ret (devir tamam olsa da)", () => {
@@ -56,6 +129,15 @@ describe("sıfırlama kararı", () => {
     expect(HANDOVER_MESSAGE).toMatch(/in your own worktree/);
     expect(HANDOVER_MESSAGE).toMatch(/commit everything/);
     expect(HANDOVER_MESSAGE).toMatch(/Do not start new work/);
+  });
+
+  it("depo dışı işte devir notunun yeri tanımlı: task progress (görev yoksa koordinatöre mesaj)", () => {
+    expect(HANDOVER_MESSAGE).toMatch(/\.memory\\status\.md/);
+    expect(HANDOVER_MESSAGE).toMatch(/outside a repository/);
+    expect(HANDOVER_MESSAGE).toMatch(/task progress "handover: <note>"/);
+    expect(HANDOVER_MESSAGE).toMatch(
+      /no open task, put the note in your message to the coordinator/,
+    );
   });
 });
 
@@ -143,7 +225,8 @@ describe("ekip sifirla uçtan uca (terminal sunucusu + komut)", () => {
       // not yazıldı, üye boşa düştü → sıfırlanır, devir kaydı silinir
       await new Promise((r) => setTimeout(r, 5));
       writeStatus([member({ id: "calisan2", isler: [is], sonEtkinlik: new Date().toISOString() })]);
-      expect(await reset("calisan2", env)).toBe(0);
+      const later = () => Date.now() + HANDOVER_MIN_MS;
+      expect(await reset("calisan2", env, { now: later })).toBe(0);
       expect(resetIds).toEqual(["calisan1", "calisan2"]);
       expect(JSON.parse(readFileSync(join(stateDir, "sifirla.json"), "utf8"))).toEqual({});
 

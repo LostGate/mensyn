@@ -1,6 +1,6 @@
 "use client";
 
-// Ayarlar sayfası (Claude Code / Claude Desktop ayarları düzeni): pencerenin tamamını kaplar; solda
+// Ayarlar sayfası: pencerenin tamamını kaplar; solda
 // geri düğmesi ve gruplu kategori listesi, sağda seçili kategorinin içeriği. Kategori adresteki
 // `?section=` ile tutulur, geçiş anında olur (sayfa yeniden çizilmez). Esc ya da Geri uygulamaya döner;
 // profilde kaydedilmemiş değişiklik varsa önce sorar.

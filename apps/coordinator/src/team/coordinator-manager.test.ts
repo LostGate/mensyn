@@ -120,7 +120,7 @@ describe("KoordinatorYoneticisi", () => {
     owners = {};
     for (const [slug, name, color, hidden] of [
       ["eski-oyun", "Roblox Oyunu", "green", "ROBLOX-GIZLI-AYRINTI"],
-      ["video-projesi", "Video Lab", "orange", "TIKTOK-GIZLI-AYRINTI"],
+      ["video-projesi", "Video Studio", "orange", "TIKTOK-GIZLI-AYRINTI"],
     ] as const) {
       const repoPath = join(dir, "projeler", slug === "video-projesi" ? "video-deposu" : slug);
       mkdirSync(join(repoPath, ".hafiza"), { recursive: true });
@@ -239,7 +239,7 @@ describe("KoordinatorYoneticisi", () => {
     expect(text).toContain("`[eski-oyun]`"); // uzmana proje etiketi
     expect(text).not.toContain("TIKTOK-GIZLI-AYRINTI"); // diğer projenin ayrıntısı yok
     expect(text).not.toContain("bağlama girmez"); // teknik.md girmez
-    expect(text).toContain("- video-projesi — Video Lab"); // yalnız ad
+    expect(text).toContain("- video-projesi — Video Studio"); // yalnız ad
     expect(text).toMatch(/## (Rolün: koordinatör|Your role: coordinator)/); // rol istemi korunur (kural klasörü TR ya da EN)
 
     const general = y.baglamMetni(null);
@@ -365,8 +365,8 @@ describe("KoordinatorYoneticisi", () => {
     y.stop();
   });
 
-  it("bağlam göstergesi: ölçülen token durum çerçevesiyle yayınlanır, geçmişte de var; eşik 150k", async () => {
-    expect(CONTEXT_THRESHOLD).toBe(150_000);
+  it("bağlam göstergesi: ölçülen token durum çerçevesiyle yayınlanır, geçmişte de var; eşik 300k", async () => {
+    expect(CONTEXT_THRESHOLD).toBe(300_000);
     const { query, calls } = fakeQuery();
     const y = manager(query);
     const o = y.session("eski-oyun");
@@ -712,7 +712,7 @@ describe("KoordinatorYoneticisi", () => {
       expect(listChatItems(db, 50, "video-projesi")).toEqual([]);
       expect(listChatItems(db, 50, null).filter((o) => o.kind === "ekip")).toHaveLength(3);
 
-      // İşi Video Lab verdi, cevap Genel'e düştü (oturuma ulaşılamadı): kopya etiketten bağımsız
+      // İşi Video Studio verdi, cevap Genel'e düştü (oturuma ulaşılamadı): kopya etiketten bağımsız
       // yalnız işi veren projeye gider; etiketin gösterdiği başka projeye gitmez.
       owners.calisan2 = owner("koordinator-video-projesi");
       peer("calisan2", "[eski-oyun] Kurgu bitti");
@@ -829,7 +829,7 @@ describe("KoordinatorYoneticisi", () => {
   });
 
   it("uçtan uca: servis yeniden başlayınca son 24 saatte kullanılan proje oturumu da açılır; etiketli cevap Genel'e düşmez", async () => {
-    // Yeniden başlatmadan önce: Roblox oturumu kullanıldı; Video Lab'in son sohbeti 2 gün önce.
+    // Yeniden başlatmadan önce: Roblox oturumu kullanıldı; Video Studio'in son sohbeti 2 gün önce.
     const before = fakeQuery();
     const y1 = manager(before.query);
     y1.start();

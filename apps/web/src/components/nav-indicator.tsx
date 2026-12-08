@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/** Öğe yüksekliği (32 px) + aralık (2 px); Claude Desktop kenar öğesi adımı (ölçüldü). */
+/** Öğe yüksekliği (32 px) + aralık (2 px): kenar öğesi adımı. */
 export const NAV_STEP = 34;
 
 const lastOrder: Record<string, number> = {};

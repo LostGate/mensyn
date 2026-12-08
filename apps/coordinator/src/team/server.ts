@@ -9,7 +9,6 @@ import {
   isDictationRequest,
   isOnboardingRequest,
   CHAT_WS_PATH,
-  isChatMode,
   withProjectPathResolve,
   remoteAccess,
   type ChatAttachment,
@@ -89,10 +88,8 @@ export function parseChatMessage(raw: string): ChatClientMessage | null {
       return { t: "eski", before: m.before };
     if (m.t === "yeni_oturum") return { t: "yeni_oturum" };
     if (m.t === "ayar") {
-      const model = typeof m.model === "string" && m.model.length <= 200 ? m.model : undefined;
-      const mode = isChatMode(m.mode) ? m.mode : undefined;
-      if (model === undefined && mode === undefined) return null;
-      return { t: "ayar", ...(model !== undefined ? { model } : {}), ...(mode ? { mode: mode } : {}) };
+      if (typeof m.deepThink !== "boolean") return null;
+      return { t: "ayar", deepThink: m.deepThink };
     }
     if (m.t === "dosya_ara" && typeof m.requestId === "number" && typeof m.query === "string")
       return { t: "dosya_ara", requestId: m.requestId, query: m.query.slice(0, 200) };

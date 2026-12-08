@@ -33,6 +33,7 @@ import {
   olcekle,
   parsePmon,
   isHot,
+  slowedWhenHot,
   slotCount,
   spawnCommand,
 } from "./throttle.mjs";
@@ -1599,6 +1600,17 @@ describe("nazik CPU sıcaklığı koruması", { timeout: 60_000 }, () => {
     // sakin değer eşikten büyük verilirse eşik geçerli
     expect(isHot(91, true, { sicaklikEsik: 90, sicaklikSakin: 95 })).toBe(true);
     expect(isHot(89, true, { sicaklikEsik: 90, sicaklikSakin: 95 })).toBe(false);
+  });
+
+  it("günlük tam test (node test-slot.mjs, türsüz) sıcakta dondurulmaz, yavaşlatılır; render ve sıradan iş dondurulur", () => {
+    const node = "C:\\Program Files\\nodejs\\node.exe";
+    // daily-full-test.ts runFullTest'in komutu: öne almasın diye türsüz kalır
+    const daily = ["C:\\Workspace\\system\\scripts\\test-slot.mjs"];
+    expect(jobType(node, daily, "daily full test")).toBe(null);
+    expect(slowedWhenHot(jobType(node, daily, "daily full test"), node, daily)).toBe(true);
+    expect(slowedWhenHot("test", "npm", ["test"])).toBe(true);
+    expect(slowedWhenHot("render", "blender", ["-b", "a.blend"])).toBe(false);
+    expect(slowedWhenHot(null, "node", ["is.js", "test-slot"])).toBe(false);
   });
 
   /** Sırayla sıcaklık dönen sahte yardımcı (meşguliyet yok). */

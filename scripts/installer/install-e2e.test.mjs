@@ -58,6 +58,7 @@ beforeAll(async () => {
   const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
     cwd: REPO,
     encoding: "utf8",
+    windowsHide: true,
   })
     .split("\0")
     .filter(Boolean);
@@ -104,6 +105,7 @@ describe.runIf(process.platform === "win32")("installer install path", () => {
     expect(existsSync(join(staging, "tree", "apps", "web"))).toBe(false);
     const heads = execFileSync("git", ["bundle", "list-heads", join(staging, "mensyn.bundle")], {
       encoding: "utf8",
+      windowsHide: true,
     });
     const refs = heads
       .trim()

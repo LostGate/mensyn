@@ -141,6 +141,7 @@ const fakeSetting: ChatSettings = {
   model: "opus",
   mode: "auto",
   session: FAKE_SESSION,
+  deepThink: false,
   models: [
     {
       value: "default",
@@ -220,6 +221,80 @@ function fakeEmpty(): "bos" | "calisiyor" | null {
   return v === null ? null : v === "calisiyor" ? "calisiyor" : "bos";
 }
 
+/**
+ * ?sahte=1&sahne=teslim: çalışanın biten işi + iki komut + sonuç kartı + koordinatör cevabı (sohbette
+ * kapladığı yer denemesi). &ekipsoru=1 sona çalışanın açık sorusunu ekler.
+ */
+function fakeDeliveryScene(): ChatItem[] | null {
+  if (typeof location === "undefined") return null;
+  const q = new URLSearchParams(location.search);
+  if (q.get("sahne") !== "teslim") return null;
+  const items: ChatItem[] = [
+    {
+      id: "t1",
+      at: z(9),
+      kind: "kullanici",
+      text: "Ekipten gelen mesajlar kırmızı nokta çıkarmasın.",
+      session: FAKE_SESSION,
+    },
+    {
+      id: "t2",
+      at: z(3),
+      kind: "ekip",
+      from: "calisan3",
+      text:
+        "[workspace] [#207]\nBitti: UnreadType'ta ekip mesajı sessiz tur açıyor (sessiz sistem notu mantığı): ekip öğesi ve koordinatörün o turdaki düz cevabı kırmızı nokta çıkarmıyor; o turdaki soru (sarı) ve sonuç kartı (yeşil) sayılmaya devam ediyor. Bildirim taraması: ekip mesajları yalnız chat_items'a yazılıyor; masaüstü (answer/result-notification), telefon push (role=bildirim satırları) ve ses tetiklemiyor, ek değişiklik gerekmedi. 'Ekipten N güncelleme' satırına dokunulmadı. · Dosyalar: packages/db/src/sohbet-okunma.ts\n" +
+        "Kanıt: vitest sohbet-okunma.test.ts → 12/12 geçti\nÖz puan: 4/5 · Eksikler: yok",
+    },
+    { id: "t3", at: z(2), kind: "arac", name: "Bash", summary: "task approve 207", text: "", detail: "ok" },
+    { id: "t4", at: z(2), kind: "arac", name: "Bash", summary: "git log --oneline -3", text: "", detail: "3 satır" },
+    {
+      id: "t5",
+      at: z(2),
+      kind: "sonuc",
+      title: "Ekip mesajları sessiz",
+      text: "Ekipten gelen güncellemeler ve koordinatörün onlara verdiği ara cevaplar artık kenar çubuğunda kırmızı nokta çıkarmıyor. Soru ve sonuç kartları eskisi gibi bildiriliyor; değişiklik bir sonraki canlı güncellemeyle devreye girer.",
+      items: [
+        {
+          kind: "kod",
+          branch: "main",
+          repo: "system",
+          files: ["packages/db/src/sohbet-okunma.ts", "packages/db/src/sohbet-okunma.test.ts"],
+        },
+      ],
+    },
+    {
+      id: "t6",
+      at: z(2),
+      kind: "asistan",
+      done: true,
+      text: "Ekipten gelen güncellemeler artık sol panelde kırmızı nokta çıkarmıyor. Masaüstü, telefon ya da sesli bildirim de üretmiyorlar; zaten üretmiyormuş, orada değişiklik gerekmedi. Size ait soru ve sonuç kartları eskisi gibi bildiriliyor. Değişikliğin kendi testleri geçti ama tam test takımı koşmadı; sonraki canlı güncellemeyle devreye girecek.",
+    },
+  ];
+  // &gorsel=<mutlak yol>: aynı sahneye görsel önizlemeli ikinci bir sonuç kartı.
+  const image = q.get("gorsel");
+  if (image) {
+    items.push({
+      id: "t8",
+      at: z(1),
+      kind: "sonuc",
+      title: "Kapak görseli hazır",
+      text: "Koyu zemin üstünde sade tipografiyle kapak; telefon ve masaüstü kırpımları teslim klasöründe.",
+      items: [{ kind: "dosya", path: image, name: image.split(/[\\/]/).pop() ?? image, size: 412_000, fileType: "gorsel" }],
+    });
+  }
+  if (q.has("ekipsoru")) {
+    items.push({
+      id: "t7",
+      at: z(1),
+      kind: "ekip",
+      from: "calisan2",
+      text: "[workspace] [#208] Soru: Kart açıklaması tek satıra kırpılınca tam metin ayrıntıda mı dursun, yoksa iki satıra mı izin verelim?",
+    });
+  }
+  return items;
+}
+
 export function fakeHistory(): ChatServerMessage {
   const empty = fakeEmpty();
   if (empty)
@@ -230,6 +305,8 @@ export function fakeHistory(): ChatServerMessage {
       items: [],
       permissions: [],
     };
+  const scene = fakeDeliveryScene();
+  if (scene) return { t: "gecmis", settings: { ...fakeSetting }, running: false, items: scene, permissions: [] };
   return {
     t: "gecmis",
     settings: { ...fakeSetting },
@@ -368,8 +445,7 @@ export function fakeAnswer(m: ChatClientMessage, emit: (m: ChatServerMessage) =>
     return () => timers.forEach(clearTimeout);
   }
   if (m.t === "ayar") {
-    if (m.model) fakeSetting.model = m.model;
-    if (m.mode) fakeSetting.mode = m.mode;
+    fakeSetting.deepThink = m.deepThink;
     at(60, () => emit({ t: "ayarlar", settings: { ...fakeSetting } }));
     return () => timers.forEach(clearTimeout);
   }

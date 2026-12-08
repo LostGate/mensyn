@@ -55,7 +55,7 @@ describe("referans bul", () => {
     expect(findReference(lines, "Workspace arayüz kartı animasyonu", "K")[0]?.konu).toBe(
       "ekip-gorunum",
     );
-    expect(findReference(lines, "Video Lab videosu altyazı", "K")[0]?.konu).toBe(
+    expect(findReference(lines, "Video Studio videosu altyazı", "K")[0]?.konu).toBe(
       "gradyan-anlatimi",
     );
     expect(findReference(lines, "muhasebe excel tablosu", "K")).toEqual([]);
@@ -151,7 +151,7 @@ describe("referans komutu (uçtan uca)", () => {
   });
 
   it("bul --json ve uygun referans yok", () => {
-    const json = JSON.parse(run("bul", "Video Lab videosu", "--json"));
+    const json = JSON.parse(run("bul", "Video Studio videosu", "--json"));
     expect(json[0].konu).toBe("gradyan-anlatimi");
     expect(run("bul", "muhasebe excel").trim()).toBe("uygun referans yok");
   });

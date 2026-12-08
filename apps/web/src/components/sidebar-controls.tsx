@@ -1,7 +1,7 @@
 "use client";
 
 // Kenar çubuğunun istemci parçaları: daralt/genişlet düğmesi ve alttaki profil menüsü
-// (Claude Desktop kalıbı). Daraltma tercihi tarayıcıda saklanır; layout'taki satır içi betik
+// Daraltma tercihi tarayıcıda saklanır; layout'taki satır içi betik
 // ilk boyamadan önce uygular, böylece sayfa açılırken kayma olmaz.
 import { useVisibleSetup } from "@/components/first-setup";
 import { ChevronDown, Gauge, PanelLeft, Settings } from "lucide-react";
@@ -23,7 +23,7 @@ const openWidth = () =>
 const CLOSED_WIDTH = 56;
 
 /**
- * Claude Desktop'ta aç/kapa anında (ölçüldü, ara kare yok); kenar çubuğunda geçiş süresi yoksa
+ * Aç/kapa anında (ara kare yok); kenar çubuğunda geçiş süresi yoksa
  * sütun hemen yerleşir ve KENAR_BITTI bir sonraki karede yayılır. Geçiş verilirse: animasyon boyunca yalnız kenar çubuğunun genişliği kayar. Sağdaki sütun tıklama
  * anında son genişliğine bir kez yerleşir ve sağa yaslı, akış dışı (absolute) durur; böylece
  * sayfa ve terminaller her karede yeniden yerleşmez. Animasyon yarıda kesilirse yeni hedefle
@@ -199,7 +199,7 @@ export function ProfileMenu({
             compact && "hidden",
           )}
         >
-          {/* Claude Desktop: "Ad · plan" tek satır, plan ikincil yazıda. */}
+          {/* "Ad · plan" tek satır, plan ikincil yazıda. */}
           <span className="truncate" data-kullanici-adi>
             {user?.ad}
           </span>

@@ -1,4 +1,4 @@
-// Workspace masaüstü uygulaması (Direktör kararı, 2026-09-27): Claude Desktop gibi kendi penceresi.
+// Workspace masaüstü uygulaması (Direktör kararı, 2026-09-27): tarayıcı sekmesi değil, kendi penceresi.
 // Ekip terminalleri ve zamanlı işler arka plandaki Workspace servisinde çalışır (pencere kapansa da
 // sürer); bu uygulama servisi gerekirse başlatır ve arayüzü kendi penceresinde gösterir.
 // Uzak kip (remote.cjs): WORKSPACE_SERVER varsa başka bilgisayardaki Workspace'i açar, servis başlatmaz.
@@ -102,24 +102,43 @@ const foreground = () => (nativeTheme.shouldUseDarkColors ? "#c1c0b5" : "#3d3d3a
 
 /**
  * Mensyn işareti (ikon/marka/isaret.svg ile aynı geometri, 1000'lik ızgara): m'yi çizen iki ajan omuz omuza,
- * öteki ajanlar çevresinde; tepedeki koordinatör noktası nabız gibi atar. Kil turuncusu koyu temada 5,3:1, açık temada 3,0:1.
+ * öteki ajanlar çevresinde. m SF Rounded tipi yuvarlak harf (2026-12-08). Ajanlar sakin süzülür (x/y ayrı
+ * sürelerle, hafif büyüyüp küçülerek); tepedeki koordinatör ayrıca nabız gibi atar. Azaltılmış harekette durur.
  */
 function markSvg() {
-  const c = "#D97757";
+  const c = "#EF6535";
+  // [cx, cy, r, x genliği, y genliği, x/y/ölçek süresi (sn)]
   const agents = [
-    [310, 150, 78],
-    [690, 150, 78],
-    [-54.3, 220, 60],
-    [1054.3, 220, 60],
-    [-130.3, 651.1, 60],
-    [1130.3, 651.1, 60],
+    [320, 152, 78, 30, 16, 4.6, 3.7, 5.4],
+    [680, 152, 78, 28, 16, 5.0, 4.3, 5.8],
+    [-54.3, 220, 60, 52, 54, 5.8, 4.7, 6.6],
+    [1054.3, 220, 60, 48, 56, 6.2, 4.4, 6.2],
+    [-130.3, 651.1, 60, 54, 50, 6.6, 5.1, 7.0],
+    [1130.3, 651.1, 60, 50, 54, 6.0, 5.5, 6.8],
+    [500, -100, 78, 40, 40, 5.2, 4.1, 6.0],
   ]
-    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`)
+    .map(([x, y, r, ax, ay, tx, ty, ts], n) => {
+      const dot =
+        n === 6
+          ? `<circle class="m" cx="${x}" cy="${y}" r="${r}"/>`
+          : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+      return (
+        `<g class="sx" style="--ax:${ax}px;--tx:${tx}s;--dx:${-n * 1.3}s">` +
+        `<g class="sy" style="--ay:${ay}px;--ty:${ty}s;--dy:${-(n * 0.9 + 0.5)}s;--ts:${ts}s;--ds:${-n * 1.7}s">${dot}</g></g>`
+      );
+    })
     .join("");
-  const m =
-    `<path d="M120 900V520a190 190 0 0 1 380 0a190 190 0 0 1 380 0V900" fill="none" stroke="${c}" stroke-width="100" stroke-linecap="round"/>` +
-    `<path d="M500 480V900" fill="none" stroke="${c}" stroke-width="100"/><circle cx="500" cy="900" r="50"/>`;
-  return `<svg class="i" viewBox="-190 -304 1380 1380" fill="${c}" aria-hidden="true">${m}${agents}<circle class="m" cx="500" cy="-100" r="78"/></svg>`;
+  const m = [
+    "M140 880V358",
+    "M140 550C152 430 214.88 350 327.2 350C434.34 350 500 415.66 500 522.8V880",
+    "M500 550C512 430 574.88 350 687.2 350C794.34 350 860 415.66 860 522.8V880",
+  ]
+    .map((d) => `<path d="${d}"/>`)
+    .join("");
+  return (
+    `<svg class="i" viewBox="-190 -304 1380 1380" overflow="visible" fill="${c}" aria-hidden="true">` +
+    `<g fill="none" stroke="${c}" stroke-width="128" stroke-linecap="round">${m}</g>${agents}</svg>`
+  );
 }
 
 const escape = (s) =>
@@ -139,7 +158,12 @@ function statusPage(text, detail = "", { button = false } = {}) {
     font:15px "Segoe UI",system-ui,sans-serif;display:grid;place-items:center}
   .k{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;max-width:460px}
   .i{width:64px;height:64px}
-  .m{transform-origin:500px -100px;animation:p 1.4s ease-in-out infinite}
+  .m{transform-box:fill-box;transform-origin:center;animation:p 1.4s ease-in-out infinite}
+  .sx{animation:sx var(--tx) cubic-bezier(.45,0,.55,1) var(--dx) infinite alternate}
+  .sy{transform-box:fill-box;transform-origin:center;animation:sy var(--ty) cubic-bezier(.45,0,.55,1) var(--dy) infinite alternate,sn var(--ts) cubic-bezier(.45,0,.55,1) var(--ds) infinite alternate}
+  @keyframes sx{from{translate:calc(var(--ax)*-1) 0}to{translate:var(--ax) 0}}
+  @keyframes sy{from{translate:0 calc(var(--ay)*-1)}to{translate:0 var(--ay)}}
+  @keyframes sn{from{scale:.92}to{scale:1.08}}
   small{opacity:.7;font-size:13px;white-space:pre-wrap;line-height:1.55}
   button{font:inherit;font-size:14px;color:inherit;background:transparent;cursor:pointer;
     border:1px solid currentColor;border-radius:8px;padding:7px 18px;opacity:.85}
@@ -150,7 +174,7 @@ function statusPage(text, detail = "", { button = false } = {}) {
   body::before{content:"";position:fixed;inset:0 0 auto 0;height:${TITLE_HEIGHT}px;-webkit-app-region:drag;app-region:drag;pointer-events:none}
   button{-webkit-app-region:no-drag;app-region:no-drag}
   @keyframes p{50%{opacity:.35;transform:scale(.72)}}
-  @media (prefers-reduced-motion:reduce){.m{animation:none}}
+  @media (prefers-reduced-motion:reduce){.m,.sx,.sy{animation:none}}
 </style>
 <div class="k">${markSvg()}<div>${escape(text)}</div><small>${escape(detail)}</small>${retryButton}</div>`;
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;

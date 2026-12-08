@@ -1,4 +1,4 @@
-// Koordinatörden koordinatöre mesaj yönlendirmesi (2026-11-30 olayı): Video Lab koordinatörü Shop
+// Koordinatörden koordinatöre mesaj yönlendirmesi (2026-11-30 olayı): Video Studio koordinatörü Shop
 // E-Ticaret işini `SendMessage → koordinator` ile `[magaza-projesi]` etiketiyle gönderdi. Mesaj Claude
 // Code'un oturumlar arası kanalıyla genel koordinatörün sohbetine, kullanıcı'yle süren sesli konuşmanın
 // ortasına düştü; genel oturum işi bir çalışana verdi, sistem kopyasını Shop oturumuna da iletti ve

@@ -35,7 +35,7 @@ export interface CourseTask {
 export interface CourseMember {
   open: boolean;
   running: boolean;
-  action?: { kind: string; detail?: string };
+  action?: { kind: string; detail?: string; routedTo?: string };
   todo?: {
     complete: number;
     total: number;
@@ -320,7 +320,8 @@ function nowText(task: CourseTask, u: CourseMember | undefined, heavy?: CourseHe
     return task.interimStatus ? `Soru: ${shortText(task.interimStatus)}` : "Cevap bekliyor";
   if (u && !u.open) return "Terminal kapalı";
   if (u?.action?.kind === "onay") return "İzin bekliyor";
-  if (u?.action?.kind === "cevap") return "Cevabınızı bekliyor";
+  if (u?.action?.kind === "cevap")
+    return u.action.routedTo ? "Koordinatörün cevabını bekliyor" : "Cevabınızı bekliyor";
   if (heavy?.sirada) return `Ağır iş sırasında${heavySuffix(heavy, ": ")}`;
   if (u?.running) return u.todo?.ongoing ?? u.action?.detail ?? "Çalışıyor";
   return "Beklemede";

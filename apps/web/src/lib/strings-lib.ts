@@ -69,6 +69,8 @@ const workshopTextTr = {
     yenileniyor: "Terminal yenileniyor",
   } as Record<ActionType, string>,
   statusUnknown: "Durum bilinmiyor",
+  coordinatorAnswer: "Koordinatörün cevabını bekliyor",
+  coordinatorAnswerShort: "Koordinatörü bekliyor",
   terminalClosed: "Terminal kapalı",
   calisiyor: "Çalışıyor",
   bosta: "Boşta",

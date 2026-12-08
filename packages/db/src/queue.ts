@@ -107,6 +107,11 @@ export interface TeamAction {
   time: string;
   /** "onay" / "cevap" eyleminde kullanıcıdan istenen şeyin ayrıntısı (Toplantı sayfası). */
   pending?: TeamPending;
+  /**
+   * "cevap": soru kullanıcıya değil bu koordinatör oturumuna gider ("koordinator",
+   * "koordinator-<proje>"); işi koordinatör verdi (2026-12-07). Kullanıcıya kart/bildirim açılmaz.
+   */
+  routedTo?: string;
 }
 
 /** Terminal izin isteminin bir seçeneği: ekrandaki numara ve metin ("1. Yes"). */

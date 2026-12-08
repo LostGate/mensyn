@@ -7,16 +7,20 @@
 // - Çalışan kancası (is-sahibi.ts) mesajdaki `[#<no>]` etiketiyle cevabı o işi veren koordinatöre çevirir.
 // is-sahipleri.json (eski kayıt) aynen yazılmaya devam eder; okuyanlar bozulmaz.
 // Yazanlar birden çok süreç (koordinatör, CLI): her değişiklik kilit dosyası altında oku-değiştir-yaz,
-// yazım geçici dosya + rename (okuyan yarım dosya görmez).
+// yazım geçici dosya + fsync + rename (okuyan yarım dosya görmez; elektrik kesilse de içerik diskte).
+// Önceki sağlam hâl `<defter>.bak`'ta durur: ana dosya bozuksa oradan okunur (yalnız son değişiklik
+// kaybolur), bozuk dosya `<defter>.bozuk-<zaman>` olarak saklanır.
 import {
   closeSync,
+  copyFileSync,
   existsSync,
+  fsyncSync,
   openSync,
   readFileSync,
   renameSync,
   statSync,
   unlinkSync,
-  writeFileSync,
+  writeSync,
 } from "node:fs";
 import { stateFile } from "@workspace/shared/yerlesim";
 import {
@@ -111,18 +115,55 @@ function parse(raw: string): Ledger {
   return { version: 1, lastNo: v.lastNo, tasks: v.tasks as unknown as TaskRecord[] };
 }
 
-/**
- * Defteri okur. Dosya yoksa boş defter; bozuksa `DefterHatasi` (sessizce boş dönmek numaraları
- * sıfırlar ve kayıtların üstüne yazar).
- */
-export function readLedger(stateDir: string): Ledger {
-  const path = ledgerPath(stateDir);
-  if (!existsSync(path)) return emptyLedger();
+const backupPath = (path: string) => `${path}.bak`;
+
+function parseFile(path: string): { ledger: Ledger; raw: string } {
+  const raw = readFileSync(path, "utf8");
   try {
-    return parse(readFileSync(path, "utf8"));
+    return { ledger: parse(raw), raw };
   } catch (err) {
     if (err instanceof LedgerError) throw err;
     throw new LedgerError(`task ledger could not be read: ${(err as Error).message}`);
+  }
+}
+
+/**
+ * Ana dosya bozuksa (2026-12-08: elektrik kesintisinde 870 KB'lık defter sıfır baytla doldu) son sağlam
+ * kopyaya döner; o da yoksa ya da bozuksa ilk hata atılır.
+ */
+function readState(path: string): { ledger: Ledger; raw: string | null; fromBackup: boolean } {
+  if (!existsSync(path)) return { ledger: emptyLedger(), raw: null, fromBackup: false };
+  try {
+    return { ...parseFile(path), fromBackup: false };
+  } catch (err) {
+    const bak = backupPath(path);
+    if (!existsSync(bak)) throw err;
+    try {
+      const { ledger } = parseFile(bak);
+      process.emitWarning(`${(err as Error).message}; using ${bak}`);
+      return { ledger, raw: null, fromBackup: true };
+    } catch {
+      throw err;
+    }
+  }
+}
+
+/**
+ * Defteri okur. Dosya yoksa boş defter; bozuksa son sağlam kopya (`.bak`), o da yoksa `DefterHatasi`
+ * (sessizce boş dönmek numaraları sıfırlar ve kayıtların üstüne yazar).
+ */
+export function readLedger(stateDir: string): Ledger {
+  return readState(ledgerPath(stateDir)).ledger;
+}
+
+/** Yazıp diske indirir (fsync): rename'den önce içerik diskte olmalı, yoksa çökmede dosya sıfır kalır. */
+function writeDurable(file: string, text: string): void {
+  const fd = openSync(file, "w");
+  try {
+    writeSync(fd, text);
+    fsyncSync(fd);
+  } finally {
+    closeSync(fd);
   }
 }
 
@@ -169,11 +210,14 @@ export function changeLedger<T>(stateDir: string, fn: (d: Ledger) => T): T {
   const lock = `${path}.kilit`;
   getLock(lock, Date.now);
   try {
-    const d = readLedger(stateDir);
+    const { ledger: d, raw, fromBackup } = readState(path);
     const result = fn(d);
     pruneClosed(d);
     const tmp = `${path}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify(ledgerToStored(d), null, 2));
+    writeDurable(tmp, JSON.stringify(ledgerToStored(d), null, 2));
+    // Bozuk ana dosya incelemek için saklanır; sağlam önceki hâl yedeğe geçer.
+    if (fromBackup) copyFileSync(path, `${path}.bozuk-${Date.now()}`);
+    else if (raw !== null) writeDurable(backupPath(path), raw);
     // Kilit dışı okuyan (defterOku) ya da tarayıcı hedefi açık tutuyorsa rename kısa süre reddedilir.
     for (let attempt = 0; ; attempt++) {
       try {

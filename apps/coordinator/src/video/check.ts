@@ -34,7 +34,7 @@ export interface KindProfile {
   vertical: boolean;
 }
 
-// Video Lab fps: teslim edilen Inside Look videosu 60 fps (ffprobe, 2026-11-16) ve video.md 60 fps diyor;
+// Video Studio fps: teslim edilen Inside Look videosu 60 fps (ffprobe, 2026-11-16) ve video.md 60 fps diyor;
 // teknik.md:3 deki 30 fps eski. Durağan süreler çıta tempo tablosundan.
 export const KINDS: Record<string, KindProfile> = {
   "video-projesi": { width: 1080, height: 1920, fps: 60, staticSeconds: 1.5, lufs: -14, peakDbtp: -1, minBitRate: 10e6, vertical: true },

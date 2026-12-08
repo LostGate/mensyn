@@ -70,6 +70,7 @@ export const TERMINAL_SERVER_PATHS: readonly string[] = [
   "apps/coordinator/src/check-record.ts",
   "apps/coordinator/src/affected/packages.ts",
   "apps/coordinator/src/hide-windows.ts",
+  "apps/coordinator/src/claude/exe.ts",
   "apps/coordinator/src/pty-close.ts",
   "apps/coordinator/src/env.ts",
   "apps/coordinator/src/logger.ts",

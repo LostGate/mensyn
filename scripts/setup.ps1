@@ -257,7 +257,7 @@ try {
         else { Info "Claude Code: $claudeVersion (en az $minClaude)" }
 
         if ($env:ANTHROPIC_API_KEY) {
-            Warn "ANTHROPIC_API_KEY tanımlı. Abonelik girişiyle çalışırken koordinatör bu değişkenle açılmaz; kaldırın ya da .env'de CLAUDE_AUTH=apikey seçin."
+            Warn "ANTHROPIC_API_KEY tanımlı. Abonelik girişiyle çalışırken anahtar Claude süreçlerine geçirilmez; kaldırın ya da .env'de CLAUDE_AUTH=apikey seçin."
         }
     }
     if ($CheckOnly) {

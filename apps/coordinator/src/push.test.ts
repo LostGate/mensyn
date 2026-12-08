@@ -129,14 +129,14 @@ Follow for more.
 
 #whatif #engineering ${"x".repeat(1500)}`;
     const p = payloadFor(
-      `Video Lab — TikTok taslağı hazır: What if motors vanished?
+      `Video Studio — TikTok taslağı hazır: What if motors vanished?
 Açıklama (kopyala-yapıştır), AI etiketini aç:
 
 ${description}`,
-      [{ kind: "dis", source: "Video Lab" }],
+      [{ kind: "dis", source: "Video Studio" }],
       9,
     );
-    expect(p.title).toBe("Video Lab — TikTok taslağı hazır: What if motors vanished?");
+    expect(p.title).toBe("Video Studio — TikTok taslağı hazır: What if motors vanished?");
     expect(p.url).toBe("/");
     expect(p.body).toContain("#whatif #engineering");
     expect(p.body.length).toBeGreaterThan(180);

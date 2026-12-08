@@ -21,8 +21,8 @@ import { ICON_VERSION, icon } from "@/lib/icon";
 import { windowScript } from "@/lib/window";
 import { themeScript } from "@/lib/theme";
 
-// Arayüz yazısı (2026-12-01, Claude görünümü): Hanken Grotesk, başlıklar Source Serif 4; ikisi de
-// SIL OFL 1.1, değişken ağırlık (Claude'un 435/520 gibi ara ağırlıkları için). next/font derlemede
+// Arayüz yazısı (2026-12-01): Hanken Grotesk, başlıklar Source Serif 4; ikisi de
+// SIL OFL 1.1, değişken ağırlık (435/520 gibi ara ağırlıklar için). next/font derlemede
 // indirip uygulamayla paketler; çalışırken dış istek yok.
 const hanken = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-hanken" });
 const sourceSerif = Source_Serif_4({

@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-// Butonlar Claude Desktop kalıbı: 8px köşe, düz yüzey. Birincil eylem koyu; diğerleri nötr veya sade metin.
+// Butonlar: 8px köşe, düz yüzey. Birincil eylem koyu; diğerleri nötr veya sade metin.
 export const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-[435] whitespace-nowrap transition-soft transition-[background-color,color,opacity,transform] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0",
   {

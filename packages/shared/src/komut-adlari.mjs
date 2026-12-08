@@ -86,10 +86,10 @@ export const COMMANDS = {
   },
   ekip: {
     yeni: "team",
-    alt: { status: "durum", reset: "sifirla", shutdown: "kapanis" },
+    alt: { status: "durum", reset: "sifirla", shutdown: "kapanis", answer: "cevapla" },
     bayrak: { "--wait": "--bekle" },
     konumDegeri: { sifirla: { all: "hepsi" } },
-    rolKonumu: ["sifirla"],
+    rolKonumu: ["sifirla", "cevapla"],
   },
   kuyruk: {
     yeni: "queue",

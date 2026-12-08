@@ -30,7 +30,7 @@ import {
   type NpmClient,
 } from "../claude-version";
 import { BULK_WINDOW_MS } from "../startup-decision";
-import { TeamTerminals, claudeExecutable, sdkClaudeExecutable } from "../terminals";
+import { TeamTerminals, sdkClaudeExecutable } from "../terminals";
 
 const script = join(import.meta.dirname, "fake-claude-version.mjs");
 const tmp = mkdtempSync(join(tmpdir(), "ws-claude-surum-"));
@@ -107,6 +107,8 @@ const log = {
 } as unknown as Logger;
 
 const team = new TeamTerminals(tmp, join(tmp, "veri"), log, join(tmp, "projeler"));
+// Üretimde terminaller kurulu claude'u çalıştırır (#208); bu senaryo otomatik yükseltilen exe yolunu sınar.
+team.claudeSource = "managed";
 let hour = Date.now();
 const notifications: string[] = [];
 const g = new ClaudeUpdater({
@@ -149,8 +151,8 @@ try {
   const d1 = readStatus(root);
   step("after round 1", { aktif: d1.aktif?.sdk, paketCli: d1.paket?.cli, sonuc: d1.sonSonuc });
   step("selection", {
-    terminal: claudeExecutable().slice(root.length + 1),
-    jsApiSameExe: sdkClaudeExecutable() === claudeExecutable(),
+    terminal: team.terminalClaude().yol.slice(root.length + 1),
+    jsApiSameExe: sdkClaudeExecutable() === team.terminalClaude().yol,
   });
 
   // 2) İki terminal 0.3.900 ile açılır; calisan1 "bu modeli desteklemiyor" hatası verir.

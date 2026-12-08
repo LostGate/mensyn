@@ -32,6 +32,15 @@ describe("terminalRozeti", () => {
       expect(terminalBadge("acik", action(e)), e).toMatchObject({ kind: type, label: label });
   });
 
+  it("koordinatöre yönlenen soru: kullanıcıyı değil koordinatörü bekliyor", () => {
+    const routed = { running: false, action: { kind: "cevap" as const, time: z, routedTo: "koordinator" } };
+    expect(terminalBadge("acik", routed)).toMatchObject({
+      kind: "waiting",
+      label: "Koordinatörü bekliyor",
+      text: "Koordinatörün cevabını bekliyor",
+    });
+  });
+
   it("ayrıntı: dosya, komut, yardımcı sayısı; mesajda alıcı", () => {
     expect(terminalBadge("acik", action("yaziyor", "terminal-pane.tsx"))).toEqual({
       kind: "duzenliyor",

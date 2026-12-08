@@ -1,4 +1,4 @@
-// Araç adımlarının Claude Desktop biçimi (ölçüldü: olcum.md "Araç adımı özeti / listesi"): grubun
+// Araç adımlarının biçimi: grubun
 // tek satırlık özeti ("2 dosya düzenlendi, 1 komut çalıştırıldı +12 −7"), her satırda ikincil fiil,
 // birincil hedef (dosya adı) ve düzenlemede +n −n. Saf; girdi öğenin `ayrinti` alanındaki JSON'dur.
 import type { ChatItem } from "@workspace/shared";

@@ -24,7 +24,7 @@ describe("koordinatorYonlendir (karar)", () => {
   const k = (source: string | null, to: string, message: string, prefix = "") =>
     redirectCoordinator({ kaynak: source, to, message, projectExists: projectExists, prefix: prefix });
 
-  it("Video Lab'den `koordinator`a yazılmış [magaza-projesi] işi Shop oturumuna gider (etiket adresten önce)", () => {
+  it("Video Studio'den `koordinator`a yazılmış [magaza-projesi] işi Shop oturumuna gider (etiket adresten önce)", () => {
     expect(k("video-projesi", "koordinator", "[magaza-projesi] Higgsfield denemesi")).toEqual({
       tur: "ilet",
       target: "magaza-projesi",
@@ -63,7 +63,7 @@ describe("koordinatorYonlendir (karar)", () => {
     expect(k(null, "koordinator", "[workspace] not")).toEqual({ tur: "dokunma" });
   });
 
-  it("gönderenin kendi etiketi hedef sayılmaz: Video Lab'in `[video-projesi]` notu Genel'e (bekletmeli) gider", () => {
+  it("gönderenin kendi etiketi hedef sayılmaz: Video Studio'in `[video-projesi]` notu Genel'e (bekletmeli) gider", () => {
     expect(k("video-projesi", "koordinator", "[video-projesi] Genel'e not")).toEqual({
       tur: "ilet",
       target: null,
@@ -198,7 +198,7 @@ describe("koordinatörler arası mesaj (2026-11-30 olayı)", () => {
     };
     projects = [];
     for (const [slug, name] of [
-      ["video-projesi", "Video Lab"],
+      ["video-projesi", "Video Studio"],
       ["magaza-projesi", "Shop Project"],
       ["workspace", "Workspace"],
     ] as const) {
@@ -228,7 +228,7 @@ describe("koordinatörler arası mesaj (2026-11-30 olayı)", () => {
     });
   }
 
-  it("Video Lab koordinatörüne Shop işi gelir → genel koordinatörün sohbetine düşmez, Shop oturumuna tek kez gider", async () => {
+  it("Video Studio koordinatörüne Shop işi gelir → genel koordinatörün sohbetine düşmez, Shop oturumuna tek kez gider", async () => {
     const { query, calls } = fakeQuery();
     const y = manager(query);
     y.start();
@@ -274,22 +274,22 @@ describe("koordinatörler arası mesaj (2026-11-30 olayı)", () => {
     y.general.voiceMode(true);
     y.general.gonder("paket konusunu konuşalım", [], { sesli: true }); // Ali'nin turu sürüyor
     await vi.advanceTimersByTimeAsync(0);
-    const result = (await send(tl, "koordinator", "[workspace] Video Lab'den not")) as {
+    const result = (await send(tl, "koordinator", "[workspace] Video Studio'den not")) as {
       hookSpecificOutput?: { permissionDecisionReason?: string };
     };
     expect(result.hookSpecificOutput?.permissionDecisionReason).toContain("when its turn ends");
     await vi.advanceTimersByTimeAsync(0);
-    expect(texts(general)).not.toContain("Video Lab'den not");
+    expect(texts(general)).not.toContain("Video Studio'den not");
 
     // Tur bitti ama sesli konuşma sürüyor: hâlâ bekler
     general.push({ type: "result", subtype: "success", result: "", session_id: "g" });
     await vi.advanceTimersByTimeAsync(0);
-    expect(texts(general)).not.toContain("Video Lab'den not");
+    expect(texts(general)).not.toContain("Video Studio'den not");
 
     // Sesli mod kapanınca teslim edilir, sesli bildirim istenmez
     y.general.voiceMode(false);
     await vi.advanceTimersByTimeAsync(0);
-    expect(texts(general)).toContain("Video Lab'den not");
+    expect(texts(general)).toContain("Video Studio'den not");
     expect(texts(general)).toContain("Ali did not write it in this chat");
   });
 

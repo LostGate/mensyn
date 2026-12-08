@@ -1,4 +1,4 @@
-// Ana ekran (Direktör kararı, 2026-09-27): solda koordinatörle Claude Desktop görünümlü sohbet, sağda
+// Ana ekran (Direktör kararı, 2026-09-27): solda koordinatörle sohbet, sağda
 // uzmanların canlı Claude Code terminalleri (2×3 ızgara, 6. hücre kuyruk özeti). Dar ekranda alt alta.
 import { CoordinatorClosed } from "@/components/coordinator-off";
 import Link from "next/link";
@@ -19,7 +19,7 @@ import { ShutdownButton } from "@/components/team/shutdown-button";
 import { RefreshAll } from "@/components/team/refresh-all";
 import { CoordinatorChat } from "@/components/coordinator/coordinator-chat";
 import { ModelLabel } from "@/components/model-label";
-import { COORDINATOR_ROLE, isGeneralCoordinator, modelLabel, terminalPort } from "@workspace/shared";
+import { isGeneralCoordinator, modelLabel, terminalPort } from "@workspace/shared";
 import { freshWorkerRoles } from "@/lib/team-server";
 import { cn } from "@/lib/utils";
 import { LAST_PROJECT_COOKIE, chatProject } from "@/lib/last-project";
@@ -75,7 +75,6 @@ export default async function Home({
   const usage = getUsageView();
   const usageLine = texts.kullanim.kisa(usage.session.percent, usage.week.percent);
   const port = terminalPort(Number(process.env.WEB_PORT ?? 4100));
-  const coordinator = COORDINATOR_ROLE;
   // Güncel kurulumdan (Ayarlar'daki çalışan sayısı ve modeller); istemci canlı değişimi kendi izler.
   const specialists = freshWorkerRoles();
 
@@ -150,7 +149,6 @@ export default async function Home({
           >
             <CoordinatorChat
               port={port}
-              modelName={modelLabel(coordinator?.model ?? "")}
               initialText={write?.slice(0, 2000) ?? ""}
               proje={
                 active
@@ -164,7 +162,9 @@ export default async function Home({
               className="-right-2 hidden mobil:hidden! @min-[720px]/ana:block"
             />
           </div>
-          <div className="@container/term min-h-0 px-3 mobil:hidden! @min-[720px]/ana:overflow-y-auto @min-[720px]/ana:px-0">
+          {/* Yan yana düzende boyut kabı (globals.css, data-term-kolon): kart satırları panelin
+              yüksekliğine göre hesaplanır. */}
+          <div data-term-kolon className="@container/term min-h-0 px-3 mobil:hidden! @min-[720px]/ana:overflow-y-auto @min-[720px]/ana:px-0">
             <TeamView
               bekleyenler={meetingEvent.team}
               initialExpanded={specialists.some((r) => r.id === terminal) ? terminal : undefined}

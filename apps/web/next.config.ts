@@ -48,13 +48,29 @@ function kurulumMetni(): string {
 
 const setupText = kurulumMetni();
 
+// 3B ajan modeli isteğe bağlı: açık kaynak paketinde yok (Claude simgesinden türetilmiş). Yoksa arayüz
+// dosyaları hiç istemeden 2B yüzü çizer.
+const face3d = existsSync(resolve(__dirname, "public", "yuz3b", "claude-bot.glb")) ? "1" : "0";
+
+// Kenar çubuğundaki dış uygulamalar sahibin kurulumuna özel (external-apps.json); açık kaynak paketinde
+// dosya yok, liste boş kalır (lib/external-app.ts).
+function externalAppsText(): string {
+  const path = resolve(__dirname, "external-apps.json");
+  if (!existsSync(path)) return "[]";
+  try {
+    return JSON.stringify(JSON.parse(stripBom(readFileSync(path, "utf8"))));
+  } catch {
+    return "[]";
+  }
+}
+
 const nextConfig: NextConfig = {
   // Canlı güncelleme yeni sürümü eski sürüm çalışırken ayrı klasöre derler (scripts/live-update.ps1).
   distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   devIndicators: false,
   // Eski adı da gömülür: canlı güncellemede eski kod hâlâ onu okuyabilir.
-  env: { WORKSPACE_SETUP: setupText, WORKSPACE_KURULUM: setupText },
+  env: { WORKSPACE_SETUP: setupText, WORKSPACE_KURULUM: setupText, WORKSPACE_FACE_3D: face3d, WORKSPACE_EXTERNAL_APPS: externalAppsText() },
   transpilePackages: ["@workspace/db", "@workspace/shared"],
   // Yerel ikili taşıyan paketler (küçük resim üretimi) paketlenmez, Node’dan yüklenir.
   serverExternalPackages: ["better-sqlite3", "sharp", "@napi-rs/canvas", "pdfjs-dist"],

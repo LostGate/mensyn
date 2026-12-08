@@ -21,6 +21,7 @@
     "./core-version": "./src/core-version.mjs",
     "./core-lock": "./src/core-lock.mjs",
     "./install-kind": "./src/install-kind.mjs",
+    "./edition": "./src/edition.mjs",
     "./safe-defaults": "./src/safe-defaults.mjs",
     "./makine": "./src/makine.mjs",
     "./brain-files": "./src/brain-files.ts"

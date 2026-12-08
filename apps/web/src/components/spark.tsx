@@ -1,4 +1,4 @@
-// Koordinatör işareti: kil turuncusu ışınsal yıldız (Claude Desktop'taki yanıt işareti kalıbı).
+// Koordinatör işareti: kil turuncusu ışınsal yıldız (yanıt işareti).
 // Yanıt yazılırken yavaşça döner ve nefes alır.
 import { cn } from "@/lib/utils";
 

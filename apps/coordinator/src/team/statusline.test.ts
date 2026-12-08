@@ -50,6 +50,7 @@ describe("statusline komutu", () => {
     execFileSync(process.execPath, [hook, file, ...(forward ? [forward] : [])], {
       input: stdin,
       encoding: "utf8",
+      windowsHide: true,
     });
 
   it("canlı toplamı ve pencereyi yazar; ekrana bir şey yazmaz", () => {

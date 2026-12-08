@@ -111,10 +111,24 @@ const THIRD = /(?<!s[ei])(n[ıiuü]n|'n?[ıiuü]n)\s+(onay|izn|cevab|karar|dön�
  */
 const CARD_OPEN = re("<onay\\s+kart[ıi]|<kart\\s+#\\d|<kart(ı)?\\s+(açık|açıldı|açtım)>");
 
+/**
+ * Teslim özeti (2026-12-07 Bolt #210 yanlış alarmı): ilk paragraf "teslim ettim / teslim edildi" diyor
+ * ya da metin teslim bloğu biçiminde ("Done: … Evidence: …", "Self-score: …"). İş koordinatöre teslim
+ * edilmiştir; "Hâlâ açık olanlar: … sizin onayınızı bekliyor" gibi durum satırları soru sayılmaz.
+ * Açık soru cümlesi yine sayılır.
+ */
+const DELIVERED = re("<teslim\\s+(ettim|edildi|edilmiştir)>|<teslim\\s+blo[ğg]u>");
+const SUBMIT_BLOCK = /(^|\n)\s*(done|bitti):[^\n]*\n[\s\S]*\n\s*(evidence|kanıt|self-score|öz-puan):/u;
+
+function deliverySummary(plainText: string): boolean {
+  const first = paragraphs(plainText)[0] ?? "";
+  return DELIVERED.test(first) || SUBMIT_BLOCK.test(plainText);
+}
+
 /** Cevap bekleten cümle (sadeleşmiş, küçük harf); yoksa null. Neden: test ve değerlendirme. */
 export function answerSentence(text: string): string | null {
   const plainText = plain(text);
-  const onCard = CARD_OPEN.test(plainText);
+  const onCard = CARD_OPEN.test(plainText) || deliverySummary(plainText);
   const ps = paragraphs(plainText);
   for (const [i, p] of ps.entries()) {
     const atEnds = i >= ps.length - QUESTION_PARAGRAPH;

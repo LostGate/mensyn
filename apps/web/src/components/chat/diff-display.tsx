@@ -1,4 +1,4 @@
-// Fark görünümü (Claude Desktop kalıbı, ölçüldü: olcum.md renkler/07): tam genişlik satır zeminleri;
+// Fark görünümü: tam genişlik satır zeminleri;
 // silinen satır kırmızımsı zemin + taralı sol şerit, eklenen yeşilimsi zemin + 6 px yeşil şerit,
 // eşleşen satırda değişen kısım koyu yeşil vurgulu. 13 px mono, satır aralığı 19 px.
 import { diffLines, lineDifference, type DiffLine } from "@/lib/diff";

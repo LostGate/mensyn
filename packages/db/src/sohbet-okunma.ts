@@ -32,8 +32,9 @@ export interface ReadingItem {
  * (koordinatör her birine ayrı cevap verir). Turda bekleyen soru varsa "soru", sonuç kartı varsa
  * "sonuc" (sonucun ardındaki kapanış cümlesi ve onu tetikleyen ekip cevabı aynı turdadır), yoksa "yeni".
  * Tur sonuçları önceliğe göre birleşir. "İş bitti" yalnız sonuç kartından (tur "sonuc") anlaşılır.
- * Sessiz sistem notu (oturum kapandı, bağlam yenilendi…) sayılmaz ve sessiz tur açar: koordinatörün o
- * nota verdiği cevap da gösterge çıkarmaz; ekip cevabı, soru ve sonuç kartı yine sayılır.
+ * Sessiz tur: ekip cevabı ("Ekipten N güncelleme", kullanıcı 2026-12-07) ve sessiz sistem notu
+ * (oturum kapandı, bağlam yenilendi…) sayılmaz; koordinatörün o turdaki düz cevabı da gösterge
+ * çıkarmaz. O turdaki soru ve sonuç kartı yine sayılır.
  */
 export function unreadType(items: ReadingItem[]): UnreadType | null {
   let result: UnreadType | null = null;
@@ -50,7 +51,7 @@ export function unreadType(items: ReadingItem[]): UnreadType | null {
         sayilan: false,
         soru: false,
         sonuc: false,
-        sessiz: o.tur === "sistem" && !!o.sessiz,
+        sessiz: o.tur === "ekip" || (o.tur === "sistem" && !!o.sessiz),
       };
     }
     kind ??= { sayilan: false, soru: false, sonuc: false };
@@ -58,9 +59,6 @@ export function unreadType(items: ReadingItem[]): UnreadType | null {
       case "asistan":
       case "sistem":
         if (!kind.sessiz) kind.sayilan = true;
-        break;
-      case "ekip":
-        kind.sayilan = true;
         break;
       case "sonuc":
         kind.sayilan = true;
@@ -71,7 +69,7 @@ export function unreadType(items: ReadingItem[]): UnreadType | null {
         kind.sayilan = true;
         if (o.durum === "bekliyor") kind.soru = true;
         break;
-      // kullanici (kullanıcının kendi sözü) ve arac (araç satırı) gösterge çıkarmaz.
+      // kullanici (kullanıcının kendi sözü), ekip (sessiz tur) ve arac (araç satırı) gösterge çıkarmaz.
     }
   }
   close();

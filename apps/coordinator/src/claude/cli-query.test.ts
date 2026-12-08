@@ -6,6 +6,7 @@ import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import type { Options, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { buildCommand } from "./cli-process";
 import { cliOptionsOf, cliQuery } from "./cli-query";
 import { rememberLocalTools } from "./cli-stream";
 import { LOCAL_MCP_SERVER, LocalMcpHost, defineTool } from "./mcp-local";
@@ -198,6 +199,15 @@ describe("cliOptionsOf", () => {
       "C:\\x\\settings.json",
       "--replay-user-messages",
     ]);
+  });
+
+  it("effort seçeneği --effort bayrağına gider (kullanıcı settings.json'u geçmesin)", () => {
+    expect(cliOptionsOf({ effort: "medium" }).effort).toBe("medium");
+    expect(cliOptionsOf({ effort: "high" }).effort).toBe("high");
+    expect(cliOptionsOf({}).effort).toBeUndefined();
+    expect(buildCommand(cliOptionsOf({ cwd: "C:/x", effort: "medium" })).args).toEqual(
+      expect.arrayContaining(["--effort", "medium"]),
+    );
   });
 
   it("düz metin sistem istemi Claude Code isteminin yerine geçer", () => {

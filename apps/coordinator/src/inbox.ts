@@ -1,8 +1,8 @@
-// Gelen kutusu: Workspace dışındaki yerel uygulamalar (ör. Video Lab masaüstü uygulaması) telefona bildirim
+// Gelen kutusu: Workspace dışındaki yerel uygulamalar (ör. Video Studio masaüstü uygulaması) telefona bildirim
 // göndermek için `<veri>/gelen-kutusu/<kaynak>.jsonl` dosyasına satır ekler; koordinatör dakikada bir okur ve
 // sohbete bildirim olarak yazar (push telefona taşır). Workspace kapalıyken yazılanlar açılınca iletilir.
 // Yalnız bildirim: dış uygulamalar Workspace ekibine iş göndermez. Satır biçimi:
-//   { "tur": "bildirim", "kaynak": "Video Lab", "baslik": "...", "govde": "..." }
+//   { "tur": "bildirim", "kaynak": "Video Studio", "baslik": "...", "govde": "..." }
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { chatMessages, type Db } from "@workspace/db";

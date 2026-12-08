@@ -23,6 +23,8 @@ import {
   terminalEnv,
   coreLockSettings,
   writeRoleFiles,
+  teamMcpServers,
+  TeamTerminals,
 } from "./terminals";
 
 // Depodaki istem dosyaları sınansın: makinedeki gerçek beyin klasörü (veri\beyin) bu testlere girmesin.
@@ -150,6 +152,56 @@ describe("rol terminali", () => {
         expect(args).toContain("--strict-mcp-config");
         expect(args).not.toContain("--no-chrome");
       }
+  });
+
+  it("izin listesindeki kullanıcı MCP sunucuları --mcp-config ile verilir, gerisi yüklenmez", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ws-mcp-"));
+    try {
+      const data = join(dir, "data");
+      mkdirSync(join(data, "config"), { recursive: true });
+      const user = join(dir, ".claude.json");
+      const higgs = { type: "http", url: "https://mcp.higgsfield.ai/mcp" };
+      writeFileSync(user, JSON.stringify({ mcpServers: { higgsfield: higgs, recraft: { type: "http", url: "x" } } }));
+      // liste yok → sunucu yok
+      expect(teamMcpServers(data, user)).toEqual({});
+      // BOM'lu liste, bilinmeyen ad atlanır, listede olmayan (recraft) gelmez
+      writeFileSync(join(data, "config", "team-mcp.json"), '﻿{"servers":["higgsfield","yok"]}');
+      const servers = teamMcpServers(data, user);
+      expect(servers).toEqual({ higgsfield: higgs });
+      // bozuk liste → sunucu yok
+      writeFileSync(join(data, "config", "team-mcp.json"), "bozuk");
+      expect(teamMcpServers(data, user)).toEqual({});
+
+      const state = join(dir, "ekip");
+      mkdirSync(state);
+      const plain = writeRoleFiles(state, role);
+      expect(plain.mcp).toBeUndefined();
+      expect(claudeArgs(role, plain, { id: "abc", resume: false })).not.toContain("--mcp-config");
+      const withMcp = writeRoleFiles(state, role, { mcpServers: servers });
+      expect(JSON.parse(readFileSync(withMcp.mcp!, "utf8"))).toEqual({ mcpServers: { higgsfield: higgs } });
+      const args = claudeArgs(role, withMcp, { id: "abc", resume: true });
+      expect(args[args.indexOf("--mcp-config") + 1]).toBe(withMcp.mcp);
+      expect(args).toContain("--strict-mcp-config");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("ekip terminali izin listesini veri klasörünün config'inden okur", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ws-mcp-team-"));
+    try {
+      mkdirSync(join(dir, "config"), { recursive: true });
+      writeFileSync(join(dir, "config", "team-mcp.json"), '{"servers":["higgsfield"]}');
+      const user = join(dir, "user.json");
+      writeFileSync(user, JSON.stringify({ mcpServers: { higgsfield: { type: "http", url: "u" } } }));
+      const silent = { info() {}, warn() {}, error() {}, debug() {} } as never;
+      const team = new TeamTerminals(dir, dir, silent);
+      team.mcpUserConfig = user;
+      const files = team.writeRoleFiles(terminalRoleList()[0]!);
+      expect(Object.keys(JSON.parse(readFileSync(files.mcp!, "utf8")).mcpServers)).toEqual(["higgsfield"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("API anahtarını ve iç içe Claude Code işaretlerini aktarmaz", () => {

@@ -1,9 +1,10 @@
-// 3B ajan karakteri (three.js, React'ten bağımsız): Claude ajan simgesinin yumuşak silikon hâli.
+// 3B ajan karakteri (three.js, React'ten bağımsız): yumuşak silikon gövdeli isteğe bağlı model.
 // Altı kart tek bir WebGL çizicisini paylaşır: her yüz kendi pozunu ve durum ışığını verir, sahne
 // çizilir ve sonuç o yüzün 2B tuvaline aktarılır (tek GPU bağlamı). Model, pişirilmiş ışık haritaları
 // ve ayrıntı dokuları public/yuz3b altında; nasıl üretildikleri tools/yuz3b/build.py'de.
 // Pozlar face-pose.ts'te (saf); burada yaylar hedefi kovalar, hâl değişimi her an kesilebilir.
-// WebGL açılamazsa ya da dosyalar yüklenemezse eski 2B yüz (face-engine.ts) devralır.
+// WebGL açılamazsa, model pakette yoksa (açık kaynak paketi: WORKSPACE_FACE_3D=0) ya da dosyalar
+// yüklenemezse 2B yüz (face-engine.ts) devralır.
 import type * as T from "three";
 import { subscribeToFrame } from "./frame-clock";
 import { bodyColored, type FaceStatus } from "./face-state";
@@ -101,6 +102,7 @@ interface Scene {
 
 let scenePromise: Promise<Scene | null> | null = null;
 function getScene(): Promise<Scene | null> {
+  if (process.env.WORKSPACE_FACE_3D === "0") return Promise.resolve(null);
   scenePromise ??= setupScene().catch(() => null);
   return scenePromise;
 }

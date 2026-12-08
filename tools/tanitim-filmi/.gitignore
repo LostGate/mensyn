@@ -1,8 +1,0 @@
-node_modules/
-out/
-# Ses efektleri de depoya girmez (Mixkit SFX lisansı tek başına dağıtıma izin vermez); scripts/prepare-sfx.mjs üretir.
-public/sfx/
-# Seslendirme dosyaları depoya girmez; scripts/voiceover.mjs üretir.
-public/vo/
-# Müzik de depoya girmez (Mixkit Stock Music Free License); scripts/prepare-music.mjs üretir.
-public/music/

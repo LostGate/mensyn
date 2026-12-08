@@ -5,8 +5,8 @@
 const KABUK = "ws-kabuk-v1";
 const CEVRIMDISI = "/cevrimdisi.html";
 // ?v: lib/simge.ts ile aynı; rozet tek renk (Android yalnız saydamlığı kullanır).
-const IKON = "/ikon-192.png?v=20261207";
-const ROZET = "/bildirim-rozeti.png?v=20261207";
+const IKON = "/ikon-192.png?v=20261208";
+const ROZET = "/bildirim-rozeti.png?v=20261208";
 // Sunucu bu sürede cevap vermezse kabuk gösterilir (kapalı bilgisayarda istek dakikalarca asılı kalır).
 const SAYFA_SURESI_MS = 8000;
 

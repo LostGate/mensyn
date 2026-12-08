@@ -630,7 +630,7 @@ export function setupContext(p: {
 }): string {
   const profile = filePart(p.profil, 20_000);
   return [
-    "Mensyn: " + address() + "'s personal AI team. Electron + Next.js interface on a Windows 11 desktop, Node coordinator, SQLite. The team is Claude Code terminals open side by side (1 coordinator + 6 peer workers); it runs on a Claude Max subscription and the Claude Agent SDK, no API key is used.",
+    "Mensyn: " + address() + "'s personal AI team. Electron + Next.js interface on a Windows 11 desktop, Node coordinator, SQLite. The team is Claude Code terminals open side by side (1 coordinator + 6 peer workers); it runs on the user's Claude subscription through the installed Claude Code, no API key is used.",
     p.claudeVersion ? `Claude Code version in the team: ${p.claudeVersion}.` : "",
     "## Team rules (summary)",
     filePart(p.teamRules, 9_000),

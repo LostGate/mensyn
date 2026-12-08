@@ -7,6 +7,19 @@ import type { CardState, IdleInfo, Progress } from "@/lib/team-card";
 import { teamExtraText } from "@/lib/strings-extra";
 import { cn } from "@/lib/utils";
 
+/** "/4 adım": dar kartta (380 px altı) yalnız "/4" kalır, satır iş başlığına kalır. */
+function StepTotal({ n }: { n: number }) {
+  const total = teamExtraText.stepTotal(n);
+  const cut = total.indexOf(" ");
+  if (cut < 0) return <span className="text-terminal-muted">{total}</span>;
+  return (
+    <span className="text-terminal-muted">
+      {total.slice(0, cut)}
+      <span className="@max-[379.98px]/kart:hidden">{total.slice(cut)}</span>
+    </span>
+  );
+}
+
 export function CardSummary({
   state,
   ilerleme: g,
@@ -65,9 +78,9 @@ export function CardSummary({
           )}
         >
           <span className="size-1.5 rounded-full" style={{ background: color }} aria-hidden />
-          <span>
+          <span className="whitespace-nowrap">
             <span className="font-medium text-terminal-fg">{g.tamam}</span>
-            <span className="text-terminal-muted">{teamExtraText.stepTotal(g.toplam!)}</span>
+            <StepTotal n={g.toplam!} />
           </span>
         </button>
       )}

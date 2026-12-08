@@ -12,6 +12,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import pty from "node-pty";
 import { hideWindows } from "../hide-windows";
+import { installedClaude, resetInstalledClaude } from "../claude/exe";
 import {
   TRIGGER_INTERVAL_MS,
   cliEstimated,
@@ -88,6 +89,7 @@ import {
   turnStart,
   memberSteps,
   memberAction,
+  questionRoute,
   todoSummary,
   contextSummary,
 } from "./activity";
@@ -161,12 +163,13 @@ export const statusFrame = (open: boolean): TerminalEvent => ({ t: "durum", open
 type Listener = (event: TerminalEvent) => void;
 
 /**
- * Ekip terminallerinin Claude Code'u: otomatik yükseltilmiş etkin sürüm (claude-surum.ts), yoksa
- * package-lock ile gelen exe (oturumlar arası mesaj için ≥ 2.1.234).
+ * Ekip terminallerinin Claude Code'u (2026-12-07, sahip kararı #208): kullanıcının kurduğu, değiştirilmemiş
+ * `claude` (installedClaude). Bulunamazsa ya da çok eskiyse anlaşılır hata fırlatır; terminalin start()'ı
+ * bunu yakalar, terminalde gösterir ve aralıkla yeniden dener.
  */
 export function claudeExecutable(): string {
   if (process.env.WORKSPACE_CLAUDE_EXE) return process.env.WORKSPACE_CLAUDE_EXE;
-  return safeVersion(false).yol;
+  return installedClaude().path;
 }
 
 /**
@@ -177,6 +180,15 @@ export function claudeExecutable(): string {
 export function sdkClaudeExecutable(): string {
   if (process.env.WORKSPACE_CLAUDE_EXE) return process.env.WORKSPACE_CLAUDE_EXE;
   return safeVersion(true).yol;
+}
+
+/** Dosyanın değişme zamanı; okunamazsa 0. */
+function fileMtime(path: string): number {
+  try {
+    return statSync(path).mtimeMs;
+  } catch {
+    return 0;
+  }
 }
 
 function safeVersion(compatible: boolean): VersionRecord {
@@ -403,12 +415,44 @@ export function coreLockSettings(root: string = process.env.WORKSPACE_ROOT || di
   };
 }
 
+/** Ekipte açılacak kullanıcı MCP sunucularının izin listesi: `<veri>/config/team-mcp.json` (depo dışı). */
+export const TEAM_MCP_FILE = "team-mcp.json";
+/** İzin listesindeki sunucuların yapılandırması, terminallere `--mcp-config` ile verilir. */
+export const TEAM_MCP_CONFIG_FILE = "team-mcp-servers.json";
+
+/**
+ * Ekip terminallerinin MCP sunucuları: izin listesindeki adlar (`{"servers":["higgsfield"]}`)
+ * kullanıcı ayarından (`~/.claude.json` mcpServers) aynen alınır. Ad ve yapılandırma aynı kaldığı için
+ * Claude Code'un sakladığı OAuth jetonu da eşleşir. Liste yoksa ya da bozuksa hiç sunucu yok;
+ * claude.ai bağlayıcıları --strict-mcp-config ile yine yüklenmez.
+ */
+export function teamMcpServers(
+  dataDir: string,
+  userConfigPath = join(homedir(), ".claude.json"),
+): Record<string, unknown> {
+  const readJson = (p: string): unknown => {
+    try {
+      return JSON.parse(readFileSync(p, "utf8").trimStart());
+    } catch {
+      return null;
+    }
+  };
+  const list = readJson(join(dataDir, "config", TEAM_MCP_FILE)) as { servers?: unknown } | unknown[] | null;
+  const raw = Array.isArray(list) ? list : list?.servers;
+  const names = Array.isArray(raw) ? raw.filter((n): n is string => typeof n === "string") : [];
+  if (!names.length) return {};
+  const user = (readJson(userConfigPath) as { mcpServers?: Record<string, unknown> } | null)?.mcpServers ?? {};
+  const out: Record<string, unknown> = {};
+  for (const name of names) if (user[name] && typeof user[name] === "object") out[name] = user[name];
+  return out;
+}
+
 /** `oturumKancasi`: terminal rolleri; ayar dosyası role özel olur (kanca rolü argümanla alır). */
 export function writeRoleFiles(
   stateDir: string,
   role: TeamRole,
-  opts: { sessionHook?: boolean } = {},
-): { prompt: string; settings: string } {
+  opts: { sessionHook?: boolean; mcpServers?: Record<string, unknown> } = {},
+): { prompt: string; settings: string; mcp?: string } {
   const prompt = join(stateDir, `${role.id}.md`);
   writeFileSync(prompt, rolePrompt(role));
   // Diğer terminallerden gelen mesajlar onay beklemeden teslim edilir.
@@ -453,7 +497,10 @@ export function writeRoleFiles(
     settings = stateFile(stateDir, `${role.id}.ayarlar.json`);
   }
   writeFileSync(settings, JSON.stringify(setting, null, 2));
-  return { prompt, settings };
+  if (!opts.mcpServers || !Object.keys(opts.mcpServers).length) return { prompt, settings };
+  const mcp = join(stateDir, TEAM_MCP_CONFIG_FILE);
+  writeFileSync(mcp, JSON.stringify({ mcpServers: opts.mcpServers }, null, 2));
+  return { prompt, settings, mcp };
 }
 
 /** Workspace kökü: `.env` WORKSPACE_ROOT; yoksa sistem deposunun üstü (<kök>\sistem → <kök>). */
@@ -515,7 +562,7 @@ export function permissionModeFor(
 
 export function claudeArgs(
   role: TeamRole,
-  files: { prompt: string; settings: string },
+  files: { prompt: string; settings: string; mcp?: string },
   session: { id: string; resume: boolean },
 ): string[] {
   return [
@@ -533,6 +580,8 @@ export function claudeArgs(
     files.settings,
     // claude.ai bağlayıcıları her çağrıya ~50–70k token ekliyor (docs/decisions.md, 2026-09-26).
     "--strict-mcp-config",
+    // Sahibin izin verdiği kullanıcı MCP sunucuları (teamMcpServers); --strict-mcp-config ile yalnız bunlar.
+    ...(files.mcp ? ["--mcp-config", files.mcp] : []),
     // Claude in Chrome: kullanıcının tarayıcısında işlem (ör. sepete ekleme). --strict-mcp-config
     // ile birlikte çalışır; araçlar ertelenmiş yüklenir (~1,7k token, 2026-10-17 ölçümü).
     "--chrome",
@@ -629,6 +678,8 @@ class RoleTerminal {
   versionError: { time: number; gereken: string } | null = null;
   /** Sürüm hatası araması için son çıktı (parçalara bölünen satırlar). */
   private exitQueue = "";
+  /** Kurulu claude'un açılıştaki değişme zamanı: `claude update` sonrası boştayken yeniden açmak için. */
+  private exeMtime = 0;
   /** Sürecin açıldığı model (Ayarlar'da model değişince boştayken aynı oturumla yeniden açılır). */
   launchModel: string | null = null;
 
@@ -794,7 +845,10 @@ class RoleTerminal {
     } else if (this.open) {
       // Soru kartı: cevaplanana dek konuşma kaydında yok; ekrandan, yeni çıktı gelir gelmez.
       const sk = this.questionCard.oku(this.lastOutputAt, () => this.visibleScreen(), now);
-      if (sk) action = { kind: "cevap", time: sk.time, pending: sk.kart };
+      if (sk) {
+        const route = questionRoute(summary);
+        action = { kind: "cevap", time: sk.time, pending: sk.kart, ...(route ? { routedTo: route } : {}) };
+      }
     } else this.questionCard.sifirla();
     const headTurn = turnStart(summary, rawAction);
     const todo = todoSummary(summary);
@@ -863,11 +917,13 @@ class RoleTerminal {
     this.team.saveSession(this.role.id, session.id);
     const files = this.team.writeRoleFiles(this.role);
     const startedAt = Date.now();
-    const version = process.env.WORKSPACE_CLAUDE_EXE ? null : safeVersion(false);
+    const version = process.env.WORKSPACE_CLAUDE_EXE ? null : this.team.terminalClaude();
     this.surum = version;
     this.exitQueue = "";
+    this.exeMtime = version ? fileMtime(version.yol) : 0;
+    const managed = this.team.claudeSource === "managed";
     const root = versionFolder();
-    if (version && root) {
+    if (version && root && managed) {
       try {
         writeTerminalVersion(root, this.role.id, version);
       } catch {
@@ -914,7 +970,8 @@ class RoleTerminal {
       const sdk = version?.sdk ?? "";
       const previous =
         this.openingError?.sdk === sdk ? this.openingError : { sdk, ortam: 0, diger: 0 };
-      const auto = !!(version && root && version.yol !== paketExe().yol);
+      // Sürüm işaretleme ve geri dönüş yalnız otomatik yükseltilen exe'de; kurulu claude'u kullanıcı günceller.
+      const auto = !!(version && root && managed && version.yol !== paketExe().yol);
       const k = openingDecision({
         exitCode,
         sureMs: Date.now() - startedAt,
@@ -1073,6 +1130,15 @@ class RoleTerminal {
     const now = Date.now();
     if (this.versionError && now - this.versionError.time < TRIGGER_INTERVAL_MS) return;
     this.versionError = { time: now, gereken: h.gereken };
+    if (this.team.claudeSource === "installed") {
+      // Kurulu claude'u Workspace güncellemez: kullanıcıya ne yapacağı söylenir; güncellenince
+      // terminal boştayken aynı oturumla yeniden açılır (refreshVersion).
+      this.team.log.warn({ role: this.role.id, ...h }, "installed claude is too old for the model");
+      this.output(
+        `\r\n\x1b[2m[Claude Code ${h.mevcut} is too old for this model (${h.gereken} or newer is required). Run \`claude update\`; the terminal reopens by itself when idle.]\x1b[0m\r\n`,
+      );
+      return;
+    }
     this.team.log.warn(
       { role: this.role.id, ...h },
       "claude version error seen; upgrade triggered",
@@ -1097,10 +1163,14 @@ class RoleTerminal {
    */
   refreshVersion(now = Date.now()): boolean {
     if (!this.versionError || !this.proc || !this.surum) return false;
-    if (safeVersion(false).yol === this.surum.yol) return false;
+    if (this.team.claudeSource === "installed") {
+      // Kurulu exe değişmediyse (claude update yapılmadı) bekle; değiştiyse sürüm yeniden okunur.
+      if (fileMtime(this.surum.yol) === this.exeMtime) return false;
+    } else if (safeVersion(false).yol === this.surum.yol) return false;
     const { action: action } = this.etkinlik(now);
     if (action !== undefined || now - this.lastInputAt < ACTIVE_WINDOW_MS) return false;
     this.versionError = null;
+    if (this.team.claudeSource === "installed") resetInstalledClaude();
     this.team.log.info({ role: this.role.id }, "terminal reopening with the new Claude version");
     this.output("\r\n\x1b[2m[Reopening with the new Claude Code version…]\x1b[0m\r\n");
     this.stop();
@@ -1350,6 +1420,7 @@ class RoleTerminal {
 export class TeamTerminals {
   private readonly terminals = new Map<string, RoleTerminal>();
   private readonly stateDir: string;
+  private readonly dataDir: string;
   private sessions: Record<string, string> = {};
   /** oturumlar.json'un son okunan değişme zamanı (kanca dosyayı dışarıdan yazar). */
   private sessionsMtime = 0;
@@ -1369,6 +1440,19 @@ export class TeamTerminals {
   changeQuietMs = TEAM_CHANGE_QUIET_MS;
   /** Toplu konsol kapanması (Windows oturumu kapanıyor olabilir). */
   readonly kapanis = new ShutdownWatcher({ waitingMs: () => this.shutdownWaitingMs });
+  /**
+   * Terminallerin Claude Code kaynağı. "installed" (varsayılan, #208): kullanıcının kurduğu `claude`.
+   * "managed": SDK paketinin otomatik yükseltilen exe'si (claude-version.ts); yalnız yükseltme senaryosu
+   * testinde seçilir, sürüm işaretleme ve tetik yalnız bu kipte çalışır.
+   */
+  claudeSource: "installed" | "managed" = "installed";
+
+  /** Bu açılışta terminalin çalıştıracağı Claude Code. */
+  terminalClaude(): VersionRecord {
+    if (this.claudeSource === "managed") return safeVersion(false);
+    const installed = installedClaude();
+    return { sdk: "", cli: installed.version, yol: installed.path };
+  }
 
   constructor(
     workspaceRoot: string,
@@ -1379,6 +1463,7 @@ export class TeamTerminals {
   ) {
     this.workspaceRoot = trustedSpelling(workspaceRoot);
     this.stateDir = teamFolder(dataDir);
+    this.dataDir = dataDir;
     this.sessions = readSessions(this.stateDir);
     // Sohbet oturumu olan roller (koordinatör) PTY açmaz; KoordinatorOturumu yürütür.
     for (const role of terminalRoleList())
@@ -1609,8 +1694,12 @@ export class TeamTerminals {
     return eventFile(this.stateDir, id);
   }
 
-  writeRoleFiles(role: TeamRole): { prompt: string; settings: string } {
-    return writeRoleFiles(this.stateDir, role, { sessionHook: true });
+  /** Kullanıcı MCP sunucularının okunduğu Claude Code ayarı (test için değiştirilebilir). */
+  mcpUserConfig = join(homedir(), ".claude.json");
+
+  writeRoleFiles(role: TeamRole): { prompt: string; settings: string; mcp?: string } {
+    const mcpServers = teamMcpServers(this.dataDir, this.mcpUserConfig);
+    return writeRoleFiles(this.stateDir, role, { sessionHook: true, mcpServers });
   }
 
   currentRole(role: TeamRole): TeamRole {

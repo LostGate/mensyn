@@ -85,7 +85,7 @@ describe("/api/agenda", () => {
         finished: [],
         pending: [
           { text: "Motor sürücü testini basıp denemeniz bekleniyor", source: "Sample Robotics" },
-          { text: "Logo rengini seçmeniz bekleniyor", source: "Video Lab" },
+          { text: "Logo rengini seçmeniz bekleniyor", source: "Video Studio" },
         ],
         suggestions: [],
         budget: { used: 0, limit: 20, full: false },
@@ -125,7 +125,7 @@ describe("/api/agenda", () => {
           action: "ertele",
           kind: "not",
           text: "Logo rengini seçmeniz bekleniyor",
-          source: "Video Lab",
+          source: "Video Studio",
         }),
       )
     ).json();

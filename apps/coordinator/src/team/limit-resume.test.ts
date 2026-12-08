@@ -28,7 +28,7 @@ import {
 } from "./limit-resume";
 import { readSessions } from "./terminals";
 
-// Gerçek çalışan kaydı (calisan4, 2026-11-02): satır 14 limit hatası (resetsAt 1793640600 = 20:30 TSİ),
+// Çalışan kaydı örneği (Claude Code JSONL biçimi, kimlikler uydurma): satır 14 limit hatası (resetsAt 1793640600 = 20:30 TSİ),
 // 15 "continuing automatically at 8:30pm", 16 tur sonu; 17–21 Claude Code'un kendi devamı.
 const EXAMPLE = readFileSync(join(__dirname, "limit-resume.sample.jsonl"), "utf8").trim().split("\n");
 const ATLIMIT = EXAMPLE.slice(0, 16);
@@ -517,7 +517,7 @@ describe("uçtan uca: gerçek limit kaydı → bekleme → devam mesajı", () =>
     const stateDir = join(root, "ekip");
     const projects = join(root, "projects");
     const cwd = "C:\\workspace";
-    const sid = "0231249c-b11f-455a-9dbd-15c7fee19de6";
+    const sid = "09739a9f-3042-4fa4-b853-5e24a9472599";
     mkdirSync(stateDir, { recursive: true });
     mkdirSync(join(projects, cwd.replace(/[^a-zA-Z0-9]/g, "-")), { recursive: true });
     const recordPath = join(projects, cwd.replace(/[^a-zA-Z0-9]/g, "-"), `${sid}.jsonl`);

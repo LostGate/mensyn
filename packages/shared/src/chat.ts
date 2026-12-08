@@ -34,7 +34,7 @@ export type ChatAction =
   | { kind: "toplanti"; meetingId: string }
   /** Koordinatörün riskli bir adımı için Direktör izni (Claude Code izin sorusu gibi). */
   | { kind: "izin"; id: string; action: string; detail: string }
-  /** Workspace dışındaki yerel uygulamanın bildirimi (gelen kutusu; ör. Video Lab uygulaması). */
+  /** Workspace dışındaki yerel uygulamanın bildirimi (gelen kutusu; ör. Video Studio uygulaması). */
   | { kind: "dis"; source: string };
 
 /** Kalıcı `chat_messages.actions` JSON'undaki eski alan adları (alan 12); okurken withNewKeys ile çevrilir. */

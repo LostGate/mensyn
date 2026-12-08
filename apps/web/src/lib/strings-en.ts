@@ -46,9 +46,6 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
     yapilacaklar: "To-dos",
     durum: "Status",
     kullanim: "Usage",
-    thoughtLab: "Video Lab",
-    openThoughtLab: "Open Video Lab",
-    noThoughtLab: "Video Lab isn't installed.",
     dosyalar: "Files",
     beyin: "Brain",
     teslimler: "Deliverables",
@@ -205,24 +202,10 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
     searching: "Searching…",
     noCommand: "No matching commands",
     noFile: "No matching files",
-    /** Model ve izin kipi seçicileri. */
-    selectModel: "Model",
-    modelDefault: "Default (recommended)",
-    modelHint: "Change model",
-    kip: "Permission mode",
-    modeHint: "Change permission mode",
-    modes: {
-      default: {
-        ad: "Default",
-        aciklama: "Asks before editing files or running commands",
-      },
-      acceptEdits: {
-        ad: "Accept edits",
-        aciklama: "Edits files without asking; asks before other commands",
-      },
-      plan: { ad: "Plan", aciklama: "Only reads and proposes a plan; changes no files" },
-      auto: { ad: "Auto", aciklama: "Runs routine work without asking and checks risky steps" },
-    },
+    /** "Derin düşün" anahtarı (koordinatörün düşünme seviyesi). */
+    deepThink: "Think deeply",
+    deepThinkOff: "Think deeply is off: the coordinator thinks at a medium level",
+    deepThinkOn: "Think deeply is on: the coordinator thinks longer and deeper",
     /** Mesaj işlemleri. */
     duzenle: "Edit",
     editNote: "Later messages are deleted and the reply is rewritten.",
@@ -279,6 +262,7 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
       sonraki: "Next image",
       dosyaSayisi: (n: number) => `${n} ${plural(n, "file")}`,
       dahaFazla: (n: number) => `+${n} more ${plural(n, "file")}`,
+      ayrinti: "Details",
     },
     dailySummary: {
       baslik: "Daily digest",
@@ -509,7 +493,7 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
   kullanim: {
     tokenTable: {
       baslik: "Tokens by agent",
-      not: "Source: Claude Code session logs (~/.claude/projects on this computer). Token = input + cache write + output; cache-read tokens are in a separate column and aren't included in the total. Subagents are counted on their owner's row; a separate column shows that share. Other: the Video Lab video pipeline, Coordinator's system calls, trial batches, and manually opened sessions. Excludes claude.ai and other devices.",
+      not: "Source: Claude Code session logs (~/.claude/projects on this computer). Token = input + cache write + output; cache-read tokens are in a separate column and aren't included in the total. Subagents are counted on their owner's row; a separate column shows that share. Other: the Video Studio video pipeline, Coordinator's system calls, trial batches, and manually opened sessions. Excludes claude.ai and other devices.",
       pencere: "Time range",
       windows: { "5s": "5 hours", hafta: "Week", "30g": "30 days" } as Record<string, string>,
       aciklama: {

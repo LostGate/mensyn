@@ -15,7 +15,7 @@ export const EXCLUDED = [
   /^scripts\/laptop\//,
   /^scripts\/(?:desktop-client|masaustu-istemci)\.ps1$/,
   // README'nin bağlandığı genel belgeler ve demo ekran görüntüleri kalır.
-  /^docs\/(?!usage\.md$|architecture\.md$|ci\.md$|images\/)/,
+  /^docs\/(?!usage\.md$|architecture\.md$|ci\.md$|install\.md$|release-notes-[^/]+\.md$|images\/)/,
 ];
 
 /** Yalnız kurulum/güncelleme zip'inden çıkarılanlar: bu paketleme aracı (açık kaynak deposunda kalır). */
@@ -53,7 +53,17 @@ export function useTerms(terms) {
  * Açık kaynak dışa aktarımında (export.mjs) ayrıca çıkarılanlar: sahibe özel CLAUDE.md (yerine genel
  * şablon girer) ve yalnız sahibin dil geçişinde kullanılan tek seferlik yeniden adlandırma eşlemeleri.
  */
-export const OPEN_EXCLUDED = [/^CLAUDE\.md$/, /^scripts\/rename-maps\//];
+export const OPEN_EXCLUDED = [
+  /^CLAUDE\.md$/,
+  /^scripts\/rename-maps\//,
+  // 3B ajan karakteri Claude ajan simgesinden türetilmiş (yazılı izin yok): model, ondan pişirilmiş dokular,
+  // üretim betikleri ve ondan kırpılmış tanıtım filmi yüzleri açık depoya girmez. Arayüz dosya yoksa 2B yüze düşer.
+  /^apps\/web\/public\/yuz3b\//,
+  /^tools\/yuz3b\//,
+  /^tools\/tanitim-filmi\//,
+  // Kenar çubuğundaki sahibe özel dış uygulamalar (ör. video uygulaması): açık pakette liste boş, grup çıkmaz.
+  /^apps\/web\/external-apps\.json$/,
+];
 
 /**
  * Drizzle göçünden tohum satırlarını (INSERT) çıkarır; tablo ve dizinler kalır. Eski göçlerdeki kişisel

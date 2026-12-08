@@ -26,7 +26,6 @@ import {
 } from "@workspace/db";
 import {
   CHAT_PAGE_MESSAGE,
-  isChatMode,
   questionsExtract,
   CHAT_TODO_LEGACY_KEYS,
   withNewKeys,
@@ -75,24 +74,25 @@ import { address, resolveReplyLanguage, replyLanguageLine, type ReplyLanguage } 
 import { uiLanguage } from "../ui-language";
 import { teamPermissionMode } from "@workspace/shared/safe-defaults";
 import { parsePendingCoordinator, type PendingCoordinator } from "./pending-coordinator";
+import { clockText, nextTeamLine } from "./team-line";
 
 type QuestionItem = Extract<ChatItem, { kind: "soru" }>;
 
 /** Yapılacaklar listesinin kaydı (settings): oturum sürdürülünce liste geri gelir. */
 const TODO_KEY = COORDINATOR_TODOS_KEY_PREFIX;
 
-/** Yazı kutusundan seçilen model ve izin kipi (settings): oturum yeniden açılınca da geçerli. */
+/** Yazı kutusundaki "Derin düşün" anahtarı (settings): oturum yeniden açılınca da geçerli. */
 const SETTING_KEY = COORDINATOR_SETTING_KEY_PREFIX;
-/** Seçim yoksa .env WORKSPACE_PERMISSION_MODE (yeni kurulumda "default"). */
-const defaultMode = (): ChatMode => teamPermissionMode();
+/**
+ * Koordinatörün izin kipi yalnız .env'den (Yöneticinin kurulumunda auto); sohbette kayıtlı eski kip
+ * seçimi yok sayılır. Yeni kurulumun güvenli varsayılanı ("default") korunur.
+ */
+const coordinatorMode = (): ChatMode => teamPermissionMode();
+/** Düşünme seviyesi açıkça verilir: kullanıcı settings.json'daki effortLevel geçmez. */
+export const coordinatorEffort = (deepThink: boolean): "high" | "medium" =>
+  deepThink ? "high" : "medium";
 /** Son okunan model ve komut listesi: oturum henüz açılmamışken de seçiciler dolu gelsin. */
 const OPTION_KEY = COORDINATOR_OPTIONS_KEY;
-
-/**
- * Sesli turda hız ayarı: "dusunmesiz" (düşünme kapalı), "dusuk" (düşük efor), "ikisi", "kapali".
- * Ölçüm için VOICE_FAST ile değiştirilebilir.
- */
-const voiceFast = () => envValue("VOICE_FAST", "SES_HIZLI") ?? "ikisi";
 
 /** Açıldıktan hemen sonra düşen `resume` bozuk sayılır, yeni oturum açılır. */
 const QUICK_EXIT_MS = 8000;
@@ -127,6 +127,8 @@ export interface CoordinatorDependency {
   teamArrived?: (item: Extract<ChatItem, { kind: "ekip" }>) => void;
   /** Direktör mesajına gizli eklenen bağlam (farkındalık: biriken ekip olayları); tüketilir. */
   extraContext?: (project: string | null) => string | null;
+  /** Canlı ekip satırının gövdesi (team-line.ts); durum yoksa null. Verilmezse satır eklenmez. */
+  teamLine?: () => string | null;
   /**
    * Çalışana SendMessage gitmeden önce (iş değişimi: gerekiyorsa devir notu + yeni oturum; is-degisimi.ts).
    * Koordinatöre eklenecek bilgi metnini döner. `kimden`: bu oturumun SendMessage adı (iş sahibi).
@@ -242,6 +244,8 @@ export class CoordinatorSession {
   private voiceOpen = 0;
   /** Son kullanıcı mesajının dili: kısa/belirsiz mesajda cevap dili buna göre. */
   private lastLanguage: ReplyLanguage | null = null;
+  /** Bu oturuma en son giden ekip satırı gövdesi (aynıysa "değişmedi"); her açılışta sıfırlanır. */
+  private lastTeamLine: string | null = null;
   /**
    * Başka koordinatörden gelen, oturum meşgul/sesliyken bekletilen mesajlar (koordinatorMesaji).
    * Veritabanında da durur: servis yeniden başlarsa "teslim edildi" denen mesaj kaybolmaz.
@@ -313,6 +317,7 @@ export class CoordinatorSession {
     const sessionId = resume ? undefined : randomUUID();
     if (sessionId) repo.saveSession(this.anahtar, sessionId);
     this.sessionIdentity = resume ?? sessionId ?? null;
+    this.lastTeamLine = null;
     const setting = this.readSetting();
     const files = repo.writeRoleFiles(role);
     // Yarıda kalmış yanıtlar (önceki süreç) kapatılır.
@@ -334,20 +339,23 @@ export class CoordinatorSession {
     const q = openQuery({
       prompt: input,
       options: {
-        model: setting.model ?? role.model,
+        // Koordinatör her zaman rolün modelinde (Opus 5.5); eski kayıtlı model seçimi yok sayılır.
+        model: role.model,
         cwd: repo.workspaceRoot,
         systemPrompt: {
           type: "preset",
           preset: "claude_code",
           append: [rolePrompt(role), this.d.baglamMetni?.()].filter(Boolean).join("\n\n"),
         },
-        permissionMode: setting.mode ?? defaultMode(),
+        permissionMode: coordinatorMode(),
         pathToClaudeCodeExecutable: sdkClaudeExecutable(),
         // SDK oturumunda yapılacaklar araçları (TaskCreate/TaskUpdate) varsayılan kapalı.
         env: { ...agentEnv(role.id), CLAUDE_CODE_ENABLE_TODO_TOOLS: "1" },
         includePartialMessages: true,
         // Düşünme özeti sohbette "N sn düşündü" bloğu olarak görünür (omitted'da metin boş gelir).
         thinking: { type: "adaptive", display: "summarized" },
+        // Yazılı ve sesli turda aynı: "Derin düşün" açıkken high, kapalıyken medium.
+        effort: coordinatorEffort(setting.deepThink),
         canUseTool: this.permissionRequest,
         // Sonuç kartı aracı: iş bitince sohbete kart + masaüstü bildirimi (izin sormadan).
         mcpServers: {
@@ -647,6 +655,7 @@ export class CoordinatorSession {
     const hidden = [
       option.gizli,
       this.d.extraContext?.(this.project),
+      option.sistem ? null : this.teamLine(),
       // En sonda: modelin cevaba başlamadan önce okuduğu son talimat.
       option.sistem ? null : this.languageLine(clean),
     ]
@@ -663,6 +672,14 @@ export class CoordinatorSession {
     this.writeStatus(true);
   }
 
+  /** Canlı ekip satırı (team-line.ts): durum değişmediyse tek kelime. */
+  private teamLine(): string | null {
+    if (!this.d.teamLine) return null;
+    const next = nextTeamLine(this.d.teamLine(), this.lastTeamLine, clockText(this.now));
+    this.lastTeamLine = next.lastSent;
+    return next.text;
+  }
+
   /**
    * Cevap dili satırı (2026-12-06): bağlam İngilizceye kayınca koordinatör Türkçe mesaja İngilizce
    * cevap veriyordu. Dil mesajdan; belirsizse önceki mesajdan, o da yoksa arayüz dilinden.
@@ -673,31 +690,28 @@ export class CoordinatorSession {
     return replyLanguageLine(language, source, address());
   }
 
-  /** Yazı kutusunun seçicileri: gerçek model, kip ve oturumun sunduğu seçenekler. */
+  /** Yazı kutusunun bilgileri: gerçek model, sabit kip, "Derin düşün" ve oturumun komutları. */
   get ayarlar(): ChatSettings {
     const setting = this.readSetting();
     if (this.modeller.length === 0) this.readOptions();
     return {
-      model: setting.model ?? this.model,
-      mode: setting.mode ?? defaultMode(),
+      model: this.model,
+      mode: coordinatorMode(),
       models: this.modeller,
       commands: this.komutlar,
       session: this.sessionIdentity,
+      deepThink: setting.deepThink,
     };
   }
 
-  private readSetting(): { model?: string; mode?: ChatMode } {
+  /** Eski kayıttaki model/kip alanları okunmaz: model her zaman Opus 5.5, kip .env'den. */
+  private readSetting(): { deepThink: boolean } {
     try {
       const r = readSetting(this.d.db, SETTING_KEY + this.anahtar);
-      // Eski kayıt `kip` anahtarıyla yazılmış olabilir (alan 12 öncesi).
-      const v = r ? (JSON.parse(r) as { model?: unknown; mode?: unknown; kip?: unknown }) : {};
-      const mode = v.mode ?? v.kip;
-      return {
-        ...(typeof v.model === "string" && v.model ? { model: v.model } : {}),
-        ...(isChatMode(mode) ? { mode } : {}),
-      };
+      const v = r ? (JSON.parse(r) as { deepThink?: unknown }) : {};
+      return { deepThink: v.deepThink === true };
     } catch {
-      return {};
+      return { deepThink: false };
     }
   }
 
@@ -721,7 +735,7 @@ export class CoordinatorSession {
     }
   }
 
-  private writeSetting(setting: { model?: string; mode?: ChatMode }): void {
+  private writeSetting(setting: { deepThink: boolean }): void {
     const value = JSON.stringify(setting);
     writeSetting(this.d.db, SETTING_KEY + this.anahtar, value);
   }
@@ -754,31 +768,19 @@ export class CoordinatorSession {
   }
 
   /**
-   * Model ya da izin kipi seçimi: süren oturuma hemen uygulanır, kapalıysa sonraki açılışta geçerli
-   * olur. Listede olmayan model ve tanınmayan kip reddedilir (uyarı metni döner).
+   * "Derin düşün" anahtarı: süren oturuma hemen uygulanır (sonraki tur), kapalıysa sonraki açılışta
+   * `--effort` ile geçerli olur; seçim saklanır.
    */
-  async adjust(request: { model?: string; mode?: ChatMode }): Promise<string | null> {
-    const setting = this.readSetting();
-    const q = this.q;
+  async adjust(request: { deepThink: boolean }): Promise<string | null> {
+    const deepThink = request.deepThink === true;
     try {
-      if (request.model !== undefined) {
-        const m = this.modeller.find((x) => x.value === request.model);
-        if (!m) return "This model is not available in this session.";
-        await q?.setModel(m.value);
-        setting.model = m.value;
-        if (m.resolved) this.realModel = m.resolved;
-      }
-      if (request.mode !== undefined) {
-        if (!isChatMode(request.mode)) return "Unknown permission mode.";
-        await q?.setPermissionMode(request.mode);
-        setting.mode = request.mode;
-      }
+      await this.q?.applyFlagSettings({ effortLevel: coordinatorEffort(deepThink) });
     } catch (err) {
       this.d.log.warn({ err }, "could not apply chat setting");
       this.yayinla({ t: "ayarlar", settings: this.ayarlar });
       return "Could not apply the selection; the session continues with the old setting.";
     }
-    this.writeSetting(setting);
+    this.writeSetting({ deepThink });
     this.yayinla({ t: "ayarlar", settings: this.ayarlar });
     return null;
   }
@@ -1110,23 +1112,13 @@ export class CoordinatorSession {
     return this.closeRequested;
   }
 
-  /** Sesli tur başında hızlı cevap ayarı, sonunda eski hâli (tur başına). */
-  async voiceTurn(open: boolean): Promise<void> {
-    const q = this.q;
+  /**
+   * Sesli tur başı/sonu. Düşünme ve effort yazılı turla aynı kalır ("Derin düşün" anahtarı);
+   * yalnız konuşmayı bitirme isteği sıfırlanır.
+   */
+  voiceTurn(open: boolean): Promise<void> {
     if (open) this.closeRequested = false;
-    const mode = voiceFast();
-    if (!q || mode === "kapali") return;
-    try {
-      // İki ayar birbirini beklemez (tur başında bir gidiş-dönüş kazanılır).
-      await Promise.all([
-        mode === "dusunmesiz" || mode === "ikisi" ? q.setMaxThinkingTokens(open ? 0 : null) : null,
-        mode === "dusuk" || mode === "ikisi"
-          ? q.applyFlagSettings({ effortLevel: open ? "low" : null })
-          : null,
-      ]);
-    } catch (err) {
-      this.d.log.warn({ err }, "could not apply voice turn speed setting");
-    }
+    return Promise.resolve();
   }
 
   async stopTurn(): Promise<void> {

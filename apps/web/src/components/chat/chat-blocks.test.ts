@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ChatItem } from "@workspace/shared";
 import { stepText, stepOngoing, workSummary, resultSites } from "./step-summary";
-import { isTeamOpen, teamMessage } from "./team-message";
+import { firstSentence, isTeamOpen, teamMessage } from "./team-message";
 import { separateToBlocks, lineInner, numberColumn } from "./markdown-parse";
 import { sameItems, block, type StepItem } from "./timeline";
 
@@ -108,6 +108,14 @@ describe("ekip mesajı", () => {
     expect(isTeamOpen(teamMessage("[x] [#1] Soru: 1,5 mi 2 mi?"))).toBe(true);
     expect(teamMessage("Not: sıra boş")).toMatchObject({ tur: "diger", ozet: "sıra boş" });
     expect(teamMessage("")).toMatchObject({ tur: "diger", ozet: "" });
+  });
+});
+
+describe("teslimin ilk cümlesi", () => {
+  it("ilk cümlede durur, iç noktalarda bölünmez", () => {
+    expect(firstSentence("Kart küçüldü (v2.1). Sonra testler geçti.")).toBe("Kart küçüldü (v2.1).");
+    expect(firstSentence("örn. iki satır\nbirleşir")).toBe("örn. iki satır birleşir");
+    expect(firstSentence("Tek cümle")).toBe("Tek cümle");
   });
 });
 

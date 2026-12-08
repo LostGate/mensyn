@@ -4,9 +4,10 @@
 // verilir; yeni olaylar döner. Durum kalıcıdır (canlı güncellemede koordinatör yeniden başlar).
 // Acil olaylar koordinatörü uyandırır; bilgi olayları bir sonraki mesajına gizli bağlam olarak eklenir
 // (farkindalik-teslim.ts). Üyelere hiçbir şey gönderilmez.
-import type { TeamMessage } from "@workspace/db";
+import type { TeamMessage, TeamPending } from "@workspace/db";
 import { address, roleIdentity, type LiveUpdateRecord } from "@workspace/shared";
 import { OPEN_STATES, type TaskStatus } from "./task-ledger";
+import { questionNotice } from "./worker-question";
 
 /** Boşa düşme bu kadar sürmeden "boşta" sayılmaz (araç arası kısa duraklamalar). */
 export const IDLE_DELAY_MS = 60_000;
@@ -37,6 +38,7 @@ export type EventTurn =
   | "bosta"
   | "onay_takildi"
   | "cevap_bekliyor"
+  | "calisan_sorusu"
   | "guncelleme"
   | "saglik"
   | "saglik_kalkti"
@@ -84,6 +86,11 @@ export interface MemberInput {
   onay: boolean;
   /** Kullanıcıya düz metinle soru sorup turu bitirdi (etkinlik.ts eylem "cevap"). */
   cevap?: boolean;
+  /**
+   * Soru koordinatöre yönlendi (etkinlik.ts questionRoute): işi veren koordinatör oturumu, sorunun
+   * kimliği (worker-question.ts questionKey) ve ayrıntısı. Hemen bildirilir; kullanıcıya kart açılmaz.
+   */
+  question?: { routedTo: string; key: string; pending?: TeamPending };
   lastOutputAt: number;
   /** Son yeni oturum açılışı (terminal yenilendi). */
   yenileme?: TeamRefresh;
@@ -155,6 +162,8 @@ interface MemberTrace {
   approvalNotified: boolean;
   answerSince: number | null;
   answerNotified: boolean;
+  /** Koordinatöre bildirilen son sorunun kimliği (aynı soru bir kez). */
+  questionKey: string | null;
   /** Görülen son yenileme zamanı (aynı yenileme bir kez bildirilir). */
   yenileme: number | null;
 }
@@ -272,6 +281,7 @@ export class Awareness {
           approvalNotified: false,
           answerSince: u.cevap ? g.now : null,
           answerNotified: false,
+          questionKey: null,
           // ilk görülen (koordinatör açılmadan önceki) yenileme bildirilmez
           yenileme: u.yenileme?.time ?? null,
         });
@@ -326,6 +336,32 @@ export class Awareness {
         trace.approvalSince = null;
         trace.approvalNotified = false;
       }
+      // Koordinatörün verdiği işte soru: işi veren oturuma hemen, soru metni ve seçenekleriyle.
+      if (u.cevap && u.question) {
+        if (trace.questionKey !== u.question.key) {
+          trace.questionKey = u.question.key;
+          const session = coordinatorSession(u.question.routedTo);
+          const open = g.ledger
+            ?.filter((k) => k.role === u.id && k.no != null && OPEN_STATES.has(k.status as TaskStatus))
+            .sort((a, b) => (b.givenAt ?? b.updatedAt) - (a.givenAt ?? a.updatedAt))[0];
+          add(
+            "calisan_sorusu",
+            questionNotice({
+              id: u.id,
+              label: u.label,
+              ...(open?.no != null ? { taskNo: open.no } : {}),
+              ...(u.question.pending ? { pending: u.question.pending } : {}),
+              user: address(),
+            }),
+            true,
+            session === undefined ? memberTarget(u.id) : [session],
+            true,
+          );
+        }
+        // Kullanıcıya yönelik 3 dk'lık "cevap bekliyor" hatırlatması bu soru için gerekmez.
+        trace.answerSince ??= g.now;
+        trace.answerNotified = true;
+      } else if (!u.cevap) trace.questionKey = null;
       if (u.cevap) {
         trace.answerSince ??= g.now;
         if (!trace.answerNotified && g.now - trace.answerSince >= ANSWER_WAITING_MS) {

@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-// Kartlar: 12px köşe, beyaz yüzey, ince yarı saydam kenarlık (Claude Desktop kalıbı).
+// Kartlar: 12px köşe, beyaz yüzey, ince yarı saydam kenarlık.
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div

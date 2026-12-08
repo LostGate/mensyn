@@ -49,3 +49,11 @@ export function teamMessage(text: string): TeamMessage {
 
 /** Sohbette açık görünen mesaj: biten iş ve soru. Diğerleri tek satıra katlanır. */
 export const isTeamOpen = (m: TeamMessage) => m.tur === "teslim" || m.tur === "soru";
+
+/** Teslim metninin ilk cümlesi (tek satır özet; kırpma CSS'te). */
+export function firstSentence(text: string): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  // Nokta + boşluk + büyük harf/rakam: "v2.1", "örn. x" gibi iç noktalarda bölünmez.
+  const m = /^(.+?[.!?…])\s+(?=[A-ZÇĞİÖŞÜ0-9"'(`])/u.exec(flat);
+  return m ? m[1]! : flat;
+}

@@ -1,5 +1,5 @@
 "use client";
-// Kartın bağlam katmanı (#128; 2026-12-04 Claude'un "Context" paneli düzenine geçti). Üstte kullanılan
+// Kartın bağlam katmanı (#128; 2026-12-04 "Context" paneli düzenine geçti). Üstte kullanılan
 // yüzde ve toplam/pencere, kategori dilimlerinden ince çubuk; otomatik özetleme satırı; her kategori
 // için renk karesi, ad, token ve yüzde (büyükten küçüğe); boşlukla ayrı özetleme payı ve boş alan;
 // ertelenmiş satırlar; en altta açılır kapanır sayımlar (MCP tools, Memory files, Skills …). Toplam
@@ -232,12 +232,15 @@ export function ContextView({
   token,
   dump,
   fake = false,
+  hideTotal = false,
 }: {
   rol: string;
   /** Canlı bağlam (son model isteği). */
   token: number | null | undefined;
   dump: TeamContextDump | undefined;
   fake?: boolean;
+  /** Toplam satırı çizilmez (çalışan penceresinde üstteki gösterge söyler); çubuk ve döküm kalır. */
+  hideTotal?: boolean;
 }) {
   const ctx = dump?.context;
   const file = useFullDump(role, ctx?.time, fake);
@@ -257,7 +260,13 @@ export function ContextView({
     <div data-context-gorunumu className="flex flex-col text-[13px] leading-5">
       {measure && <MeasureNote state={measure} />}
       {full ? (
-        <ContextOutput c={full} estimated={estimated} />
+        <ContextOutput c={full} estimated={estimated} hideTotal={hideTotal} />
+      ) : hideTotal ? (
+        !measure && (
+          <p className="text-[12px] leading-[18px] text-terminal-muted">
+            {teamExtraText.contextMeasureWhenIdle}
+          </p>
+        )
       ) : (
         <>
           {/* Kategori dökümü yok (oturumda henüz ölçüm yok): canlı toplam ve varsa yüzde. */}
@@ -383,13 +392,15 @@ function tokenOf(s: string): number {
   return Math.round(n * (k === "m" ? 1e6 : k === "k" ? 1e3 : 1));
 }
 
-/** Claude'un "Context" paneli düzeninde döküm. */
+/** "Context" paneli düzeninde döküm. */
 export function ContextOutput({
   c,
   estimated = false,
+  hideTotal = false,
 }: {
   c: ContextDumpFull;
   estimated?: boolean;
+  hideTotal?: boolean;
 }) {
   const used = c.kategoriler
     .filter((k) => kindOf(k) === "used" && k.token > 0)
@@ -406,7 +417,9 @@ export function ContextOutput({
   const win = c.pencere;
   return (
     <div data-context-cikti className="flex flex-col">
-      <div className="flex items-baseline justify-between gap-3 tabular-nums">
+      <div
+        className={cn("flex items-baseline justify-between gap-3 tabular-nums", hideTotal && "hidden")}
+      >
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="font-medium text-terminal-fg">
             {win ? teamExtraText.contextUsed(percent(c.yuzde)) : teamExtraText.contextUsedUnknown}
@@ -431,7 +444,10 @@ export function ContextOutput({
         <div
           data-context-cubuk
           aria-hidden
-          className="mt-2 flex h-1 gap-px overflow-hidden rounded-full bg-white/[0.08]"
+          className={cn(
+            "flex h-1 gap-px overflow-hidden rounded-full bg-white/[0.08]",
+            !hideTotal && "mt-2",
+          )}
         >
           {used.map((k) => (
             <span

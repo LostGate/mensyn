@@ -1,18 +1,17 @@
 # Mensyn kurulumu, tek satır (PowerShell). İki tür:
 #
 #   Geliştirici kurulumu (depo <kök>\system'e klonlanır, kod değiştirilebilir):
-#     irm https://MENSYN_URL/get-mensyn.ps1 | iex
+#     irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex
 #   Kullanıcı kurulumu (Mensyn-Setup.exe ile aynı sonuç: core\vX, imzalı etiket, Programlar'dan kaldırılır).
 #   Exe'yi Akıllı Uygulama Denetimi engellerse yedek yol; Microsoft imzalı powershell.exe ile çalışır:
-#     $env:MENSYN_KIND = "user"; irm https://MENSYN_URL/get-mensyn.ps1 | iex
-#   (adres yer tutucu: yayın henüz yok)
+#     $env:MENSYN_KIND = "user"; irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex
 #
 # Yerel depodan deneme:
 #   $env:MENSYN_REPO = "C:\yol\system"; Get-Content C:\yol\system\scripts\get-mensyn.ps1 -Raw -Encoding UTF8 | iex
 #
 # iex parametre almadığı için ayarlar ortam değişkeninden:
 #   MENSYN_KIND  "user" = kullanıcı kurulumu (varsayılan: geliştirici kurulumu)
-#   MENSYN_REPO  git adresi, yerel depo ya da mensyn.bundle dosyası (varsayılan: ana depo adresi, yer tutucu).
+#   MENSYN_REPO  git adresi, yerel depo ya da mensyn.bundle dosyası (varsayılan: ana depo, https://github.com/LostGate/mensyn).
 #                Bundle (çevrimdışı paket): yanında scripts\setup.ps1 olmalı; yalnız MENSYN_KIND=user ile.
 #   MENSYN_RAW   ana deponun ham dosya adresi (setup.ps1 klondan önce buradan alınır; yerel depoda gerekmez)
 #   MENSYN_ROOT  kök klasör (varsayılan C:\Mensyn; sorulur)
@@ -26,9 +25,8 @@
 & {
     $ErrorActionPreference = "Stop"
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $placeholder = "https://github.com/MENSYN_OWNER/mensyn.git"
-    $repo = if ($env:MENSYN_REPO) { $env:MENSYN_REPO } else { $placeholder }
-    $raw = if ($env:MENSYN_RAW) { $env:MENSYN_RAW.TrimEnd("/") } else { "https://raw.githubusercontent.com/MENSYN_OWNER/mensyn/main" }
+    $repo = if ($env:MENSYN_REPO) { $env:MENSYN_REPO } else { "https://github.com/LostGate/mensyn.git" }
+    $raw = if ($env:MENSYN_RAW) { $env:MENSYN_RAW.TrimEnd("/") } else { "https://raw.githubusercontent.com/LostGate/mensyn/main" }
     $local = ($repo -notmatch '^[a-z][a-z0-9+.-]+://|^git@') -and (Test-Path -LiteralPath "$repo\scripts\setup.ps1")
     $bundleFile = (-not $local) -and ($repo -match '\.bundle$') -and (Test-Path -LiteralPath $repo -PathType Leaf)
     if ($local -or $bundleFile) { $repo = (Resolve-Path -LiteralPath $repo).Path }
@@ -78,9 +76,6 @@
     try {
         if ($env:OS -ne "Windows_NT") { throw "Mensyn yalnız Windows'ta çalışır." }
         if ($bundleFile -and -not $user) { throw "Paketten (mensyn.bundle) yalnız kullanıcı kurulumu yapılır: `$env:MENSYN_KIND = 'user'" }
-        if (-not $local -and -not $bundleFile -and ($repo -eq $placeholder -or $raw -match "MENSYN_OWNER")) {
-            throw "Mensyn deposunun adresi henüz yayınlanmadı. Yerel depodan denemek için: `$env:MENSYN_REPO = 'C:\yol\system'"
-        }
         Write-Host $(if ($user) { "Mensyn kurulumu" } else { "Mensyn geliştirici kurulumu" }) -ForegroundColor White
         Write-Host "Kaynak: $repo"
 

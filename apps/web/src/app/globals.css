@@ -36,11 +36,10 @@
 @custom-variant cercevesiz (&:where([data-pencere="cercevesiz"] *));
 
 /*
- * Tasarım belirteçleri — Claude Desktop görünümü (2026-10-30, Claude Desktop 3.1623 Windows'ta
- * piksel ve UI Automation ile ölçüldü: veri/gecici/claude-desktop-gorunum/olcum.md).
+ * Tasarım belirteçleri — açık tema (2026-10-30).
  * Nötr griler (renk tonu yok), arayüz ve yanıt yazısı sistem sans'ı (Segoe UI); serif yalnız
  * karşılama başlığında. Kil turuncusu yalnız marka/gönder düğmesinde. "türetildi" yazan değerler
- * ölçülemedi (üstüne gelme vb.), ölçülen komşu tonlardan çıkarıldı.
+ * (üstüne gelme vb.) komşu tonlardan çıkarıldı.
  * Aynı belirteçler Ayarlar > Tema önizlemesinde [data-onizleme] kapsamında da tanımlanır: önizleme
  * temanın gerçek renkleriyle çizilir (sections.tsx ThemePreview).
  */
@@ -60,38 +59,38 @@
   /* Sohbet gövde yazısı ağırlığı (koyu temada inceltilir, aşağıda). */
   --govde-agirlik: 400;
 
-  --background: #ffffff; /* ölçüldü */
-  --foreground: #1a1a1a; /* claude.ai text-primary: %90 siyah (2026-12-01) */
+  --background: #ffffff;
+  --foreground: #1a1a1a; /* %90 siyah (2026-12-01) */
   --foreground-soft: #3d3d3d; /* türetildi */
-  --sidebar: #fafafa; /* ölçüldü */
-  --sidebar-hover: #ededed; /* claude.ai bg-neutral-hover: %7,5 siyah */
+  --sidebar: #fafafa;
+  --sidebar-hover: #ededed; /* %7,5 siyah */
   --sidebar-active: #ebebeb; /* türetildi */
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --muted: #f3f3f3;
-  --bubble: #f3f3f3; /* ölçüldü: kullanıcı balonu */
-  --muted-foreground: #666666; /* claude.ai text-secondary: %60 siyah, beyazda 5,7:1 */
+  --bubble: #f3f3f3; /* kullanıcı balonu */
+  --muted-foreground: #666666; /* %60 siyah, beyazda 5,7:1 */
   --subtle-foreground: #737373; /* #fafafa üstünde 4,5:1 */
-  --border: #e6e6e6; /* claude.ai border-line-muted: %10 siyah */
-  --border-soft: #ebebeb; /* ölçüldü: kart / adım kutusu kenarı */
-  --border-strong: #cfcfcf; /* claude.ai border-strong: %20 */
-  --input: #ffffff; /* ölçüldü: giriş kutusu */
-  --ring: #257de0; /* claude.ai odak halkası (role-accent-fill) */
+  --border: #e6e6e6; /* %10 siyah */
+  --border-soft: #ebebeb; /* kart / adım kutusu kenarı */
+  --border-strong: #cfcfcf; /* %20 */
+  --input: #ffffff; /* giriş kutusu */
+  --ring: #257de0; /* odak halkası */
   --primary: #191919;
   --primary-foreground: #ffffff;
   --brand: #d97757; /* kil turuncusu (akış noktaları) */
   --brand-strong: #ba5938; /* gönder düğmesi, rozet; beyaz yazıyla 4,59:1 (önce #c6613f, 4,05:1) */
   --avatar: #3d3d3d;
-  /* Menü (profil, tema, proje): ölçüldü zemin/kenar; vurgulu öğe türetildi. */
+  /* Menü (profil, tema, proje): zemin/kenar; vurgulu öğe türetildi. */
   --popover: #ffffff;
   --popover-border: #d6d6d6;
   --popover-hover: #f0f0f0;
-  --danger: #a42528; /* claude.ai text-danger */
+  --danger: #a42528;
   --code-inline: #c0392b;
   --code-bg: #f5f5f5;
   --code-border: #ebebeb;
-  --link: #1757ac; /* claude.ai text-accent */
-  --border-input: #dbdbdb; /* ölçüldü */
+  --link: #1757ac;
+  --border-input: #dbdbdb;
 
   /* proje vurgu paleti (sıcak zemine uyumlu, hafif kısık) */
   --accent-blue: #1757ac;
@@ -110,12 +109,12 @@
 
   --diff-add: #37760e;
   --diff-del: #b3262a;
-  /* Fark görünümü satır zeminleri (açık: koyu ölçümün açık karşılığı, türetildi). */
+  /* Fark görünümü satır zeminleri (açık: koyu tonların açık karşılığı, türetildi). */
   --diff-add-bg: #e7f3e4;
   --diff-add-word: #c3e5bc;
   --diff-del-bg: #fbeceb;
   --diff-serit: #36ad42;
-  /* Kod sözdizimi (açık: koyu ölçümün aynı tonlarının koyulaştırılmışı, türetildi). */
+  /* Kod sözdizimi (açık: koyu temanın aynı tonlarının koyulaştırılmışı, türetildi). */
   --kod-anahtar: #9338c8;
   --kod-islev: #1f6fc0;
   --kod-sayi: #0f8282;
@@ -131,12 +130,12 @@
   --brand-yazi: var(--brand-strong);
 
   --shadow-card: none;
-  --shadow-composer: 0 4px 20px rgb(0 0 0 / 0.075); /* claude.ai composer */
+  --shadow-composer: 0 4px 20px rgb(0 0 0 / 0.075);
   --shadow-composer-focus: 0 2px 16px rgb(0 0 0 / 0.09);
   --shadow-pop:
-    inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.06); /* claude.ai menü gölgesinin açık karşılığı */
+    inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.1), 0 2px 6px rgb(0 0 0 / 0.06); /* menü gölgesinin açık karşılığı */
 
-  /* Terminal panelleri her temada koyu (Claude Code görünümü) */
+  /* Terminal panelleri her temada koyu */
   --terminal-bg: #1b1a19;
   --terminal-raised: #262522;
   --terminal-fg: #faf9f5;
@@ -193,7 +192,7 @@
 /*
  * Koyu tema: <html data-tema="koyu">. layout.tsx'teki satır içi betik ilk boyamadan önce seçimi
  * (Sistem / Açık / Koyu, theme-button.tsx) çözer; Sistem seçiliyken cihazı izler.
- * 2026-10-30: Claude Desktop 3.1623 koyu teması, ölçüldü (olcum.md); nötr griler, renk tonu yok.
+ * 2026-10-30: nötr griler, renk tonu yok.
  */
 :root[data-tema="koyu"],
 [data-onizleme="koyu"],
@@ -207,37 +206,37 @@
   --terminal-bg-kapali: #101010;
   --terminal-bg-bosta: var(--terminal-bg-kapali);
   --terminal-bg-hover: #181818;
-  --background: #191919; /* ölçüldü: ana zemin */
+  --background: #191919; /* ana zemin */
   --govde-agirlik: 400;
-  --foreground: #efefef; /* ölçüldü: gövde (beyaz %93) */
+  --foreground: #efefef; /* gövde (beyaz %93) */
   --foreground-soft: #dcdcdc; /* türetildi: seçili olmayan kenar öğesi */
-  --sidebar: #1f1f1f; /* ölçüldü */
-  --sidebar-hover: #303030; /* claude.ai bg-neutral-hover: %7,5 beyaz */
-  --sidebar-active: #414141; /* claude.ai seçili kenar öğesi: %15 beyaz */
-  --card: #202020; /* claude.ai kart: zemin + %3 beyaz */
-  --muted: #252525; /* claude.ai bg-neutral: %5 beyaz */
-  --bubble: #252525; /* ölçüldü: kullanıcı balonu */
-  --muted-foreground: #9c9c9c; /* claude.ai text-secondary: %57 beyaz */
+  --sidebar: #1f1f1f;
+  --sidebar-hover: #303030; /* %7,5 beyaz */
+  --sidebar-active: #414141; /* seçili kenar öğesi: %15 beyaz */
+  --card: #202020; /* zemin + %3 beyaz */
+  --muted: #252525; /* %5 beyaz */
+  --bubble: #252525; /* kullanıcı balonu */
+  --muted-foreground: #9c9c9c; /* %57 beyaz */
   --subtle-foreground: #8c8c8c; /* zaman ve sayılar; #1f1f1f üstünde 4,9:1 */
-  --border: #303030; /* ölçüldü: kenar çubuğu ayırıcısı */
-  --border-soft: #262626; /* kart halkası: claude.ai %4 beyaz halka + kart katmanı */
-  --border-strong: #474747; /* claude.ai border-strong: %20 */
-  --border-input: #404040; /* ölçüldü: giriş kutusu kenarı */
-  --input: #303030; /* ölçüldü: giriş kutusu */
-  --ring: #257de0; /* claude.ai odak halkası */
+  --border: #303030; /* kenar çubuğu ayırıcısı */
+  --border-soft: #262626; /* kart halkası: %4 beyaz halka + kart katmanı */
+  --border-strong: #474747; /* %20 */
+  --border-input: #404040; /* giriş kutusu kenarı */
+  --input: #303030; /* giriş kutusu */
+  --ring: #257de0; /* odak halkası */
   --primary: #efefef;
   --primary-foreground: #191919;
   --brand: #d97757;
   --brand-strong: #ba5938;
   --avatar: #dcdcdc;
-  --popover: #303030; /* ölçüldü: menü */
-  --popover-border: #383838; /* ölçüldü */
-  --popover-hover: #454545; /* menüde vurgulu öğe (claude.ai %15 beyaz, menü yüzeyinde yumuşatıldı) */
-  --danger: #fa8080; /* claude.ai text-danger */
+  --popover: #303030; /* menü */
+  --popover-border: #383838;
+  --popover-hover: #454545; /* menüde vurgulu öğe (%15 beyaz, menü yüzeyinde yumuşatıldı) */
+  --danger: #fa8080;
   --code-inline: #ec7e7e;
   --code-bg: #1f1f1f;
-  --code-border: #222222; /* ölçüldü */
-  --link: #6aabf1; /* claude.ai text-accent */
+  --code-border: #222222;
+  --link: #6aabf1;
   --accent-blue: #6aabf1;
   --accent-amber: #e3a53b;
   --accent-green: #84b35a;
@@ -251,24 +250,24 @@
   --status-idle: #94928b; /* #191919 ve #252525 üstünde ≥4,9:1 (2026-11-16) */
   --diff-add: #84b35a;
   --diff-del: #e97468;
-  --diff-add-bg: #253a24; /* ölçüldü */
-  --diff-add-word: #28592c; /* ölçüldü */
-  --diff-del-bg: #2e1f1e; /* ölçüldü */
-  --diff-serit: #36ad42; /* ölçüldü: 6 px sol şerit */
-  --kod-anahtar: #cc7bf4; /* ölçüldü */
-  --kod-islev: #70b8ff; /* ölçüldü */
-  --kod-sayi: #5eeded; /* ölçüldü */
-  --kod-dize: #eacb9d; /* ölçüldü */
+  --diff-add-bg: #253a24;
+  --diff-add-word: #28592c;
+  --diff-del-bg: #2e1f1e;
+  --diff-serit: #36ad42; /* 6 px sol şerit */
+  --kod-anahtar: #cc7bf4;
+  --kod-islev: #70b8ff;
+  --kod-sayi: #5eeded;
+  --kod-dize: #eacb9d;
   --kod-yorum: #8a8a8a; /* türetildi */
   /* Kod yüzeyi zeminden (#191919) bir kademe açık: ortak --code-bg ile aynı ton ailesi. */
   --kod-blok-serit: #252525;
   --kod-blok-cizgi: #303030;
   --shadow-card: none;
-  --shadow-composer: 0 4px 0 #181818; /* ölçüldü: altta 4 px koyu gölge */
+  --shadow-composer: 0 4px 0 #181818; /* altta 4 px koyu gölge */
   --shadow-composer-focus: 0 4px 0 #181818;
   --shadow-pop:
     inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32),
-    0 2px 6px rgb(0 0 0 / 0.2); /* claude.ai menü (2026-12-01) */
+    0 2px 6px rgb(0 0 0 / 0.2);
   /* Terminal kartları zeminden bir kademe koyu kalsın. */
   --terminal-bg: #141414;
   --terminal-raised: #1f1f1f;
@@ -630,13 +629,13 @@
   --color-pastel-mint: var(--pastel-mint);
   --color-pastel-rose: var(--pastel-rose);
   --color-pastel-sky: var(--pastel-sky);
-  /* Ağırlık ölçeği (2026-12-01): claude.ai denetim yazısı 435, bölüm başlığı 520; değişken yazı
+  /* Ağırlık ölçeği (2026-12-01): denetim yazısı 435, bölüm başlığı 520; değişken yazı
      tipinde Tailwind'in medium/semibold sınıfları bu ara değerlere oturur. */
   --font-weight-medium: 435;
   --font-weight-semibold: 540;
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Hareket dili (2026-10-18): güçlü ease-out giriş/tepki, ease-in-out ekranda yer değiştirme. */
-  --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1); /* claude.ai ease-out */
+  --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   /* Döngüler için simetrik, yumuşak giriş/çıkış (Mensyn işaretinin dalgası). */
   --ease-dongu: cubic-bezier(0.45, 0, 0.55, 1);
@@ -647,8 +646,7 @@
   --sure-orta: 220ms;
   --sure-yuzey: 340ms;
   --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02);
-  /* Claude'un arayüz yazısı Anthropic Sans/Serif (özel lisanslı, kullanılamaz). En yakın açık
-     lisanslı karşılıklar (2026-12-01, yan yana karşılaştırma): Hanken Grotesk ve Source Serif 4,
+  /* Arayüz yazısı (2026-12-01): Hanken Grotesk ve Source Serif 4,
      ikisi de SIL OFL 1.1; layout.tsx'te next/font ile uygulamayla birlikte paketlenir. */
   --font-sans:
     var(--font-hanken), "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont,
@@ -806,7 +804,7 @@
   summary::-webkit-details-marker {
     display: none;
   }
-  /* Kaydırma çubuğu: 6 px tutamak (ölçüldü, koyuda #626262). */
+  /* Kaydırma çubuğu: 6 px tutamak (koyuda #626262). */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -880,6 +878,28 @@
     cursor: grabbing !important;
   }
   /*
+   * Ekip ızgarası, yan yana düzen (2026-12-08): kart şeklini korur. Terminal sütunu boyut kabı olur
+   * (cqh = panel yüksekliği); satır = paneli dolduran yükseklik, ama kartın en-boyu 1,25–1,75
+   * arasında kalır (en az 184 px). Geniş panelde kart uzamaz (ızgara üstte toplanır), dar panelde
+   * ezilmez (sütun kayar). --cols sınıflardan (team-view), --n kart sayısı.
+   */
+  @container ana (min-width: 720px) {
+    div[data-term-kolon] {
+      container-type: size;
+    }
+    [data-team-grid] {
+      --kart-w: calc((100cqw - (var(--cols) - 1) * 12px) / var(--cols));
+      --satir: round(up, calc(var(--n) / var(--cols)), 1);
+      --doldur: calc((100cqh - (var(--satir) - 1) * 12px) / var(--satir));
+      grid-auto-rows: clamp(
+        max(184px, calc(var(--kart-w) / 1.75)),
+        var(--doldur),
+        calc(var(--kart-w) / 1.25)
+      );
+      align-content: start;
+    }
+  }
+  /*
    * Ekip kartının ortası (2026-12-03): kart gövdesi boyut kabıdır; kısa kartta (1366×768) bekleyen
    * sorunun metni tek satıra iner.
    */
@@ -888,6 +908,21 @@
   }
   @container kart-orta (max-height: 200px) {
     [data-kart-soru] {
+      -webkit-line-clamp: 1;
+    }
+  }
+  /*
+   * Çalışan kartının gövdesi: sorgu iç yüksekliği ölçer (dolgu hariç; 184 px kartta 108 px). Üst
+   * blok 45 (başlık 2 satırsa 66) + ara 4 + ilerleme 59 (şimdiki adım 2 satırsa 78). Sığmayan satır
+   * üç noktayla kısalır, binmez.
+   */
+  @container kart-orta (max-height: 147px) {
+    [data-kart-govde="calisiyor"] [data-kart-simdi] {
+      -webkit-line-clamp: 1;
+    }
+  }
+  @container kart-orta (max-height: 128px) {
+    [data-kart-govde="calisiyor"] [data-is-basligi] {
       -webkit-line-clamp: 1;
     }
   }
@@ -932,15 +967,51 @@
     }
   }
   /*
-   * Mensyn işareti (components/mensyn-mark.tsx). Giriş arayüzün kendi süreleriyle: gövde --sure-yuzey'de
-   * çizilir, orta sap ardından, ajanlar koordinatörden dışa 60 ms arayla --sure-orta'da belirir (toplam 0,6 sn);
-   * koordinatör zaten çalışıyorsa giriş atlanır, doğrudan dalga başlar.
-   * Bekleme: koordinatör noktasından dışa sakin bir dalga; her halka 140 ms sonra gelir, gövde durur.
-   * Döngü eski yıldızla aynı tempoda (2,4 sn).
+   * Mensyn işareti (components/mensyn-mark.tsx). Süzülme (boşta da): her ajan noktası iki iç içe grupta
+   * x ve y'de ayrı sürelerle gidip gelir, iç grup hafifçe büyüyüp küçülür (ileri-geri hissi). Süreler ve
+   * fazlar noktadan noktaya farklı, eğri sinüs benzeri (--ease-dongu): organik ama sakin. translate/scale
+   * ayrı özellikler; dalga ve giriş noktanın kendi transform'unda, birbirini ezmez.
+   * Giriş arayüzün kendi süreleriyle: üç çizgi sırayla --sure-yuzey'de çizilir, ajanlar koordinatörden
+   * dışa 60 ms arayla --sure-orta'da belirir; koordinatör zaten çalışıyorsa giriş atlanır, doğrudan dalga başlar.
+   * Bekleme: koordinatör noktasından dışa sakin bir dalga; her halka 140 ms sonra gelir (2,4 sn döngü).
    */
   .mensyn-mark .mm-dot {
     transform-box: fill-box;
     transform-origin: center;
+  }
+  .mensyn-mark .mm-suz-x {
+    animation: mensyn-suz-x var(--tx) var(--ease-dongu) var(--dx) infinite alternate;
+  }
+  .mensyn-mark .mm-suz-y {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      mensyn-suz-y var(--ty) var(--ease-dongu) var(--dy) infinite alternate,
+      mensyn-nefes var(--ts) var(--ease-dongu) var(--ds) infinite alternate;
+  }
+  @keyframes mensyn-suz-x {
+    from {
+      translate: calc(var(--ax) * -1px) 0;
+    }
+    to {
+      translate: calc(var(--ax) * 1px) 0;
+    }
+  }
+  @keyframes mensyn-suz-y {
+    from {
+      translate: 0 calc(var(--ay) * -1px);
+    }
+    to {
+      translate: 0 calc(var(--ay) * 1px);
+    }
+  }
+  @keyframes mensyn-nefes {
+    from {
+      scale: 0.92;
+    }
+    to {
+      scale: 1.08;
+    }
   }
   .mensyn-mark[data-animate] .mm-dot {
     animation: mensyn-dalga 2.4s var(--ease-dongu) infinite;
@@ -958,21 +1029,14 @@
       transform: scale(0.68);
     }
   }
-  .mensyn-mark[data-intro]:not([data-animate]) .mm-govde,
-  .mensyn-mark[data-intro]:not([data-animate]) .mm-orta {
+  .mensyn-mark[data-intro]:not([data-animate]) .mm-govde {
     stroke-dasharray: 1;
     animation: mensyn-ciz var(--sure-yuzey) var(--ease-out) backwards;
-  }
-  .mensyn-mark[data-intro]:not([data-animate]) .mm-orta {
-    animation-duration: var(--sure-orta);
-    animation-delay: 160ms;
-  }
-  .mensyn-mark[data-intro]:not([data-animate]) .mm-taban {
-    animation: mensyn-belir 1ms 159ms backwards;
+    animation-delay: calc(var(--j, 0) * 90ms);
   }
   .mensyn-mark[data-intro]:not([data-animate]) .mm-dot {
     animation: mensyn-belir var(--sure-orta) var(--ease-out) backwards;
-    animation-delay: calc(200ms + var(--i) * 60ms);
+    animation-delay: calc(260ms + var(--i) * 60ms);
   }
   /* 16/24 px piksel ızgarası: ölçek yok, yalnız saydamlık (2 px nokta ölçeklenince bulanır). */
   .mensyn-mark[data-px][data-animate] .mm-dot {
@@ -1012,10 +1076,11 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .mensyn-mark .mm-suz-x,
+    .mensyn-mark .mm-suz-y,
     .mensyn-mark[data-animate] .mm-dot,
     .mensyn-mark[data-intro] .mm-dot,
     .mensyn-mark[data-intro] .mm-govde,
-    .mensyn-mark[data-intro] .mm-orta,
     .mensyn-mark[data-intro] .mm-taban {
       animation: none;
     }
@@ -1089,34 +1154,13 @@
     /* Sönük ama aynı karakter: renk çamura dönmesin diye saydamlık değil, düşük doygunluk. */
     filter: saturate(0.68) brightness(0.92);
   }
-  /*
-   * Büyüyen terminal tıklanan kartın yerinden açılır (transform-origin kartın merkezi); fareyle
-   * kapatınca aynı noktaya döner. Esc anında kapatır.
-   */
-  .kart-buyu {
-    animation: kart-buyu-gir 300ms var(--ease-cekmece) backwards;
-  }
-  .kart-buyu[data-kapaniyor] {
-    animation: kart-buyu-cik 200ms var(--ease-out) forwards;
-  }
-  @keyframes kart-buyu-gir {
-    from {
-      opacity: 0;
-      transform: scale(0.94);
-    }
-  }
-  @keyframes kart-buyu-cik {
-    to {
-      opacity: 0;
-      transform: scale(0.94);
-    }
-  }
   .kart-perde[data-kapaniyor] {
     animation: kart-perde-cik 200ms var(--ease-out) forwards;
   }
   /*
    * "Arkada ne var" penceresi kenar çubuğundaki haptan büyür (2026-12-03): --hap-x/--hap-y hapın
-   * merkezine kayma, --hap-sx/--hap-sy hapın boyuna küçülme; kapanırken aynı yere döner.
+   * merkezine kayma, --hap-sx/--hap-sy hapın boyuna küçülme; kapanırken aynı yere döner. Çalışan
+   * penceresi de tıklanan karttan aynı hareketle büyür (team/worker-window.tsx useGrowFrom).
    */
   .hap-buyu {
     animation: hap-buyu-gir 300ms var(--ease-out) backwards;
@@ -1138,6 +1182,13 @@
         scale(var(--hap-sx, 0.94), var(--hap-sy, 0.94));
     }
   }
+  /*
+   * Çalışan penceresi (team/worker-window.tsx) kartlardan bir ton açık zeminde (terminal-raised):
+   * sönük yazı orada da ≥4,5:1 kalsın diye soluk tona biraz yumuşak ton karışır (yeni renk değil).
+   */
+  .calisan-penceresi {
+    --terminal-muted: color-mix(in oklab, var(--terminal-soft) 20%, var(--terminal-bosta));
+  }
   @keyframes kart-perde-cik {
     to {
       opacity: 0;
@@ -1145,9 +1196,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .hap-buyu,
-    .hap-buyu[data-kapaniyor],
-    .kart-buyu,
-    .kart-buyu[data-kapaniyor] {
+    .hap-buyu[data-kapaniyor] {
       animation: ortu-gir var(--sure-orta) var(--ease-out) backwards;
     }
   }
@@ -1216,7 +1265,7 @@
       opacity: 1;
     }
   }
-  /* Akan yanıtta yeni gelen kelime soluktan tam opaklığa belirir (Claude Desktop, ~400 ms ölçüldü). */
+  /* Akan yanıtta yeni gelen kelime soluktan tam opaklığa belirir (~400 ms). */
   .akis-kelime {
     animation: akis-kelime var(--sure-yuzey) var(--ease-out) backwards;
   }
@@ -1301,7 +1350,7 @@
       opacity: 0.6;
     }
   }
-  /* Süren işin metni: soluk zemin üzerinde kayan parıltı (ChatGPT/Claude "düşünüyor" kalıbı). */
+  /* Süren işin metni: soluk zemin üzerinde kayan parıltı ("düşünüyor" kalıbı). */
   .text-shimmer {
     background: linear-gradient(
       90deg,
@@ -1469,7 +1518,7 @@ summary,
 }
 
 /*
- * Çerçevesiz Electron penceresi (2026-12-03, Claude masaüstü uygulaması gibi): Windows'un başlık
+ * Çerçevesiz Electron penceresi (2026-12-03): Windows'un başlık
  * şeridi yok; pencerenin en üstündeki --baslik-h yüksekliğindeki bant sürüklenir (çift tık büyütür),
  * bu banttaki denetimler tıklanabilir kalır. Bant tıklamayı yutmaz (pointer-events: none); Electron
  * sürükleme bölgesini görünürlükten değil app-region'dan hesaplar. Tarayıcı ve telefonda yok.

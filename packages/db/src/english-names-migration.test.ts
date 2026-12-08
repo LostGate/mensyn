@@ -121,7 +121,6 @@ describe("migrasyon 0021_english_names", () => {
       db: dbPath,
       journal: join(old, "meta", "_journal.json"),
       down: join(exampleMigrationsFolder(), "down"),
-      root: join(exampleMigrationsFolder(), "..", "..", ".."),
       log: (s: string) => logs.push(s),
     });
     expect(r.undone).toEqual(["0021_english_names"]);

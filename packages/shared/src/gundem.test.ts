@@ -31,7 +31,7 @@ const hourBefore = (s: number) => new Date(NOW.getTime() - s * 3600_000).toISOSt
 const NAMES = new Map([
   ["robot-projesi", "Sample Robotics"],
   ["workspace", "Workspace"],
-  ["video-projesi", "Video Lab"],
+  ["video-projesi", "Video Studio"],
 ]);
 
 describe("konu defteri", () => {

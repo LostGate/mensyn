@@ -24,9 +24,12 @@ import {
   type LedgerEntry,
 } from "./awareness";
 import { AwarenessSubmit } from "./awareness-submit";
+import { questionKey } from "./worker-question";
 
 export const AWARENESS_FILE = "farkindalik.json";
 export const AWARENESS_TICK_MS = 5_000;
+/** Canlı ekip satırı bu kadar eski durumu kullanmaz (döngü durmuş ya da kapı kapalı). */
+export const LIVE_VIEW_MAX_AGE_MS = 60_000;
 const MAIN_TICK_MS = 60_000;
 /** Sağlık koşulu bu kadar sürmeden uyarı sayılmaz (açılış, kısa kopma). */
 export const WARNING_DELAY_MS = 60_000;
@@ -143,6 +146,9 @@ export class AwarenessLoop {
   private lastMain = 0;
   private mainler: TickInput["mainler"] = {};
   private lastWritten = "";
+  /** Son tikin durumu (bellekte; canlı ekip satırı bunu okur, team-line.ts). */
+  private lastView: StatusView | null = null;
+  private lastViewAt = 0;
 
   constructor(private readonly d: AwarenessDependency) {
     const old = readStatus(d.dosya)?.kalici;
@@ -169,6 +175,12 @@ export class AwarenessLoop {
 
   private get now(): number {
     return this.d.now?.() ?? Date.now();
+  }
+
+  /** Bellekteki son durum; döngü LIVE_VIEW_MAX_AGE_MS'den uzun süredir tik atmadıysa null (bayat). */
+  liveView(): StatusView | null {
+    if (!this.lastView || this.now - this.lastViewAt > LIVE_VIEW_MAX_AGE_MS) return null;
+    return this.lastView;
   }
 
   /** Süren sağlık koşulları (UYARI_GECIKME_MS'den uzun sürenler uyarıdır). */
@@ -229,6 +241,15 @@ export class AwarenessLoop {
             busy: u.busy,
             onay: u.action?.kind === "onay",
             cevap: u.action?.kind === "cevap",
+            ...(u.action?.kind === "cevap" && u.action.routedTo
+              ? {
+                  question: {
+                    routedTo: u.action.routedTo,
+                    key: questionKey(u.action),
+                    ...(u.action.pending ? { pending: u.action.pending } : {}),
+                  },
+                }
+              : {}),
             lastOutputAt: u.lastOutputAt,
             ...(u.waiting ? { waiting: u.waiting.kind } : {}),
             ...(u.yenileme ? { yenileme: u.yenileme } : {}),
@@ -292,6 +313,8 @@ export class AwarenessLoop {
       sonOlaylar: k.sonOlaylar.map((o) => ({ tur: o.tur, metin: o.metin, zaman: iso(o.zaman) })),
       kalici: k,
     };
+    this.lastView = { guncellendi: iso(this.now), ...view };
+    this.lastViewAt = this.now;
     // Yalnız içerik değişince yazılır (son etkinlik zamanı her tikte değişmesin diye dahil).
     const content = JSON.stringify(view);
     if (content === this.lastWritten) return;

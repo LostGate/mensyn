@@ -37,6 +37,19 @@ function envValue(root, key) {
   return m ? m[1].trim().replace(/^["']|["']$/g, "") : undefined;
 }
 
+/**
+ * better-sqlite3 önce kökten (canlı güncellemede betik geçici kopyadan çalışır, kök gerçek depo), kökte
+ * yoksa betiğin kendi konumundan çözülür: yanlış ya da geçici bir kök NODE_PATH'e bel bağlamasın.
+ */
+function loadSqlite(root) {
+  try {
+    return createRequire(join(root, "package.json"))("better-sqlite3");
+  } catch (e) {
+    if (e?.code !== "MODULE_NOT_FOUND") throw e;
+    return createRequire(import.meta.url)("better-sqlite3");
+  }
+}
+
 export function downgrade(opts) {
   const root = resolve(opts.root ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   const dbPath = resolve(opts.db ?? envValue(root, "DB_PATH") ?? join(root, "..", "data", "workspace.db"));
@@ -59,7 +72,7 @@ export function downgrade(opts) {
   }
   const known = new Set(journal.map((x) => Number(x.when)));
 
-  const Database = createRequire(join(root, "package.json"))("better-sqlite3");
+  const Database = loadSqlite(root);
   const db = new Database(dbPath);
   try {
     db.pragma("busy_timeout = 5000");

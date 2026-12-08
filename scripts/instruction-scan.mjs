@@ -28,6 +28,7 @@ export const PERMITTED = [
   "[Onay #n · koordinatörde]",
   "[Sistem · son ekip olayları]",
   "[Sistem · …]",
+  "[Ekip · değişmedi]",
   "## Retler (Onaylar sayfası)",
   // Kodun yazdığı çıktı ya da değerler (sw.py hatası, video kontrol sonuçları, beyin durum çıktısı)
   "SolidWorks şu an açık",

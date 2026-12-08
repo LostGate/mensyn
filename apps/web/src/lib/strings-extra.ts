@@ -138,6 +138,25 @@ const teamExtraTextTr = {
   },
   yardimci: (n: number) => (n > 0 ? " yardımcı" : ""),
   calisiyor: " çalışıyor",
+  // Çalışan penceresi (karttan büyüyen pencere: solda bilgiler, sağda terminal)
+  windowCurrentTask: "Şimdiki iş",
+  windowLastTask: "Son iş",
+  windowBranch: "Dal",
+  windowBackground: "Arkadaki işleri",
+  windowLastActivity: "Son etkinlik",
+  windowModel: "Model",
+  windowSize: (k: string) => `${k} pencere`,
+  windowNow: "şimdi",
+  windowAgo: (d: string) => `${d} önce`,
+  windowAhead: (n: number) => `${n} commit ileride`,
+  windowDirty: (n: number) => `${n} değişik dosya`,
+  windowClean: "temiz",
+  windowSteps: (done: number, total: number) => `${done}/${total} adım`,
+  windowQueued: "sırada",
+  windowDetails: "Ayrıntılar",
+  windowHideDetails: "Gizle",
+  windowNewConversation: "Yeni konuşma",
+  windowTerminal: (name: string) => `${name} · terminal`,
 };
 
 const shellExtraTextTr = {
@@ -335,7 +354,6 @@ const chatExtraTextTr = {
   teamUpdate: (n: number) => `Ekipten ${n} güncelleme`,
   finishedTask: "işi bitirdi",
   asking: "soruyor",
-  evidence: "Kanıt ve ayrıntı",
   capitalize: (s: string) => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1),
   satir: (n: number) => `${n} satır`,
   lineLabel: (n: number) => `· ${n} satır`,

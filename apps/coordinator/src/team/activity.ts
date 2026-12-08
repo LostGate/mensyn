@@ -678,6 +678,12 @@ export interface SessionSummary {
    */
   sonSoru?: { time: string; text?: string };
   /**
+   * Son istemi kim verdi (2026-12-07): koordinatör oturumunun adı ("koordinator", "koordinator-<proje>")
+   * ya da "user" (terminale yazılan). Koordinatörün verdiği işte çalışanın sorusu kullanıcıya kart
+   * açmaz, koordinatöre gider (questionRoute). Başka üyenin mesajı ve sistem bildirimi değiştirmez.
+   */
+  promptFrom?: string;
+  /**
    * Çalışanın kendi yapılacaklar listesi (TodoWrite / TaskCreate / TaskUpdate) ve son değiştiği an;
    * hiç liste yoksa yok. İş gidişatının adım x/y dayanağı.
    */
@@ -820,6 +826,27 @@ function teamMessage(text: string): boolean {
   return /<cross-session-message\b/.test(text);
 }
 
+/** Koordinatör oturumu adı mı ("koordinator", "koordinator-<proje>"). */
+export function isCoordinatorName(name: string): boolean {
+  return /^koordinator(-|$)/i.test(name.trim());
+}
+
+/** Gelen ekip mesajının gönderen adı (from-name; yoksa from adresi). */
+function messageSender(text: string): string {
+  const attrs = /<cross-session-message\b([^>]*)>/.exec(text)?.[1] ?? "";
+  return /\bfrom-name="([^"]*)"/.exec(attrs)?.[1] ?? /\bfrom="([^"]*)"/.exec(attrs)?.[1] ?? "";
+}
+
+/** Kullanıcının yazmadığı, sistemin/aracın modele eklediği istem (bildirim, hatırlatma). */
+function systemPrompt(text: string): boolean {
+  return /^\s*(<task-notification>|<system-reminder>|\[SYSTEM NOTIFICATION|\[System notice|\[Sistem bildirimi)/i.test(
+    text,
+  );
+}
+
+/** Koordinatöre teslim ya da soru komutu (`task submit`, `task ask`; eski adlar `is teslim/soru`). */
+const REPORT_COMMAND = /\b(?:task|is)\s+(?:submit|teslim|ask|soru)\b/;
+
 /** Modeli çalıştırmayan kullanıcı kaydı: compact özeti ya da yerel komut (/compact) ve çıktısı. */
 function localRecord(g: Input, text: string): boolean {
   if (g.isCompactSummary || g.isVisibleInTranscriptOnly) return true;
@@ -848,6 +875,9 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
   let lastWorkSubmit: string | undefined;
   let lastPrompt: SessionSummary["sonIstem"];
   let lastQuestion: SessionSummary["sonSoru"];
+  let promptFrom: string | undefined;
+  // Bu turda koordinatöre teslim/soru gitti mi: gittiyse tur sonu metni soru sayılmaz (Bolt #210).
+  let turnReported = false;
   // Süren asistan mesajının metni (bloklar ayrı kayıtlarda gelir; aynı mesaj kimliğinde birleşir).
   let assistantText = { id: "", text: "" };
   const arka = new Map<string, BackgroundTask>();
@@ -948,7 +978,11 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
       }
       // Tur sürerken gelen ekip mesajı kayda kuyruk eki olarak yazılır; o da yeni istemdir.
       if (a?.type === "queued_command" && typeof a.prompt === "string" && g.timestamp)
-        if (teamMessage(a.prompt)) lastPrompt = { text: a.prompt, time: g.timestamp };
+        if (teamMessage(a.prompt)) {
+          lastPrompt = { text: a.prompt, time: g.timestamp };
+          const sender = messageSender(a.prompt);
+          if (isCoordinatorName(sender)) promptFrom = sender;
+        }
       continue;
     }
     if ((g.type !== "assistant" && g.type !== "user") || !g.timestamp) continue;
@@ -1000,11 +1034,25 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
         mid === assistantText.id
           ? { id: mid, text: [assistantText.text, text].filter(Boolean).join("\n") }
           : { id: mid, text: text };
+      // Aynı mesajda araç çağrısı da olabilir: koordinatöre teslim/soru tur sonundan önce sayılır.
+      for (const raw of content) {
+        const b = raw as { type?: string; name?: string; input?: unknown };
+        if (b.type !== "tool_use") continue;
+        const input = (b.input ?? {}) as Record<string, unknown>;
+        if (
+          (b.name === "SendMessage" &&
+            typeof input.to === "string" &&
+            isCoordinatorName(addresses.get(input.to) ?? sessionName(input.to))) ||
+          ((b.name === "Bash" || b.name === "PowerShell") && REPORT_COMMAND.test(str(input.command)))
+        )
+          turnReported = true;
+      }
       if (TURN_DONE.has(g.message?.stop_reason ?? "")) {
         turn = null;
-        lastQuestion = isAnswerWaiting(assistantText.text)
-          ? { time: g.timestamp, text: questionText(assistantText.text) }
-          : undefined;
+        lastQuestion =
+          !turnReported && isAnswerWaiting(assistantText.text)
+            ? { time: g.timestamp, text: questionText(assistantText.text) }
+            : undefined;
       } else {
         resume(g.timestamp);
         lastQuestion = undefined;
@@ -1059,6 +1107,11 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
         if (!result && text.trim()) {
           lastPrompt = { text: text, time: g.timestamp };
           lastQuestion = undefined;
+          turnReported = false;
+          if (teamMessage(text)) {
+            const sender = messageSender(text);
+            if (isCoordinatorName(sender)) promptFrom = sender;
+          } else if (!g.isMeta && !systemPrompt(text)) promptFrom = "user";
         }
         if (!result && text.trim() && lastStep()?.text !== START_TEXT) {
           lastGroup = null;
@@ -1148,6 +1201,7 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
     narrations: narrations,
     ...(lastPrompt ? { sonIstem: lastPrompt } : {}),
     ...(lastQuestion ? { sonSoru: lastQuestion } : {}),
+    ...(promptFrom ? { promptFrom } : {}),
     ...(todos ? { yapilacaklar: todos } : {}),
   };
 }
@@ -1280,6 +1334,15 @@ export function surveyQuestions(input: Record<string, unknown>): TeamSurveyQuest
   });
 }
 
+/**
+ * Çalışanın sorusu kime gider (2026-12-07): son istem koordinatörden geldiyse o koordinatör oturumu,
+ * kullanıcı terminale kendisi yazdıysa ya da bilinmiyorsa undefined (kullanıcıya kart).
+ */
+export function questionRoute(summary: SessionSummary | null): string | undefined {
+  const from = summary?.promptFrom;
+  return from && isCoordinatorName(from) ? from : undefined;
+}
+
 /** Kullanıcıyı bekleyen ya da açılan terminalin eylemi: çalışıyor (meşgul) sayılmaz. */
 export const PENDING: ReadonlySet<TeamAction["kind"]> = new Set(["onay", "cevap", "yenileniyor"]);
 
@@ -1310,12 +1373,14 @@ export function memberAction(
   const tool = summary?.pendingTool;
   // Soru kartı (AskUserQuestion) terminalde "1. Yes" istemi göstermez ve cevap gelene dek bekler:
   // bayatlamaz, kart "Cevabınızı bekliyor" kalır.
+  const route = questionRoute(summary);
   if (tool?.name === "AskUserQuestion") {
     const questions = surveyQuestions(tool.input);
     return {
       kind: "cevap",
       time: tool.time,
       ...(questions.length ? { pending: { kind: "anket", questions: questions } } : {}),
+      ...(route ? { routedTo: route } : {}),
     };
   }
   const fableHelpers = status.fableHelpers ?? 0;
@@ -1342,6 +1407,7 @@ export function memberAction(
       kind: "cevap",
       time: summary.sonSoru.time,
       ...(summary.sonSoru.text ? { pending: { kind: "soru", text: summary.sonSoru.text } } : {}),
+      ...(route ? { routedTo: route } : {}),
     };
   // Tur bitti ama yardımcı ajan ya da çıktısı hâlâ akan arka plan komutu (ör. test koşusu) sürüyor:
   // boşta değil, bekliyor. Çıktısı durgun komut (ör. kapanmış deneme sunucusu) boştadır: bildirimi gelmez.

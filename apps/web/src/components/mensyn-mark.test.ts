@@ -18,6 +18,15 @@ describe("MensynMark", () => {
     expect(h.match(/class="mm-dot"/g)).toHaveLength(7);
   });
 
+  it("ajanlar süzülür: her nokta iki süzülme grubunda, süreleri birbirinden farklı", () => {
+    const h = html({});
+    expect(h.match(/class="mm-suz-x"/g)).toHaveLength(7);
+    expect(h.match(/class="mm-suz-y"/g)).toHaveLength(7);
+    const durations = [...h.matchAll(/--tx:([\d.]+)s/g)].map((m) => m[1]);
+    expect(new Set(durations).size).toBe(7);
+    expect(h).not.toContain("D97757");
+  });
+
   it("beklerken ve girişte ilgili işaretleri taşır", () => {
     expect(html({ animate: true })).toContain('data-animate="true"');
     expect(html({ intro: true })).toContain('data-intro="true"');
@@ -37,7 +46,15 @@ describe("MensynMark", () => {
   });
 
   it("CSS: dalga ve giriş tanımlı, azaltılmış harekette ikisi de durur", () => {
-    for (const k of ["mensyn-dalga", "mensyn-dalga-px", "mensyn-ciz", "mensyn-belir"])
+    for (const k of [
+      "mensyn-dalga",
+      "mensyn-dalga-px",
+      "mensyn-ciz",
+      "mensyn-belir",
+      "mensyn-suz-x",
+      "mensyn-suz-y",
+      "mensyn-nefes",
+    ])
       expect(css).toContain(`@keyframes ${k}`);
     const reduce = [
       ...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n  \}/g),
@@ -45,7 +62,13 @@ describe("MensynMark", () => {
       .map((m) => m[1])
       .find((b) => b.includes(".mensyn-mark"));
     expect(reduce).toBeDefined();
-    for (const sel of ["[data-animate] .mm-dot", "[data-intro] .mm-dot", "[data-intro] .mm-govde"])
+    for (const sel of [
+      ".mm-suz-x",
+      ".mm-suz-y",
+      "[data-animate] .mm-dot",
+      "[data-intro] .mm-dot",
+      "[data-intro] .mm-govde",
+    ])
       expect(reduce).toContain(sel);
     expect(reduce).toContain("animation: none");
   });

@@ -1,7 +1,6 @@
 "use client";
 
-// Koordinatörün yapılacaklar listesi: yazma kutusunun üstünde kompakt, canlı liste (Claude Desktop
-// ölçüldü: olcum.md "Yapılacaklar kartı"). Bekliyor kesikli daire, sürüyor dönen yay + "…yapıyor"
+// Koordinatörün yapılacaklar listesi: yazma kutusunun üstünde kompakt, canlı liste. Bekliyor kesikli daire, sürüyor dönen yay + "…yapıyor"
 // metni, bitti dolu gri daire + onay ve soluk yazı (üstü çizilmez). Katlanınca yalnız süren madde görünür; katlama tercihi cihazda kalır.
 import type { ChatTodo } from "@workspace/shared";
 import { Check, ChevronDown } from "lucide-react";

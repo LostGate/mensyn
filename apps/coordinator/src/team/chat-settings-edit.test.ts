@@ -1,4 +1,4 @@
-// Yazı kutusunun arka uç karşılıkları: model/kip seçimi oturuma uygulanır ve saklanır, mesaj düzenleme
+// Yazı kutusunun arka uç karşılıkları: "Derin düşün" oturuma uygulanır ve saklanır, mesaj düzenleme
 // konuşmayı o mesajdan öncesine sarar, ws çerçeveleri sunucuda kabul edilir.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,9 +10,14 @@ import type {
   query as sdkQuery,
 } from "@anthropic-ai/claude-agent-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { listChatItems, openDatabase, type Db } from "@workspace/db";
+import { listChatItems, openDatabase, writeSetting, type Db } from "@workspace/db";
 import { defaultMigrationsFolder } from "@workspace/db/migrations";
-import { teamRoleList, type ChatServerMessage } from "@workspace/shared";
+import {
+  COORDINATOR_SETTING_KEY_PREFIX,
+  MODEL_IDS,
+  teamRoleList,
+  type ChatServerMessage,
+} from "@workspace/shared";
 import type { Logger } from "../logger";
 import { CoordinatorSession, type SessionRepo } from "./coordinator-session";
 import { parseChatMessage } from "./server";
@@ -32,6 +37,8 @@ function fakeQuery() {
     inputs: SDKUserMessage[];
     setModel: ReturnType<typeof vi.fn>;
     setPermissionMode: ReturnType<typeof vi.fn>;
+    applyFlagSettings: ReturnType<typeof vi.fn>;
+    setMaxThinkingTokens: ReturnType<typeof vi.fn>;
     interrupt: ReturnType<typeof vi.fn>;
     kapandi: boolean;
     push: (m: unknown) => void;
@@ -45,6 +52,8 @@ function fakeQuery() {
       inputs: [] as SDKUserMessage[],
       setModel: vi.fn(async () => undefined),
       setPermissionMode: vi.fn(async () => undefined),
+      applyFlagSettings: vi.fn(async () => undefined),
+      setMaxThinkingTokens: vi.fn(async () => undefined),
       interrupt: vi.fn(async () => undefined),
       kapandi: false,
       push: (m: unknown) => {
@@ -72,6 +81,8 @@ function fakeQuery() {
       interrupt: call.interrupt,
       setModel: call.setModel,
       setPermissionMode: call.setPermissionMode,
+      applyFlagSettings: call.applyFlagSettings,
+      setMaxThinkingTokens: call.setMaxThinkingTokens,
       supportedModels: async () => [
         { value: "default", displayName: "Fable 5.2", description: "En yetenekli" },
         {
@@ -152,36 +163,75 @@ describe("sohbet ayarları ve mesaj düzenleme", () => {
       { name: "compact", description: "Özetle", hint: "", builtin: true },
       { name: "humanizer", description: "Metni düzelt", hint: "<metin>" },
     ]);
-    expect(o.ayarlar.mode).toBe("default");
+    expect(o.ayarlar.deepThink).toBe(false);
     expect(o.gecmis().settings?.session).toBe(sessions.koordinator);
     o.stop();
   });
 
-  it("model ve kip seçimi süren oturuma uygulanır, sonraki açılışta da geçerlidir", async () => {
+  it("koordinatör Opus 5.5, .env kipi ve medium effort ile açılır; eski model/kip kaydı yok sayılır", () => {
+    vi.stubEnv("WORKSPACE_PERMISSION_MODE", "auto");
+    writeSetting(
+      db,
+      COORDINATOR_SETTING_KEY_PREFIX + "koordinator",
+      JSON.stringify({ model: "default", mode: "plan" }),
+    );
+    const { o, calls } = setup();
+    o.start();
+    expect(calls[0]!.options.model).toBe(MODEL_IDS.opus);
+    expect(calls[0]!.options.permissionMode).toBe("auto");
+    expect(calls[0]!.options.effort).toBe("medium");
+    // Düşünme adaptive kalır (kapatılmaz).
+    expect(calls[0]!.options.thinking).toEqual({ type: "adaptive", display: "summarized" });
+    expect(o.ayarlar).toMatchObject({ mode: "auto", deepThink: false });
+    o.stop();
+    vi.unstubAllEnvs();
+  });
+
+  it("Derin düşün süren oturuma high uygular, saklanır ve yeniden açılışta --effort high olur", async () => {
+    const { o, calls, gelen: incoming } = setup();
+    o.start();
+    await tick();
+    expect(await o.adjust({ deepThink: true })).toBeNull();
+    expect(calls[0]!.applyFlagSettings).toHaveBeenLastCalledWith({ effortLevel: "high" });
+    expect(o.ayarlar.deepThink).toBe(true);
+    const a = incoming.findLast((m) => m.t === "ayarlar");
+    expect(a?.t === "ayarlar" && a.settings.deepThink).toBe(true);
+    o.yenile("yeni oturum");
+    expect(calls[1]!.options.effort).toBe("high");
+    o.stop();
+
+    // Yeniden başlatma: yeni oturum nesnesi aynı veritabanından okur.
+    const second = setup();
+    second.o.start();
+    expect(second.calls[0]!.options.effort).toBe("high");
+    expect(second.o.ayarlar.deepThink).toBe(true);
+    expect(await second.o.adjust({ deepThink: false })).toBeNull();
+    expect(second.calls[0]!.applyFlagSettings).toHaveBeenLastCalledWith({ effortLevel: "medium" });
+    second.o.stop();
+    const third = setup();
+    third.o.start();
+    expect(third.calls[0]!.options.effort).toBe("medium");
+    third.o.stop();
+  });
+
+  it("sesli tur düşünmeyi kapatmaz ve effort'u değiştirmez", async () => {
     const { o, calls } = setup();
     o.start();
     await tick();
-    expect(await o.adjust({ model: "opus", mode: "plan" })).toBeNull();
-    expect(calls[0]!.setModel).toHaveBeenCalledWith("opus");
-    expect(calls[0]!.setPermissionMode).toHaveBeenCalledWith("plan");
-    expect(o.ayarlar).toMatchObject({ model: "opus", mode: "plan" });
-    // Etiket gerçek model kimliğini gösterir.
-    expect(o.model).toBe("claude-opus-5-5");
-    o.yenile("yeni oturum");
-    expect(calls[1]!.options.model).toBe("opus");
-    expect(calls[1]!.options.permissionMode).toBe("plan");
+    await o.voiceTurn(true);
+    await o.voiceTurn(false);
+    expect(calls[0]!.setMaxThinkingTokens).not.toHaveBeenCalled();
+    expect(calls[0]!.applyFlagSettings).not.toHaveBeenCalled();
+    expect(calls[0]!.options.effort).toBe("medium");
     o.stop();
   });
 
-  it("listede olmayan modeli ve bilinmeyen kipi reddeder", async () => {
+  it("oturum kapalıyken Derin düşün yalnız saklanır, açılışta geçerli olur", async () => {
     const { o, calls } = setup();
+    expect(await o.adjust({ deepThink: true })).toBeNull();
+    expect(calls).toHaveLength(0);
     o.start();
-    await tick();
-    expect(await o.adjust({ model: "yok-boyle-model" })).toMatch(/not available/);
-    expect(await o.adjust({ mode: "bypassPermissions" as never })).toMatch(/Unknown/);
-    expect(calls[0]!.setModel).not.toHaveBeenCalled();
-    expect(calls[0]!.setPermissionMode).not.toHaveBeenCalled();
-    expect(o.ayarlar.mode).toBe("default");
+    expect(calls[0]!.options.effort).toBe("high");
     o.stop();
   });
 
@@ -281,10 +331,12 @@ describe("sohbet ayarları ve mesaj düzenleme", () => {
 describe("parseSohbetMessage: yazı kutusu çerçeveleri", () => {
   const resolve = (m: unknown) => parseChatMessage(JSON.stringify(m));
 
-  it("ayar çerçevesini kabul eder, tanınmayan kipi atar", () => {
-    expect(resolve({ t: "ayar", model: "opus" })).toEqual({ t: "ayar", model: "opus" });
-    expect(resolve({ t: "ayar", mode: "plan" })).toEqual({ t: "ayar", mode: "plan" });
-    expect(resolve({ t: "ayar", mode: "bypassPermissions" })).toBeNull();
+  it("ayar çerçevesinde yalnız Derin düşün kabul edilir; model/kip seçimi atılır", () => {
+    expect(resolve({ t: "ayar", deepThink: true })).toEqual({ t: "ayar", deepThink: true });
+    expect(resolve({ t: "ayar", deepThink: false })).toEqual({ t: "ayar", deepThink: false });
+    expect(resolve({ t: "ayar", model: "opus" })).toBeNull();
+    expect(resolve({ t: "ayar", mode: "plan" })).toBeNull();
+    expect(resolve({ t: "ayar", deepThink: "evet" })).toBeNull();
     expect(resolve({ t: "ayar" })).toBeNull();
   });
 

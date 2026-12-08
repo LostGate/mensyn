@@ -2,7 +2,7 @@
 
 // Sohbet kartları. Geri alınamaz kararlar (onay, ret, iptal) yalnızca buradaki düğmelerle verilir;
 // Koordinatör bu kartları gösterir ama kararı veremez.
-// Görsel dil (Claude Desktop): beyaz, ince kenarlıklı kart, sınırlı genişlik, üstte tür simgesi + etiket + proje,
+// Görsel dil: beyaz, ince kenarlıklı kart, sınırlı genişlik, üstte tür simgesi + etiket + proje,
 // altta tek birincil düğme ve sade ikincil eylemler (Claude Code izin kartı / Jules plan kartı kalıbı).
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Check, CircleAlert, X } from "lucide-react";

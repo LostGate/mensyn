@@ -128,7 +128,7 @@ describe("ekip ızgarası seçime bağlı", () => {
   });
 
   it("terminalli kartta tıklama terminale gider; büyütme başlıktan", () => {
-    expect(source).toMatch(/role=\{big \|\| termView \? undefined : "button"\}/);
+    expect(source).toMatch(/role=\{big \? "dialog" : termView \? undefined : "button"\}/);
     expect(source).toMatch(/data-kart-buyut/);
     // 1/2/3 kısayolları terminale gider, kartın cevap düğmelerine değil.
     expect(source).toMatch(/useCardAnswer\(waiting && !termView \? pending : undefined\)/);

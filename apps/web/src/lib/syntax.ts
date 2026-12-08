@@ -1,5 +1,5 @@
 // Kod bloğu için hafif sözdizimi renklendirme (saf, bağımlılıksız): yorum, dize, sayı, anahtar
-// kelime ve işlev çağrısı. Claude Desktop renkleri (ölçüldü: olcum.md "Kod sözdizimi") bu beş türe
+// kelime ve işlev çağrısı. Tema renkleri (--kod-*) bu beş türe
 // eşlenir; dil ayrımı yapılmaz, yaygın dillerin anahtar kelimeleri tek kümede.
 export type Token = {
   tur: "metin" | "yorum" | "dize" | "sayi" | "anahtar" | "islev";

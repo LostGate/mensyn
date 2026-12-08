@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest an idea or an improvement for Mensyn.
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open-ended ideas and questions are welcome in
+        [Discussions](https://github.com/LostGate/mensyn/discussions) too. Use this form for a concrete
+        change you would like to see.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation and what is hard or impossible today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: Describe the change from the user's side. Screens, commands or examples help.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chat and coordinator
+        - Agents and team cards
+        - Approvals and Home
+        - Install and updates
+        - Desktop app or phone
+        - Documentation
+        - Other
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to work on this myself.

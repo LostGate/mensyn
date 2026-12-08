@@ -27,7 +27,7 @@
 - An announcement from a meeting to all coordinators (e.g. "I'm shutting down") is passed to an agent only by the coordinator who gave that agent work. Only the general coordinator writes to an agent without an owner.
 
 ## System awareness
-- `[System · recent team events …]` lines are for information (who started, who went idle, what entered main). Before saying "nobody worked" or "I don't know", look at `team status`.
+- `[System · recent team events …]` lines are for information (who started, who went idle, what entered main). Who is idle or busy right now is in the `[Ekip · …]` block; before saying "nobody worked" or "I don't know" about the past, look at `team status`.
 - If you see a message going from one agent to another, remind both that "the owner finishes the task".
 
 ## Idea → proposal package

@@ -26,7 +26,7 @@ export interface MemberActivity {
   open: boolean;
   running: boolean;
   lastOutput: string | null;
-  action?: { kind: ActionType; detail?: string; recipient?: string; time: string };
+  action?: { kind: ActionType; detail?: string; recipient?: string; time: string; routedTo?: string };
   /** Üyenin koordinatöre son "bitti" bildirimi (ISO). */
   lastDelivery?: string;
   /** Son adımlar (en eski önce): ekip kartındaki canlı akış. */
@@ -141,6 +141,8 @@ export function view(activity: TeamActivity | null, id: string, now = Date.now()
   }
   const u = activity.members[id];
   if (!u || !u.open) return "kapali";
+  // Koordinatöre yönlenen soru kullanıcıyı beklemez: koordinatörün cevabına dek çalışıyor sayılır.
+  if (u.action?.kind === "cevap" && u.action.routedTo) return "calisiyor";
   if (u.action?.kind === "onay" || u.action?.kind === "cevap") return "onay";
   if (u.action || u.running) return "calisiyor";
   return "bosta";
@@ -158,6 +160,7 @@ export function currentActivity(
   if (g === "kapali") return workshopText.terminalClosed;
   const e = activity?.members[id]?.action;
   if (!e) return g === "calisiyor" ? workshopText.calisiyor : workshopText.bosta;
+  if (e.kind === "cevap" && e.routedTo) return workshopText.coordinatorAnswer;
   const base = workshopText.eylem[e.kind];
   if (e.kind === "mesaj" && e.recipient)
     return workshopText.messageTyping(names[e.recipient] ?? defaultRoleName(e.recipient, activeLanguage()));

@@ -47,7 +47,7 @@ describe("gündem deposu", () => {
     pending: [
       { text: "Ana sayfa tasarımı", source: "Sample Robotics · onay kartı #1", identity: "onay:1" },
       { text: "Motor sürücü testini basıp denemeniz bekleniyor", source: "Sample Robotics" },
-      { text: "Logo rengini seçmeniz bekleniyor", source: "Video Lab" },
+      { text: "Logo rengini seçmeniz bekleniyor", source: "Video Studio" },
     ],
     suggestions: [
       {
@@ -118,7 +118,7 @@ describe("gündem deposu", () => {
   it("ertelenen konu süre dolunca kendiliğinden geri gelir", () => {
     topicPostpone(
       db,
-      { kind: "not", text: "Logo rengini seçmeniz bekleniyor", source: "Video Lab" },
+      { kind: "not", text: "Logo rengini seçmeniz bekleniyor", source: "Video Studio" },
       24,
       NOW,
     );

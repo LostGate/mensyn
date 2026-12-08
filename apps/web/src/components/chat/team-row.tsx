@@ -2,7 +2,7 @@
 
 // Ekip mesajları sohbette yer kaplamaz: ara sonuç, not ve sistem satırı TEK satıra katlanır
 // (ad · tür · özet ›), tıklayınca tam metni açılır. Art arda dörtten fazlası tek özet satırına
-// iner ("Ekipten 7 güncelleme ›"). Biten iş ve çalışanın sorusu açık görünür (EkipAcik).
+// iner ("Ekipten 7 güncelleme ›"). Biten iş ayrı blokta yine tek satır (ilk cümle), soru açık (TeamOpen).
 import { ChevronRight } from "lucide-react";
 import { memo, useState } from "react";
 import { replaceIdsWithNames, useVisibleSetup } from "@/components/first-setup";
@@ -10,7 +10,7 @@ import { clockTime } from "@/lib/format";
 import { chatExtraText } from "@/lib/strings-extra";
 import { cn } from "@/lib/utils";
 import { Dropdown } from "./collapsible";
-import { teamMessage } from "./team-message";
+import { firstSentence, teamMessage } from "./team-message";
 import { sameItems, type SmallItem } from "./timeline";
 
 type Team = Extract<SmallItem, { kind: "ekip" }>;
@@ -133,11 +133,53 @@ export const TeamGroup = memo(
   (a, b) => sameItems(a.ogeler, b.ogeler),
 );
 
-/** Açık görünen ekip mesajı: biten iş (özet açık, kanıt satırları katlı) ve çalışanın sorusu. */
-export function TeamOpen({ oge: item }: { oge: Team }) {
-  const names = useVisibleSetup()?.ekip.adlar;
+/** Biten iş: tek satır (ad · işi bitirdi · #no · ilk cümle ›); tıklayınca tam metin ve kanıt açılır. */
+function FinishedLine({ oge: item, adlar: names }: { oge: Team; adlar: Names }) {
   const [open, setOpen] = useState(false);
   const m = teamMessage(item.text);
+  const name = names?.[item.from] ?? item.from;
+  const summary = chatExtraText.capitalize(replaceIdsWithNames(m.ozet, names));
+  return (
+    <div data-ekip-acik="teslim" className="font-sans">
+      <button
+        type="button"
+        className="s-satir w-full"
+        aria-expanded={open}
+        onClick={() => setOpen((a) => !a)}
+      >
+        <InitialLetter ad={name} />
+        <span className="text-foreground-soft shrink-0 font-medium" data-ekip-kimden>
+          {name}
+        </span>
+        <span className="shrink-0">{chatExtraText.finishedTask}</span>
+        {m.no !== undefined && <span className="shrink-0 tabular-nums">#{m.no}</span>}
+        <span className="s-ozet min-w-0 flex-1 truncate text-left" data-gizli={open} aria-hidden={open}>
+          {firstSentence(summary)}
+        </span>
+        <ChevronRight className="s-ok" aria-hidden />
+      </button>
+      <Dropdown acik={open}>
+        <div className="flex flex-col gap-1 py-1 pl-7 text-[14px] leading-5 break-words">
+          <p className="text-foreground whitespace-pre-wrap">{summary}</p>
+          {m.ayrinti.map((s, i) => (
+            <p key={i} className="text-foreground-soft text-[13px]">
+              {replaceIdsWithNames(s, names)}
+            </p>
+          ))}
+          <span className="text-muted-foreground text-[12px] leading-4 tabular-nums">
+            {[m.proje, clockTime(item.at)].filter(Boolean).join(" · ")}
+          </span>
+        </div>
+      </Dropdown>
+    </div>
+  );
+}
+
+/** Ayrı blokta görünen ekip mesajı: biten iş tek satır, çalışanın sorusu açık. */
+export function TeamOpen({ oge: item }: { oge: Team }) {
+  const names = useVisibleSetup()?.ekip.adlar;
+  const m = teamMessage(item.text);
+  if (m.tur === "teslim") return <FinishedLine oge={item} adlar={names} />;
   const name = names?.[item.from] ?? item.from;
   return (
     <div data-ekip-acik={m.tur} className="flex flex-col gap-1 font-sans">
@@ -146,34 +188,12 @@ export function TeamOpen({ oge: item }: { oge: Team }) {
         <span className="text-foreground-soft font-medium" data-ekip-kimden>
           {name}
         </span>
-        <span>{m.tur === "teslim" ? chatExtraText.finishedTask : chatExtraText.asking}</span>
+        <span>{chatExtraText.asking}</span>
         {m.no !== undefined && <span className="tabular-nums">· #{m.no}</span>}
       </span>
       <p className="text-foreground pl-7 text-[14px] leading-5 break-words whitespace-pre-wrap">
-        {chatExtraText.capitalize(
-          replaceIdsWithNames(m.tur === "teslim" ? m.ozet : m.govde.replace(/^Soru:\s*/i, ""), names),
-        )}
+        {chatExtraText.capitalize(replaceIdsWithNames(m.govde.replace(/^Soru:\s*/i, ""), names))}
       </p>
-      {m.ayrinti.length > 0 && (
-        <div className="pl-7">
-          <button
-            type="button"
-            className="s-satir text-[13px]"
-            aria-expanded={open}
-            onClick={() => setOpen((a) => !a)}
-          >
-            {chatExtraText.evidence}
-            <ChevronRight className="s-ok" aria-hidden />
-          </button>
-          <Dropdown acik={open}>
-            <div className="text-foreground-soft flex flex-col gap-1 pt-1 text-[13px] leading-5 break-words">
-              {m.ayrinti.map((s, i) => (
-                <p key={i}>{replaceIdsWithNames(s, names)}</p>
-              ))}
-            </div>
-          </Dropdown>
-        </div>
-      )}
     </div>
   );
 }

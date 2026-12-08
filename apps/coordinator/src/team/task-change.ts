@@ -245,7 +245,7 @@ export class TaskChangeWatcher {
     const what = [task.project && `[${task.project}]`, task.topic].filter(Boolean).join(" ");
     return (
       `Mensyn: message not sent. ${id} is currently on a running task of coordinator @${task.coordinator} ` +
-      `(#${task.no}${what ? ` ${what}` : ""}). Give the new task to an idle agent (team status). For extra ` +
+      `(#${task.no}${what ? ` ${what}` : ""}). Give the new task to an idle agent (see the [Ekip · …] block or team status). For extra ` +
       "information or a question on the same task, start the message with [continue] (the owner does not " +
       "change, the submission goes back to whoever gave the task). If you really need to take the task " +
       "over, start it with [take-over]: the old task is closed as interrupted and the task moves to you."

@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -119,7 +119,9 @@ describe("çıkarılan dosyalar", () => {
     for (const y of [
       "docs/usage.md",
       "docs/architecture.md",
-      "docs/images/team.png",
+      "docs/install.md",
+      "docs/release-notes-v0.2.0-beta.1.md",
+      "docs/images/team-dark.png",
       "apps/web/src/lib/strings.ts",
       "scripts/start.ps1",
     ]) {
@@ -135,6 +137,33 @@ describe("çıkarılan dosyalar", () => {
     expect(isOpenExcluded("scripts/rename-maps/words.json")).toBe(true);
     expect(isOpenExcluded("packages/prompts/CLAUDE.md")).toBe(false);
     expect(isExcluded("CLAUDE.md")).toBe(false);
+  });
+
+  it("Claude simgesinden türetilmiş 3B karakter yalnız açık kaynaktan çıkar (sahibin kurulum zip'inde kalır)", () => {
+    for (const y of [
+      "apps/web/public/yuz3b/claude-bot.glb",
+      "apps/web/public/yuz3b/isik.png",
+      "tools/yuz3b/build.py",
+      "tools/tanitim-filmi/public/faces/running.png",
+    ]) {
+      expect(isOpenExcluded(y)).toBe(true);
+      expect(isExcluded(y)).toBe(false);
+    }
+    expect(isOpenExcluded("apps/web/public/ikon-512.png")).toBe(false);
+    expect(isOpenExcluded("apps/web/src/components/face/face-3d.ts")).toBe(false);
+  });
+
+  it("sahibe özel dış uygulama listesi yalnız açık kaynaktan çıkar; yükleyici kod kalır", () => {
+    expect(isOpenExcluded("apps/web/external-apps.json")).toBe(true);
+    expect(isExcluded("apps/web/external-apps.json")).toBe(false);
+    expect(isOpenExcluded("apps/web/src/lib/external-app.ts")).toBe(false);
+  });
+
+  it("açık paket sürüm bayrağını true yapan kopyayı taşır, sahibin deposunda false", () => {
+    const root = join(import.meta.dirname, "..", "..");
+    const flag = (p) => /OPEN_SOURCE_EDITION = (true|false);/.exec(readFileSync(p, "utf8"))?.[1];
+    expect(flag(join(root, "packages", "shared", "src", "edition.mjs"))).toBe("false");
+    expect(flag(join(import.meta.dirname, "paket", "acik", "packages", "shared", "src", "edition.mjs"))).toBe("true");
   });
 
   it("rapor özeti çıkarılan klasörleri listeden üretir (deliverables/ dahil, eski adlar yok)", () => {

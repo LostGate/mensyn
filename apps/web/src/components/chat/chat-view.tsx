@@ -2,7 +2,7 @@
 
 // Ana ekran sohbeti: tek, kalıcı konuşma. Mesajlar /api/chat/stream'ten canlı gelir (akan yanıt
 // dahil); gönderilen mesaj koordinatör tarafından ~1 sn içinde ele alınır.
-// Görsel dil Claude Desktop ile aynı: Koordinatör balonsuz serif metin + altında eylem çubuğu ve
+// Görsel dil: Koordinatör balonsuz serif metin + altında eylem çubuğu ve
 // turuncu işaret, Direktör sağda bej balon, boş sohbette ortada selam + yazma kutusu + öneriler.
 import { useVisibleSetup } from "@/components/first-setup";
 import { ArrowUp, ChevronRight, FileText, ListChecks, Square, Wrench } from "lucide-react";
@@ -99,7 +99,7 @@ function Cards({ item }: { item: ChatItem }) {
   );
 }
 
-/** Yanıt altındaki eylem çubuğu (Claude kalıbı): kopyala + saat; son yanıtta hep görünür. */
+/** Yanıt altındaki eylem çubuğu: kopyala + saat; son yanıtta hep görünür. */
 function Actions({ item, always }: { item: ChatItem; always: boolean }) {
   return (
     <div
@@ -178,7 +178,7 @@ export function ChatView({
   projectId?: string;
   projectName?: string;
   coordinatorDown?: boolean;
-  /** Koordinatörün modeli (yazma kutusunun sağ altında, Claude'daki model etiketi). */
+  /** Koordinatörün modeli (yazma kutusunun sağ altında, model etiketi). */
   modelName: string;
 }) {
   const address = useVisibleSetup()?.kullanici.hitap;
@@ -502,7 +502,7 @@ export function ChatView({
           {waiting && coordinatorDown ? (
             <span className="text-muted-foreground text-sm">{t.noCoordinator}</span>
           ) : (
-            // Claude kalıbı: konuşmanın sonunda turuncu işaret; yanıt beklenirken/yazılırken döner.
+            // Konuşmanın sonunda turuncu işaret; yanıt beklenirken/yazılırken döner.
             <Spark className="size-7" animate={waiting || writing} />
           )}
         </div>

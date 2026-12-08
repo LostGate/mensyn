@@ -73,6 +73,10 @@ export function terminalBadge(
   // Tur bitti ama iş sürüyor: koordinatör izin/cevap beklerken beklemeyi yazmaz, yine de önce onlar.
   if (member?.waiting && e?.kind !== "onay" && e?.kind !== "cevap" && e?.kind !== "yenileniyor")
     return badge("waiting", member.waiting.detail, waitingLabel(member.waiting));
+  // Koordinatöre yönlenen soru (2026-12-07): kullanıcıyı değil koordinatörü bekliyor.
+  // Üst satırdaki etiket kısa (dar kartta kesilmesin), gövde metni uzun.
+  if (e?.kind === "cevap" && e.routedTo)
+    return { ...badge("waiting", "", workshopText.coordinatorAnswerShort), text: workshopText.coordinatorAnswer };
   if (e) {
     const type = ACTION[e.kind] ?? "dusunuyor";
     if (type === "mesaj") return badge(type, e.recipient ? `@${e.recipient}` : "");

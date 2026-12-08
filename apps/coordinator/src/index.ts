@@ -24,6 +24,8 @@ import { CoreUpdate, coreView, startCoreScript } from "./core-update";
 import { ChatService, recoverChat } from "./chat/chat";
 import { configureClaudeAuth } from "./claude/client";
 import { backendFromEnv, configureClaudeBackend } from "./claude/backend";
+import { startupAuth } from "./claude/startup-auth";
+import { OPEN_SOURCE_EDITION } from "@workspace/shared/edition";
 import { expectClaudeExit } from "./claude/expected-exit";
 import { addRateLimitObserver } from "./claude/cli-process";
 import { rateLimitLogger } from "./claude/rate-limit-log";
@@ -116,6 +118,7 @@ import {
   AwarenessLoop,
   awarenessPath,
 } from "./team/awareness-run";
+import { liveTeamLineBody } from "./team/team-line";
 import { VoiceCreditCache } from "./voice/connection";
 import { EarlyResponder } from "./voice/early-reply";
 import {
@@ -165,16 +168,20 @@ async function main(): Promise<void> {
   const env = loadEnv();
   const log = createLogger(env.LOG_DIR);
 
-  // PLAN 7: abonelik kimliği kullanılır; API anahtarı tanımlıysa dur.
-  if (env.CLAUDE_AUTH === "subscription" && process.env.ANTHROPIC_API_KEY) {
-    log.fatal(
-      "ANTHROPIC_API_KEY is defined. Mensyn uses the Claude Code identity signed in with the Claude Max subscription; " +
-        "remove the key from the environment or set CLAUDE_AUTH=apikey in .env.",
-    );
+  // PLAN 7 + #208: abonelik kimliği; API anahtarı ve SDK arka ucu kuralı claude/startup-auth.ts'te.
+  const auth = startupAuth({
+    auth: env.CLAUDE_AUTH,
+    apiKeySet: !!process.env.ANTHROPIC_API_KEY,
+    backend: backendFromEnv(process.env.CLAUDE_BACKEND),
+    openSourceEdition: OPEN_SOURCE_EDITION,
+  });
+  if (auth.fatal) {
+    log.fatal(auth.fatal);
     process.exit(1);
   }
+  for (const warning of auth.warnings) log.warn(warning);
   configureClaudeAuth(env.CLAUDE_AUTH);
-  configureClaudeBackend(backendFromEnv(process.env.CLAUDE_BACKEND));
+  configureClaudeBackend(auth.backend);
   // Kota durumu (rate_limit_event) değişince ve her retde log satırı.
   addRateLimitObserver(rateLimitLogger(log));
 
@@ -309,6 +316,7 @@ async function main(): Promise<void> {
     taskBlocker: (to, message, sender) => taskChange.engel(team.getName(sessionName(to)), message, sender),
     role: COORDINATOR_ROLE,
     extraContext: (project) => awareness?.teslim.extraContext(project) ?? null,
+    teamLine: () => liveTeamLineBody(awareness, log),
     db,
     log,
     repo: team,
@@ -701,7 +709,7 @@ async function main(): Promise<void> {
       .catch((error: unknown) => log.error({ err: error }, "daily summary error"));
   }, MEETING_TICK_MS);
 
-  // Gelen kutusu: Workspace dışındaki yerel uygulamaların (ör. Video Lab) telefona bildirimleri
+  // Gelen kutusu: Workspace dışındaki yerel uygulamaların (ör. Video Studio) telefona bildirimleri
   // (veri/gelen-kutusu/*.jsonl). Workspace kapalıyken biriken açılışta iletilir.
   const inbox = dataPlaceResolve(resolve(dirname(env.DB_PATH)), "gelen-kutusu");
   const runInbox = () => {

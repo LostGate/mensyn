@@ -146,6 +146,8 @@ export function pendingGather(g: BuildInput): MeetingPending[] {
     const e = u?.action;
     if (!u?.open || !e || role === "koordinator") continue;
     if (e.kind !== "onay" && e.kind !== "cevap") continue;
+    // İşi koordinatör verdi: soru koordinatöre bildirim olarak gider, kullanıcıya kart açılmaz (2026-12-07).
+    if (e.kind === "cevap" && e.routedTo) continue;
     const base = {
       time: e.time,
       project: projectSlug(u.task?.project, g.projeler),

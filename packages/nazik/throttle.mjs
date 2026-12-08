@@ -409,6 +409,20 @@ export function jobType(cmd, args, label) {
 }
 
 /**
+ * Sıcakken dondurulmayıp yavaşlatılan iş mi (saf): test türü ya da test-slot.mjs koşucusu. Günlük tam
+ * test (`node scripts/test-slot.mjs`) türsüzdür (öne almasın diye); sıcakta bütün vitest ağacı
+ * donduruluyor, gerçek zamanlı testler duvar saatiyle zaman aşımına düşüyordu (2026-12-08).
+ * @param {string | null | undefined} type  jobType sonucu
+ * @param {string} cmd
+ * @param {string[]} args
+ */
+export function slowedWhenHot(type, cmd, args) {
+  if (type === "test") return true;
+  const t = [cmd, ...args].filter((a) => a && !String(a).startsWith("-"));
+  return exeName(t[0]) === "node" && exeName(t[1]) === "test-slot";
+}
+
+/**
  * Sıra girişinin havuzu (saf): "gpu" (Blender/Cycles render: blender, cad calistir; ComfyUI) ya da
  * "cpu" (test, derleme, ffmpeg, Remotion, yük testi…). Test türü her zaman CPU'dur; GPU testi
  * `nazik calistir --gpu` ile işaretlenir.
@@ -552,10 +566,13 @@ export async function run(cmd, args, opts = {}) {
   const own = new Set([process.pid]);
   const check = async () => decide(await helper.probe(), await gpu(), own, cfg);
   // Sıcakken test işi dondurulmaz, yavaşlatılır (dondurulan vitest zaman aşımına düşer).
-  const testJob =
-    (opts.tur !== undefined
+  const testJob = slowedWhenHot(
+    opts.tur !== undefined
       ? opts.tur
-      : jobType(cmd, args, opts.etiket || (process.env.THROTTLE_LABEL ?? process.env.NAZIK_ETIKET))) === "test";
+      : jobType(cmd, args, opts.etiket || (process.env.THROTTLE_LABEL ?? process.env.NAZIK_ETIKET)),
+    cmd,
+    args,
+  );
   /** CPU sıcaklığını okur; ayar kapalıysa, yardımcı desteklemiyorsa ya da okunamazsa null. */
   const readTemperature = async () => {
     if (!cfg.sicaklikEsik || !helper.sicaklik) return null;

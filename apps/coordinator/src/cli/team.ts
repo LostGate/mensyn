@@ -37,7 +37,14 @@ import {
   type ShutdownResult,
 } from "../team/shutdown-command";
 import { processAlive } from "../team/throttle-queue";
-import { chatMessages, openDatabase, type TeamDelivered, type TeamWaiting } from "@workspace/db";
+import {
+  chatMessages,
+  getTeamActivity,
+  openDatabase,
+  type TeamDelivered,
+  type TeamWaiting,
+} from "@workspace/db";
+import { answerBody } from "../team/worker-question";
 import { isHandoverNoteWritten, dirtyWorks, roleWorks } from "../team/dirty-worktree";
 import { MARK_FILE, writeAtomic, readJson, serverIdentity } from "../shutdown";
 import { SHUTDOWN_PROGRESS_KEYS, type KeyTable } from "@workspace/shared";
@@ -49,7 +56,9 @@ import { TOKEN_TITLE, readInfo } from "../team/terminal-server";
 export { dirtyWorks as kirliCalismalar };
 import { loadEnv } from "../env";
 
-const HELP = "team status [--json]\nteam reset <role|all> [--json]\nteam shutdown [--wait <s>] [--json]";
+const HELP =
+  "team status [--json]\nteam reset <role|all> [--json]\nteam shutdown [--wait <s>] [--json]\n" +
+  "team answer <role> <option no | text | submit | skip>";
 const STATUS: Record<StatusView["uyeler"][number]["durum"], string> = {
   calisiyor: "working",
   onay: "AWAITING APPROVAL",
@@ -163,13 +172,18 @@ type Member = StatusView["uyeler"][number];
 export type ResetDecision =
   { tur: "sifirla" } | { tur: "devir"; neden: string } | { tur: "reddet"; neden: string };
 
+/** Devir isteğinden sonra bu süre dolmadan devir tamam sayılmaz (iletinin yankısı son etkinliği tazeler). */
+export const HANDOVER_MIN_MS = 8_000;
+
 /**
- * Saf karar. `devirIstendi`: bu üyeden en son devir notu istenen zaman (yoksa null).
- * Çalışan ya da elinde iş olan üye: önce devir notu; not istendikten sonra boşa düşmüşse sıfırlanır.
+ * Saf karar. `handoverRequested`: bu üyeden en son devir notu istenen zaman (yoksa null).
+ * Çalışan ya da elinde iş olan üye: önce devir notu; not istendikten sonra turu bitmişse sıfırlanır.
+ * Açık görevi süren üye ("waiting", kind "task") turunu bitirmiş sayılır: görev teslim edilmeden
+ * durumu hiç boşa düşmez, devirden sonra son etkinliği yeniyse sıfırlanır (2026-12-07).
  */
 export function resetDecision(
   u: Member,
-  o: { kirli: string[]; handoverRequested: string | null },
+  o: { kirli: string[]; handoverRequested: string | null; now?: number },
 ): ResetDecision {
   if (u.durum === "kapali") return { tur: "reddet", neden: "terminal closed" };
   // Ağır/arka plan işi süren üye sıfırlanmaz: oturum kapanınca işi de kapanır.
@@ -181,25 +195,34 @@ export function resetDecision(
   // Cevap bekleyen üye de sıfırlanmaz: soru kaybolur. Açık görevi bekleyen üyeden devir notu istenir.
   const busy =
     u.durum === "calisiyor" || u.durum === "onay" || u.durum === "cevap" || u.durum === "waiting";
-  const handoverDone = o.handoverRequested !== null && !busy && (u.sonEtkinlik ?? "") > o.handoverRequested;
+  const turnEnded = !busy || (u.durum === "waiting" && u.waiting?.kind === "task");
+  const requestedAt = o.handoverRequested === null ? NaN : Date.parse(o.handoverRequested);
+  const handoverDone =
+    o.handoverRequested !== null &&
+    turnEnded &&
+    (u.sonEtkinlik ?? "") > o.handoverRequested &&
+    !((o.now ?? Date.now()) - requestedAt < HANDOVER_MIN_MS);
   if ((busy || u.isler.length > 0) && !handoverDone) {
     if (o.handoverRequested === null)
       return { tur: "devir", neden: busy ? "working" : "has an open task" };
     return {
       tur: "reddet",
-      neden: "waiting for the handover note (run again once the note is written and the member is idle)",
+      neden:
+        "waiting for the handover note (run again once the note is written and the member's turn has ended)",
     };
   }
-  if (o.kirli.length)
-    return { tur: "reddet", neden: `uncommitted changes: ${o.kirli.join(", ")}` };
+  if (o.kirli.length) return { tur: "reddet", neden: `uncommitted changes: ${o.kirli.join(", ")}` };
   return { tur: "sifirla" };
 }
 
 export const HANDOVER_MESSAGE =
   "[Mensyn] Your session is about to be reset (the context will be cleared). Bring your work to a safe " +
-  "stopping point: write a 3-5 line handover note (what was done, what is left, which branch/files) into the " +
-  "repository's .memory\\status.md in your own worktree, commit everything (leave no uncommitted changes) " +
-  "and tell the coordinator 'handover ready'. Do not start new work.";
+  "stopping point and write a 3-5 line handover note (what was done, what is left, which branch/files). " +
+  "Work in a repository: write the note into the repository's .memory\\status.md in your own worktree and " +
+  "commit everything (leave no uncommitted changes). Work outside a repository (research, documents, " +
+  'deliverables): record the note with task progress "handover: <note>"; if you have no open task, put the ' +
+  "note in your message to the coordinator. Then tell the coordinator 'handover ready' and end your turn. " +
+  "Do not start new work.";
 
 const handoverFile = (stateDir: string) => stateFile(stateDir, "sifirla.json");
 
@@ -250,7 +273,7 @@ export interface ResetResult {
 export async function reset(
   target: string | undefined,
   env: { DB_PATH: string; WORKSPACE_ROOT: string },
-  opts: { json?: boolean } = {},
+  opts: { json?: boolean; now?: () => number } = {},
 ): Promise<number> {
   const results: ResetResult[] = [];
   const write = (s: ResetResult, text: string) => {
@@ -276,13 +299,17 @@ export async function reset(
   for (const id of targets) {
     const u = d.uyeler.find((x) => x.id === id);
     if (!u) {
-      write({ id, sonuc: "atlandi", neden: "not in the status" }, `${id}: not in the status, skipped`);
+      write(
+        { id, sonuc: "atlandi", neden: "not in the status" },
+        `${id}: not in the status, skipped`,
+      );
       error++;
       continue;
     }
     const k = resetDecision(u, {
       kirli: dirtyWorks(env.WORKSPACE_ROOT, id),
       handoverRequested: handovers[id] ?? null,
+      now: (opts.now ?? Date.now)(),
     });
     if (k.tur === "reddet") {
       write({ id, sonuc: "atlandi", neden: k.neden }, `${id}: not reset — ${k.neden}`);
@@ -299,7 +326,7 @@ export async function reset(
           ? { id, sonuc: "devir", neden: k.neden }
           : { id, sonuc: "atlandi", neden: "could not send the handover request" },
         ok
-          ? `${id}: ${k.neden}; handover note requested. Run again once the note is written and the member is idle.`
+          ? `${id}: ${k.neden}; handover note requested. Run again once the note is written and the member's turn has ended.`
           : `${id}: could not send the handover request (no terminal server)`,
       );
       error++;
@@ -409,6 +436,67 @@ function closingNotification(dbPath: string, c: ShutdownOutput): void {
   }
 }
 
+/**
+ * `team answer <rol> <cevap…>`: çalışanın ekrandaki soru kartını koordinatör cevaplar (2026-12-07).
+ * Cevap Toplantı sayfasının yolundan (/api/meeting/answer) gider: soru hâlâ aynıysa tuşlar terminale
+ * yazılır. Düz metin soru SendMessage ile cevaplanır (terminale yazmak kullanıcı yazmış gibi görünür).
+ */
+export async function answer(
+  role: string | undefined,
+  args: string[],
+  env: { DB_PATH: string; WEB_PORT: number },
+  post: (url: string, body: object) => Promise<{ ok: boolean; text: string }> = postJson,
+): Promise<number> {
+  const roles = terminalRoleList().map((r) => r.id);
+  if (!role || !roles.includes(role)) {
+    console.error(`Usage: team answer <${roles.join("|")}> <option no | text | submit | skip>`);
+    return 1;
+  }
+  const { db, sqlite } = openDatabase({ path: env.DB_PATH });
+  let action;
+  try {
+    action = getTeamActivity(db)?.members[role]?.action;
+  } finally {
+    sqlite.close();
+  }
+  if (action?.kind !== "cevap") {
+    console.error(`${role} is not waiting for an answer.`);
+    return 1;
+  }
+  let body;
+  try {
+    body = answerBody(action.pending, args);
+  } catch (err) {
+    console.error(`${role}: ${(err as Error).message}`);
+    return 1;
+  }
+  const r = await post(`http://127.0.0.1:${env.WEB_PORT}/api/meeting/answer`, {
+    ...body,
+    role,
+    time: action.time,
+  });
+  if (!r.ok) {
+    console.error(`${role}: answer not delivered (${r.text})`);
+    return 1;
+  }
+  console.log(`${role}: answer delivered.`);
+  return 0;
+}
+
+async function postJson(url: string, body: object): Promise<{ ok: boolean; text: string }> {
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(30_000),
+    });
+    return { ok: res.ok, text: res.ok ? "" : (await res.text()).slice(0, 300) };
+  } catch (err) {
+    return { ok: false, text: (err as Error).message };
+  }
+}
+
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   if (command === "kapanis") {
@@ -420,6 +508,7 @@ async function main(argv: string[]): Promise<number> {
     });
   }
   if (command === "sifirla") return reset(rest[0], loadEnv(), { json: rest.includes("--json") });
+  if (command === "cevapla") return answer(rest[0], rest.slice(1), loadEnv());
   if (command !== "durum") {
     console.log(HELP);
     return command ? 1 : 0;

@@ -1,269 +1,233 @@
-# Mensyn
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/mensyn-logo-dark.svg">
+    <img src="docs/images/mensyn-logo-light.svg" alt="Mensyn" width="320">
+  </picture>
+</p>
 
-Mensyn is a personal AI team that runs on your own Windows PC. You describe what you want in a chat. A
-coordinator agent turns it into tasks and hands them to a small team of agents, and you approve the results.
-Each agent is a Claude Code session working in its own git worktree, so nothing reaches a project until its
-tests pass and, for anything that depends on your taste, until you approve it.
+<h3 align="center">Your AI team, on your desktop.</h3>
 
-Everything runs on your machine with your own Claude account. The interface listens only on `127.0.0.1`.
+<p align="center">
+  Describe the work in a chat. A coordinator splits it across a team of Claude Code agents,<br>
+  each on its own branch, and you approve what comes back. Free and open source, for Windows.
+</p>
 
-![The chat with the coordinator on the left and the team's live task cards on the right](docs/images/team.png)
+<p align="center">
+  <a href="https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.1"><img src="https://img.shields.io/badge/release-v0.2.0--beta.1-D97757" alt="Release v0.2.0-beta.1"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555" alt="Platform: Windows 10 and 11">
+</p>
 
-## What it does
+<p align="center">
+  <a href="https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.1/Mensyn-Setup.exe"><b>Download for Windows</b></a>
+  &nbsp;·&nbsp; <a href="#install">Install</a>
+  &nbsp;·&nbsp; <a href="#how-it-works">How it works</a>
+  &nbsp;·&nbsp; <a href="#faq">FAQ</a>
+</p>
 
-- You talk to a coordinator in plain language. It asks about anything that is missing, picks the project,
-  splits the work and assigns it.
-- Six agents (by default) work at the same time, each in a Claude Code terminal you can watch live. A task
-  stays with one agent from the first step to the hand-over.
-- Every task gets its own branch and worktree. When the agent is done, `work land` rebases the branch onto
-  main, runs the test suite once and merges it.
-- Work you would judge by eye (a new look, an image, a piece of writing) waits on an approval card with a
-  preview, where you choose **Approve**, **Request changes** or **Reject**. Pushing, publishing, spending
-  money and deleting files never happen without your explicit approval.
-- Each project keeps its context in a `.memory\` folder (identity, status, technical notes, decisions), so
-  the next agent picks up where the last one stopped.
-- Heavy jobs such as full test runs, builds and renders go through one machine-wide queue (`throttle`) and
-  run at low priority, so the PC stays usable while the team works.
-- There are also pages for to-dos, deliverables, references, files and plan usage, a desktop app that
-  starts from the Start menu, and optional access from your own phone or laptop over Tailscale.
+<p align="center">
+  <img src="docs/images/demo.gif" alt="A request typed into the chat, the coordinator's reply, six agent cards with live terminals, and one agent's terminal opened full size" width="100%">
+</p>
 
-![An approval card with a preview image and the Approve, Request changes and Reject buttons](docs/images/approval-card.png)
+> [!NOTE]
+> Mensyn is in beta. It runs Claude Code with **your own** Claude sign-in, so the team's work counts
+> against your plan's usage limits. See [Your Claude account and usage limits](#your-claude-account-and-usage-limits).
+
+## Install
+
+**Installer.** Download
+[`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.1/Mensyn-Setup.exe)
+and open it. It asks for a folder (default `C:\Mensyn`), installs whatever is missing (Node.js 24, Git and
+Claude Code, each from its official source), adds Mensyn to the Start menu and opens the Claude sign-in
+window. Windows will probably warn about an [unknown publisher](#why-does-windows-say-unknown-publisher)
+the first time.
+
+**Developers, in one line.** In PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex
+```
+
+This clones the repository and runs the same setup, so you and the team can change Mensyn itself. The
+[install guide](docs/install.md) covers both kinds of install, Smart App Control, uninstalling, updates
+and building the installer.
+
+**Requirements**
+
+- Windows 10 or 11, 64-bit. There is no macOS or Linux version.
+- About 3 GB of free disk space and an internet connection.
+- A Claude plan that includes Claude Code. Several agents work at once, so Max is strongly recommended;
+  on Pro the limit runs out quickly.
+
+## What you get
+
+**One chat, a whole team.** You talk to the coordinator. It asks about anything that is missing, picks
+the project and hands each part to a free agent. The cards on the right show what every agent is doing.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/team-dark.png">
+  <img src="docs/images/team-light.png" alt="The coordinator chat on the left and six agent cards with live terminals, steps and context use on the right">
+</picture>
+
+**Watch any agent work.** Each agent is a Claude Code session in its own terminal. Open one full size to
+follow it or type into it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/worker-dark.png">
+  <img src="docs/images/worker-light.png" alt="One agent's terminal opened full size: a file edit with its diff, a passing test run and the next step">
+</picture>
+
+<table>
+  <tr>
+    <td width="44%" align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.png">
+        <img src="docs/images/phone-light.png" alt="The Home page on a phone: an approval card with Approve, Request changes and Reject, and project progress" width="300">
+      </picture>
+    </td>
+    <td>
+      <b>Approve from your phone.</b> Work you would judge by eye, such as a new screen, an image or a
+      piece of writing, waits on an approval card with a preview. Approve, request changes or reject it
+      from the desktop or from your own phone over Tailscale.
+      <br><br>
+      Code that changes nothing you would look at is merged as soon as its tests pass. Pushing,
+      publishing, spending money and deleting files always wait for you.
+    </td>
+  </tr>
+</table>
 
 The screenshots use demo data.
 
-## Requirements
+## How it works
 
-- Windows 10 or 11, 64-bit. Mensyn does not run on macOS or Linux.
-- About 3 GB of free disk space and an internet connection.
-- [Git for Windows](https://git-scm.com/download/win) and [Node.js 24](https://nodejs.org/), to download
-  Mensyn and run its setup.
-- Claude Code. The setup checks for it and, if it is missing, offers to install it with Anthropic's official
-  installer. Mensyn does not ship or bundle it.
-- Your own Claude subscription. The team runs several Claude Code sessions at once, so a Max plan is
-  strongly recommended; on Pro the usage limit runs out quickly. Read
-  [Usage limits and cost](#usage-limits-and-cost) before you start.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/how-it-works-dark.svg">
+  <img src="docs/images/how-it-works-light.svg" alt="You describe the work; the coordinator assigns parts to agents, each on its own branch and git worktree; work land rebases onto main, runs the full test suite once and merges; work that needs your eye waits on an approval card first" width="100%">
+</picture>
 
-## Installation
+1. **You ask.** Write what you want in the chat, as you would to a colleague.
+2. **The coordinator plans.** It asks what is missing, splits the work and assigns each part to one agent,
+   which keeps it from the first step to the hand-over.
+3. **Agents work in isolation.** Every task gets its own branch and git worktree, so agents never edit
+   the same checkout. Heavy jobs such as full test runs and builds wait in one machine-wide queue and run
+   at low priority, so your PC stays usable.
+4. **`work land` merges.** When an agent is done, `work land` rebases its branch onto `main`, runs the full
+   test suite once and merges. Taste-dependent work waits for your approval first.
 
-### Easiest: the installer
+Each project keeps its context in a `.memory\` folder (status, technical notes, decisions), so the next
+agent picks up where the last one stopped. [`docs/architecture.md`](docs/architecture.md) has the details.
 
-Download `Mensyn-Setup.exe` and open it. It asks only for the root folder (default `C:\Mensyn`), then
-installs whatever is missing (Node.js 24, Git and Claude Code, each from its official source), unpacks a
-signed Mensyn release as a user install (see [User install and developer install](#user-install-and-developer-install)),
-writes your settings and adds a **Mensyn** shortcut to the Start menu. The last screen opens the Claude
-sign-in window and then Mensyn. Windows may ask once for administrator permission (for Node.js and Git).
+## Features
 
-The installer is not code-signed yet, so Windows SmartScreen may show **Windows protected your PC**.
-Click **More info**, then **Run anyway**. The setup log is in `<root>\data\logs\setup-<time>.log`, and
-the last screen has a button that opens it.
+- A coordinator and six agents by default; change the team size and each agent's model in Settings.
+- Live agent cards with steps, status and context use, in three layouts: Detailed, Terminal and summary, or Terminal only.
+- Approval cards with previews, before-and-after images, the rationale and the alternatives.
+- A Home inbox for results and decisions, with project progress over time.
+- A Brain page to read and edit the team's shared rules, playbooks and project memory.
+- To-dos, Files, Deliverables, References and Usage pages.
+- Light, Dark, OLED Black, Night Blue, Paper and High Contrast themes. English or Turkish interface.
+- A desktop app, and optional access from your own phone or laptop over Tailscale.
 
-To remove Mensyn: **Settings > Apps > Installed apps > Mensyn > Uninstall**. This removes the program
-(`core`, the `system` link, the shortcut and the sign-in autostart). Your `data` and `projects` folders
-stay where they are.
+## Your Claude account and usage limits
 
-**If Smart App Control blocks the exe.** On PCs with Smart App Control turned on, Windows may block the
-unsigned exe outright ("Smart App Control blocked an app"), with no **Run anyway** button. Run the same
-user install through Windows' own PowerShell instead (open PowerShell from the Start menu and paste):
+- **You sign in with your own account.** Mensyn runs the Claude Code program from Anthropic, and you sign
+  in to it through Anthropic's own sign-in window. Mensyn never sees, stores or forwards your password or
+  session token.
+- **Usage comes out of your plan.** The coordinator and every agent use your Claude account. Pro and Max
+  plans have a five-hour limit and a weekly limit, shared between Claude and Claude Code, so the team's
+  work and your own chats draw from the same allowance. Your usage grows roughly with the number of agents
+  working.
+- **When a limit is reached,** the agents stop and their tasks wait until it resets. The **Usage** page shows
+  where you stand; lower the team size if you hit the limit often.
+- **Use your own account only.** Do not share it, and do not offer Mensyn to other people as a service that
+  runs on your subscription. Your use of Claude is governed by Anthropic's terms (see
+  [Claude, Claude Code and Anthropic](#claude-claude-code-and-anthropic)).
 
-```powershell
-$env:MENSYN_KIND = "user"; irm https://<mensyn-url>/get-mensyn.ps1 | iex
-```
+## FAQ
 
-It asks for the root folder (Enter = `C:\Mensyn`), offers to install the missing prerequisites, installs
-the same signed version the exe would, and registers the same **Installed apps** entry. Do not turn Smart
-App Control off to get around this: on most Windows editions it cannot be turned back on.
+<details>
+<summary><b>Does Mensyn cost anything?</b></summary>
+<br>
+No. Mensyn is free and open source under the Apache License 2.0. The only cost is your Claude plan, which
+you already pay Anthropic for.
+</details>
 
-Building the installer (maintainers): `npm run installer -- --tag vX.Y.Z [--repo <repository>] [--out <file.exe>] [--sign "<command>"]`.
-The tag must be signed by a key in its own `allowed_signers` (`node scripts\release.mjs cut`). The exe
-carries the history of `--repo` up to the tag, so build public installers from the clean open-source repository.
-Code signing is off until a certificate exists. Then set the signing command once, with `$f` standing for
-the file, for example
-`setx MENSYN_SIGN_COMMAND "signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /a $f"`,
-or pass it as `--sign`. The build signs the exe and fails if Windows does not report the signature as valid.
-`--kit <folder>` also writes an offline fallback from the same tag (`mensyn.bundle`, `get-mensyn.ps1`,
-`scripts\setup.ps1`, `Kur.cmd`): `Kur.cmd` runs the same user install through PowerShell, without the exe
-and without a published address.
+<details id="why-does-windows-say-unknown-publisher">
+<summary><b>Why does Windows say "unknown publisher"?</b></summary>
+<br>
 
-### Developer install in one line
+`Mensyn-Setup.exe` is not code-signed yet. A code-signing certificate costs money every year, and the
+project does not have one during the beta. Windows shows the same warning for any unsigned program.
 
-```powershell
-irm https://<mensyn-url>/get-mensyn.ps1 | iex
-```
-
-The address is a placeholder until the repository is published. To try it from a local repository:
-
-```powershell
-$env:MENSYN_REPO = "C:\path\to\system"; Get-Content C:\path\to\system\scripts\get-mensyn.ps1 -Raw -Encoding UTF8 | iex
-```
-
-It checks the root folder, offers to install the missing prerequisites, clones the repository into
-`<root>\system` and runs the same setup as below. `MENSYN_ROOT` picks the root folder without asking.
-
-### Manual developer install
-
-#### 1. Get Mensyn
-
-Mensyn keeps its code in a `system` folder inside a root folder, by default `C:\Workspace`. The root
-folder must not contain spaces and must not be inside OneDrive, Desktop or Documents.
+When SmartScreen shows **Windows protected your PC**, click **More info**, then **Run anyway**. If Smart App
+Control blocks the exe outright, with no **Run anyway** button, run the same install from PowerShell
+instead (open PowerShell from the Start menu and paste):
 
 ```powershell
-git clone <repository-url> C:\Workspace\system
-cd C:\Workspace\system
+$env:MENSYN_KIND = "user"; irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex
 ```
 
-#### 2. Run the setup
+Do not turn Smart App Control off for this: on most PCs it cannot be turned back on.
+</details>
 
-```powershell
-npm run setup
-```
+<details>
+<summary><b>Is Mensyn made by Anthropic?</b></summary>
+<br>
+No. Mensyn is an independent project that works with Claude Code. It is not made, endorsed or supported by
+Anthropic.
+</details>
 
-The setup runs in the terminal and asks before it installs anything. In order, it:
+<details>
+<summary><b>Can the agents break my project?</b></summary>
+<br>
+Every task runs on its own branch in its own worktree, and nothing reaches <code>main</code> until the full
+test suite passes. New installs also ask for permission before each tool call in an agent terminal; you can
+relax that once you trust the setup. The mode that skips all permission checks cannot be turned on.
+</details>
 
-1. Checks for Node.js 24, Git and Claude Code (and its minimum version). For a missing one it offers to
-   install it from the official source: Node.js from nodejs.org, Git with winget (or from the Git for Windows
-   release page when winget is missing), Claude Code with
-   Anthropic's installer (`irm https://claude.ai/install.ps1 | iex`). It warns if `ANTHROPIC_API_KEY` is set.
-2. Asks for the root folder. If you cloned into `<folder>\system`, it suggests `<folder>`; if you cloned
-   somewhere else, it copies the last commit into `<folder>\system`.
-3. Creates the `projects` and `data` folders and writes `.env`, `data\setup.json` and an owner profile. It
-   picks a free port (4100, or the next free one) and asks for your name, which the team uses to address
-   you. You can leave the name empty. The interface language follows your Windows display language.
-4. Installs the packages, downloads the desktop app's runtime and builds the interface. This takes a few
-   minutes.
-5. Adds a **Mensyn** shortcut to the Start menu and asks whether Mensyn should start when you sign in
-   to Windows.
-6. If Claude Code is not signed in yet, opens a window running `claude`. Choose your sign-in method, sign
-   in with your own Claude account in the browser, answer **Yes** to the folder trust question and type
-   `/exit`. Mensyn never sees your password or session token; Claude Code keeps the sign-in in your user
-   folder.
-7. Starts Mensyn and opens the desktop app.
+<details>
+<summary><b>Does my code leave my PC?</b></summary>
+<br>
+Mensyn itself runs on your PC, and its interface listens only on <code>127.0.0.1</code>. The agents are
+Claude Code sessions, so they send prompts and the code they work on to Anthropic, exactly as Claude Code
+does when you use it on its own.
+</details>
 
-Running the setup again is safe: finished steps are skipped, and an existing `.env`, `setup.json`, profile
-and data are never overwritten. Each run writes a log to `data\logs\setup-<time>.log`. To run it without
-questions: `npm run setup -- -Kok D:\Workspace -Ad Alex -Sessiz` (`-YalnizDenetim` only checks the
-prerequisites).
+<details>
+<summary><b>Does it work on macOS or Linux?</b></summary>
+<br>
+Not today. Its installer, its start and stop scripts and its job queue are built for Windows.
+</details>
 
-### Everyday start and stop
-
-Open **Mensyn** from the Start menu. You can also start and stop it from PowerShell, inside the `system`
-folder:
-
-| What        | How                                                          |
-| ----------- | ------------------------------------------------------------ |
-| Start       | `powershell -ExecutionPolicy Bypass -File scripts\start.ps1` |
-| Stop        | `powershell -ExecutionPolicy Bypass -File scripts\stop.ps1`  |
-| Interface   | http://127.0.0.1:4100 (or the port the setup picked)         |
-| Health page | http://127.0.0.1:4100/api/saglik                             |
-
-Closing the desktop window leaves the team working in the background.
-
-## User install and developer install
-
-There are two kinds of install. Mensyn tells them apart by how it was installed; there is no switch in
-the app. **Settings > Version** shows which one you have.
-
-|                 | User install                                                                                                        | Developer install                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| How             | From a signed release: `system` is a link to a read-only `core\vX.Y.Z` folder                                       | `git clone` of the repository into `system` |
-| Core code       | Locked. The team cannot change it, even if you ask                                                                  | Open: you and the team can change anything  |
-| Updates         | Only releases signed by a key in [`allowed_signers`](allowed_signers); the old version stays for one-click rollback | Live update from your local `main`          |
-| Your changes    | Rules, playbooks and plugins in the layers (`extensions\overrides`, `data\knowledge\rules`, plugins)                 | Anywhere; propose them to Mensyn from **Settings > Version** |
-
-**User install.** `Mensyn-Setup.exe` sets one up. By hand, from a release tag:
-
-```powershell
-node scripts\core-update.mjs adopt --root C:\Workspace --upstream <repository-url> --tag vX.Y.Z
-```
-
-The core is protected three ways. Team terminals get a hook and permission rules that refuse writes under
-`core\` and `system\`. Tracked files in the version folder are read-only. At start, hourly and before every
-update, Mensyn compares the running version with its signed tag. If a file differs, Settings > Version
-and the sidebar show **Core modified · Restore clean version**; one click brings back the signed files and
-restarts the services. Your projects, data and settings are not touched. An update always installs a clean
-copy. If the team finds a bug in the core, it writes no code: it drafts a bug report (steps, version and a
-summary of recent warnings, with paths, names, e-mail addresses and keys removed) under `data\bug-reports`.
-You read it in Settings > Version and decide whether to send it to the Mensyn repository.
-
-**Developer install.** Settings > Version has two extra actions:
-
-- **Propose to Mensyn** pushes a branch with your changes to your GitHub fork (created with `gh` if needed)
-  and opens a pull request on the Mensyn repository. It asks for confirmation every time. The maintainer
-  decides what is merged.
-- **Update from Mensyn** fetches the Mensyn `main` and merges it into your local `main`, then runs the live
-  update. If the merge conflicts, nothing changes and the team gets a task to resolve it.
-
-Both need [GitHub CLI](https://cli.github.com/) signed in to your account (`gh auth login`).
-
-## First steps
-
-1. Add a project with the **+** next to **Projects** in the sidebar. A project is a folder with a git
-   repository; Mensyn creates one if the folder has none.
-2. Write a request in the chat box, for example "Add a dark mode toggle to the settings page".
-3. Answer the coordinator's questions if it has any. It then assigns the task to a free agent.
-4. Watch the agent's card and terminal on the right. You can type into a terminal at any time.
-5. Review the result. Work that changes nothing you would judge by eye is merged once its tests pass.
-   Everything else arrives as an approval card on the **Home** page.
-
-New installs start with careful settings: every tool call in an agent terminal asks for permission, and
-remote access is off. Once you trust the setup, you can let agents edit files without asking by setting
-`WORKSPACE_PERMISSION_MODE=acceptEdits` (or `auto`) in `.env`. The mode that skips all permission checks
-cannot be turned on. Remote access over Tailscale is turned on with `scripts\tailscale-access.ps1`.
-
-The full guide is in [`docs/usage.md`](docs/usage.md).
-
-## Usage limits and cost
-
-Mensyn runs several Claude Code sessions at the same time: the coordinator plus six agents by default. Your
-usage grows roughly with the number of agents working, and a busy day can use a lot of it.
-
-- Pro and Max plans have a five-hour limit and a weekly limit. Claude and Claude Code share the same limits,
-  so the team's work and your own chats draw from one allowance.
-- When a limit is reached, the agents stop and the affected tasks wait until it resets.
-- Anthropic sets its advertised plan limits for ordinary, individual use. Running many agents for long
-  hours is heavier than that, so keep an eye on the **Usage** page and lower the number of agents if you
-  hit the limit often.
-- The number of agents and how many heavy jobs run at once are settings (`ekip.calisanSayisi` in `data\setup.json`, and
-  `slot`, `testSlot` and `gpuSlot` in `data\throttle.json`).
-
-## Claude account and Anthropic's terms
-
-Mensyn is an independent open-source project. It is not made, endorsed or supported by Anthropic.
-
-- Mensyn starts the unmodified Claude Code program that you installed from Anthropic and that you signed
-  in to yourself. It does not collect, store or forward your Claude credentials.
-- Your use of Claude and Claude Code through Mensyn is governed by Anthropic's terms: the
-  [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) for Free, Pro and Max plans, the
-  [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) for API and business accounts, the
-  [Usage Policy](https://www.anthropic.com/legal/aup) and the
-  [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance). Following them is your
-  responsibility.
-- Use your own account only. Do not share it, and do not offer Mensyn to other people as a service that
-  runs on your subscription.
-- "Claude" and "Claude Code" are trademarks of Anthropic. This project uses the names only to say what it
-  works with.
-
-## Optional tools
-
-Some agent commands use programs that Mensyn does not install. Without them, the rest of Mensyn works
-as usual.
-
-| Program                   | Used for                                      |
-| ------------------------- | --------------------------------------------- |
-| Microsoft Edge (built in) | PDF output and screenshots (`doc`)            |
-| Python 3                  | PDF reports (`doc`) and some CAD helpers      |
-| ffmpeg                    | Video thumbnails and checks                   |
-| Blender                   | 3D models and renders (`cad`)                 |
-| KiCad                     | Electronics checks (`eda`)                    |
-| Tailscale                 | Opening Mensyn from your own other devices |
+<details>
+<summary><b>Can I use my phone?</b></summary>
+<br>
+Yes, for your own devices. Turn on remote access with <code>scripts\tailscale-access.ps1</code> and open
+Mensyn from your phone or laptop over your Tailscale network. It is off by default.
+</details>
 
 ## Documentation
 
+- [`docs/install.md`](docs/install.md): installing, updating and removing Mensyn
 - [`docs/usage.md`](docs/usage.md): the user guide
 - [`docs/architecture.md`](docs/architecture.md): how the parts fit together
-- [`docs/ci.md`](docs/ci.md): continuous integration and the test projects
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): development setup and how to send changes
-- [`SECURITY.md`](SECURITY.md): how to report a vulnerability
-- [`CHANGELOG.md`](CHANGELOG.md): release notes
+- [`CHANGELOG.md`](CHANGELOG.md) and the [v0.2.0-beta.1 release notes](docs/release-notes-v0.2.0-beta.1.md)
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first, and
+please follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately as described
+in [`SECURITY.md`](SECURITY.md).
+
+## Claude, Claude Code and Anthropic
+
+Your use of Claude and Claude Code through Mensyn is governed by Anthropic's terms: the
+[Consumer Terms](https://www.anthropic.com/legal/consumer-terms) for Free, Pro and Max plans, the
+[Commercial Terms](https://www.anthropic.com/legal/commercial-terms) for API and business accounts, the
+[Usage Policy](https://www.anthropic.com/legal/aup) and the
+[Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance). Following them is your
+responsibility. "Claude" and "Claude Code" are trademarks of Anthropic; this project uses the names only to
+say what it works with.
 
 ## License
 

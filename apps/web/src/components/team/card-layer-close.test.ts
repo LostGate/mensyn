@@ -62,7 +62,7 @@ describe("katman kodu: dört kapanış yolu, tek katman, kilit yok", () => {
   });
 });
 
-describe("bağlam katmanı (Claude'un Context paneli düzeni)", () => {
+describe("bağlam katmanı (Context paneli düzeni)", () => {
   const example = readFileSync(
     resolve(__dirname, "../../../../coordinator/src/team/context-output.sample.txt"),
     "utf8",

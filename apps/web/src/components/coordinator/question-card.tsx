@@ -1,6 +1,6 @@
 "use client";
 
-// Koordinatörün sorusu (AskUserQuestion), Claude Desktop'taki soru kartı gibi: seçenek satırları
+// Koordinatörün sorusu (AskUserQuestion), soru kartı: seçenek satırları
 // (numara tuşlarıyla da seçilir), "Önerilen" vurgusu, çoklu seçim, "Diğer" serbest yazı ve birden
 // çok soruda sekmeler. Tek seçimli soruda dokunuş cevaptır; son soruda cevaplar oturuma gider.
 import { optionName, type ChatItem, type ChatQuestion } from "@workspace/shared";

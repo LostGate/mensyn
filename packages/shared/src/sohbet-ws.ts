@@ -185,7 +185,7 @@ export interface ChatContext {
  * Koordinatör oturumunun bağlam eşiği (token): oturum boştayken aşılınca sohbet özetlenip özetle yeni
  * oturum açılır (koordinator-yoneticisi.ts); arayüzde bu eşikte gösterge renklenir.
  */
-export const COORDINATOR_CONTEXT_THRESHOLD = 150_000;
+export const COORDINATOR_CONTEXT_THRESHOLD = 300_000;
 
 /**
  * Sohbet penceresi (2026-10-30): ekranda yalnız son mesajlar durur; öncesi "Eski mesajları göster" ile
@@ -257,6 +257,8 @@ export interface ChatSettings {
   commands: ChatCommand[];
   /** Güncel Claude oturumu; kullanıcı öğesinin `oturum` alanıyla eşitse mesaj düzenlenebilir. */
   session: string | null;
+  /** "Derin düşün" anahtarı: açıkken koordinatör turları high, kapalıyken medium effort ile. */
+  deepThink: boolean;
 }
 
 /** `@` ile anılabilen dosya: çalışma klasörüne göre yol (eğik çizgi "/"). */
@@ -311,8 +313,8 @@ export type ChatClientMessage =
   | { t: "eski"; before: string }
   /** Elle yeni oturum: sohbet özetlenir, özet + güncel profille temiz oturum açılır (boştayken). */
   | { t: "yeni_oturum" }
-  /** Model ya da izin kipi seçimi: süren oturuma uygulanır ve sonraki açılışlar için saklanır. */
-  | { t: "ayar"; model?: string; mode?: ChatMode }
+  /** "Derin düşün" anahtarı: süren oturuma uygulanır ve sonraki açılışlar için saklanır. */
+  | { t: "ayar"; deepThink: boolean }
   /** `@` menüsü: sorguya uyan dosyalar istenir. */
   | { t: "dosya_ara"; requestId: number; query: string }
   /**

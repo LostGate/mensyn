@@ -1,6 +1,6 @@
 "use client";
 
-// Ana ekranın sol yarısı: koordinatör Claude Code oturumu, Claude Desktop görünümlü sohbet olarak.
+// Ana ekranın sol yarısı: koordinatör Claude Code oturumu, sohbet olarak.
 // Veri ws://<host>:<port>/sohbet'ten gelir (packages/shared/src/sohbet-ws.ts); ?sahte=1 ile sahte akış.
 import { replaceIdsWithNames, useVisibleSetup } from "@/components/first-setup";
 import { isTouch } from "@/lib/use-mobile";
@@ -31,7 +31,6 @@ import {
 import type {
   ChatClientMessage,
   ChatPermission,
-  ChatMode,
   ChatItem,
   ChatPrevious,
   ChatServerMessage,
@@ -52,14 +51,12 @@ import { cn } from "@/lib/utils";
 import { type ClickAnchor, getAnchor, keepAnchor } from "@/lib/click-anchor";
 import { setOpenChat, GENERAL, markRead } from "@/lib/unread";
 import { writeLastProject } from "@/lib/last-project";
-import { useModel } from "@/components/model-label";
-import { modelDisplayName } from "@/lib/team-models";
 import { filterCommand, findTrigger, applyTrigger } from "@/lib/text-trigger";
 import { ChatMarkdown } from "../chat/markdown";
 import { PendingChips, uploadFile, type PendingAttachment } from "../chat/attachments";
 import { AnswerOperations, UserMessage } from "../chat/message-actions";
 import { SuggestionMenu, suggestionValue, type Suggestion } from "../chat/suggestion-menu";
-import { AttachmentMenu, ModeSelector, ModelSelector, nameFromId } from "../chat/text-selectors";
+import { AttachmentMenu, DeepThinkToggle } from "../chat/text-selectors";
 import { Visualizer, SpeechButton, SpeechLayer } from "../voice/speech-layer";
 import { useMobileView } from "../voice/mobile-view";
 import { useCardTransition } from "./card-transition";
@@ -511,12 +508,10 @@ const Item = memo(function Item({
 
 export function CoordinatorChat({
   port,
-  modelName,
   initialText = "",
   proje: project = null,
 }: {
   port: number;
-  modelName: string;
   /** ?yaz= ile gelen taslak (ör. /ekip kartındaki "Koordinatöre yaz"). */
   initialText?: string;
   /** Kenar çubuğunda seçili proje; null → genel oturum. */
@@ -524,8 +519,6 @@ export function CoordinatorChat({
 }) {
   const { state, baglanti: connection, send } = useChat(port, project?.slug ?? null);
   const address = useVisibleSetup()?.kullanici.hitap;
-  // Oturumun gerçek modeli (genel Fable 5.2, proje koordinatörü Opus 5.5); veri gelene dek prop.
-  const model = useModel("koordinator", project?.slug ?? null);
   useMarkRead(project?.slug ?? null, state);
   const context = contextView(state.baglam, {
     project: project?.slug ?? null,
@@ -960,7 +953,6 @@ export function CoordinatorChat({
   }, [newOngoing, lastItemId]);
 
   const hasContent = !!text.trim() || ready.length > 0;
-  const modelFallback = (model && nameFromId(model)) ?? modelDisplayName(model) ?? modelName;
   const composer = (
     <>
       <div
@@ -1074,7 +1066,7 @@ export function CoordinatorChat({
           {dictation.hata}
         </p>
       )}
-      {/* Kutunun altı: solda oturumun projesi, sağda model, izin kipi ve bağlam halkası. */}
+      {/* Kutunun altı: solda oturumun projesi, sağda "Derin düşün" ve bağlam halkası. */}
       <div data-yazi-alt className="flex h-9 items-center gap-1 pt-1 pr-1 pl-3 font-sans">
         <span className="text-muted-foreground inline-flex min-w-0 items-center gap-2 text-[13px] leading-5 font-medium">
           <span
@@ -1094,12 +1086,10 @@ export function CoordinatorChat({
           </span>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-1">
-          <ModelSelector
+          <DeepThinkToggle
             ayarlar={settings}
-            fallbackName={modelFallback}
-            onSelect={(m) => send({ t: "ayar", model: m })}
+            onChange={(deepThink) => send({ t: "ayar", deepThink })}
           />
-          <ModeSelector ayarlar={settings} onSelect={(mode: ChatMode) => send({ t: "ayar", mode: mode })} />
           <SessionCheck
             token={state.baglamToken}
             calisiyor={state.calisiyor || connection !== "acik"}

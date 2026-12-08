@@ -4,7 +4,7 @@ Mensyn's own code is licensed under the [Apache License 2.0](LICENSE). This file
 third-party components it ships with, downloads or calls, and the terms each one comes with.
 
 Apart from the Schibsted Grotesk glyph outlines in the logo below, this repository and the Mensyn install packages contain no
-third-party code, binaries or models. npm packages are installed from the npm registry by `npm ci`
+third-party code, binaries or models (the Windows installer exe also carries the Inno Setup runtime, see section 5). npm packages are installed from the npm registry by `npm ci`
 during setup, models are downloaded on first use, and external programs are installed by the user.
 Each of those keeps its own license, and its license text ships with it (for npm packages, inside
 `node_modules/<package>`).
@@ -52,17 +52,23 @@ Every other npm dependency uses a permissive license: MIT, Apache-2.0, ISC, BSD-
 BSD-3-Clause, BlueOak-1.0.0, Unlicense, 0BSD, Zlib, CC0-1.0, Python-2.0 (development only) or
 CC-BY-4.0 (`caniuse-lite` data, attribution inside the package).
 
-## 5. Python modules (installed by the user)
+## 5. Release build tools
+
+| Component | Used by | License |
+|---|---|---|
+| Inno Setup 6.4.1 (`innosetup` npm package, development only), Copyright Jordan Russell and Martijn Laan | `scripts/installer` builds `Mensyn-Setup.exe` | Inno Setup License (zlib/libpng style, text in `node_modules/innosetup/bin/license.txt`). The exe it builds contains the Inno Setup runtime; a distributed exe must keep Inno Setup's copyright notice and web address as they are (the runtime shows them itself). Since 6.5 the authors ask commercial users to buy a license; Mensyn is free and non-commercial. |
+
+## 6. Python modules (installed by the user)
 
 | Module | Used by | License |
 |---|---|---|
 | pypdfium2 (PDFium) | `packages/belge`, `apps/desktop/ikon/ikon_uret.py` | Apache-2.0 / BSD-3-Clause; PDFium BSD-3-Clause |
-| Pillow, fontTools, numpy | `apps/desktop/ikon/ikon_uret.py`, `tools/yuz3b` | See each project's license (Pillow: MIT-CMU, fontTools: MIT, numpy: BSD-3-Clause) |
+| Pillow, fontTools, numpy | `apps/desktop/ikon/ikon_uret.py` | See each project's license (Pillow: MIT-CMU, fontTools: MIT, numpy: BSD-3-Clause) |
 | pywin32 (`win32com`, `pythoncom`) | `packages/cad/sw.py` | See the pywin32 license |
-| Blender `bpy`, `bmesh`, `mathutils` | `packages/cad`, `tools/yuz3b` | Run inside Blender (GPL). These scripts are Apache-2.0, which is compatible with GPL-3.0. Blender is not distributed. |
+| Blender `bpy`, `bmesh`, `mathutils` | `packages/cad` | Run inside Blender (GPL). These scripts are Apache-2.0, which is compatible with GPL-3.0. Blender is not distributed. |
 | KiCad `pcbnew` | `packages/eda` | Runs inside KiCad (GPL-3.0-or-later). KiCad is not distributed. |
 
-## 6. External programs and services (installed or used by the user)
+## 7. External programs and services (installed or used by the user)
 
 Mensyn calls these as separate programs or services. None of them is included, and each has its
 own license or terms.

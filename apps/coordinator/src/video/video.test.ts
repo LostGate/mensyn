@@ -48,7 +48,7 @@ describe("video sec", () => {
   const lines = parseIndex(INDEX);
 
   it("Video Projesi işinde tarif, motor, stil ve zorunlu kontrolleri seçer", () => {
-    const s = videoSec(lines, "video lab buzdolabı mekanizma anlatımı");
+    const s = videoSec(lines, "video studio buzdolabı mekanizma anlatımı");
     expect(s.tarif?.konu).toBe("video-projesi");
     expect(s.tur).toBe("video-projesi");
     expect(s.motorlar[0]?.konu).toBe("remotion");
@@ -65,7 +65,7 @@ describe("video sec", () => {
   });
 
   it("--haric ile son kullanılan stili düşer", () => {
-    const s = videoSec(lines, "video lab mekanizma", { excluded: ["isometric-diagram"] });
+    const s = videoSec(lines, "video studio mekanizma", { excluded: ["isometric-diagram"] });
     expect(s.stiller.map((x) => x.konu)).not.toContain("isometric-diagram");
   });
 

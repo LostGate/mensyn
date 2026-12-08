@@ -1,7 +1,0 @@
-Give Mensyn one task. It splits the work across a team of AI agents, and they all start at once.
-You get back app screens, a web page, a research report, and code that's tested and merged.
-Finished work lands in your inbox, already reviewed.
-If you're away from your desk, approve it from your phone with one tap.
-Pick a theme you like.
-Everything the team learns goes into one shared memory.
-Mensyn. Your AI team, on your desktop. Open source, on GitHub.

@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { terminalPort } from "@workspace/shared";
 import { AppShell } from "@/components/app-shell";
 import { OnboardingGate } from "@/components/onboarding/onboarding-gate";
-import { shortcutPath } from "@/lib/external-app";
+import { externalApps, shortcutPath } from "@/lib/external-app";
 import { coordinatorIsDown, getProjects } from "@/lib/queries";
 import { LAST_PROJECT_COOKIE, chatProject } from "@/lib/last-project";
 import { pendingSummary } from "@/lib/meeting-data";
@@ -25,8 +25,8 @@ export default async function ShellLayout({ children }: { children: React.ReactN
       coordinatorDown={coordinatorIsDown()}
       waiting={pendingSummary().sayi}
       firstChatSelection={firstChatSelection}
-      externalApps={["video-projesi"].filter((name) => {
-        const path = shortcutPath(name);
+      externalApps={externalApps().filter((app) => {
+        const path = shortcutPath(app.name);
         return !!path && existsSync(path);
       })}
     >

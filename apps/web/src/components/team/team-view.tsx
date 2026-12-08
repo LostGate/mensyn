@@ -1,12 +1,13 @@
 "use client";
 // Ana ekranın sağ yarısı: altı çalışan kartı 2 sütun × 3 satır; ızgarada her kartta canlı ajan yüzü.
-// Başlığa tıklanan terminal tam boy olur, Esc (ya da başlık) geri döndürür. Terminaller hep bağlı
-// kalır; büyütmede yalnızca konumları değişir (yeniden bağlanmaz).
+// Tıklanan kart "Arkada ne var" gibi ortada büyük pencereye dönüşür (karttan büyür): solda bağlam ve
+// bilgiler (worker-window.tsx), sağda terminal. Esc, dışarı tıklama ya da kapat düğmesi karta döndürür.
+// Terminaller hep bağlı kalır; büyütmede yalnızca konumları değişir (yeniden bağlanmaz).
 import { ModelLabel } from "@/components/model-label";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Maximize2, Minimize2, RotateCcw } from "lucide-react";
+import { Maximize2, RotateCcw, X } from "lucide-react";
 import { mobileTerminalDirection } from "@/lib/mobile-terminal";
 import { useMobile } from "@/lib/use-mobile";
 import type { TaskCourse } from "@workspace/shared";
@@ -45,6 +46,7 @@ import { useProgress } from "./use-progress";
 import { fakeTeam, fakeTeamScenario } from "@/lib/team-fake";
 import { showsTerminal, useCardView, type CardView } from "@/lib/card-view";
 import { CardSummary } from "./card-summary";
+import { WorkerPanel, useGrowFrom } from "./worker-window";
 
 const TerminalPane = dynamic(() => import("./terminal-pane").then((m) => m.TerminalPane), {
   ssr: false,
@@ -145,8 +147,7 @@ function PingRing({ color: color, sira: order }: { color: string; sira: number }
   );
 }
 
-/** Büyütülmüş terminalin ekran kenarından payı (px, `inset-3`) ve fareyle kapanış süresi (ms). */
-const LARGE_SHARE_PX = 12;
+/** Pencerenin kapanış canlandırması (ms; globals.css `.hap-buyu[data-kapaniyor]`). */
 const EXIT_MS = 200;
 
 /** Kartın tetikleyicisinin yanında açılan katman. */
@@ -333,21 +334,18 @@ function TeamGrid({
     }, EXIT_MS);
   }, []);
 
-  // Esc büyütülmüş terminalden çıkar; terminale (Claude Code'a) ulaşmaz. Klavye eylemi
-  // canlandırılmaz: anında kapanır.
+  // Esc pencereyi kapatır (karta geri küçülür, "Arkada ne var" gibi); terminale (Claude Code'a) ulaşmaz.
   useEffect(() => {
     if (!expanded) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
-      window.clearTimeout(shutdown.current);
-      setClosingId(null);
-      setExpanded(null);
+      softClose(expanded);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [expanded]);
+  }, [expanded, softClose]);
 
   // Kartlar memo'lu: geri çağrılar sabit kalır, kart yalnız kendi verisi değişince çizilir.
   const toggle = useCallback(
@@ -377,16 +375,20 @@ function TeamGrid({
   }, []);
 
   return (
-    // Terminal sütunu 560 px'ten genişse 2 sütun × 3 satır, değilse tek sütun; yan yana düzende
-    // satırlar yüksekliği eşit paylaşır ama kart 184 px'in altına ezilmez (1366×768'de üç satır
-    // kesilmeden sığar; kısa kartta iş başlığı ve adım kutusu daralır), sığmazsa sütun kaydırılır. Alt alta düzende her hücre 45vh.
-    // Ekip 8'den kalabalıksa (Ayarlar'dan 12'ye kadar) geniş sütunda 3'lü dizilir: 12 kart 1080p'de kaydırmadan sığar.
+    // Sütun sayısı terminal sütununun genişliğine göre: 500 px altı 1, üstü 2, 960 px'ten geniş
+    // sütunda (5+ kart) 3; ekip 8'den kalabalıksa 840 px'te 3. Yan yana düzende satır yüksekliği
+    // kartın genişliğine bağlı (en-boy 1,25–1,75, en az 184 px; globals.css [data-team-grid]): panel
+    // doluyorsa satırlar yüksekliği paylaşır, fazla alan kartı esnetmez, ızgara üstte toplanır.
+    // 1366×768'de 2×3 kart (289×208) kaydırmadan sığar. Alt alta düzende her hücre 45vh.
     <div
       data-team-grid={roles.length}
       data-card-view={view}
+      style={{ "--n": roles.length } as CSSProperties}
       className={cn(
-        "grid min-h-0 grid-cols-1 gap-3 @min-[560px]/term:grid-cols-2 @min-[720px]/ana:h-full @min-[720px]/ana:auto-rows-[minmax(184px,1fr)]",
-        roles.length > 8 && "@min-[840px]/term:grid-cols-3",
+        "grid min-h-0 grid-cols-1 gap-3 [--cols:1] @min-[500px]/term:grid-cols-2 @min-[500px]/term:[--cols:2] @min-[720px]/ana:h-full",
+        roles.length > 8
+          ? "@min-[840px]/term:grid-cols-3 @min-[840px]/term:[--cols:3]"
+          : roles.length > 4 && "@min-[960px]/term:grid-cols-3 @min-[960px]/term:[--cols:3]",
       )}
     >
       {roles.map((r, i) => (
@@ -423,7 +425,7 @@ function TeamGrid({
         <div
           data-kapaniyor={closing ? "" : undefined}
           className="kart-perde animate-ortu fixed inset-0 z-40 bg-black/40"
-          onClick={() => softClose(expanded)}
+          onPointerDown={() => softClose(expanded)}
           aria-hidden
         />
       )}
@@ -502,26 +504,38 @@ const TeamCard = memo(function TeamCard(p: {
     p.changeLayer(r.id, null);
   };
   const cardColor = statusColor(visibleType);
-  // Büyüyen terminal tıklanan kartın merkezinden açılır ve oraya kapanır.
-  const [origin, setOrigin] = useState<string>();
+  // Pencere tıklanan kartın yerinden büyür ve kapanınca oraya küçülür.
+  const [cardBox, setCardBox] = useState<DOMRect | null>(null);
   const openUp = (el: HTMLElement) => {
-    const k = el.getBoundingClientRect();
-    setOrigin(`${k.left + k.width / 2 - LARGE_SHARE_PX}px ${k.top + k.height / 2 - LARGE_SHARE_PX}px`);
+    setCardBox(el.getBoundingClientRect());
     p.toggle(r.id);
   };
+  useGrowFrom(cardRef, cardBox, big);
   return (
+    <>
+    {/* Kart pencereye dönüşünce ızgaradaki yeri boş kalmaz (öteki kartlar kaymaz). */}
+    {big && (
+      <div
+        aria-hidden
+        data-kart-yeri={r.id}
+        className="h-[45vh] rounded-xl bg-terminal-bg shadow-(--terminal-golge) ring-1 ring-(color:--terminal-halka) ring-inset @min-[720px]/ana:h-auto"
+      />
+    )}
     <section
       ref={cardRef}
       data-terminal-pane={r.id}
       data-kapaniyor={big && p.closing ? "" : undefined}
-      // Izgarada kartın her yeri tek tıkla terminali açar; büyükken başlık küçültür. Kartta terminal
-      // varken tıklama terminale gider (yazılabilir); büyütme başlıktan.
-      role={big || termView ? undefined : "button"}
+      // Izgarada kartın her yeri tek tıkla pencereyi açar. Kartta terminal varken tıklama terminale
+      // gider (yazılabilir); büyütme başlıktan. Büyükken kart pencere (dialog) olur.
+      role={big ? "dialog" : termView ? undefined : "button"}
+      aria-modal={big || undefined}
       tabIndex={big || termView ? undefined : 0}
       aria-label={
-        big || termView
-          ? undefined
-          : waiting
+        big
+          ? r.label
+          : termView
+            ? undefined
+            : waiting
             ? `${r.label}: ${pending?.summary ?? badge.text}`
             : teamExtraText.openNamedTerminal(r.label)
       }
@@ -557,19 +571,25 @@ const TeamCard = memo(function TeamCard(p: {
               }
             }
       }
-      style={big ? { transformOrigin: origin } : undefined}
       className={cn(
-        // İnce kenar (saç teli), küçük köşe, katmanlı gölge ve üst kenarda hafif ışık; üzerine gelince
-        // kenar belirginleşir, basınca hafif çöker.
-        "group @container/kart relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl ring-1 ring-inset",
-        calmBg ? "bg-terminal-bg-bosta ring-(color:--terminal-halka-bosta)" : "bg-terminal-bg ring-(color:--terminal-halka)",
-        // Kullanıcıyı bekleyen kart: bütün çevrede onay renginde halka, dışta nefes alan 3 px.
-        closed && "[--terminal-bg-hover:var(--terminal-bg)]",
-        waiting && "kart-bekliyor ring-terminal-onay/50",
+        "group @container/kart min-h-0 min-w-0 overflow-hidden rounded-xl ring-1 ring-inset",
+        big
+          ? // "Arkada ne var" penceresiyle aynı dil: ortada, karttan büyür; çerçevesiz pencerede
+            // başlık bandının (pencere düğmeleri) altında kalır. Genişte solda panel, sağda terminal;
+            // 1024 px altında panel terminalin üstüne katlanır.
+            "hap-buyu calisan-penceresi fixed inset-x-0 top-(--guvenli-ust) bottom-0 z-50 m-auto grid h-[min(820px,calc(100dvh-var(--guvenli-ust)-48px))] w-[min(1280px,calc(100vw-48px))] grid-cols-[clamp(280px,26vw,340px)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] bg-terminal-raised text-terminal-fg shadow-[0_24px_64px_rgb(0_0_0/0.5)] ring-white/[0.08] max-[1023.98px]:grid-cols-1 max-[1023.98px]:grid-rows-[auto_auto_auto_minmax(0,1fr)] [&>.kart-isik]:hidden"
+          : cn(
+              // İnce kenar (saç teli), küçük köşe, katmanlı gölge ve üst kenarda hafif ışık; üzerine
+              // gelince kenar belirginleşir, basınca hafif çöker.
+              "relative flex flex-col",
+              calmBg ? "bg-terminal-bg-bosta ring-(color:--terminal-halka-bosta)" : "bg-terminal-bg ring-(color:--terminal-halka)",
+              // Kullanıcıyı bekleyen kart: bütün çevrede onay renginde halka, dışta nefes alan 3 px.
+              closed && "[--terminal-bg-hover:var(--terminal-bg)]",
+              waiting && "kart-bekliyor ring-terminal-onay/50",
+            ),
         p.highlighted && "ring-ring ring-2",
         big
-          ? // çerçevesiz pencerede başlık bandının (pencere düğmeleri) altından başlar
-            "kart-buyu fixed inset-3 z-50 shadow-[0_12px_48px_rgb(0_0_0/0.45)] cercevesiz:top-(--guvenli-ust)"
+          ? undefined
           : termView
             ? // Terminalli kart basınca çökmez, zemini değişmez; bekleyen kartın dış halkası için çerçeve payı.
               "h-[45vh] shadow-(--terminal-golge) [outline:3px_solid_transparent] @min-[720px]/ana:h-auto"
@@ -580,30 +600,38 @@ const TeamCard = memo(function TeamCard(p: {
       {!calm && <CardLight kind={visibleType} sira={p.sira} />}
       <header
         className={cn(
-          "relative z-20 flex shrink-0 items-center gap-2 px-4 pt-3 pb-1 text-[12px]",
-          (big || termView) && "cursor-pointer",
-        )}
-        onClick={
+          "relative z-20 flex shrink-0 items-center text-[12px]",
           big
-            ? (e) => {
-                e.stopPropagation();
-                p.toggle(r.id);
-              }
-            : termView
-              ? () => cardRef.current && openUp(cardRef.current)
-              : undefined
-        }
-        title={`${r.label} · @${r.id} · ${r.model}${big ? teamExtraText.shrinkEsc : ""}`}
+            ? "col-span-full gap-3 border-b border-white/[0.08] py-3 pr-3 pl-4"
+            : "gap-2 px-4 pt-3 pb-1",
+          termView && "cursor-pointer",
+        )}
+        onClick={termView ? () => cardRef.current && openUp(cardRef.current) : undefined}
+        title={big ? undefined : `${r.label} · @${r.id} · ${r.model}`}
       >
         <span
           className={cn(
-            "text-[13px] font-medium tracking-[-0.01em] whitespace-nowrap transition-colors duration-(--sure-yuzey)",
+            "shrink-0 font-medium tracking-[-0.01em] whitespace-nowrap transition-colors duration-(--sure-yuzey)",
+            big ? "text-[15px] font-semibold" : "text-[13px]",
             calm ? "text-terminal-soft" : "text-terminal-fg",
           )}
         >
           {r.label}
         </span>
-        <ModelLabel rol={r.id} className="text-terminal-muted" />
+        {/* Pencerede model sol panelin bilgi listesinde; adın yanında durum ve ne yaptığı ("Arkada ne
+            var" başlığındaki özet gibi). */}
+        {/* Ad hiç kesilmez; yer daralınca önce model etiketi kısalır, 260 px altında çekilir. */}
+        {!big && <ModelLabel rol={r.id} className="min-w-0 shrink truncate text-terminal-muted @max-[259.98px]/kart:hidden" />}
+        {big && (
+          <>
+            <StatusBadge kind={visibleType} label={label} text={done ? label : badge.text} sira={p.sira} />
+            {!done && badge.detail && (
+              <span className="min-w-0 truncate text-[12px] text-terminal-muted" title={badge.detail}>
+                {badge.detail}
+              </span>
+            )}
+          </>
+        )}
         {leaving && (
           // Ekipten çıkarıldı (Ayarlar'da sayı azaldı): işi bitince kart ve terminal kapanır.
           <span
@@ -615,30 +643,59 @@ const TeamCard = memo(function TeamCard(p: {
           </span>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-2">
-          <StatusBadge
-            kind={visibleType}
-            label={label}
-            text={done ? label : badge.text}
-            sira={p.sira}
-            calm={calm}
-          />
-          {/* Yeni konuşma düğmesinin yeri hep ayrılı (rozet kaymaz); üzerine gelince yalnız belirir. */}
+          {!big && (
+            <StatusBadge
+              kind={visibleType}
+              label={label}
+              text={done ? label : badge.text}
+              sira={p.sira}
+              calm={calm}
+            />
+          )}
+          {/* Yeni konuşma düğmesinin yeri hep ayrılı (rozet kaymaz); kartta üzerine gelince belirir,
+              pencerede yazılı ve hep görünür. */}
           <button
             type="button"
+            data-yeni-konusma
             title={teamExtraText.newConversation}
-            className="pointer-events-none -mr-1 flex rounded-lg p-1 text-terminal-muted opacity-0 transition-[opacity,color,background-color] duration-(--sure-hizli) ease-out group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 hover:bg-white/[0.08] hover:text-terminal-fg"
+            aria-label={teamExtraText.newConversation}
+            className={cn(
+              "flex items-center transition-[opacity,color,background-color] duration-(--sure-hizli) ease-out outline-none hover:bg-white/[0.08] hover:text-terminal-fg focus-visible:ring-1 focus-visible:ring-white/25",
+              big
+                ? "basilir ml-2 h-8 gap-2 rounded-md px-3 text-[12px] text-terminal-soft"
+                : "pointer-events-none -mr-1 rounded-lg p-1 text-terminal-muted opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100",
+            )}
             onClick={(e) => {
               e.stopPropagation();
               if (confirm(teamExtraText.newConversationApproval(r.label)))
                 p.newConversation(r.id);
             }}
           >
-            <RotateCcw className="size-3" />
+            <RotateCcw className={big ? "size-3.5" : "size-3"} />
+            {big && teamExtraText.windowNewConversation}
           </button>
           {big && (
-            <span className="p-1 text-terminal-muted" aria-hidden>
-              <Minimize2 className="size-3" />
-            </span>
+            <kbd
+              aria-hidden
+              className="ml-1 hidden h-5 items-center rounded-md px-2 font-sans text-[11px] leading-none text-terminal-muted ring-1 ring-white/[0.1] ring-inset @min-[720px]/kart:flex"
+            >
+              Esc
+            </kbd>
+          )}
+          {big && (
+            <button
+              type="button"
+              data-pencere-kapat
+              onClick={(e) => {
+                e.stopPropagation();
+                p.toggle(r.id);
+              }}
+              aria-label={teamExtraText.closeEsc}
+              title={teamExtraText.closeEsc}
+              className="basilir flex size-8 items-center justify-center rounded-md text-terminal-muted transition-colors duration-(--sure-hizli) ease-out outline-none hover:bg-white/[0.08] hover:text-terminal-fg focus-visible:ring-1 focus-visible:ring-white/25"
+            >
+              <X className="size-4" />
+            </button>
           )}
           {termView && (
             <button
@@ -657,6 +714,18 @@ const TeamCard = memo(function TeamCard(p: {
           )}
         </span>
       </header>
+      {big && (
+        <WorkerPanel
+          role={r.id}
+          member={member}
+          token={p.context?.context}
+          dump={p.context?.contextDump}
+          task={p.task}
+          color={cardColor}
+          running={state === "calisiyor" || state === "bekliyor"}
+          fake={p.fake}
+        />
+      )}
       {mixed && (
         <CardSummary
           state={state}
@@ -688,7 +757,15 @@ const TeamCard = memo(function TeamCard(p: {
           }
         />
       )}
-      <div className="relative min-h-0 flex-1">
+      <div
+        className={cn(
+          "relative min-h-0",
+          big
+            ? // Terminal kutusu: "Arkada ne var"daki çıktı kutusuyla aynı (koyu zemin, ince halka).
+              "col-start-2 row-start-2 m-3 overflow-hidden rounded-xl bg-terminal-bg shadow-(--terminal-golge) ring-1 ring-white/[0.06] ring-inset max-[1023.98px]:col-start-1 max-[1023.98px]:row-start-4"
+            : "flex-1",
+        )}
+      >
         {/* Ayrıntılı görünümde ızgarada terminal gizli ama bağlı kalır (çizilmez); büyütünce görünür. */}
         {!big && !termView && state === "bekliyor" && (
           <div className="kart-orta animate-ortu pointer-events-none absolute inset-0 z-10 flex flex-col justify-center px-4 pb-7">
@@ -723,8 +800,10 @@ const TeamCard = memo(function TeamCard(p: {
                 durum={face}
                 sira={p.sira}
                 idle={p.idle}
-                // Köşede küçük: tuval zıplama payıyla karakterden büyük; başlığın sağında durur.
-                className="-mt-2 -mr-2 aspect-[6/5] w-[clamp(60px,22cqw,116px)] shrink-0"
+                // Köşede: tuval zıplama payıyla karakterden büyük; başlığın sağında durur. 1366'daki
+                // kartta (iç 132 px) 22cqw; kart uzadıkça büyür ve başlıkla ilerleme arasını doldurur.
+                // Boyu iç yükseklikten ilerleme ve ara (74 px) düşülerek sınırlı: çubuğun üstüne inmez.
+                className="-mt-2 -mr-2 aspect-[6/5] w-[clamp(60px,min(calc(22cqw+(100cqh-132px)*0.4),calc((100cqh-74px)*1.2)),150px)] shrink-0 self-start"
               />
             }
           />
@@ -742,8 +821,8 @@ const TeamCard = memo(function TeamCard(p: {
             bilgi={idleInfo(member, p.task)}
           />
         )}
-        {/* Sahte veride terminal bağlanmaz; terminal görünümünde deneme koordinatörüne bağlanır. */}
-        {(!p.fake || showsTerminal(p.view)) && (
+        {/* Sahte veride terminal bağlanmaz; terminal görünümünde ve pencerede deneme koordinatörüne bağlanır. */}
+        {(!p.fake || showsTerminal(p.view) || big) && (
           <TerminalPane
             role={r.id}
             port={p.port}
@@ -799,5 +878,6 @@ const TeamCard = memo(function TeamCard(p: {
         </span>
       )}
     </section>
+    </>
   );
 });

@@ -1,7 +1,7 @@
 // İş defteri: tek kayıt, numara, durum geçişleri, kilit, bozuk dosya; iş değişimi bekçisinin deftere
 // yazması; çalışan kancasının [#no] ile işi veren koordinatöre yönlendirmesi.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -237,6 +237,39 @@ describe("iş defteri: dosya güvenliği", () => {
     expect(() => ver()).toThrow(LedgerError);
     expect(readFileSync(ledgerPath(dir), "utf8")).toBe("{bozuk");
     expect(existsSync(`${ledgerPath(dir)}.kilit`)).toBe(false);
+  });
+
+  it("her yazımda önceki sağlam hâl .bak'a geçer", () => {
+    ver();
+    expect(existsSync(`${ledgerPath(dir)}.bak`)).toBe(false); // ilk yazımda önceki hâl yok
+    const first = readFileSync(ledgerPath(dir), "utf8");
+    ver({ role: "calisan2", time: 2000 });
+    expect(readFileSync(`${ledgerPath(dir)}.bak`, "utf8")).toBe(first);
+    expect(readLedger(dir).tasks).toHaveLength(2);
+  });
+
+  it("sıfır baytla dolmuş defter (elektrik kesintisi) yedekten okunur, bozuk dosya saklanır (2026-12-08)", () => {
+    ver();
+    ver({ role: "calisan2", time: 2000 });
+    const path = ledgerPath(dir);
+    writeFileSync(path, Buffer.alloc(4096)); // çökmede boyut kalır, içerik sıfır
+    const d = readLedger(dir);
+    expect(d.lastNo).toBe(1); // yalnız son değişiklik kaybolur
+    expect(d.tasks.map((t) => t.role)).toEqual(["calisan1"]);
+    // Sonraki yazım sağlam defteri geri yazar, numara çakışmaz; bozuk kopya incelemeye kalır.
+    expect(ver({ role: "calisan3", time: 3000 }).task.no).toBe(2);
+    expect(readLedger(dir).lastNo).toBe(2);
+    const kept = readdirSync(dir).filter((f) => f.includes(".bozuk-"));
+    expect(kept).toHaveLength(1);
+    expect(readFileSync(join(dir, kept[0]!)).every((b) => b === 0)).toBe(true);
+  });
+
+  it("ana dosya da yedek de bozuksa hata verir, hiçbirinin üstüne yazmaz", () => {
+    writeFileSync(ledgerPath(dir), "{bozuk");
+    writeFileSync(`${ledgerPath(dir)}.bak`, "{o da bozuk");
+    expect(() => ver()).toThrow(LedgerError);
+    expect(readFileSync(ledgerPath(dir), "utf8")).toBe("{bozuk");
+    expect(readFileSync(`${ledgerPath(dir)}.bak`, "utf8")).toBe("{o da bozuk");
   });
 
   it("bayat kilit kırılır; taze kilit beklenir ve süre dolunca hata", () => {

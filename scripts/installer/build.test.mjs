@@ -183,7 +183,7 @@ describe.runIf(win)("setup.ps1 -CheckRoot", () => {
     const desktop = execFileSync(
       "powershell.exe",
       ["-NoProfile", "-Command", "[Environment]::GetFolderPath('Desktop')"],
-      { encoding: "utf8" },
+      { encoding: "utf8", windowsHide: true },
     ).trim();
     expect(check(join(desktop, "Mensyn")).status).toBe(1);
     const dev = join(base, "dev");
@@ -211,7 +211,7 @@ describe.runIf(win)("uninstall.ps1", () => {
     mkdirSync(join(root, "core", "repo.git"), { recursive: true });
     mkdirSync(join(v, "node_modules", "x"), { recursive: true });
     writeFileSync(join(v, "package.json"), "{}");
-    execFileSync("attrib", ["+r", join(v, "package.json")]);
+    execFileSync("attrib", ["+r", join(v, "package.json")], { windowsHide: true });
     mkdirSync(join(root, "data", "config"), { recursive: true });
     writeFileSync(join(root, "data", "config", ".env"), "WEB_PORT=4999\n");
     mkdirSync(join(root, "projects", "p"), { recursive: true });
@@ -248,24 +248,11 @@ describe.runIf(win)("uninstall.ps1", () => {
   });
 });
 
-describe.runIf(win)("get-mensyn.ps1", () => {
-  it("refuses the placeholder address and says how to try a local repo", () => {
-    const r = spawnSync(
-      "powershell.exe",
-      [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-Command",
-        `[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Content -Raw -Encoding UTF8 '${join(SCRIPTS, "get-mensyn.ps1")}' | Invoke-Expression`,
-      ],
-      {
-        encoding: "utf8",
-        windowsHide: true,
-        env: { ...process.env, MENSYN_REPO: "", MENSYN_ROOT: "" },
-      },
-    );
-    expect(r.stdout).toMatch(/henüz yayınlanmadı/);
-    expect(r.stdout).toMatch(/MENSYN_REPO/);
+describe("get-mensyn.ps1 default source", () => {
+  const text = readFileSync(join(SCRIPTS, "get-mensyn.ps1"), "utf8");
+  it("points at the published repository, with no placeholder left", () => {
+    expect(text).toContain('"https://github.com/LostGate/mensyn.git"');
+    expect(text).toContain('"https://raw.githubusercontent.com/LostGate/mensyn/main"');
+    expect(text).not.toMatch(/MENSYN_OWNER|MENSYN_URL/);
   });
 });

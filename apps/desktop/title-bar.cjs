@@ -1,5 +1,5 @@
 "use strict";
-// Çerçevesiz başlık (2026-12-03, Claude masaüstü uygulaması gibi): Windows'un ayrı başlık şeridi yok;
+// Çerçevesiz başlık (2026-12-03): Windows'un ayrı başlık şeridi yok;
 // kenar çubuğu ve sayfanın üst satırı pencerenin en üstüne çıkar, küçült/büyüt/kapat sağ üstte
 // uygulama zemininin renginde durur (titleBarOverlay). Sürükleme bölgesi web tarafında
 // (globals.css, data-pencere="cercevesiz"); yükseklik kenar çubuğunun üst satırıyla (h-9) aynı.
