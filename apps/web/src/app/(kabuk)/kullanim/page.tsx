@@ -108,7 +108,8 @@ export default async function UsagePage({
     .join(" + ");
   const updatedAt = updatedFrom(view.ageMinutes);
   const voiceRemaining = voice ? Math.max(0, voice.limit - voice.kullanilan) : 0;
-  const voicePercent = voice && voice.limit > 0 ? Math.min((voice.kullanilan / voice.limit) * 100, 100) : 0;
+  const voicePercent =
+    voice && voice.limit > 0 ? Math.min((voice.kullanilan / voice.limit) * 100, 100) : 0;
 
   return (
     <>
@@ -269,14 +270,24 @@ async function tokenTableData(
         ? tt.updating
         : tt.scanned(relativeTime(new Date(k.taramaZamani).toISOString(), now));
   if (k.taramaZamani === null)
-    return { aciklama: description, gruplar: null, toplam: 0, okuma: 0, durum: status, taraniyor: true };
+    return {
+      aciklama: description,
+      gruplar: null,
+      toplam: 0,
+      okuma: 0,
+      durum: status,
+      taraniyor: true,
+    };
   const summary = windowSummary(k.dosyalar, startTime);
   return {
     aciklama: description,
     gruplar: tableGroups(
       summary,
       // Ekipten çıkmış ama bu pencerede kullanımı olan çalışan da tabloda kalır.
-      shownWorkerCount(freshTeam().calisanSayisi, summary.satirlar.map((r) => r.id)),
+      shownWorkerCount(
+        freshTeam().calisanSayisi,
+        summary.satirlar.map((r) => r.id),
+      ),
       projectName,
     ),
     toplam: summary.toplam,

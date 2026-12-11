@@ -53,15 +53,16 @@ export class PathError extends Error {}
 function maps(db: Db, targets: { project: string; goal: string }[], project?: string): PathMap[] {
   if (!targets.length) return [];
   const stageRows = (
-    project
-      ? db.select().from(stages).where(eq(stages.project, project))
-      : db.select().from(stages)
+    project ? db.select().from(stages).where(eq(stages.project, project)) : db.select().from(stages)
   )
     .orderBy(asc(stages.project), asc(stages.position))
     .all();
   const entryRows = (
     project
-      ? db.select().from(stageItems).where(like(stageItems.id, `${project}:%`))
+      ? db
+          .select()
+          .from(stageItems)
+          .where(like(stageItems.id, `${project}:%`))
       : db.select().from(stageItems)
   )
     .orderBy(asc(stageItems.stage), asc(stageItems.position))
@@ -69,7 +70,14 @@ function maps(db: Db, targets: { project: string; goal: string }[], project?: st
   const items = new Map<string, PathItem[]>();
   for (const m of entryRows) {
     const list = items.get(m.stage) ?? [];
-    list.push({ id: m.id, sira: m.position, text: m.text, kapali: m.closed === 1, done: m.doneAt, isNo: m.taskNo });
+    list.push({
+      id: m.id,
+      sira: m.position,
+      text: m.text,
+      kapali: m.closed === 1,
+      done: m.doneAt,
+      isNo: m.taskNo,
+    });
     items.set(m.stage, list);
   }
   const stageList = new Map<string, PathStage[]>();
@@ -89,7 +97,11 @@ function maps(db: Db, targets: { project: string; goal: string }[], project?: st
     });
     stageList.set(a.project, list);
   }
-  return targets.map((h) => ({ project: h.project, hedef: h.goal, asamalar: stageList.get(h.project) ?? [] }));
+  return targets.map((h) => ({
+    project: h.project,
+    hedef: h.goal,
+    asamalar: stageList.get(h.project) ?? [],
+  }));
 }
 
 export function pathMaps(db: Db): PathMap[] {
@@ -190,10 +202,12 @@ export function stageTransitions(
   for (const a of [...h.asamalar].sort((x, y) => x.sira - y.sira)) {
     const dates = entryDates(a);
     const done = a.done ?? (a.status === "bitti" ? (dates.at(-1) ?? null) : null);
-    const started = a.basladi ?? (a.status === "suruyor" ? (previousEnd ?? dates[0] ?? null) : null);
+    const started =
+      a.basladi ?? (a.status === "suruyor" ? (previousEnd ?? dates[0] ?? null) : null);
     if (started && Date.parse(started) >= from.getTime())
       list.push({ tarih: started, asama: a.name, kind: "basladi" });
-    if (done && Date.parse(done) >= from.getTime()) list.push({ tarih: done, asama: a.name, kind: "bitti" });
+    if (done && Date.parse(done) >= from.getTime())
+      list.push({ tarih: done, asama: a.name, kind: "bitti" });
     if (done) previousEnd = done;
   }
   return list.sort((x, y) => Date.parse(x.tarih) - Date.parse(y.tarih));
@@ -298,10 +312,7 @@ export function entryOpen(db: Db, project: string, stageOrder: number, entryOrde
   const iso = new Date().toISOString();
   db.transaction((tx) => {
     const { a, m } = entryFind(tx, project, stageOrder, entryOrder);
-    tx.update(stageItems)
-      .set({ closed: 0, doneAt: null })
-      .where(eq(stageItems.id, m.id))
-      .run();
+    tx.update(stageItems).set({ closed: 0, doneAt: null }).where(eq(stageItems.id, m.id)).run();
     // Biten aşamanın maddesi yeniden açılırsa aşama sürüyor sayılır.
     tx.update(stages)
       .set(
@@ -326,7 +337,12 @@ export function stageMove(
     const a = stageFind(tx, project, order);
     if (action === "basla") {
       tx.update(stages)
-        .set({ status: "suruyor", startedAt: a.startedAt ?? iso, doneAt: null, lastActivityAt: iso })
+        .set({
+          status: "suruyor",
+          startedAt: a.startedAt ?? iso,
+          doneAt: null,
+          lastActivityAt: iso,
+        })
         .where(eq(stages.id, a.id))
         .run();
       return {};

@@ -28,9 +28,24 @@ export const POOL_NAMES_FROM = 7;
  * kullandığı ad atlanır). İlk altısı eski varsayılan ekip adlarıdır; liste en çok çalışan sayısından uzun.
  */
 export const WORKER_NAME_POOL: readonly string[] = [
-  "Pixel", "Byte", "Nova", "Luna", "Bolt", "Mochi",
-  "Kiwi", "Echo", "Zest", "Onyx", "Juno", "Flux",
-  "Rio", "Sage", "Tofu", "Nori", "Pico", "Vega",
+  "Pixel",
+  "Byte",
+  "Nova",
+  "Luna",
+  "Bolt",
+  "Mochi",
+  "Kiwi",
+  "Echo",
+  "Zest",
+  "Onyx",
+  "Juno",
+  "Flux",
+  "Rio",
+  "Sage",
+  "Tofu",
+  "Nori",
+  "Pico",
+  "Vega",
 ];
 
 const text = z.string().trim();
@@ -99,7 +114,9 @@ export function duplicateWorkerNames(team: TeamSetup, lang: RoleNameLanguage = "
   const dup = new Set<string>();
   for (let n = 1; n <= team.calisanSayisi; n++) {
     const role = `calisan${n}`;
-    const name = (team.adlar[role] ?? defaultRoleName(role, lang)).trim().toLocaleLowerCase("tr-TR");
+    const name = (team.adlar[role] ?? defaultRoleName(role, lang))
+      .trim()
+      .toLocaleLowerCase("tr-TR");
     if (seen.has(name)) dup.add(role);
     else seen.set(name, role);
   }
@@ -168,8 +185,7 @@ export function defaultSetup(): Setup {
 }
 
 export type SetupReading =
-  | { ok: true; kurulum: Setup }
-  | { ok: false; kurulum: Setup; hata: string };
+  { ok: true; kurulum: Setup } | { ok: false; kurulum: Setup; hata: string };
 
 /**
  * Ham değeri doğrular. Geçersizse açılış durmaz: varsayılan kurulum + okunur hata döner
@@ -207,11 +223,30 @@ export function activeRoleLanguage(): RoleNameLanguage {
 }
 
 /** Ayarda adı olmayan rolün görünen adı, arayüz dilinde. */
-export function defaultRoleName(role: string, lang: RoleNameLanguage = activeRoleLanguage()): string {
+export function defaultRoleName(
+  role: string,
+  lang: RoleNameLanguage = activeRoleLanguage(),
+): string {
   if (role === "koordinator") return lang === "en" ? "Coordinator" : "Koordinatör";
   const n = /^calisan(\d+)$/.exec(role)?.[1];
   if (!n) return role;
   return lang === "en" ? `Agent ${n}` : `Çalışan ${n}`;
+}
+
+/** Temiz kurulumdaki yer tutucu kullanıcı adı (şema varsayılanı "Kullanıcı" ya da İngilizcesi). */
+const PLACEHOLDER_USER = /^(kullanıcı|kullanici|user)$/i;
+
+export function isPlaceholderUserName(name: string): boolean {
+  return PLACEHOLDER_USER.test(name.trim());
+}
+
+/** Arayüzde görünen kullanıcı adı: ad girilmemişse (yer tutucu) arayüz dilinde varsayılan. */
+export function displayUserName(
+  name: string,
+  lang: RoleNameLanguage = activeRoleLanguage(),
+): string {
+  if (!isPlaceholderUserName(name)) return name;
+  return lang === "en" ? "User" : "Kullanıcı";
 }
 
 /** Ekip görünen adları: her rol için ayardaki ad, yoksa arayüz dilinde varsayılan. */
@@ -220,7 +255,8 @@ export function teamNames(
   lang: RoleNameLanguage = activeRoleLanguage(),
 ): Record<string, string> {
   const names: Record<string, string> = {};
-  for (const role of teamRoles(setup)) names[role] = setup.ekip.adlar[role] ?? defaultRoleName(role, lang);
+  for (const role of teamRoles(setup))
+    names[role] = setup.ekip.adlar[role] ?? defaultRoleName(role, lang);
   return names;
 }
 
@@ -258,8 +294,9 @@ export function clientSetupView(
     durum: setup.durum,
     dil: setup.dil,
     kullanici: {
-      ad: setup.kullanici.ad,
-      hitap: userAddress(setup),
+      ad: displayUserName(setup.kullanici.ad, lang),
+      // Ad girilmemişse selamlama adsız ("Good afternoon"); yer tutucu ad hiç gösterilmez.
+      hitap: isPlaceholderUserName(userAddress(setup)) ? "" : userAddress(setup),
       unvan: setup.kullanici.unvan,
     },
     ekip: {
@@ -323,7 +360,13 @@ export function setupFile(location: SetupLocation = {}): string | null {
 
 /** Dosya durumu en sık bu aralıkta yeniden denetlenir (ekip adı döngülerde çok sorulur). */
 const AUDIT_MS = 1000;
-let cache: { yol: string; ortam: string; mtimeMs: number; denetlendi: number; kurulum: Setup } | null = null;
+let cache: {
+  yol: string;
+  ortam: string;
+  mtimeMs: number;
+  denetlendi: number;
+  kurulum: Setup;
+} | null = null;
 
 /** Yolu belirleyen ortam değerleri: değişmedikçe denetim aralığında yol yeniden çözülmez. */
 const locationKey = ({ env = processEnv() }: SetupLocation): string =>

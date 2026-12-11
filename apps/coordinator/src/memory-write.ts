@@ -1,7 +1,12 @@
 // Hafıza yazımı (PLAN bölüm 4 ve 9.4 adım 7–10). Değişiklikler görev dalındaki worktree'ye yazılır ve
 // diff'i teslim kartında gösterilir; ana dala yalnızca Direktör onayıyla (birleştirme) geçer.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { MEMORY_DIR, MEMORY_FILES, OLD_MEMORY_FILES, isMemoryPath } from "@workspace/shared/yerlesim";
+import {
+  MEMORY_DIR,
+  MEMORY_FILES,
+  OLD_MEMORY_FILES,
+  isMemoryPath,
+} from "@workspace/shared/yerlesim";
 import { join } from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { approvals, memoryProposals, tasks, type Db, type Task } from "@workspace/db";
@@ -222,7 +227,12 @@ export async function prepareMemory(
   const dir = join(wt, MEMORY_DIR);
   mkdirSync(dir, { recursive: true });
   // Eski öneri kayıtları Türkçe dosya adı taşıyabilir (kimlik → identity).
-  const formerly = Object.fromEntries(Object.entries(OLD_MEMORY_FILES).map(([y, e]) => [e.replace(/\.md$/, ""), y.replace(/\.md$/, "")]));
+  const formerly = Object.fromEntries(
+    Object.entries(OLD_MEMORY_FILES).map(([y, e]) => [
+      e.replace(/\.md$/, ""),
+      y.replace(/\.md$/, ""),
+    ]),
+  );
   const fileOf = (name: string) => join(dir, `${formerly[name] ?? name}.md`);
 
   let applied = 0;
@@ -310,5 +320,9 @@ export async function recordRejection(
   mkdirSync(join(repoPath, MEMORY_DIR), { recursive: true });
   const line = decisionLine(`"${title}" teslimi reddedildi`, note, "Direktör");
   writeFileSync(path, `${readFile(path).trimEnd()}\n${line}\n`, "utf8");
-  return commitPaths(repoPath, [`${MEMORY_DIR}/${MEMORY_FILES.decisions}`], `Record rejected task: ${title}`);
+  return commitPaths(
+    repoPath,
+    [`${MEMORY_DIR}/${MEMORY_FILES.decisions}`],
+    `Record rejected task: ${title}`,
+  );
 }

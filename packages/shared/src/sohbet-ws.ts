@@ -20,7 +20,12 @@ interface ItemBase {
 export type ChatItem =
   /** sesli: konuşma modundan geldi (yazıya çevrilmiş söz). */
   /** oturum: mesajın gittiği Claude oturumu; düzenleme ve yeniden üretme yalnız güncel oturumda. */
-  | (ItemBase & { kind: "kullanici"; attachments?: ChatAttachment[]; voice?: boolean; session?: string })
+  | (ItemBase & {
+      kind: "kullanici";
+      attachments?: ChatAttachment[];
+      voice?: boolean;
+      session?: string;
+    })
   /** bitti false iken yanıt akıyor (parca çerçeveleri gelir) */
   | (ItemBase & { kind: "asistan"; done?: boolean })
   /**
@@ -92,7 +97,9 @@ export interface ChatQuestion {
 /** "Mavi (Önerilen)" / "Blue (Recommended)" → { ad: "Mavi", onerilen: true }. */
 export function optionName(label: string): { name: string; recommended: boolean } {
   const m = /^(.*?)\s*[([]\s*(önerilen|recommended)\s*[)\]]\s*$/i.exec(label);
-  return m ? { name: m[1]!.trim() || label, recommended: true } : { name: label, recommended: false };
+  return m
+    ? { name: m[1]!.trim() || label, recommended: true }
+    : { name: label, recommended: false };
 }
 
 /** AskUserQuestion girdisi → sohbet soruları (bozuk girdide boş liste). */
@@ -154,11 +161,14 @@ export function thinkingSteps(text: string): ThinkingStep[] {
       const title = /^\*\*(.+?)\*\*\s*(.*)$/.exec(lines[0] ?? "");
       if (title) {
         const remaining = [title[2], ...lines.slice(1)].filter((s): s is string => !!s);
-        return remaining.length ? { summary: title[1]!, detail: remaining } : { summary: title[1]! };
+        return remaining.length
+          ? { summary: title[1]!, detail: remaining }
+          : { summary: title[1]! };
       }
       const first = lines[0] ?? "";
       if (lines.length === 1 && first.length <= STEP_SUMMARY_MAX) return { summary: first };
-      const summary = first.length > STEP_SUMMARY_MAX ? `${first.slice(0, STEP_SUMMARY_MAX - 1)}…` : first;
+      const summary =
+        first.length > STEP_SUMMARY_MAX ? `${first.slice(0, STEP_SUMMARY_MAX - 1)}…` : first;
       return { summary: summary, detail: lines };
     });
 }
@@ -335,11 +345,16 @@ export function validProjectSlug(slug: unknown): slug is string {
 
 /** `taban?proje=<slug>`; proje yoksa (genel oturum) yalnız taban. */
 export function withProjectPath(base: string, project?: string | null): string {
-  return project && validProjectSlug(project) ? `${base}?proje=${encodeURIComponent(project)}` : base;
+  return project && validProjectSlug(project)
+    ? `${base}?proje=${encodeURIComponent(project)}`
+    : base;
 }
 
 /** İstek yolundan taban ve proje: "/sohbet?proje=roblox" → { yol: "/sohbet", proje: "roblox" }. */
-export function withProjectPathResolve(url: string | undefined): { path: string; project: string | null } {
+export function withProjectPathResolve(url: string | undefined): {
+  path: string;
+  project: string | null;
+} {
   const u = new URL(url ?? "/", "http://x");
   const p = u.searchParams.get("proje");
   return { path: u.pathname, project: validProjectSlug(p) ? p : null };
@@ -388,4 +403,8 @@ export const CHAT_ITEM_LEGACY_KEYS: KeyTable = {
   ogeler: { to: "items", keys: RESULT_ITEM_LEGACY_KEYS },
 };
 /** Yapılacaklar listesi (settings tablosunda JSON olarak da durur). */
-export const CHAT_TODO_LEGACY_KEYS: KeyTable = { metin: "text", aktifMetin: "activeText", durum: "status" };
+export const CHAT_TODO_LEGACY_KEYS: KeyTable = {
+  metin: "text",
+  aktifMetin: "activeText",
+  durum: "status",
+};

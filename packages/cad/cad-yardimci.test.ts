@@ -33,7 +33,10 @@ print("OK")
 
 describe.skipIf(!pythonVar)("cad_yardimci eski adlar", () => {
   it("eski işlev adları ve anahtar sözcükler çalışır", () => {
-    const r = spawnSync("python", ["-I", "-c", script, folder], { encoding: "utf8", windowsHide: true });
+    const r = spawnSync("python", ["-I", "-c", script, folder], {
+      encoding: "utf8",
+      windowsHide: true,
+    });
     expect(r.stderr).toBe("");
     expect(r.stdout.trim()).toBe("OK");
   });

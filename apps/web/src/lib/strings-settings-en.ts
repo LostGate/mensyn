@@ -141,7 +141,8 @@ export const settingsText: Loosen<TurkishSettingsTexts["settingsText"]> = {
     runningHintRelease: "Updates are installed only when you ask.",
     runningHintDeveloper: "Developer install: updates as the team merges.",
     update: "Update",
-    updateHint: "The new version is prepared while the current one runs; if it doesn't start, it switches back by itself.",
+    updateHint:
+      "The new version is prepared while the current one runs; if it doesn't start, it switches back by itself.",
     upToDateHint: "When a new version is out, it shows here and in the sidebar.",
     upToDate: "Up to date",
     ready: (v: string) => `${v} is ready`,
@@ -154,7 +155,8 @@ export const settingsText: Loosen<TurkishSettingsTexts["settingsText"]> = {
     previousHint: "If something is wrong with the new version, you can go back one version.",
     rollback: "Go back",
     rollbackConfirm: "Press again to go back",
-    dataSafe: "Your projects and settings are kept through updates and rollbacks; a backup is taken before every update.",
+    dataSafe:
+      "Your projects and settings are kept through updates and rollbacks; a backup is taken before every update.",
   },
   remote: {
     address: "This computer's address",
@@ -212,7 +214,8 @@ export const settingsText: Loosen<TurkishSettingsTexts["settingsText"]> = {
     worker: (n: number) => `Agent ${n}`,
     required: "The name can't be empty.",
     count: "Number of agents",
-    countHint: "A new agent opens right away; an agent that leaves closes once its current work is done.",
+    countHint:
+      "A new agent opens right away; an agent that leaves closes once its current work is done.",
     decrease: "One fewer",
     increase: "One more",
     recommended: (n: number) => `Recommended for this computer: ${n}`,
@@ -220,7 +223,8 @@ export const settingsText: Loosen<TurkishSettingsTexts["settingsText"]> = {
     perAgent: (ramGb: string, cores: string) =>
       `A working agent measured at about ${ramGb} GB of RAM and ${cores} of a core.`,
     limit: {
-      ram: (otherGb: string) => `RAM sets the limit; other programs are using ${otherGb} GB right now.`,
+      ram: (otherGb: string) =>
+        `RAM sets the limit; other programs are using ${otherGb} GB right now.`,
       cpu: "The processor sets the limit.",
       max: "This computer can run the highest number.",
       min: "The lowest number is recommended on this computer.",

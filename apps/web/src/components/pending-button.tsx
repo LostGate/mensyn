@@ -42,9 +42,7 @@ export function PendingButton({
         className,
       )}
     >
-      {waiting && (
-        <span className="bg-status-waiting size-1.5 shrink-0 rounded-full" aria-hidden />
-      )}
+      {waiting && <span className="bg-status-waiting size-1.5 shrink-0 rounded-full" aria-hidden />}
       <span className="truncate">{named ?? summary}</span>
     </Link>
   );

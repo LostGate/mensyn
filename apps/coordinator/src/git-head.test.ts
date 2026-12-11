@@ -23,7 +23,9 @@ function repo(name: string, files: Record<string, string>): string {
 
 describe("readGitHead", () => {
   it("gevşek ref, packed-refs ve ayrık HEAD", () => {
-    expect(readGitHead(repo("gevsek", { HEAD: "ref: refs/heads/main\n", "refs/heads/main": `${A}\n` }))).toEqual({
+    expect(
+      readGitHead(repo("gevsek", { HEAD: "ref: refs/heads/main\n", "refs/heads/main": `${A}\n` })),
+    ).toEqual({
       sha: A,
       branch: "main",
     });

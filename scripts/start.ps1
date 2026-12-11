@@ -93,6 +93,27 @@ $port = [int](Read-EnvValue "WEB_PORT" "4100")
 $logDir = Read-EnvValue "LOG_DIR" (Join-Path $root "logs")
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
+# Aynı anda tek başlatma: oturum açılışında masaüstü uygulaması (ensureServices) ve Görev Zamanlayıcı
+# birlikte çalışınca ikincisi birincinin yeni açtığı servisleri kapatıp yeniden açıyordu (2026-12-09
+# 14:39/14:41: uzak bağlantı iki kez koptu). İkinci çağrı birincinin bitmesini bekler.
+$startMutex = New-Object System.Threading.Mutex($false, "Local\Mensyn-start-$port")
+try { [void]$startMutex.WaitOne([TimeSpan]::FromMinutes(6)) }
+catch { } # önceki başlatma kilidi bırakmadan öldüyse (AbandonedMutex) kilit yine bizde
+
+# Otomatik çağrılar (-Sessiz: oturum açılışı, masaüstü, "Yeniden başlat", güncelleme) servisler zaten
+# sağlıklıysa dokunmaz; bilerek yeniden başlatmak için -Sessiz olmadan çalıştırın ya da önce stop.ps1.
+if ($Quiet -and -not $Build) {
+    try {
+        $now = Invoke-RestMethod -Uri "http://127.0.0.1:$port/api/saglik" -TimeoutSec 5
+        if ($now.ok -and $now.coordinator.alive) {
+            "$(Get-Date -Format s) start: services already healthy; skipped (no restart)" |
+                Add-Content -Path (Join-Path $logDir "start.log") -Encoding UTF8
+            exit 0
+        }
+    }
+    catch { }
+}
+
 $pidFile = Join-Path $root "scripts\.calisan.pids"
 if (Test-Path $pidFile) {
     Say "Önceki çalışma kaydı var; önce durduruluyor (ekip terminalleri açık kalır)."
@@ -216,3 +237,14 @@ if (-not $healthy) {
 
 Say ""
 Say "Mensyn hazır: $url  (sürüm $($health.version), $($health.commit), $($health.mode))"
+
+# Ertelenmiş masaüstü güncellemesi (deps-install.ps1): masaüstü uygulaması kapalıysa şimdi tamamlanır.
+# Açıksa dokunulmaz; uygulama kapanırken kendisi tamamlatır. Hata başlangıcı düşürmez.
+try {
+    . (Join-Path $PSScriptRoot "deps-install.ps1")
+    if (Get-DesktopPending $root) {
+        $desktop = Complete-DesktopDeps $root (Join-Path $logDir "update.log")
+        Write-StartLog "desktop deps: $desktop"
+    }
+}
+catch { Write-StartLog "desktop deps failed (start continues): $($_.Exception.Message)" }

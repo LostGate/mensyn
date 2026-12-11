@@ -317,7 +317,11 @@ const textsTr = {
     doneThings: (n: number) => `${n} adım`,
     noCoordinator: "Koordinatör çalışmıyor; mesajlar o açılınca yanıtlanır.",
     ozet: (approval: number, question: number, ongoing: number) =>
-      [approval && `${approval} onay`, question && `${question} soru`, ongoing && `${ongoing} süren iş`]
+      [
+        approval && `${approval} onay`,
+        question && `${question} soru`,
+        ongoing && `${ongoing} süren iş`,
+      ]
         .filter(Boolean)
         .join(" · ") || "Bekleyen bir şey yok",
     kart: {
@@ -744,6 +748,8 @@ const textsTr = {
     planned: "Mensyn güncelleniyor; birkaç dakika içinde yeniden başlayacak.",
     suruyor: "Mensyn güncelleniyor; birkaç dakika içinde yeniden başlayacak.",
     successful: (commit: string) => `Mensyn güncellendi (${commit}).`,
+    desktopDeferred: (commit: string) =>
+      `Mensyn güncellendi (${commit}). Masaüstü uygulaması kapatılıp açılınca güncellenecek.`,
     undone: "Son güncelleme sağlık kontrolünden geçmedi; önceki sürüme dönüldü.",
     failed: "Güncelleme ve geri alma başarısız oldu. Claude Code ile müdahale gerekli.",
   },
@@ -868,7 +874,8 @@ const textsTr = {
     dahaFazla: (n: number) => `ve ${n} değişiklik daha`,
     innerChange: (n: number) => `${n} iç değişiklik`,
     hazirSurum: (v: string) => `Mensyn ${v} hazır`,
-    ipucuSurum: "Yeni sürüm, çalışan sürüm açıkken hazırlanır; açılmazsa kendiliğinden geri dönülür. Ekip terminalleri kesilmez.",
+    ipucuSurum:
+      "Yeni sürüm, çalışan sürüm açıkken hazırlanır; açılmazsa kendiliğinden geri dönülür. Ekip terminalleri kesilmez.",
   },
 
   health: {
@@ -1059,7 +1066,8 @@ const deliveryTextTr = {
   selectAll: "Tümünü seç",
   clearSelection: "Seçimi temizle",
   deleteSelected: "Seçilenleri sil",
-  deletable: (n: number, name: string) => (n === 1 ? `“${name}” silinecek` : `${n} dosya silinecek`),
+  deletable: (n: number, name: string) =>
+    n === 1 ? `“${name}” silinecek` : `${n} dosya silinecek`,
   deleteDescription: "Geri Dönüşüm Kutusu'na taşınır; gerekirse oradan geri alınabilir.",
   giveUp: "Vazgeç",
   deleted: (n: number) =>
@@ -1105,7 +1113,8 @@ const referenceTextTr = {
   del: "Sil",
   deleteLabel: (title: string) => `${title} referansını sil`,
   deleteQuestion: "Bu referans silinsin mi?",
-  deleteDescription: "Klasörü Geri Dönüşüm Kutusu'na gider; birkaç saniye içinde geri alabilirsiniz.",
+  deleteDescription:
+    "Klasörü Geri Dönüşüm Kutusu'na gider; birkaç saniye içinde geri alabilirsiniz.",
   giveUp: "Vazgeç",
   deleted: "Referans silindi",
   deleteFailed: "Referans silinemedi",
@@ -1163,8 +1172,7 @@ const updateTextsTr = {
   filter: "Kaynağa göre süz",
   sonKontrol: (ne: string) =>
     `Son kontrol ${ne} · Günde bir kez bakılır; yenilik yoksa kayıt eklenmez.`,
-  notCheckedYet:
-    "Henüz kontrol yapılmadı · Günde bir kez bakılır; ilk kontrolde son 30 gün dolar.",
+  notCheckedYet: "Henüz kontrol yapılmadı · Günde bir kez bakılır; ilk kontrolde son 30 gün dolar.",
   unreachable: (k: string) => `Ulaşılamadı: ${k}`,
   emptyTitle: "Henüz kayıt yok",
   emptyDescription:

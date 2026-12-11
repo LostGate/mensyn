@@ -12,7 +12,8 @@ import {
 import { dirname } from "node:path";
 import { dataPath } from "./root.mjs";
 
-export const HISTORY_PATH = () => (process.env.THROTTLE_HISTORY ?? process.env.NAZIK_GECMIS) || dataPath("nazik-gecmis.jsonl");
+export const HISTORY_PATH = () =>
+  (process.env.THROTTLE_HISTORY ?? process.env.NAZIK_GECMIS) || dataPath("nazik-gecmis.jsonl");
 /** Tahmin için bakılan son koşu sayısı. */
 export const RECENT_RUNS = 10;
 /** Dosya bu boyutu geçince eski yarısı atılır (sınırsız büyümesin). */

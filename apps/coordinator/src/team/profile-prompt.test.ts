@@ -51,7 +51,20 @@ describe("profil ve geçici klasör yolu", () => {
     // Onay kartı akışı her rolde approval-card.md'ye bağlanır; komut o dosyada, bin'de durur.
     for (const r of teamRoleList()) expect(rolePrompt(r, ROOT)).toContain("approval-card.md");
     expect(
-      readFileSync(resolve(import.meta.dirname, "..", "..", "..", "..", "packages", "prompts", "playbooks", "approval-card.md"), "utf8"),
+      readFileSync(
+        resolve(
+          import.meta.dirname,
+          "..",
+          "..",
+          "..",
+          "..",
+          "packages",
+          "prompts",
+          "playbooks",
+          "approval-card.md",
+        ),
+        "utf8",
+      ),
     ).toContain("approval open --title");
     const bin = resolve(import.meta.dirname, "..", "..", "bin");
     expect(existsSync(join(bin, process.platform === "win32" ? "onay.cmd" : "onay"))).toBe(true);
@@ -62,7 +75,17 @@ describe("profil ve geçici klasör yolu", () => {
     // Ayrıntı (kart yönetimi, fikir → teklif) yalnız gerektiğinde okunan coordination.md'de.
     expect(k).toContain("coordination.md");
     const ko = readFileSync(
-      resolve(import.meta.dirname, "..", "..", "..", "..", "packages", "prompts", "playbooks", "coordination.md"),
+      resolve(
+        import.meta.dirname,
+        "..",
+        "..",
+        "..",
+        "..",
+        "packages",
+        "prompts",
+        "playbooks",
+        "coordination.md",
+      ),
       "utf8",
     );
     expect(ko).toContain("approval read");

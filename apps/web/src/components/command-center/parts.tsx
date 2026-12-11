@@ -32,7 +32,15 @@ export function Face({
   );
 }
 
-export function Letter({ ad: name, renk: color, className }: { ad: string; renk: string; className?: string }) {
+export function Letter({
+  ad: name,
+  renk: color,
+  className,
+}: {
+  ad: string;
+  renk: string;
+  className?: string;
+}) {
   return (
     <span
       className={className ?? "km-harf"}
@@ -99,5 +107,7 @@ export function durationText(ms: number): string {
   const minutes = Math.max(1, Math.round(ms / 60_000));
   if (minutes < 60) return commandCenterExtraText.dk(minutes);
   const hours = Math.floor(minutes / 60);
-  return minutes % 60 ? commandCenterExtraText.hoursMinutes(hours, minutes % 60) : commandCenterExtraText.hours(hours);
+  return minutes % 60
+    ? commandCenterExtraText.hoursMinutes(hours, minutes % 60)
+    : commandCenterExtraText.hours(hours);
 }

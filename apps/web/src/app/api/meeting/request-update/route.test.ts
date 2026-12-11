@@ -6,11 +6,7 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { WebSocketServer } from "ws";
-import {
-  UPDATE_FILE,
-  UPDATE_REQUEST_FILE,
-  type UpdateRecord,
-} from "@workspace/shared";
+import { UPDATE_FILE, UPDATE_REQUEST_FILE, type UpdateRecord } from "@workspace/shared";
 import { readRequests } from "@/lib/updates";
 import { POST } from "./route";
 
@@ -95,7 +91,11 @@ describe("/api/meeting/request-update", () => {
     });
 
     const second = await request("a");
-    expect(await second.json()).toMatchObject({ ok: true, requestedAt: requested, alreadyRequested: true });
+    expect(await second.json()).toMatchObject({
+      ok: true,
+      requestedAt: requested,
+      alreadyRequested: true,
+    });
     await reach(2);
     expect(incoming).toHaveLength(1);
   });

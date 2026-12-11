@@ -11,25 +11,30 @@ import { texts } from "@/lib/strings";
 import { cn } from "@/lib/utils";
 import {
   type UpdateStatus,
+  desktopDeferred,
   updateCheckMs,
   updateKey,
   updatePillStatus,
+  updatePollKey,
   updatePollStep,
 } from "@/lib/update-status";
 
 export function UpdatePill({
   initial,
   serverNow,
+  healthy = false,
 }: {
   /** Sunucunun okuduğu ham kayıt (süresi geçmiş olabilir). */
   initial: UpdateStatus | null;
   /** İlk çizim sunucuyla aynı sonucu versin diye sunucunun saati. */
   serverNow: number;
+  /** Sunucunun gördüğü sağlık: ilk yoklama, sunucunun zaten kaldırdığı hata kartı için sayfayı tazelemesin. */
+  healthy?: boolean;
 }) {
   const router = useRouter();
   const [record, setRecord] = useState(initial);
   const [now, setNow] = useState(serverNow);
-  const shownKey = useRef(updateKey(initial));
+  const shownKey = useRef(updatePollKey(initial, serverNow, healthy));
   // Sunucu tazelemesiyle gelen yeni kayıt da benimsenir.
   const [prevInitial, setPrevInitial] = useState(initial);
   if (updateKey(initial) !== updateKey(prevInitial)) {
@@ -48,16 +53,22 @@ export function UpdatePill({
       running = true;
       if (timer !== undefined) window.clearTimeout(timer);
       let fetched: UpdateStatus | null | undefined;
+      // Taze sürüm durumu: koordinatör ayakta, çalışan sürüm sağlıklı (hata kartı 10 dk'da kalkar).
+      let healthy = false;
       try {
         const res = await fetch("/api/update", { cache: "no-store" });
-        if (res.ok) fetched = ((await res.json()) as { record: UpdateStatus | null }).record;
+        if (res.ok) {
+          const body = (await res.json()) as { record: UpdateStatus | null; summary: unknown };
+          fetched = body.record;
+          healthy = !!body.summary;
+        }
       } catch {
         // sunucu yeniden başlıyor olabilir; süre sınırı yine de işler
       }
       running = false;
       if (cancelled) return;
       const at = Date.now();
-      const step = updatePollStep(shownKey.current, latest, fetched, at);
+      const step = updatePollStep(shownKey.current, latest, fetched, at, healthy);
       latest = step.record;
       setNow(at);
       setRecord(step.record);
@@ -96,7 +107,11 @@ export function UpdatePill({
         aria-hidden
       />
       <span className="truncate">
-        {pill.status === "basarili" ? texts.update.successful(pill.commit ?? "") : texts.update.suruyor}
+        {desktopDeferred(pill)
+          ? texts.update.desktopDeferred(pill.commit ?? "")
+          : pill.status === "basarili"
+            ? texts.update.successful(pill.commit ?? "")
+            : texts.update.suruyor}
       </span>
     </span>
   );

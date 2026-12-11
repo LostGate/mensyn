@@ -18,11 +18,26 @@
 import { isMainModule } from "../packages/shared/src/main-module.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  linkSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { placeResolve } from "../packages/shared/src/yerlesim.mjs";
-import { openProcesses, revert as revertFolders, movePlan, apply as applyFolders } from "./folder-move.mjs";
+import {
+  openProcesses,
+  revert as revertFolders,
+  movePlan,
+  apply as applyFolders,
+} from "./folder-move.mjs";
 import { knowledgeBaseTargets, scanFiles, report } from "./instruction-scan.mjs";
 
 const SYSTEM = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -55,7 +70,13 @@ export const IDENTITY = [
 const summary = (b) => createHash("sha256").update(b).digest("hex");
 
 function git(cwd, args, o = {}) {
-  return execFileSync("git", args, { cwd, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"], ...o }).trim();
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+    ...o,
+  }).trim();
 }
 function tryGit(cwd, args) {
   try {
@@ -70,22 +91,42 @@ function tryGit(cwd, args) {
  */
 export function ignoredPaths(repo, paths) {
   if (!paths.length) return [];
-  const r = spawnSync("git", ["check-ignore", "--", ...paths], { cwd: repo, encoding: "utf8", windowsHide: true });
-  if (r.status !== 0 && r.status !== 1) throw new Error(`git check-ignore başarısız (${repo}): ${String(r.stderr).trim()}`);
-  return r.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  const r = spawnSync("git", ["check-ignore", "--", ...paths], {
+    cwd: repo,
+    encoding: "utf8",
+    windowsHide: true,
+  });
+  if (r.status !== 0 && r.status !== 1)
+    throw new Error(`git check-ignore başarısız (${repo}): ${String(r.stderr).trim()}`);
+  return r.stdout
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 /** Beyin kökünün doğrudan çocuklarından taşınacak olanlar (7. adımın commit'e eklediği yollar). */
 function brainRootMoves(folder, brainMain) {
   const b = resolve(brainMain).toLowerCase();
-  return folder.tasimalar.filter((t) => t.durum === "tasinacak" && resolve(dirname(t.eski)).toLowerCase() === b);
+  return folder.tasimalar.filter(
+    (t) => t.durum === "tasinacak" && resolve(dirname(t.eski)).toLowerCase() === b,
+  );
 }
 /** Aralıktaki commit'lerin patch-id'leri: Map<commit, patch-id> (boş commit'ler kendi hash'iyle). */
 function patchIds(cwd, interval) {
   const commits = git(cwd, ["rev-list", interval]).split(/\r?\n/).filter(Boolean);
   const m = new Map(commits.map((c) => [c, `bos:${c}`]));
   if (!commits.length) return m;
-  const difference = git(cwd, ["log", "-p", "--no-color", "--no-ext-diff", "--format=commit %H", interval], { maxBuffer: 1 << 28 });
-  const output = execFileSync("git", ["patch-id", "--stable"], { cwd, input: `${difference}\n`, encoding: "utf8", windowsHide: true, maxBuffer: 1 << 28 });
+  const difference = git(
+    cwd,
+    ["log", "-p", "--no-color", "--no-ext-diff", "--format=commit %H", interval],
+    { maxBuffer: 1 << 28 },
+  );
+  const output = execFileSync("git", ["patch-id", "--stable"], {
+    cwd,
+    input: `${difference}\n`,
+    encoding: "utf8",
+    windowsHide: true,
+    maxBuffer: 1 << 28,
+  });
   for (const line of output.split(/\r?\n/)) {
     const [id, c] = line.trim().split(/\s+/);
     if (id && c && m.has(c)) m.set(c, id);
@@ -95,7 +136,11 @@ function patchIds(cwd, interval) {
 /** Dosyanın bir commit'teki ham içeriği (yoksa null). */
 function gosterBuf(cwd, rev, path) {
   try {
-    return execFileSync("git", ["show", `${rev}:${path}`], { cwd, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+    return execFileSync("git", ["show", `${rev}:${path}`], {
+      cwd,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
   } catch {
     return null;
   }
@@ -115,11 +160,15 @@ function findWorktree(main, branch) {
 /** İzli değişiklikler (göreli yol, durum). Ad değişikliği algılanmaz. */
 function trackedChanges(repo) {
   // Çıktı kırpılmaz: ilk satırın baştaki boşluğu durum sütununun parçası.
-  const out = execFileSync("git", ["status", "--porcelain", "--untracked-files=no", "--no-renames"], {
-    cwd: repo,
-    encoding: "utf8",
-    windowsHide: true,
-  });
+  const out = execFileSync(
+    "git",
+    ["status", "--porcelain", "--untracked-files=no", "--no-renames"],
+    {
+      cwd: repo,
+      encoding: "utf8",
+      windowsHide: true,
+    },
+  );
   return out
     .split(/\r?\n/)
     .filter((s) => s.trim())
@@ -139,7 +188,15 @@ export function transitionPlan(o) {
   const systemMain = join(root, "sistem");
   const brainMain = placeResolve(root, "veri", "beyin");
   const repo = (name, main, approved) => {
-    const d = { ad: name, ana: main, dal: branch, worktree: null, uc: null, anaUc: null, ileride: 0 };
+    const d = {
+      ad: name,
+      ana: main,
+      dal: branch,
+      worktree: null,
+      uc: null,
+      anaUc: null,
+      ileride: 0,
+    };
     if (!existsSync(join(main, ".git"))) {
       errors.push(`${name}: git deposu yok (${main})`);
       return d;
@@ -152,33 +209,52 @@ export function transitionPlan(o) {
     d.uc = end.out;
     d.anaUc = git(main, ["rev-parse", "HEAD"]);
     const mainBranch = git(main, ["rev-parse", "--abbrev-ref", "HEAD"]);
-    if (mainBranch !== "main" && mainBranch !== "master") errors.push(`${name}: ana checkout main'de değil (${mainBranch})`);
+    if (mainBranch !== "main" && mainBranch !== "master")
+      errors.push(`${name}: ana checkout main'de değil (${mainBranch})`);
     d.ileride = Number(git(main, ["rev-list", "--count", `HEAD..${branch}`]));
-    if (!d.ileride) warnings.push(`${name}: ${branch} dalında main'de olmayan commit yok (zaten birleşmiş olabilir)`);
+    if (!d.ileride)
+      warnings.push(
+        `${name}: ${branch} dalında main'de olmayan commit yok (zaten birleşmiş olabilir)`,
+      );
     d.worktree = findWorktree(main, branch);
     if (!d.worktree) errors.push(`${name}: ${branch} dalı hiçbir worktree'de açık değil`);
-    else if (trackedChanges(d.worktree).length) errors.push(`${name}: worktree'de commit'lenmemiş değişiklik var (${d.worktree})`);
-    if (approved && !d.uc.startsWith(approved) && tryGit(main, ["merge-base", "--is-ancestor", `${approved}`, branch]).ok === false)
+    else if (trackedChanges(d.worktree).length)
+      errors.push(`${name}: worktree'de commit'lenmemiş değişiklik var (${d.worktree})`);
+    if (
+      approved &&
+      !d.uc.startsWith(approved) &&
+      tryGit(main, ["merge-base", "--is-ancestor", `${approved}`, branch]).ok === false
+    )
       errors.push(`${name}: onaylı commit ${approved} dalda değil`);
     return d;
   };
   const system = repo("sistem", systemMain, o.onayliSistem);
   const brain = repo("beyin", brainMain, o.onayliBeyin);
-  if (system.uc && trackedChanges(systemMain).length) errors.push(`sistem: ana checkout temiz değil (${systemMain})`);
+  if (system.uc && trackedChanges(systemMain).length)
+    errors.push(`sistem: ana checkout temiz değil (${systemMain})`);
 
   // Beyin ana checkout'undaki izli değişiklikler: kural/kimlik dosyası ise çeviri dalının bir commit'inde
   // birebir bulunmalı (yoksa çeviriden sonra değişmiştir); diğerleri (dersler …) kaydedilir.
   const restore = [];
   const save = [];
   if (brain.uc) {
-    const branchCommits = git(brainMain, ["rev-list", `HEAD..${branch}`]).split(/\r?\n/).filter(Boolean);
+    const branchCommits = git(brainMain, ["rev-list", `HEAD..${branch}`])
+      .split(/\r?\n/)
+      .filter(Boolean);
     for (const d of trackedChanges(brainMain)) {
-      if (/^(kurallar|kimlik|rules|identity)\//.test(d.yol) || /^(BEYIN-NASIL|INDEX)\.md$/.test(d.yol)) {
+      if (
+        /^(kurallar|kimlik|rules|identity)\//.test(d.yol) ||
+        /^(BEYIN-NASIL|INDEX)\.md$/.test(d.yol)
+      ) {
         const path = join(brainMain, d.yol);
         const content = existsSync(path) ? readFileSync(path) : null;
-        const found = content && branchCommits.some((c) => gosterBuf(brainMain, c, d.yol)?.equals(content));
+        const found =
+          content && branchCommits.some((c) => gosterBuf(brainMain, c, d.yol)?.equals(content));
         if (found) restore.push(d.yol);
-        else errors.push(`beyin: ${d.yol} çeviriden sonra değişmiş (dalda yok); önce çeviriye taşıyın`);
+        else
+          errors.push(
+            `beyin: ${d.yol} çeviriden sonra değişmiş (dalda yok); önce çeviriye taşıyın`,
+          );
       } else save.push(d.yol);
     }
   }
@@ -195,13 +271,16 @@ export function transitionPlan(o) {
     else {
       const o2 = summary(readFileSync(data));
       if (o2 !== k.kaynak && !(english && o2 === summary(english)))
-        errors.push(`kimlik: ${data} çeviriden sonra değişmiş; yeni satırı ${rel} çevirisine taşıyın, KIMLIK özetini güncelleyin`);
+        errors.push(
+          `kimlik: ${data} çeviriden sonra değişmiş; yeni satırı ${rel} çevirisine taşıyın, KIMLIK özetini güncelleyin`,
+        );
     }
     return status;
   });
 
   const folder = movePlan(root, o.ev ? { ev: o.ev } : {});
-  for (const t of folder.tasimalar.filter((x) => x.durum === "cakisma")) errors.push(`klasör çakışması: ${t.eski} ↔ ${t.yeni}`);
+  for (const t of folder.tasimalar.filter((x) => x.durum === "cakisma"))
+    errors.push(`klasör çakışması: ${t.eski} ↔ ${t.yeni}`);
 
   // 7. adımın provası: beyin kökünden taşınan klasörler eski adlarıyla `git add --dry-run` ile denenir.
   // .gitignore satırları ad ad çevrildiği için eski adın yok sayılma durumu yeni adınkiyle aynıdır.
@@ -212,7 +291,8 @@ export function transitionPlan(o) {
       brainIgnore = ignoredPaths(brainMain, names);
       const toAdd = names.filter((a) => !brainIgnore.includes(a));
       const r = tryGit(brainMain, ["add", "--dry-run", "-A", "--", ...toAdd]);
-      if (toAdd.length && !r.ok) errors.push(`beyin: klasör adı commit'i provada düştü: ${r.out.trim()}`);
+      if (toAdd.length && !r.ok)
+        errors.push(`beyin: klasör adı commit'i provada düştü: ${r.out.trim()}`);
       const u = tryGit(brainMain, ["add", "--dry-run", "-u"]);
       if (!u.ok) errors.push(`beyin: git add -u provada düştü: ${u.out.trim()}`);
     } catch (e) {
@@ -221,8 +301,26 @@ export function transitionPlan(o) {
   }
   const watcher = join(root, "veri");
   const open = openProcesses(root);
-  if (open.length) errors.push(`Mensyn açık (${open.join(", ")}): önce powershell -ExecutionPolicy Bypass -File C:\\Workspace\\sistem\\scripts\\stop.ps1 ile kapatın`);
-  return { kok: root, rol: role, dal: branch, sistem: system, beyin: brain, geriYukle: restore, kaydet: save, kimlik: identity, kimlikTanim: identityDefinition, klasor: folder, beyinYoksay: brainIgnore, bekci: watcher, hatalar: errors, uyarilar: warnings };
+  if (open.length)
+    errors.push(
+      `Mensyn açık (${open.join(", ")}): önce powershell -ExecutionPolicy Bypass -File C:\\Workspace\\sistem\\scripts\\stop.ps1 ile kapatın`,
+    );
+  return {
+    kok: root,
+    rol: role,
+    dal: branch,
+    sistem: system,
+    beyin: brain,
+    geriYukle: restore,
+    kaydet: save,
+    kimlik: identity,
+    kimlikTanim: identityDefinition,
+    klasor: folder,
+    beyinYoksay: brainIgnore,
+    bekci: watcher,
+    hatalar: errors,
+    uyarilar: warnings,
+  };
 }
 
 export function planText(p) {
@@ -238,7 +336,9 @@ export function planText(p) {
     `6. beyin: klasör adı değişiklikleri commit'lenir${p.beyinYoksay?.length ? ` (yok sayılan, commit'e girmez: ${p.beyinYoksay.join(", ")})` : ""}`,
     `7. bekçi dosyası: ${g(p.bekci)}`,
     ...p.uyarilar.map((u) => `UYARI: ${u}`),
-    ...(p.hatalar.length ? ["", "Geçiş yapılamaz:", ...p.hatalar.map((h) => `  - ${h}`)] : ["", "Ön denetim temiz."]),
+    ...(p.hatalar.length
+      ? ["", "Geçiş yapılamaz:", ...p.hatalar.map((h) => `  - ${h}`)]
+      : ["", "Ön denetim temiz."]),
   ].join("\n");
 }
 
@@ -275,9 +375,19 @@ function submit(p, d, o) {
     stdio: o.sessiz ? "pipe" : "inherit",
     encoding: "utf8",
     windowsHide: true,
-    env: { ...teamPaths(p.kok), ...process.env, WORKSPACE_ROOT: p.kok, WORKSPACE_KOK: p.kok, WORKSPACE_ROLE: p.rol, WORKSPACE_ROL: p.rol },
+    env: {
+      ...teamPaths(p.kok),
+      ...process.env,
+      WORKSPACE_ROOT: p.kok,
+      WORKSPACE_KOK: p.kok,
+      WORKSPACE_ROLE: p.rol,
+      WORKSPACE_ROL: p.rol,
+    },
   });
-  if (r.status !== 0) throw new Error(`${d.ad} teslimi başarısız (çıkış ${r.status})${r.stderr ? `:\n${r.stderr}` : ""}`);
+  if (r.status !== 0)
+    throw new Error(
+      `${d.ad} teslimi başarısız (çıkış ${r.status})${r.stderr ? `:\n${r.stderr}` : ""}`,
+    );
   return git(d.ana, ["rev-parse", "HEAD"]);
 }
 
@@ -291,17 +401,37 @@ const COMMIT_EKI = "\n\nLanguage switch #142 (scripts/dil-gecisi.mjs).";
 export function apply(p, o = {}) {
   const log = o.log ?? (() => {});
   if (p.hatalar.length) throw new Error(`Ön denetim temiz değil:\n${p.hatalar.join("\n")}`);
-  const logPath = join(p.kok, `${LOG_PREFIX}${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  const g = { surum: 1, kok: p.kok, rol: p.rol, dal: p.dal, baslangic: new Date().toISOString(), adimlar: [], bitti: false };
+  const logPath = join(
+    p.kok,
+    `${LOG_PREFIX}${new Date().toISOString().replace(/[:.]/g, "-")}.json`,
+  );
+  const g = {
+    surum: 1,
+    kok: p.kok,
+    rol: p.rol,
+    dal: p.dal,
+    baslangic: new Date().toISOString(),
+    adimlar: [],
+    bitti: false,
+  };
   // Dalların geçiş öncesi uçları: teslim dalı main üzerine yeniden kurar; geri alma dalı da eski ucuna döndürür.
-  g.dallar = [p.sistem, p.beyin].map((d) => ({ ad: d.ad, worktree: d.worktree, anaOnce: d.anaUc, uc: d.uc }));
+  g.dallar = [p.sistem, p.beyin].map((d) => ({
+    ad: d.ad,
+    worktree: d.worktree,
+    anaOnce: d.anaUc,
+    uc: d.uc,
+  }));
   const write = () => writeFileSync(logPath, JSON.stringify(g, null, 2));
   write();
   try {
     // 2. sistem dalı
     log("sistem dalı teslim ediliyor (main üzerine kur, kontrol, birleştir)…");
     const s0 = git(p.sistem.ana, ["rev-parse", "HEAD"]);
-    const s1 = submit(p, p.sistem, { onayli: o.onayliSistem, kontrolYok: o.kontrolYok, sessiz: o.sessiz });
+    const s1 = submit(p, p.sistem, {
+      onayli: o.onayliSistem,
+      kontrolYok: o.kontrolYok,
+      sessiz: o.sessiz,
+    });
     g.adimlar.push({ tur: "sistem-teslim", depo: p.sistem.ana, once: s0, sonra: s1 });
     write();
 
@@ -314,8 +444,16 @@ export function apply(p, o = {}) {
       backup[y] = existsSync(full) ? readFileSync(full).toString("base64") : null;
     }
     // İzlenmeyen dosyalar (yeni dersler …) geri almada silinmesin diye listelenir.
-    const untracked = git(b, ["ls-files", "--others", "--exclude-standard"]).split(/\r?\n/).filter(Boolean);
-    g.adimlar.push({ tur: "beyin-hazirla", depo: b, once: h0, yedek: backup, izlenmeyen: untracked });
+    const untracked = git(b, ["ls-files", "--others", "--exclude-standard"])
+      .split(/\r?\n/)
+      .filter(Boolean);
+    g.adimlar.push({
+      tur: "beyin-hazirla",
+      depo: b,
+      once: h0,
+      yedek: backup,
+      izlenmeyen: untracked,
+    });
     write();
     if (p.geriYukle.length) git(b, ["checkout", "HEAD", "--", ...p.geriYukle]);
     if (p.kaydet.length) {
@@ -370,7 +508,12 @@ export function apply(p, o = {}) {
     const r0 = git(bNew, ["rev-parse", "HEAD"]);
     if (git(bNew, ["status", "--porcelain"]))
       git(bNew, ["commit", "-q", "-m", `Rename knowledge folders to English${COMMIT_EKI}`]);
-    g.adimlar.push({ tur: "beyin-adlar", depo: bNew, once: r0, sonra: git(bNew, ["rev-parse", "HEAD"]) });
+    g.adimlar.push({
+      tur: "beyin-adlar",
+      depo: bNew,
+      once: r0,
+      sonra: git(bNew, ["rev-parse", "HEAD"]),
+    });
     write();
 
     // 8. bekçi
@@ -412,16 +555,25 @@ function revertSteps(g, o) {
   // Geri almadan önce: geçişten sonra depolara yeni commit girdiyse dur (başkasının işi kaybolmasın).
   for (const a of g.adimlar.filter((x) => ["sistem-teslim", "beyin-adlar"].includes(x.tur)))
     if (a.sonra && existsSync(a.depo) && git(a.depo, ["rev-parse", "HEAD"]) !== a.sonra)
-      throw new Error(`${a.depo} geçişten sonra ilerlemiş; geri alma elle yapılmalı (beklenen ${a.sonra.slice(0, 7)})`);
+      throw new Error(
+        `${a.depo} geçişten sonra ilerlemiş; geri alma elle yapılmalı (beklenen ${a.sonra.slice(0, 7)})`,
+      );
   const watcher = step("bekci");
-  if (watcher) tryRun("bekçi", () => existsSync(watcher.yol) && statSync(watcher.yol).isFile() && rmSync(watcher.yol));
+  if (watcher)
+    tryRun(
+      "bekçi",
+      () => existsSync(watcher.yol) && statSync(watcher.yol).isFile() && rmSync(watcher.yol),
+    );
   for (const k of g.adimlar.filter((x) => x.tur === "kimlik").reverse())
     tryRun(`kimlik ${k.veri}`, () => {
       if (existsSync(k.veri)) unlinkSync(k.veri);
       writeFileSync(k.veri, Buffer.from(k.yedek, "base64"));
     });
   const kl = step("klasor");
-  if (kl) tryRun("klasör taşıma", () => revertFolders(kl.gunluk, { log, surecDenetimi: o.surecDenetimi }));
+  if (kl)
+    tryRun("klasör taşıma", () =>
+      revertFolders(kl.gunluk, { log, surecDenetimi: o.surecDenetimi }),
+    );
   // Beyin: HEAD'i geçiş öncesine al, dalın ve kaydın değiştirdiği dosyaları eski hâline, kirli dosyaları yedekten.
   const hz = step("beyin-hazirla");
   if (hz)
@@ -433,7 +585,9 @@ function revertSteps(g, o) {
       git(b, ["checkout", hz.once, "--", "."]);
       const previous = new Set((hz.izlenmeyen ?? []).map((y) => y.toLowerCase()));
       const backupFolder = join(g.kok, `${LOG_PREFIX}geri-al-yedek-${Date.now()}`);
-      for (const path of git(b, ["ls-files", "--others", "--exclude-standard"]).split(/\r?\n/).filter(Boolean)) {
+      for (const path of git(b, ["ls-files", "--others", "--exclude-standard"])
+        .split(/\r?\n/)
+        .filter(Boolean)) {
         if (previous.has(path.toLowerCase())) continue;
         const target = join(backupFolder, path);
         mkdirSync(dirname(target), { recursive: true });
@@ -460,10 +614,14 @@ function revertSteps(g, o) {
       // patch-id) ya da beyin kaydı ("Save knowledge"). Başka bir iş girdiyse dal elle bakılsın diye kalır.
       const permitted = new Set(patchIds(d.worktree, `${d.anaOnce}..${d.uc}`).values());
       if (d.ad === "beyin" && record?.sonra && record.sonra !== record.once)
-        for (const id of patchIds(d.worktree, `${record.once}..${record.sonra}`).values()) permitted.add(id);
+        for (const id of patchIds(d.worktree, `${record.once}..${record.sonra}`).values())
+          permitted.add(id);
       const now = patchIds(d.worktree, `${d.anaOnce}..HEAD`);
       const foreign = [...now].filter(([, id]) => !permitted.has(id)).map(([c]) => c.slice(0, 7));
-      if (foreign.length) throw new Error(`dalda geçişten sonra yeni commit var (${foreign.join(", ")}); elle bakılmalı`);
+      if (foreign.length)
+        throw new Error(
+          `dalda geçişten sonra yeni commit var (${foreign.join(", ")}); elle bakılmalı`,
+        );
       git(d.worktree, ["reset", "-q", "--keep", d.uc]);
     });
   if (errors.length) throw new Error(`Geri almada hata:\n${errors.join("\n")}`);
@@ -487,7 +645,10 @@ export function revert(logPath, o = {}) {
         /* süreç yok */
       }
     }
-    if (open.length) throw new Error(`Mensyn açık (${open.join(", ")}): önce powershell -ExecutionPolicy Bypass -File C:\\Workspace\\sistem\\scripts\\stop.ps1 ile kapatın.`);
+    if (open.length)
+      throw new Error(
+        `Mensyn açık (${open.join(", ")}): önce powershell -ExecutionPolicy Bypass -File C:\\Workspace\\sistem\\scripts\\stop.ps1 ile kapatın.`,
+      );
   }
   revertSteps(g, o);
   g.geriAlindi = true;
@@ -499,7 +660,8 @@ export function revert(logPath, o = {}) {
 export function lastCheck(root, identityDefinition = IDENTITY) {
   const problem = [];
   if (!existsSync(join(root, "data"))) problem.push("data klasörü yok");
-  if (existsSync(join(root, "veri")) && !statSync(join(root, "veri")).isFile()) problem.push("veri hâlâ klasör");
+  if (existsSync(join(root, "veri")) && !statSync(join(root, "veri")).isFile())
+    problem.push("veri hâlâ klasör");
   for (const k of identityDefinition) {
     const a = placeResolve(root, ...k.veri);
     const b = placeResolve(root, ...k.beyin);
@@ -546,7 +708,8 @@ async function main(argv) {
     console.log("\nKuru çalıştırma: değişiklik yapılmadı. Uygulamak için --uygula ekleyin.");
     return p.hatalar.length ? 1 : 0;
   }
-  if (!o.onayliSistem || !o.onayliBeyin) throw new Error("--uygula için --onayli-sistem ve --onayli-beyin gerekli.");
+  if (!o.onayliSistem || !o.onayliBeyin)
+    throw new Error("--uygula için --onayli-sistem ve --onayli-beyin gerekli.");
   const logPath = apply(p, { ...o, kontrolYok: argv.includes("--kontrol-yok"), log });
   const problem = lastCheck(root);
   console.log(`\nGeçiş tamam. Günlük: ${logPath}`);

@@ -20,7 +20,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
   const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   try {
     const card = approvalDecisionVer(getDb(), id, parsed.data.decision, parsed.data.note);
     if (!card) {

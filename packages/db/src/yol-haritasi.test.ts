@@ -129,7 +129,11 @@ describe("asamaGecisleri: tarihsiz aşama", () => {
       done: done,
       isNo: null,
     });
-    const a = (order: number, status: PathStage["status"], items: PathStage["items"]): PathStage => ({
+    const a = (
+      order: number,
+      status: PathStage["status"],
+      items: PathStage["items"],
+    ): PathStage => ({
       id: `x:${order}`,
       sira: order,
       name: `A${order}`,

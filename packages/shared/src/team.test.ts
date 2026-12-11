@@ -80,7 +80,14 @@ describe("kurulumsuz ekip", () => {
     process.env.SETUP_DATA = empty;
     setupCacheReset();
     try {
-      expect(workerNames()).toEqual(["Çalışan 1", "Çalışan 2", "Çalışan 3", "Çalışan 4", "Çalışan 5", "Çalışan 6"]);
+      expect(workerNames()).toEqual([
+        "Çalışan 1",
+        "Çalışan 2",
+        "Çalışan 3",
+        "Çalışan 4",
+        "Çalışan 5",
+        "Çalışan 6",
+      ]);
       expect(roleLabel("calisan6")).toBe("Çalışan 6");
       expect(terminalRoleList().every((r) => r.model === MODEL_IDS.opus)).toBe(true);
     } finally {

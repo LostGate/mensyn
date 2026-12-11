@@ -94,7 +94,10 @@ export function StackedBars({
                   s[ser.id] ? (
                     <div
                       key={ser.id}
-                      className={cn("w-full first:rounded-b-[3px] last:rounded-t-[3px]", ser.className)}
+                      className={cn(
+                        "w-full first:rounded-b-[3px] last:rounded-t-[3px]",
+                        ser.className,
+                      )}
                       style={{ height: `${(s[ser.id]! / max) * 100}%` }}
                     />
                   ) : null,
@@ -186,7 +189,12 @@ export function Ring({
   const c = 2 * Math.PI * r;
   const p = percent === null ? 0 : Math.min(Math.max(percent, 0), 100);
   return (
-    <svg viewBox="0 0 50 50" style={{ width: size, height: size }} className="shrink-0 -rotate-90" aria-hidden>
+    <svg
+      viewBox="0 0 50 50"
+      style={{ width: size, height: size }}
+      className="shrink-0 -rotate-90"
+      aria-hidden
+    >
       <circle cx="25" cy="25" r={r} fill="none" strokeWidth="4" className="stroke-panel-raised" />
       {percent !== null && (
         <circle

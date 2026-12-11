@@ -32,7 +32,10 @@ describe("ekip terminalinin Claude Code'u", () => {
   afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
   it("varsayılan kaynak kurulu claude", () => {
-    installed.fn.mockReturnValue({ path: "C:\\Users\\u\\.local\\bin\\claude.exe", version: "2.1.334" });
+    installed.fn.mockReturnValue({
+      path: "C:\\Users\\u\\.local\\bin\\claude.exe",
+      version: "2.1.334",
+    });
     const team = new TeamTerminals(tmp, join(tmp, "veri"), silent, join(tmp, "projeler"));
     expect(team.claudeSource).toBe("installed");
     expect(team.terminalClaude()).toEqual({

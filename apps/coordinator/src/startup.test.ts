@@ -32,7 +32,8 @@ function windows(): Map<string, string> {
   const m = new Map<string, string>();
   for (const line of out.split(/\r?\n/)) {
     const [hwnd, pid, name, title] = line.split("|");
-    if (hwnd && name && CONSOLE_PROCESSES.test(name)) m.set(hwnd, `${name} pid=${pid} "${title ?? ""}"`);
+    if (hwnd && name && CONSOLE_PROCESSES.test(name))
+      m.set(hwnd, `${name} pid=${pid} "${title ?? ""}"`);
   }
   return m;
 }
@@ -154,7 +155,7 @@ describe.skipIf(!run)("açılış yolu penceresiz (uçtan uca)", () => {
       "terminal opened",
     );
 
-    // 2. Uygulama yeniden açılırken servisler yeniden başlar (pid kaydı var → durdur -TerminallerKalsin).
+    // 2. Uygulama yeniden açılırken servisler sağlıklıysa start.ps1 -Sessiz dokunmaz (terminaller de sürer).
     await startElectronLike();
     await new Promise((r) => setTimeout(r, 8000)); // koordinatör sunucuya yeniden bağlansın
     expect(server()?.pid).toBe(first.pid);

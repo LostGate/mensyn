@@ -69,7 +69,10 @@ export function readCleanupSetting(file: string): CleanupSetting {
       : (CLEANUP_DEFAULT[k] as number);
   };
   return {
-    open: typeof (raw.open ?? raw.acik) === "boolean" ? (raw.open ?? raw.acik) as boolean : CLEANUP_DEFAULT.open,
+    open:
+      typeof (raw.open ?? raw.acik) === "boolean"
+        ? ((raw.open ?? raw.acik) as boolean)
+        : CLEANUP_DEFAULT.open,
     bostaDk: number("bostaDk", 0.1),
     esik: number("esik", 1000),
     uyariEsik: number("uyariEsik", 1000),
@@ -154,7 +157,10 @@ export function cleanupDecision(
   if (resetCandidate(d, o, setting, now) && o.resetBlocker === null) {
     const handover = d.handoverRequested ?? null;
     if (handover === null)
-      return { status: { ...d, warned: warned, handoverRequested: now }, action: { kind: "devir" } };
+      return {
+        status: { ...d, warned: warned, handoverRequested: now },
+        action: { kind: "devir" },
+      };
     // Üye notu yazıp yeniden boşa düştü (son etkinlik devirden sonra) ya da hiç yanıt vermedi.
     if (now - o.bostaMs > handover + 5_000 || now - handover >= HANDOVER_WAITING_MS)
       return {

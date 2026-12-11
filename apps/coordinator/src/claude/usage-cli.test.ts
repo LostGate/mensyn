@@ -21,7 +21,11 @@ const CONTROL = {
   subscription_type: "max",
   rate_limits_available: true,
   rate_limits: {
-    five_hour: { utilization: 28, resets_at: "2026-12-05T00:00:00.115735+00:00", utilization_precise: 27.7 },
+    five_hour: {
+      utilization: 28,
+      resets_at: "2026-12-05T00:00:00.115735+00:00",
+      utilization_precise: 27.7,
+    },
     seven_day: { utilization: 66, resets_at: "2026-12-05T14:00:00.115755+00:00" },
     seven_day_opus: null,
   },
@@ -86,7 +90,10 @@ describe("rate_limit_event yedeği", () => {
   });
 
   it("pencere dökümü yoksa belgeli tek pencere alanlarını kullanır", () => {
-    noteRateLimit({ status: "allowed_warning", utilization: 0.912, rateLimitType: "seven_day" }, T0);
+    noteRateLimit(
+      { status: "allowed_warning", utilization: 0.912, rateLimitType: "seven_day" },
+      T0,
+    );
     const s = usageFromEvents(T0);
     expect(s?.week).toEqual({ utilization: 91.2, resetsAt: null });
     expect(s?.session).toBeNull();

@@ -82,7 +82,9 @@ export async function deliverTask(
 
   const approvalId = createApproval(db, task.id, kind, summary, {
     previews: [
-      ...(outputs.length > 0 ? [{ type: "dosyalar", files: outputs.map((f) => ({ name: f.ad, size: f.boyut })) }] : []),
+      ...(outputs.length > 0
+        ? [{ type: "dosyalar", files: outputs.map((f) => ({ name: f.ad, size: f.boyut })) }]
+        : []),
       { type: "diff", stat, files, branch: task.branch, base },
       { type: "adimlar", count: openItems },
       ...(guarded.length > 0 ? [{ type: "korumali", files: guarded }] : []),

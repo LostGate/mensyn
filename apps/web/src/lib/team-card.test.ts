@@ -156,7 +156,12 @@ describe("boştaki kart kare saatine bağlanmaz", () => {
     const html = renderToStaticMarkup(
       createElement(IdleBody, {
         kapali: false,
-        bilgi: { sonIs: "Kartlar", proje: "Workspace", beri: Date.now() - 42 * 60_000, teslim: null },
+        bilgi: {
+          sonIs: "Kartlar",
+          proje: "Workspace",
+          beri: Date.now() - 42 * 60_000,
+          teslim: null,
+        },
       }),
     );
     expect(html).not.toContain("<canvas");
@@ -168,7 +173,12 @@ describe("boştaki kart kare saatine bağlanmaz", () => {
     const delivered = renderToStaticMarkup(
       createElement(IdleBody, {
         kapali: false,
-        bilgi: { sonIs: "Kartlar", proje: "Workspace", beri: Date.now(), teslim: "Teslim etti · incelemede" },
+        bilgi: {
+          sonIs: "Kartlar",
+          proje: "Workspace",
+          beri: Date.now(),
+          teslim: "Teslim etti · incelemede",
+        },
       }),
     );
     expect(delivered).toContain('data-uyuyan-siluet="bosta"');
@@ -181,7 +191,10 @@ describe("boştaki kart kare saatine bağlanmaz", () => {
     const source = readFileSync(resolve(SRC, "components/team/team-view.tsx"), "utf8");
     expect(source).toMatch(/\{!calm && <CardLight/);
     // Canlı yüz yalnız çalışan ve bekleyen gövdede; boştaki gövdeye yüz verilmez.
-    const idle = source.slice(source.indexOf("{calm && !termView && ("), source.indexOf("{calm && !termView && (") + 400);
+    const idle = source.slice(
+      source.indexOf("{calm && !termView && ("),
+      source.indexOf("{calm && !termView && (") + 400,
+    );
     expect(idle).toContain("<IdleBody");
     expect(idle).not.toContain("AgentFace");
     expect(source).toMatch(/state === "calisiyor" && \(\s*<WorkerBody/);

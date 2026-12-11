@@ -24,7 +24,9 @@ describe("piksel kaydırma", () => {
       durum: { hedef: 0, visible: 0 },
       satir: 0,
     });
-    expect(accumulate({ hedef: 0, visible: 0 }, 40, H, { top: false, atBottom: true }).satir).toBe(0);
+    expect(accumulate({ hedef: 0, visible: 0 }, 40, H, { top: false, atBottom: true }).satir).toBe(
+      0,
+    );
   });
 
   it("durunca en yakın satıra oturur", () => {

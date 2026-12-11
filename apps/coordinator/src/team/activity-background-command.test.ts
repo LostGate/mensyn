@@ -82,6 +82,8 @@ describe("arkaKomutlari", () => {
         '{"message":"Successfully stopped task: bddd (npm run dev)","task_id":"bddd"}',
       ),
     ];
-    expect(backgroundCommands(sessionSummary(lines), T0 + 60_000).map((k) => k.id)).toEqual(["beee"]);
+    expect(backgroundCommands(sessionSummary(lines), T0 + 60_000).map((k) => k.id)).toEqual([
+      "beee",
+    ]);
   });
 });

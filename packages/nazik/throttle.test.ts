@@ -189,7 +189,10 @@ describe("nazik slot sayısı (aynı anda çalışan iş)", () => {
     const dir = mkdtempSync(join(tmpdir(), "nazik-slot-"));
     const file = names.map((name, i) => {
       const f = join(dir, `${1000 + i}-${process.pid}${i}.json`);
-      writeFileSync(f, JSON.stringify({ pid: process.pid, cmd: `render ${name}`, sirayaGiris: "" }));
+      writeFileSync(
+        f,
+        JSON.stringify({ pid: process.pid, cmd: `render ${name}`, sirayaGiris: "" }),
+      );
       return f;
     });
     return { dir, dosya: file };
@@ -512,12 +515,15 @@ describe.runIf(process.platform === "win32")("throttle.ps1 (gerçek Windows)", (
     // probe gerçek; yalnız meşguliyet sahte (tam ekran oyun)
     const helper = {
       ...real,
-      probe: async () => (grandchildLimited(), {
-        ...(await real.probe()),
-        games: [],
-        fullscreen: busy ? { pid: 99999, name: "oyun" } : null,
-        d3dFullscreen: false,
-      }),
+      probe: async () => (
+        grandchildLimited(),
+        {
+          ...(await real.probe()),
+          games: [],
+          fullscreen: busy ? { pid: 99999, name: "oyun" } : null,
+          d3dFullscreen: false,
+        }
+      ),
       limit: async (pct: number, pids: number[]) => {
         const r = await real.limit(pct, pids);
         shots.push({ event: "limit", info: await real.info(pids) });
@@ -619,7 +625,12 @@ describe.runIf(process.platform === "win32")("throttle.ps1 (gerçek Windows)", (
       expect((await helper.bagla([pid])).failed).toEqual([]);
       expect(await qos(pid)).toBe("yuksek");
       writeFileSync(begin, "");
-      expect(await until(async () => existsSync(grandchildFile) && readFileSync(grandchildFile, "utf8") !== "", 15_000)).toBe(true);
+      expect(
+        await until(
+          async () => existsSync(grandchildFile) && readFileSync(grandchildFile, "utf8") !== "",
+          15_000,
+        ),
+      ).toBe(true);
       grandchild = Number(readFileSync(grandchildFile, "utf8"));
       // zamanlayıcı 500 ms'de bir tarar: torun da kısa sürede yüksek QoS'a geçer
       expect(await until(async () => (await qos(grandchild)) === "yuksek", 10_000)).toBe(true);
@@ -1126,11 +1137,15 @@ describe.runIf(process.platform === "win32")("nazik render sırası (gerçek Win
             .split("\n")
             .filter((l) => l.startsWith(`${name} `)).length
         : 0;
-    const p = spawn(process.execPath, [CLI, "calistir", "--", process.execPath, tickScript, "KOK"], {
-      windowsHide: true,
-      env: { ...h.env, THROTTLE_LABEL: "cad calistir sahte-render.py" },
-      stdio: ["ignore", "ignore", "pipe"],
-    });
+    const p = spawn(
+      process.execPath,
+      [CLI, "calistir", "--", process.execPath, tickScript, "KOK"],
+      {
+        windowsHide: true,
+        env: { ...h.env, THROTTLE_LABEL: "cad calistir sahte-render.py" },
+        stdio: ["ignore", "ignore", "pipe"],
+      },
+    );
     let err = "";
     p.stderr!.on("data", (d) => (err += d));
     const output = new Promise<number>((r) => p.on("exit", (c) => r(c ?? 1)));
@@ -1185,11 +1200,15 @@ describe.runIf(process.platform === "win32")("nazik render sırası (gerçek Win
             .split("\n")
             .filter((l) => l.startsWith(`${name} `)).length
         : 0;
-    const p = spawn(process.execPath, [CLI, "calistir", "--", process.execPath, tickScript, "KOK"], {
-      windowsHide: true,
-      env: { ...h.env, THROTTLE_LABEL: "cad calistir sahte-render.py" },
-      stdio: ["ignore", "ignore", "pipe"],
-    });
+    const p = spawn(
+      process.execPath,
+      [CLI, "calistir", "--", process.execPath, tickScript, "KOK"],
+      {
+        windowsHide: true,
+        env: { ...h.env, THROTTLE_LABEL: "cad calistir sahte-render.py" },
+        stdio: ["ignore", "ignore", "pipe"],
+      },
+    );
     let err = "";
     p.stderr!.on("data", (d) => (err += d));
     const output = new Promise<number>((r) => p.on("exit", (c) => r(c ?? 1)));
@@ -1208,9 +1227,9 @@ describe.runIf(process.platform === "win32")("nazik render sırası (gerçek Win
       const o = openFocus(30, { acan: "test", now: Date.now() - 30 * 60_000 + 45_000 });
       expect(o.acik).toBe(true);
       const end = Date.parse(o.bitis);
-      expect(
-        await untilAsync(async () => (await states(dir))[0] === "duraklatildi", 20_000),
-      ).toBe(true);
+      expect(await untilAsync(async () => (await states(dir))[0] === "duraklatildi", 20_000)).toBe(
+        true,
+      );
       // stderr satırı sıra kaydından biraz sonra gelir (yükte boş okunuyordu, 2026-12-02)
       await until(() => /duraklatıldı — /.test(r.err()), 10_000);
       expect(r.err()).toMatch(/duraklatıldı — odak modu açık \(Ali test ediyor\)/);
@@ -1325,9 +1344,7 @@ describe.runIf(process.platform === "win32")("nazik render sırası (gerçek Win
         expect(await output).toBe(0);
         expect(await a.output).toBe(0);
         // build sonuna kadar koştu, Ali'nin işi ondan sonra başladı
-        expect(h.time("BUILD", "bitti") - h.time("BUILD", "basladi")).toBeGreaterThanOrEqual(
-          3_900,
-        );
+        expect(h.time("BUILD", "bitti") - h.time("BUILD", "basladi")).toBeGreaterThanOrEqual(3_900);
         expect(h.time("M", "basladi")).toBeGreaterThanOrEqual(h.time("BUILD", "bitti"));
         // teslim girişi hâlâ sırada: Ali'nin işi onun önünden geçti
         const list = (await readQueue(dir)).queue;

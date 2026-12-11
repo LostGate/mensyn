@@ -6,7 +6,13 @@ import { separateToBlocks, lineInner, numberColumn } from "./markdown-parse";
 import { sameItems, block, type StepItem } from "./timeline";
 
 const z = "2026-12-01T00:00:00.000Z";
-const tool = (id: string, name: string, summary: string, input: object, result?: string): StepItem => ({
+const tool = (
+  id: string,
+  name: string,
+  summary: string,
+  input: object,
+  result?: string,
+): StepItem => ({
   id,
   at: z,
   kind: "arac",
@@ -41,7 +47,9 @@ describe("markdown blokları", () => {
   });
 
   it("tablo hizasını çizgi satırından okur, sayı sütununu bulur", () => {
-    const b = separateToBlocks("| Ad | Akım | Not |\n|:---|---:|:---:|\n| A | 2,0 A | iyi |\n| B | ₺180 | — |");
+    const b = separateToBlocks(
+      "| Ad | Akım | Not |\n|:---|---:|:---:|\n| A | 2,0 A | iyi |\n| B | ₺180 | — |",
+    );
     expect(b[0]).toMatchObject({ tur: "tablo", alignment: [null, "sag", "orta"] });
     const body = b[0]!.tur === "tablo" ? b[0]!.satirlar.slice(1) : [];
     expect(numberColumn(body, 1)).toBe(true);
@@ -51,7 +59,13 @@ describe("markdown blokları", () => {
 
   it("çizgi satırı olmayan tabloda da başlık ilk satırdır", () => {
     const b = separateToBlocks("| a | b |\n| 1 | 2 |");
-    expect(b[0]).toMatchObject({ tur: "tablo", satirlar: [["a", "b"], ["1", "2"]] });
+    expect(b[0]).toMatchObject({
+      tur: "tablo",
+      satirlar: [
+        ["a", "b"],
+        ["1", "2"],
+      ],
+    });
   });
 });
 
@@ -80,8 +94,14 @@ describe("satır içi biçimler", () => {
   });
 
   it("[kaynak](adres) ve [1](adres) çip olur, site adıyla yazılır", () => {
-    expect(lineInner("[kaynak](https://github.com/x)")[0]).toMatchObject({ chip: true, metin: "github.com" });
-    expect(lineInner("[1](https://github.com/x)")[0]).toMatchObject({ chip: true, metin: "github.com" });
+    expect(lineInner("[kaynak](https://github.com/x)")[0]).toMatchObject({
+      chip: true,
+      metin: "github.com",
+    });
+    expect(lineInner("[1](https://github.com/x)")[0]).toMatchObject({
+      chip: true,
+      metin: "github.com",
+    });
   });
 
   it("çarpma işareti ve alt çizgili ad eğik sayılmaz", () => {
@@ -92,12 +112,19 @@ describe("satır içi biçimler", () => {
 describe("ekip mesajı", () => {
   it("ara sonucu etiketlerinden ayırır", () => {
     const m = teamMessage("[robot-projesi] [#141] Ara sonuç: tork tablosu hazır, sırada test var.");
-    expect(m).toMatchObject({ tur: "ara", proje: "robot-projesi", no: 141, ozet: "tork tablosu hazır, sırada test var." });
+    expect(m).toMatchObject({
+      tur: "ara",
+      proje: "robot-projesi",
+      no: 141,
+      ozet: "tork tablosu hazır, sırada test var.",
+    });
     expect(isTeamOpen(m)).toBe(false);
   });
 
   it("teslim bloğunda özet Bitti satırıdır, kalanlar ayrıntıdır", () => {
-    const m = teamMessage("[workspace] [#7]\nBitti: sürücüler karşılaştırıldı · Dosyalar: teslim/a.pdf\nKanıt: 3/3 stokta\nÖz puan: 4/5");
+    const m = teamMessage(
+      "[workspace] [#7]\nBitti: sürücüler karşılaştırıldı · Dosyalar: teslim/a.pdf\nKanıt: 3/3 stokta\nÖz puan: 4/5",
+    );
     expect(m.tur).toBe("teslim");
     expect(m.ozet).toBe("sürücüler karşılaştırıldı");
     expect(m.ayrinti).toEqual(["Kanıt: 3/3 stokta", "Öz puan: 4/5"]);
@@ -143,7 +170,9 @@ describe("sohbet blokları", () => {
   it("aynı öğeleri taşıyan grup yeniden çizilmez (memo karşılaştırması)", () => {
     const a = block(items)[1]!;
     const b = block([...items, { id: "yeni", at: z, kind: "asistan", text: "x" }])[1]!;
-    expect(a.tur === "calisma" && b.tur === "calisma" && sameItems(a.adimlar, b.adimlar)).toBe(true);
+    expect(a.tur === "calisma" && b.tur === "calisma" && sameItems(a.adimlar, b.adimlar)).toBe(
+      true,
+    );
     expect(sameItems([1, 2], [1, 3])).toBe(false);
     expect(sameItems([1], [1, 2])).toBe(false);
   });
@@ -169,13 +198,35 @@ describe("sohbet blokları", () => {
 
   it("reddedilen ya da hata veren araç yapılmış sayılmaz, özet sonunda ayrı görünür", () => {
     const ok = tool("e1", "Write", "a.txt", { file_path: "a.txt", content: "a" }, "ok");
-    const denied = { ...tool("e2", "Write", "b.txt", { file_path: "b.txt", content: "b" + String.fromCharCode(10) + "c" }, "denied"), error: true } as StepItem;
+    const denied = {
+      ...tool(
+        "e2",
+        "Write",
+        "b.txt",
+        { file_path: "b.txt", content: "b" + String.fromCharCode(10) + "c" },
+        "denied",
+      ),
+      error: true,
+    } as StepItem;
     expect(workSummary([denied])).toEqual({ metin: "1 başarısız", add: 0, del: 0 });
-    expect(workSummary([ok, denied])).toEqual({ metin: "1 dosya düzenledi, 1 başarısız", add: 1, del: 0 });
+    expect(workSummary([ok, denied])).toEqual({
+      metin: "1 dosya düzenledi, 1 başarısız",
+      add: 1,
+      del: 0,
+    });
   });
 
   it("arama sonucundaki siteleri tekilleştirir", () => {
-    const a = tool("w", "WebSearch", "tmc2209", { query: "tmc2209" }, "https://www.a.com/x https://a.com/y https://b.org/z");
-    expect(resultSites(a as Extract<StepItem, { kind: "arac" }>)).toEqual({ sites: ["a.com", "b.org"], toplam: 2 });
+    const a = tool(
+      "w",
+      "WebSearch",
+      "tmc2209",
+      { query: "tmc2209" },
+      "https://www.a.com/x https://a.com/y https://b.org/z",
+    );
+    expect(resultSites(a as Extract<StepItem, { kind: "arac" }>)).toEqual({
+      sites: ["a.com", "b.org"],
+      toplam: 2,
+    });
   });
 });

@@ -5,6 +5,7 @@ import {
   WORKER_COUNT_MAX,
   WORKER_COUNT_MIN,
   defaultRoleName,
+  displayUserName,
   duplicateWorkerNames,
   withPoolNames,
   workerModelKey,
@@ -45,7 +46,7 @@ export function setupView(setup: Setup, language: SetupLanguage): SetupView {
     teamModels[role] = workerModelKey(setup.ekip, role);
   }
   return {
-    ownerName: setup.kullanici.ad,
+    ownerName: displayUserName(setup.kullanici.ad, language),
     addressAs: setup.kullanici.hitap,
     language,
     teamNames,
@@ -84,7 +85,9 @@ export const setupPatchSchema = z
     onboardingDone: z.boolean().optional(),
     title: z.union([name.max(80), z.literal("")]).optional(),
     workerCount: z.number().int().min(WORKER_COUNT_MIN).max(WORKER_COUNT_MAX).optional(),
-    teamModels: z.record(z.string().regex(/^calisan\d{1,2}$/), z.enum(WORKER_MODEL_KEYS)).optional(),
+    teamModels: z
+      .record(z.string().regex(/^calisan\d{1,2}$/), z.enum(WORKER_MODEL_KEYS))
+      .optional(),
   })
   .strict();
 
@@ -105,9 +108,10 @@ export function applySetupPatch(setup: Setup, patch: SetupPatch): SetupPatchResu
     newValue.ekip = withPoolNames(newValue.ekip);
   }
   const roles = new Set(workerRoles(newValue));
-  const unknown = [...Object.keys(patch.teamNames ?? {}), ...Object.keys(patch.teamModels ?? {})].filter(
-    (r) => !roles.has(r),
-  );
+  const unknown = [
+    ...Object.keys(patch.teamNames ?? {}),
+    ...Object.keys(patch.teamModels ?? {}),
+  ].filter((r) => !roles.has(r));
   if (unknown.length) return { ok: false, error: `unknown team role: ${unknown.join(", ")}` };
 
   if (patch.ownerName !== undefined) newValue.kullanici.ad = patch.ownerName;
@@ -118,10 +122,12 @@ export function applySetupPatch(setup: Setup, patch: SetupPatch): SetupPatchResu
     newValue.ekip.adlar = { ...newValue.ekip.adlar, ...patch.teamNames };
     // İki çalışan aynı adı taşıyamaz (koordinatör ve bildirimler adla ayırır).
     const duplicate = duplicateWorkerNames(newValue.ekip, newValue.dil);
-    if (duplicate.length) return { ok: false, error: `duplicate team name: ${duplicate.join(", ")}` };
+    if (duplicate.length)
+      return { ok: false, error: `duplicate team name: ${duplicate.join(", ")}` };
   }
   if (patch.teamModels) newValue.ekip.modeller = { ...newValue.ekip.modeller, ...patch.teamModels };
   if (patch.usageGoals !== undefined) newValue.usageGoals = [...new Set(patch.usageGoals)];
-  if (patch.onboardingDone !== undefined) newValue.durum = patch.onboardingDone ? "hazir" : "kurulmadi";
+  if (patch.onboardingDone !== undefined)
+    newValue.durum = patch.onboardingDone ? "hazir" : "kurulmadi";
   return { ok: true, kurulum: newValue };
 }

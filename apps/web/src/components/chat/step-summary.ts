@@ -53,7 +53,10 @@ export function stepText(a: StepItem, inProgress: boolean): { verb: string; hede
   const type = stepType(a);
   const verb = chatExtraText.verb[type]![inProgress ? 1 : 0]!;
   if (a.kind === "dusunme") {
-    const seconds = a.seconds !== undefined && !inProgress ? chatExtraText.saniye(Math.max(1, Math.round(a.seconds))) : "";
+    const seconds =
+      a.seconds !== undefined && !inProgress
+        ? chatExtraText.saniye(Math.max(1, Math.round(a.seconds)))
+        : "";
     return { verb, hedef: seconds };
   }
   return {

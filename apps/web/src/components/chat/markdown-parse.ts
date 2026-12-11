@@ -71,7 +71,8 @@ export function separateToBlocks(text: string): Block[] {
       let alignment: Alignment[] = [];
       while (i < lines.length && TABLE_ROW.test(lines[i]!)) {
         const s = lines[i]!;
-        if (table.length === 1 && TABLE_BORDER.test(s) && s.includes("-")) alignment = cells(s).map(readAlignment);
+        if (table.length === 1 && TABLE_BORDER.test(s) && s.includes("-"))
+          alignment = cells(s).map(readAlignment);
         else table.push(cells(s));
         i++;
       }
@@ -101,7 +102,12 @@ export function separateToBlocks(text: string): Block[] {
         const s = lines[i]!;
         const m = ENTRY.exec(s);
         if (m) {
-          raw.push({ indent: m[1]!.length, ordered: !!m[3], no: m[3] ? Number(m[3]) : 1, metin: m[4]! });
+          raw.push({
+            indent: m[1]!.length,
+            ordered: !!m[3],
+            no: m[3] ? Number(m[3]) : 1,
+            metin: m[4]!,
+          });
         } else if (s.trim() && /^\s{2,}/.test(s)) {
           // girintili devam satırı: son maddeye eklenir
           raw[raw.length - 1]!.metin += ` ${s.trim()}`;
@@ -174,7 +180,12 @@ export function lineInner(text: string): Part[] {
       const a = /^\[([^\]]+)\]\((.+)\)$/.exec(p)!;
       const name = a[1]!;
       const chip = SOURCE_TEXT.test(name.trim()) || name.trim() === siteName(a[2]!);
-      output.push({ tur: "bag", metin: chip && SOURCE_TEXT.test(name.trim()) ? siteName(a[2]!) : name, url: a[2]!, chip });
+      output.push({
+        tur: "bag",
+        metin: chip && SOURCE_TEXT.test(name.trim()) ? siteName(a[2]!) : name,
+        url: a[2]!,
+        chip,
+      });
     } else if (p.startsWith("http")) {
       // Sondaki noktalama adrese ait değil.
       const queue = /[.,;:!?)\]]+$/.exec(p)?.[0] ?? "";

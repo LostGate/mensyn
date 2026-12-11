@@ -209,7 +209,9 @@ export function SpeechLayer({
         key={voice.durum}
         className={cn(
           "animate-rozet",
-          voice.durum === "dusunuyor" || voice.durum === "yaziya" ? "text-shimmer" : "text-foreground",
+          voice.durum === "dusunuyor" || voice.durum === "yaziya"
+            ? "text-shimmer"
+            : "text-foreground",
         )}
       >
         {label(voice.durum)}
@@ -219,8 +221,7 @@ export function SpeechLayer({
   const kbd =
     "bg-muted/70 text-muted-foreground inline-flex h-[18px] items-center rounded px-1.5 font-sans text-[10.5px] font-medium";
   const detail = [
-    remaining !== null &&
-      voiceText.creditDetail(number(remaining), number(credit!.limit)),
+    remaining !== null && voiceText.creditDetail(number(remaining), number(credit!.limit)),
     voice.delay !== null && voiceText.firstVoice(voice.delay),
   ]
     .filter(Boolean)

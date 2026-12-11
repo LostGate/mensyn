@@ -30,7 +30,10 @@ const data = (tasks: TaskCourse[], shutdown: ShutdownProgress | null = null): Pr
   gidisat: {
     tasks: tasks,
     ongoing: tasks.filter((i) => !i.done).length,
-    enGec: tasks.every((i) => i.tahmin) && tasks.length ? { altMs: 10 * MINUTES, ustMs: 20 * MINUTES } : null,
+    enGec:
+      tasks.every((i) => i.tahmin) && tasks.length
+        ? { altMs: 10 * MINUTES, ustMs: 20 * MINUTES }
+        : null,
     guvenli: tasks.every((i) => i.kapat.status === "guvenli"),
     sahipsizAgir: [],
     adlar: { calisan1: "Pixel", calisan2: "Byte" },
@@ -81,7 +84,8 @@ describe("iş gidişatı görünümü", () => {
     ).toEqual({ metin: "Kapatabilirsiniz", ton: "done" });
     // eski bitmiş hazırlık hapı etkilemez
     expect(
-      pillText(data([], preparation({ asama: "bitti", guncellendi: NOW - 11 * MINUTES })), NOW).metin,
+      pillText(data([], preparation({ asama: "bitti", guncellendi: NOW - 11 * MINUTES })), NOW)
+        .metin,
     ).toBe("Kapatacağım");
   });
 
@@ -101,7 +105,11 @@ describe("iş gidişatı görünümü", () => {
       data([
         is({
           role: "calisan1",
-          kapat: { status: "yarida", items: ["çalışma turu yarıda kalır", "2 dosya kaydedilmemiş"], surer: true },
+          kapat: {
+            status: "yarida",
+            items: ["çalışma turu yarıda kalır", "2 dosya kaydedilmemiş"],
+            surer: true,
+          },
         }),
       ]),
       NOW,
@@ -184,6 +192,8 @@ describe("iş gidişatı görünümü: biten iş", () => {
   it("hap ve üst durum yalnız süren işleri sayar: yalnız biten iş varsa düğme adı ve güvenli", () => {
     expect(pillText(data([finished]), NOW)).toMatchObject({ ton: "idle" });
     expect(upperStatus(data([finished]))).toMatchObject({ ton: "done" });
-    expect(upperStatus(data([is({ role: "calisan1" }), finished]))).toMatchObject({ ton: "waiting" });
+    expect(upperStatus(data([is({ role: "calisan1" }), finished]))).toMatchObject({
+      ton: "waiting",
+    });
   });
 });

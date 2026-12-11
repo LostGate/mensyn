@@ -14,7 +14,11 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { projectPlaceResolve, dataPlaceResolve, placeResolve } from "../packages/shared/src/yerlesim.mjs";
+import {
+  projectPlaceResolve,
+  dataPlaceResolve,
+  placeResolve,
+} from "../packages/shared/src/yerlesim.mjs";
 import { oldToNew, revert, reportText, movePlan, apply } from "./folder-move.mjs";
 
 const folders = [];
@@ -56,7 +60,10 @@ function oldRoot() {
   symlinkSync(join(v, "beyin", "dersler"), join(home, "C--Workspace", "memory"), "junction");
   // Sistem deposu (.env) ve bir proje deposu (git dışı teslim)
   const s = join(k, "sistem");
-  write(join(s, ".env"), `WORKSPACE_ROOT=${k}\nDB_PATH=${join(v, "workspace.db")}\nLOG_DIR=${join(v, "logs")}\nPORT=4100\n`);
+  write(
+    join(s, ".env"),
+    `WORKSPACE_ROOT=${k}\nDB_PATH=${join(v, "workspace.db")}\nLOG_DIR=${join(v, "logs")}\nPORT=4100\n`,
+  );
   git(s, "init", "-q");
   const p = join(k, "projeler", "robot");
   write(join(p, "teslim", "rapor.pdf"), "pdf");
@@ -92,7 +99,9 @@ describe("klasör taşıma", () => {
     const { k, ev: home } = oldRoot();
     const before = tree(k);
     const plan = movePlan(k, { ev: home });
-    const toMove = plan.tasimalar.filter((t) => t.durum === "tasinacak").map((t) => relative(k, t.eski));
+    const toMove = plan.tasimalar
+      .filter((t) => t.durum === "tasinacak")
+      .map((t) => relative(k, t.eski));
     expect(toMove).toEqual(
       expect.arrayContaining([
         join("veri", "gecici"),
@@ -104,7 +113,9 @@ describe("klasör taşıma", () => {
       ]),
     );
     expect(toMove.indexOf(join("veri", "beyin"))).toBeLessThan(toMove.indexOf("veri"));
-    const tracked = plan.tasimalar.find((t) => relative(k, t.eski) === join("projeler", "izli", "teslim"));
+    const tracked = plan.tasimalar.find(
+      (t) => relative(k, t.eski) === join("projeler", "izli", "teslim"),
+    );
     expect(tracked?.durum).toBe("atla");
     expect(plan.baglar).toHaveLength(1);
     expect(plan.baglar[0].yeniHedef).toBe(join(k, "data", "knowledge", "lessons"));
@@ -122,30 +133,47 @@ describe("klasör taşıma", () => {
     const before = tree(k);
     // Taşıma öncesi çözümleyici eski yerleri gösterir
     expect(placeResolve(k, "veri", "gecici")).toBe(join(k, "veri", "gecici"));
-    const logPath = apply(movePlan(k, { ev: home }), { gunluk: join(k, "gunluk.json"), surecDenetimi: false });
+    const logPath = apply(movePlan(k, { ev: home }), {
+      gunluk: join(k, "gunluk.json"),
+      surecDenetimi: false,
+    });
 
     expect(existsSync(join(k, "veri"))).toBe(false);
-    expect(placeResolve(k, "veri", "gecici", "taslak.png")).toBe(join(k, "data", "temp", "taslak.png"));
-    expect(existsSync(placeResolve(k, "veri", "beyin", "kurallar", "is-turleri", "kod.md"))).toBe(true);
-    expect(placeResolve(k, "veri", "beyin", "kurallar", "is-turleri")).toBe(join(k, "data", "knowledge", "rules", "playbooks"));
+    expect(placeResolve(k, "veri", "gecici", "taslak.png")).toBe(
+      join(k, "data", "temp", "taslak.png"),
+    );
+    expect(existsSync(placeResolve(k, "veri", "beyin", "kurallar", "is-turleri", "kod.md"))).toBe(
+      true,
+    );
+    expect(placeResolve(k, "veri", "beyin", "kurallar", "is-turleri")).toBe(
+      join(k, "data", "knowledge", "rules", "playbooks"),
+    );
     expect(dataPlaceResolve(join(k, "data"), "ekip")).toBe(join(k, "data", "team"));
     expect(existsSync(join(k, "data", "throttle.json"))).toBe(true);
     expect(existsSync(join(k, "data", "logs", "a.log"))).toBe(true);
-    expect(projectPlaceResolve(join(k, "projeler", "robot"), "teslim", { kok: k })).toBe(join(k, "projeler", "robot", "deliverables"));
+    expect(projectPlaceResolve(join(k, "projeler", "robot"), "teslim", { kok: k })).toBe(
+      join(k, "projeler", "robot", "deliverables"),
+    );
     expect(existsSync(join(k, "projeler", "izli", "teslim", "izli.pdf"))).toBe(true);
     // İçerikler
     const env = readFileSync(join(k, "sistem", ".env"), "utf8");
     expect(env).toContain(`DB_PATH=${join(k, "data", "workspace.db")}`);
     expect(env).toContain(`LOG_DIR=${join(k, "data", "logs")}`);
     expect(env).toContain(`WORKSPACE_ROOT=${k}`);
-    expect(JSON.parse(readFileSync(join(k, "data", "setup.json"), "utf8")).yollar.profil).toBe("owner-profile.md");
+    expect(JSON.parse(readFileSync(join(k, "data", "setup.json"), "utf8")).yollar.profil).toBe(
+      "owner-profile.md",
+    );
     expect(existsSync(join(k, "data", "owner-profile.md"))).toBe(true);
     expect(readFileSync(join(k, "data", "knowledge", ".gitignore"), "utf8")).toBe(
       "# not\n/references\n/projects/*\n!/projects/INDEX.md\n",
     );
     // Junction yeni hedefe
-    expect(readFileSync(join(home, "C--Workspace", "memory", "MEMORY.md"), "utf8")).toBe("# hafıza");
-    expect(resolve(readlinkSync(join(home, "C--Workspace", "memory")))).toBe(join(k, "data", "knowledge", "lessons"));
+    expect(readFileSync(join(home, "C--Workspace", "memory", "MEMORY.md"), "utf8")).toBe(
+      "# hafıza",
+    );
+    expect(resolve(readlinkSync(join(home, "C--Workspace", "memory")))).toBe(
+      join(k, "data", "knowledge", "lessons"),
+    );
 
     revert(logPath, { surecDenetimi: false });
     const later = tree(k);
@@ -158,17 +186,21 @@ describe("klasör taşıma", () => {
     const { k, ev: home } = oldRoot();
     mkdirSync(join(k, "veri", "temp"));
     const before = tree(k);
-    expect(() => apply(movePlan(k, { ev: home }), { gunluk: join(k, "g.json"), surecDenetimi: false })).toThrow(/Çakışma/);
+    expect(() =>
+      apply(movePlan(k, { ev: home }), { gunluk: join(k, "g.json"), surecDenetimi: false }),
+    ).toThrow(/Çakışma/);
     const later = tree(k);
     expect(later).toEqual(before);
   });
 
   it("eskidenYeniye: kök ve depo içi", () => {
     const k = resolve("C:/W");
-    expect(oldToNew(join(k, "veri", "beyin", "dersler"), k)).toBe(join(k, "data", "knowledge", "lessons"));
-    expect(oldToNew(join(k, "projeler", "a", "teslim", "x.pdf"), k, [join(k, "projeler", "a")])).toBe(
-      join(k, "projeler", "a", "deliverables", "x.pdf"),
+    expect(oldToNew(join(k, "veri", "beyin", "dersler"), k)).toBe(
+      join(k, "data", "knowledge", "lessons"),
     );
+    expect(
+      oldToNew(join(k, "projeler", "a", "teslim", "x.pdf"), k, [join(k, "projeler", "a")]),
+    ).toBe(join(k, "projeler", "a", "deliverables", "x.pdf"));
     expect(oldToNew("D:\\baska\\veri", k)).toBe("D:\\baska\\veri");
   });
 });

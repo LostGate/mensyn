@@ -128,8 +128,11 @@ describe("cliStream", () => {
     }));
     const { fake, done, config } = start({ localServers: { workspace: [stamp], sohbet: [stamp] } });
     await tick();
-    const servers = (JSON.parse(config()) as { mcpServers: Record<string, { url: string; headers: Record<string, string> }> })
-      .mcpServers;
+    const servers = (
+      JSON.parse(config()) as {
+        mcpServers: Record<string, { url: string; headers: Record<string, string> }>;
+      }
+    ).mcpServers;
     expect(Object.keys(servers).sort()).toEqual(["sohbet", LOCAL_MCP_SERVER].sort());
     const call = await fetch(servers[LOCAL_MCP_SERVER]!.url, {
       method: "POST",
@@ -141,9 +144,9 @@ describe("cliStream", () => {
         params: { name: "stamp", arguments: { label: "a" } },
       }),
     });
-    expect(((await call.json()) as { result: { content: { text: string }[] } }).result.content[0]!.text).toBe(
-      "stamp-a",
-    );
+    expect(
+      ((await call.json()) as { result: { content: { text: string }[] } }).result.content[0]!.text,
+    ).toBe("stamp-a");
     fake.out(RESULT);
     await done;
     // Tur bitince kayıt kapanır: anahtar geçersiz.

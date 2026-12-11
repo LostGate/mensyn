@@ -56,7 +56,8 @@ export const teamExtraText: Loosen<TurkishExtraTexts["teamExtraText"]> = {
   contextMeasuring: "Measuring…",
   contextMeasureWhenIdle: "Will measure when the agent is idle",
   contextEstimated: "estimated",
-  contextEstimatedHint: "Messages from the live total; other categories from the last /context measurement.",
+  contextEstimatedHint:
+    "Messages from the live total; other categories from the last /context measurement.",
   autoCompactAt: "Auto-compact at",
   autoCompactAuto: "Auto",
   autoCompactHint: "When context reaches this limit, Claude summarizes older messages.",

@@ -105,7 +105,10 @@ describe("grafikYolu", () => {
 
 describe("ozet", () => {
   it("ortalama ve en yüksek; okunamayan sayılmaz", () => {
-    expect(summary([example(0, 10), example(1, null), example(2, 31)], "cpu")).toEqual({ ort: 21, most: 31 });
+    expect(summary([example(0, 10), example(1, null), example(2, 31)], "cpu")).toEqual({
+      ort: 21,
+      most: 31,
+    });
     expect(summary([example(0, null)], "cpu")).toEqual({ ort: null, most: null });
   });
 });

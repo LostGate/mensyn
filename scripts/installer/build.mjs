@@ -9,7 +9,8 @@
 //            geçmişini (git bundle) taşır: dışarı verilecek exe açık kaynak dışa aktarım deposundan üretilmeli.
 // --tag      sürüm etiketi (varsayılan: depodaki en yeni sürüm etiketi). Etiket, kendi ağacındaki
 //            allowed_signers'taki anahtarla imzalı olmalı (kullanıcı kurulumu imzasız etiketi kurmaz).
-// --upstream kullanıcı kurulumunun güncellemeleri alacağı ana depo adresi (yoksa boş: yer tutucu).
+// --upstream kullanıcı kurulumunun güncellemeleri alacağı ana depo adresi (varsayılan UPSTREAM:
+//            https://github.com/LostGate/mensyn.git; sürümler GitHub Releases'te).
 // --out      çıktı exe (varsayılan <kök>\data\temp\mensyn-yukleyici\Mensyn-Setup.exe).
 // --sign     kod imzası komutu (yoksa MENSYN_SIGN_COMMAND ortam değişkeni; o da yoksa imzasız). Inno onu
 //            imzalanacak dosya için çalıştırır; $f tırnaklı dosya yoludur. Sertifika gelince yalnız bu ayar, ör.:
@@ -49,6 +50,8 @@ import { makeArt } from "./art.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "..", "..");
+/** Ana Mensyn deposu: kullanıcı kurulumu güncellemeleri buradan alır (`origin`). */
+export const UPSTREAM = "https://github.com/LostGate/mensyn.git";
 const TAR =
   process.platform === "win32"
     ? join(process.env.SystemRoot || "C:/Windows", "System32", "tar.exe")
@@ -268,7 +271,7 @@ export async function build(a) {
       iscc,
       [
         "/Q",
-        ...issDefines({ tag, staging, out, upstream: a.upstream, sign }),
+        ...issDefines({ tag, staging, out, upstream: a.upstream ?? UPSTREAM, sign }),
         join(HERE, "mensyn.iss"),
       ],
       {

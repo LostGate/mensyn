@@ -20,11 +20,7 @@ export class LiveDictation {
   private lastDictation = "";
 
   /** Kayıt başında: imleç ya da seçim. Seçim varsa ilk ara sonuç onun yerine geçer. */
-  constructor(
-    text: string,
-    start: number,
-    last: number = start,
-  ) {
+  constructor(text: string, start: number, last: number = start) {
     const b = Math.max(0, Math.min(start, text.length));
     const s = Math.max(b, Math.min(last, text.length));
     this.bas = b;

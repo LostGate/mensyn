@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { startupAuth } from "./startup-auth";
 
-const base = { auth: "subscription" as const, apiKeySet: false, backend: null, openSourceEdition: true };
+const base = {
+  auth: "subscription" as const,
+  apiKeySet: false,
+  backend: null,
+  openSourceEdition: true,
+};
 
 describe("açılış kimlik kuralı", () => {
   it("açık pakette abonelik + API anahtarı açılışı durdurmaz, uyarır; metin belirli bir planı anmaz", () => {

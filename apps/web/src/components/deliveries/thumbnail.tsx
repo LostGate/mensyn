@@ -77,7 +77,8 @@ function PdfSmall({ file, onReady }: { file: Delivery; onReady: () => void }) {
   );
 }
 
-const duration = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const duration = (s: number) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 function DurationBadge({ length }: { length: number | null }) {
   return (
@@ -188,7 +189,10 @@ export function Thumbnail({ file, compact = false }: { file: Delivery; compact?:
   // docx/pptx/xlsx: önce gömülü küçük resim, yoksa özet; zip/ipynb: yalnız özet.
   const office = summary === "docx" || summary === "pptx" || summary === "xlsx";
   const withImage =
-    type === "gorsel" || type === "pdf" || type === "video" || (summary !== null && (office || !compact));
+    type === "gorsel" ||
+    type === "pdf" ||
+    type === "video" ||
+    (summary !== null && (office || !compact));
   const markReady = () => setReady(true);
   return (
     <div ref={ref} className="bg-muted/60 relative size-full overflow-hidden">
@@ -245,7 +249,9 @@ export function Thumbnail({ file, compact = false }: { file: Delivery; compact?:
               yedek={compact ? null : <SummaryLayer file={file} onReady={markReady} />}
             />
           )}
-          {summary !== null && !office && !compact && <SummaryLayer file={file} onReady={markReady} />}
+          {summary !== null && !office && !compact && (
+            <SummaryLayer file={file} onReady={markReady} />
+          )}
         </div>
       )}
       {visible && withText && !compact && <TextSmall file={file} />}

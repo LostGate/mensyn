@@ -64,7 +64,9 @@ export const PREFERENCES_LEGACY_KEYS: KeyTable = {
 
 export function parsePreferences(raw: string | null | undefined): Preferences {
   try {
-    const parsed = preferencesSchema.safeParse(raw ? withNewKeys(JSON.parse(raw), PREFERENCES_LEGACY_KEYS) : {});
+    const parsed = preferencesSchema.safeParse(
+      raw ? withNewKeys(JSON.parse(raw), PREFERENCES_LEGACY_KEYS) : {},
+    );
     return parsed.success ? parsed.data : preferencesSchema.parse({});
   } catch {
     return preferencesSchema.parse({});

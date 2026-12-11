@@ -45,7 +45,10 @@ async function errorOf(res: Response): Promise<VoiceError> {
       : res.status === 402 || res.status === 429 || /quota|credit|limit/i.test(detail)
         ? "kredi"
         : "diger";
-  return new VoiceError(`ElevenLabs ${res.status}${detail ? ` (${detail.slice(0, 120)})` : ""}`, tur);
+  return new VoiceError(
+    `ElevenLabs ${res.status}${detail ? ` (${detail.slice(0, 120)})` : ""}`,
+    tur,
+  );
 }
 
 export interface Credit {

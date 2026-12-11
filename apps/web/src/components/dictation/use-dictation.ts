@@ -89,7 +89,11 @@ function microphoneError(e: unknown): string {
   const name = (e as { name?: string } | null)?.name ?? "";
   if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError")
     return t.noPermission;
-  if (name === "NotFoundError" || name === "OverconstrainedError" || name === "DevicesNotFoundError")
+  if (
+    name === "NotFoundError" ||
+    name === "OverconstrainedError" ||
+    name === "DevicesNotFoundError"
+  )
     return t.noMicrophone;
   if (name === "NotReadableError" || name === "AbortError") return t.microphoneBusy;
   return t.noMicrophone;
@@ -396,5 +400,14 @@ export function useDictation({
     [end],
   );
 
-  return { durum: status, baslangic: startTime, analysis, hata: error, start, finish, iptal: cancel, change };
+  return {
+    durum: status,
+    baslangic: startTime,
+    analysis,
+    hata: error,
+    start,
+    finish,
+    iptal: cancel,
+    change,
+  };
 }

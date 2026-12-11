@@ -1,7 +1,12 @@
 // İş kuyruğu işlemleri: web (Kuyruk bölümü), koordinatör (dağıtıcı) ve `kuyruk` CLI ortak kullanır.
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "./client";
-import { QUEUE_AUTO_RUN_KEY, TEAM_ACTIVITY_KEY, withNewKeys, type KeyTable } from "@workspace/shared";
+import {
+  QUEUE_AUTO_RUN_KEY,
+  TEAM_ACTIVITY_KEY,
+  withNewKeys,
+  type KeyTable,
+} from "@workspace/shared";
 import { queueItems, type QueueItem, type QueueStatus } from "./schema";
 import { readSetting, writeSetting } from "./settings";
 
@@ -405,7 +410,12 @@ export function setTeamActivity(db: Db, activity: TeamActivity): void {
   writeSetting(db, TEAM_ACTIVITY_KEY, JSON.stringify(activity));
 }
 
-const OPTION_KEYS: KeyTable = { metin: "text", etiket: "label", aciklama: "description", isaretli: "marked" };
+const OPTION_KEYS: KeyTable = {
+  metin: "text",
+  etiket: "label",
+  aciklama: "description",
+  isaretli: "marked",
+};
 const PENDING_KEYS: KeyTable = {
   tur: "kind",
   baslik: "title",
@@ -414,12 +424,23 @@ const PENDING_KEYS: KeyTable = {
   cesit: "variant",
   soru: {
     to: "question",
-    keys: { metin: "text", baslik: "title", coklu: "multi", secenekler: { to: "options", keys: OPTION_KEYS }, digerNo: "otherNo" },
+    keys: {
+      metin: "text",
+      baslik: "title",
+      coklu: "multi",
+      secenekler: { to: "options", keys: OPTION_KEYS },
+      digerNo: "otherNo",
+    },
   },
   secenekler: { to: "options", keys: OPTION_KEYS },
   sorular: {
     to: "questions",
-    keys: { soru: "question", baslik: "title", coklu: "multi", secenekler: { to: "options", keys: OPTION_KEYS } },
+    keys: {
+      soru: "question",
+      baslik: "title",
+      coklu: "multi",
+      secenekler: { to: "options", keys: OPTION_KEYS },
+    },
   },
   sekmeler: { to: "tabs", keys: { baslik: "title", cevapli: "answered" } },
   gozden: { to: "review", keys: { satirlar: "lines", uyari: "warning" } },
@@ -431,7 +452,13 @@ export const MEMBER_LEGACY_KEYS: KeyTable = {
   acik: "open",
   eylem: {
     to: "action",
-    keys: { tur: "kind", ayrinti: "detail", kime: "recipient", zaman: "time", bekleyen: { to: "pending", keys: PENDING_KEYS } },
+    keys: {
+      tur: "kind",
+      ayrinti: "detail",
+      kime: "recipient",
+      zaman: "time",
+      bekleyen: { to: "pending", keys: PENDING_KEYS },
+    },
   },
   sonTeslim: "lastDelivery",
   baglam: "context",
@@ -439,12 +466,23 @@ export const MEMBER_LEGACY_KEYS: KeyTable = {
   baglamDokumu: {
     to: "contextDump",
     keys: {
-      son: { keys: { okunan: "cacheRead", yazilan: "cacheWritten", giris: "input", cikti: "output", zaman: "time" } },
+      son: {
+        keys: {
+          okunan: "cacheRead",
+          yazilan: "cacheWritten",
+          giris: "input",
+          cikti: "output",
+          zaman: "time",
+        },
+      },
       context: {
         keys: {
           zaman: "time",
           pencere: "window",
-          kategoriler: { to: "categories", keys: { ad: "name", tur: "kind", deger: "value", oran: "ratio", renk: "color" } },
+          kategoriler: {
+            to: "categories",
+            keys: { ad: "name", tur: "kind", deger: "value", oran: "ratio", renk: "color" },
+          },
           hafiza: { to: "memory", keys: { ad: "name" } },
         },
       },
@@ -453,7 +491,18 @@ export const MEMBER_LEGACY_KEYS: KeyTable = {
   temizlik: "cleanup",
   adimlar: {
     to: "steps",
-    keys: { tur: "kind", metin: "text", bittiMetin: "doneText", arac: "tool", arguman: "argument", sayi: "count", arti: "added", eksi: "removed", bitti: "done", zaman: "time" },
+    keys: {
+      tur: "kind",
+      metin: "text",
+      bittiMetin: "doneText",
+      arac: "tool",
+      arguman: "argument",
+      sayi: "count",
+      arti: "added",
+      eksi: "removed",
+      bitti: "done",
+      zaman: "time",
+    },
   },
   is: { to: "task", keys: { baslik: "title", proje: "project", zaman: "time" } },
   turBas: "turnStartedAt",
@@ -461,19 +510,33 @@ export const MEMBER_LEGACY_KEYS: KeyTable = {
   fable: "fableHelpers",
   yapilacak: {
     to: "todo",
-    keys: { suren: "ongoing", zaman: "time", tamam: "complete", toplam: "total", maddeler: { to: "items", keys: { metin: "text", durum: "status" } } },
+    keys: {
+      suren: "ongoing",
+      zaman: "time",
+      tamam: "complete",
+      toplam: "total",
+      maddeler: { to: "items", keys: { metin: "text", durum: "status" } },
+    },
   },
   arkaKomutlar: {
     to: "backgroundCommands",
     keys: { ad: "name", komut: "command", cikti: "output", hedefler: "targets", zaman: "time" },
   },
 };
-export const MESSAGE_LEGACY_KEYS: KeyTable = { kimden: "sender", kime: "recipient", zaman: "time", ozet: "summary" };
+export const MESSAGE_LEGACY_KEYS: KeyTable = {
+  kimden: "sender",
+  kime: "recipient",
+  zaman: "time",
+  ozet: "summary",
+};
 /** Eski (Türkçe) alan adlı `team.activity` değeri (alan 12). `uyeler` kimlik → üye sözlüğüdür. */
 export const TEAM_ACTIVITY_LEGACY_KEYS: KeyTable = {
   guncellendi: "updated",
   uyeler: "members",
-  mesajlar: { to: "messages", keys: { kimden: "sender", kime: "recipient", zaman: "time", ozet: "summary" } },
+  mesajlar: {
+    to: "messages",
+    keys: { kimden: "sender", kime: "recipient", zaman: "time", ozet: "summary" },
+  },
   koordinatorIzinleri: {
     to: "coordinatorPermissions",
     keys: { proje: "project", arac: "tool", ozet: "summary", ayrinti: "detail", zaman: "time" },
@@ -489,7 +552,10 @@ export function parseTeamActivity(v: unknown): TeamActivity {
   return {
     ...top,
     members: Object.fromEntries(
-      Object.entries(members).map(([id, m]) => [id, withNewKeys<TeamMemberActivity>(m, MEMBER_LEGACY_KEYS)]),
+      Object.entries(members).map(([id, m]) => [
+        id,
+        withNewKeys<TeamMemberActivity>(m, MEMBER_LEGACY_KEYS),
+      ]),
     ),
   } as unknown as TeamActivity;
 }

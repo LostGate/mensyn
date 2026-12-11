@@ -6,7 +6,8 @@ import { closeSync, mkdirSync, openSync, readdirSync, rmSync, statSync, writeSyn
 import { join } from "node:path";
 import { dataPath } from "./root.mjs";
 
-export const LOG_DIR = () => (process.env.THROTTLE_LOG ?? process.env.NAZIK_LOG) || dataPath("nazik-log");
+export const LOG_DIR = () =>
+  (process.env.THROTTLE_LOG ?? process.env.NAZIK_LOG) || dataPath("nazik-log");
 /** Tek günlüğün üst sınırı; sonrası yazılmaz (iş sürer, terminal çıktısı etkilenmez). */
 export const MAX_BYTES = 16 * 1024 * 1024;
 /** Klasörde tutulan en yeni günlük sayısı. */

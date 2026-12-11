@@ -29,7 +29,8 @@ const EN_WORD = new Set(
 );
 
 /** Türkçe ek sonları (İngilizcede bu biçimde pek bitmez). */
-const TR_EK = /(?:yor|yorum|yoruz|ıyor|iyor|uyor|üyor|acağım|eceğim|acak|ecek|dır|dir|dur|dür|tır|tir|mış|miş|muş|müş|ları|leri|ların|lerin|ında|inde|dan|den|tan|ten)$/;
+const TR_EK =
+  /(?:yor|yorum|yoruz|ıyor|iyor|uyor|üyor|acağım|eceğim|acak|ecek|dır|dir|dur|dür|tır|tir|mış|miş|muş|müş|ları|leri|ların|lerin|ında|inde|dan|den|tan|ten)$/;
 
 const TR_LETTER = /[çğıöşüÇĞİÖŞÜ]/;
 
@@ -86,7 +87,13 @@ export const isLanguageDrift = (reply: LanguageResult, userLanguage: "tr" | "en"
 
 /** Kayma görülünce koordinatöre giden sistem bildirimi. */
 export const languageCorrection = (): string =>
-  "Your last spoken reply was voiced in English. Every reply to " + address() + " must be in the language " +
-  address() + " writes in (code names, terms and commit messages may stay as they are). If " + address() +
+  "Your last spoken reply was voiced in English. Every reply to " +
+  address() +
+  " must be in the language " +
+  address() +
+  " writes in (code names, terms and commit messages may stay as they are). If " +
+  address() +
   " writes in Turkish, answer this notice with one short Turkish sentence and write in Turkish from now on; " +
-  "if " + address() + " writes in English, ignore this notice.";
+  "if " +
+  address() +
+  " writes in English, ignore this notice.";

@@ -16,12 +16,15 @@ There are two kinds of install:
 
 ## The installer
 
-Download [`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.1/Mensyn-Setup.exe)
-(from the [v0.2.0-beta.1 release](https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.1)) and open
+Download [`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.3/Mensyn-Setup.exe)
+(from the [v0.2.0-beta.3 release](https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.3)) and open
 it. It asks only for the root folder (default `C:\Mensyn`), then installs whatever is missing (Node.js 24,
 Git and Claude Code, each from its official source), unpacks a signed Mensyn release as a user install,
-writes your settings and adds a **Mensyn** shortcut to the Start menu. The last screen opens the Claude
-sign-in window and then Mensyn. Windows may ask once for administrator permission (for Node.js and Git).
+writes your settings and adds a **Mensyn** shortcut to the Start menu. One screen asks whether Claude Code
+may trust the Mensyn folder: with the box ticked, agent terminals do not each ask "Do you trust the files
+in this folder?" (the setup writes only that folder to `~\.claude.json`, after a backup). The last screen
+opens the Claude sign-in window and then Mensyn. Windows may ask once for administrator permission (for
+Node.js and Git).
 
 The installer is not code-signed yet, so Windows SmartScreen may show **Windows protected your PC**.
 Click **More info**, then **Run anyway**. The setup log is in `<root>\data\logs\setup-<time>.log`, and
@@ -87,7 +90,7 @@ The setup runs in the terminal and asks before it installs anything. In order, i
 5. Adds a **Mensyn** shortcut to the Start menu and asks whether Mensyn should start when you sign in
    to Windows.
 6. If Claude Code is not signed in yet, opens a window running `claude`. Choose your sign-in method, sign
-   in with your own Claude account in the browser, answer **Yes** to the folder trust question and type
+   in with your own Claude account in the browser, answer **Yes** if it asks about folder trust and type
    `/exit`. Mensyn never sees your password or session token; Claude Code keeps the sign-in in your user
    folder.
 7. Starts Mensyn and opens the desktop app.

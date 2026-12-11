@@ -34,11 +34,13 @@ export function useCardTransition(
   const drift = useRef(0);
   let target = phase;
   if (open && (phase === "kapali" || phase === "kapaniyor")) target = "aciliyor";
-  else if (!open && (phase === "acik" || phase === "aciliyor")) target = immediately ? "kapali" : "kapaniyor";
+  else if (!open && (phase === "acik" || phase === "aciliyor"))
+    target = immediately ? "kapali" : "kapaniyor";
   else if (!open && immediately && phase === "kapaniyor") target = "kapali";
   if (target !== phase) setPhase(target);
 
-  const finish = () => setPhase((f) => (f === "aciliyor" ? "acik" : f === "kapaniyor" ? "kapali" : f));
+  const finish = () =>
+    setPhase((f) => (f === "aciliyor" ? "acik" : f === "kapaniyor" ? "kapali" : f));
 
   useLayoutEffect(() => {
     const before = previous.current;

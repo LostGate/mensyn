@@ -32,7 +32,11 @@ export function CardDrawer({
   onDecided: (decision: "onayla" | "duzelt" | "reddet") => void;
 }) {
   // Portal yalnız tarayıcıda (adresle açılan panel sunucu çiziminde boş kalır, ilk karede gelir).
-  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
   const panel = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
 

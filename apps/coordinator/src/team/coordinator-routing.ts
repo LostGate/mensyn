@@ -49,7 +49,8 @@ export function redirectCoordinator(g: RedirectInput): CoordinatorRedirect {
     slug && (g.projectExists(slug) || isGeneralCoordinator(slug)) && !isGeneralCoordinator(slug)
       ? slug
       : null;
-  const addressTarget = addressProject && g.projectExists(addressProject) ? resolve(addressProject) : null;
+  const addressTarget =
+    addressProject && g.projectExists(addressProject) ? resolve(addressProject) : null;
   // Etiket adresten önce gelir: "koordinator"a yazılmış `[magaza-projesi]` işi Shop'indir. Gönderenin
   // kendi etiketi ("[video-projesi] Genel'e not") hedef değildir: o zaman adres geçerlidir.
   const label = labels(g.message).find(
@@ -65,8 +66,12 @@ export function forwardedReason(targetName: string, held: boolean): string {
   return (
     `Mensyn: this is not an error, the message was delivered. Messages between coordinators are not ` +
     `sent with SendMessage; the system forwarded it directly to the chat of ${targetName}` +
-    (held ? " (that session is busy or in a voice conversation right now; it will read it when its turn ends)" : "") +
-    ". Do not send it again; tell " + address() + " briefly which project you forwarded it to, the work runs there."
+    (held
+      ? " (that session is busy or in a voice conversation right now; it will read it when its turn ends)"
+      : "") +
+    ". Do not send it again; tell " +
+    address() +
+    " briefly which project you forwarded it to, the work runs there."
   );
 }
 

@@ -85,7 +85,8 @@ export class TeamSettingWatcher {
       this.changedAt = now;
       this.d.writeModels();
     }
-    if (!canNotify || now - this.changedAt < (this.d.settleMs ?? TEAM_NOTICE_SETTLE_MS)) return null;
+    if (!canNotify || now - this.changedAt < (this.d.settleMs ?? TEAM_NOTICE_SETTLE_MS))
+      return null;
     const notice = teamChangeNotice(this.notified, next);
     if (!notice) return null;
     this.notified = next;

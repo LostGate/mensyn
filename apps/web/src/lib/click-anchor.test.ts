@@ -41,8 +41,14 @@ describe("tıklama çapası", () => {
     const el = scene(500, k);
     expect(keepAnchor(k, { el, upper: 300, bitis: ANCHOR_MS }, ANCHOR_MS)).toBeNull();
     expect(keepAnchor(k, null, 0)).toBeNull();
-    const disconnected = { ...el, isConnected: false, getBoundingClientRect: el.getBoundingClientRect };
-    expect(keepAnchor(k, { el: disconnected as Element, upper: 300, bitis: ANCHOR_MS }, 100)).toBeNull();
+    const disconnected = {
+      ...el,
+      isConnected: false,
+      getBoundingClientRect: el.getBoundingClientRect,
+    };
+    expect(
+      keepAnchor(k, { el: disconnected as Element, upper: 300, bitis: ANCHOR_MS }, 100),
+    ).toBeNull();
     expect(k.scrollTop).toBe(370);
   });
 });

@@ -38,7 +38,8 @@ export function resetBlocker(root: string, stateDir: string) {
     if (role === COORDINATOR_ROLE) return "coordinator";
     const tasks = openTasks(stateDir, role);
     // git status yalnız diğer şartlar sağlanınca çalışır
-    if (tasks === null || tasks.length) return computeResetBlocker({ rol: role, isler: tasks, kirli: [] });
+    if (tasks === null || tasks.length)
+      return computeResetBlocker({ rol: role, isler: tasks, kirli: [] });
     return computeResetBlocker({ rol: role, isler: tasks, kirli: dirtyWorks(root, role) });
   };
 }

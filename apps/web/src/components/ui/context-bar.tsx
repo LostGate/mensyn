@@ -63,7 +63,9 @@ export function ContextBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
-      title={title === null ? undefined : (title ?? shellExtraText.sessionContext(shortToken(token)))}
+      title={
+        title === null ? undefined : (title ?? shellExtraText.sessionContext(shortToken(token)))
+      }
       data-baglam-cubugu
       data-baglam-oran={ratio.toFixed(3)}
       className={cn(

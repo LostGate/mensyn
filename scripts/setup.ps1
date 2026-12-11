@@ -17,6 +17,7 @@
 #
 # Örnek, soru sormadan:  powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 -Kok D:\Workspace -Ad Ada -Sessiz
 # Yalnız önkoşul denetimi: -YalnizDenetim
+# Claude Code klasör güveni: soru sormadan onay için -TrustFolder (-GuvenVer); yükleyicide onay kutusu.
 # Deneme/test: -BaslatmaYok -UygulamaYok -GirisYok -KisayolYok -BagimlilikYok -OnkosulYok
 
 param(
@@ -40,7 +41,8 @@ param(
     [string]$Tag,
     [string]$Upstream,
     [switch]$CheckRoot,
-    [switch]$Progress
+    [switch]$Progress,
+    [Alias('GuvenVer')][switch]$TrustFolder
 )
 
 $ErrorActionPreference = "Stop"
@@ -396,6 +398,22 @@ try {
         }
     }
 
+    # 4b) Claude Code klasör güveni: kullanıcı bir kez onaylarsa kök güvenilir yazılır (claude-trust.mjs);
+    # ekip terminalleri ve kökün altındaki çalışma klasörleri "Bu klasöre güveniyor musunuz?" sormaz.
+    $trustScript = Join-Path $system "packages\shared\src\claude-trust.mjs"
+    if (Test-Path -LiteralPath $trustScript) {
+        Step "Claude Code klasör güveni" "trust"
+        $trustQuestion = "Claude Code bu klasöre ($Root) güvensin mi? Ekip terminalleri ve çalışma klasörleri tek tek güven sormaz."
+        $trusted = $false
+        try { $trusted = [bool]((& node $trustScript status --root $Root | Out-String | ConvertFrom-Json).trusted) } catch { }
+        if ($trusted) { Info "Claude Code bu klasöre zaten güveniyor." }
+        elseif ($TrustFolder -or (Confirm-Step $trustQuestion)) {
+            $out = & node $trustScript grant --root $Root --record (Resolve-EnvFile $system)
+            if ($LASTEXITCODE -ne 0) { Warn "Güven yazılamadı; terminaller ilk açılışta soracak." } else { foreach ($line in $out) { Info $line } }
+        }
+        else { Info "Atlandı: her terminal ilk açılışta klasör güvenini soracak." }
+    }
+
     # 5) Paketler ve arayüz derlemesi ---------------------------------------------------------------------
     if ($NoDeps) {
         Step "Paketler ve arayüz (atlandı: -BagimlilikYok)" "packages"
@@ -461,7 +479,7 @@ try {
             Info "Yeni bir pencere açılacak. Orada:"
             Info "  1. Tema seçin (Enter), giriş yöntemini seçin (Claude aboneliği ya da API anahtarı)."
             Info "  2. Açılan tarayıcıda kendi hesabınızla giriş yapıp izin verin."
-            Info "  3. 'Bu klasöre güveniyor musunuz?' sorusuna Evet deyin."
+            Info "  3. 'Bu klasöre güveniyor musunuz?' diye sorarsa Evet deyin."
             Info "  4. Claude hazır olunca pencereye /exit yazıp kapatın."
             Start-Process powershell.exe -ArgumentList @("-NoExit", "-Command", "Set-Location '$Root'; claude") -Wait
             $signedIn = Test-Path (Join-Path $env:USERPROFILE ".claude\.credentials.json")

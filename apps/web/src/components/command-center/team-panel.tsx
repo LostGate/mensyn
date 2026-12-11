@@ -55,23 +55,24 @@ export function teamMembers(
             : "bosta";
     const taskOngoing = u?.task && !(u.lastDelivery && u.lastDelivery > u.task.time);
     // Teslim etmiş, incelemede bekleyen üye boştadır; ikinci satır yalnız sakin bir ibare taşır.
-    const is = status === "bosta" && u?.delivered
-      ? [deliveredLabel(u.delivered), u.delivered.title].filter(Boolean).join(" · ")
-      : taskOngoing
-      ? [projectName(u!.task!.project), u!.task!.title].filter(Boolean).join(" · ")
-      : u?.lastDelivery
-        ? t.sonTeslim(shortDuration(u.lastDelivery, now))
-        : t.noIs;
+    const is =
+      status === "bosta" && u?.delivered
+        ? [deliveredLabel(u.delivered), u.delivered.title].filter(Boolean).join(" · ")
+        : taskOngoing
+          ? [projectName(u!.task!.project), u!.task!.title].filter(Boolean).join(" · ")
+          : u?.lastDelivery
+            ? t.sonTeslim(shortDuration(u.lastDelivery, now))
+            : t.noIs;
     const duration =
       status === "bekliyor"
         ? shortDuration(pending!.zaman, now)
         : status === "waiting"
           ? shortDuration(u!.waiting!.since, now)
           : status === "calisiyor" && u?.turnStartedAt
-          ? durationText(now - Date.parse(u.turnStartedAt))
-          : taskOngoing
-            ? shortDuration(u!.task!.time, now)
-            : "—";
+            ? durationText(now - Date.parse(u.turnStartedAt))
+            : taskOngoing
+              ? shortDuration(u!.task!.time, now)
+              : "—";
     return {
       rol: r.id,
       ad: r.label,
@@ -93,7 +94,11 @@ export function TeamSummary({ uyeler: members }: { uyeler: TeamMember[] }) {
     <div className="km-ekip-ozet">
       <span className="km-yuzler">
         {members.map((u) => (
-          <Face key={u.rol} durum={faceStatus(u.durum)} etiket={`${u.ad}: ${t.teamStatus[u.durum]}`} />
+          <Face
+            key={u.rol}
+            durum={faceStatus(u.durum)}
+            etiket={`${u.ad}: ${t.teamStatus[u.durum]}`}
+          />
         ))}
       </span>
       <span className="km-etiket">

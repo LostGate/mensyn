@@ -4,7 +4,13 @@
 // yalnız terminal). Her seçenekte iki küçük kart: soldaki çalışıyor, sağdaki boşta. Renkler o anki
 // temanın gerçek kart belirteçlerinden (--terminal-*) gelir; tema değişince önizleme de değişir.
 import { Check } from "lucide-react";
-import { CARD_VIEWS, DEFAULT_CARD_VIEW, selectCardView, useCardView, type CardView } from "@/lib/card-view";
+import {
+  CARD_VIEWS,
+  DEFAULT_CARD_VIEW,
+  selectCardView,
+  useCardView,
+  type CardView,
+} from "@/lib/card-view";
 import { settingsText } from "@/lib/strings-settings";
 import { cn } from "@/lib/utils";
 
@@ -12,10 +18,7 @@ import { cn } from "@/lib/utils";
 function MiniMascot({ live, className }: { live: boolean; className?: string }) {
   return (
     <svg viewBox="0 0 96 80" className={cn("block", className)} aria-hidden>
-      <g
-        className={live ? "fill-terminal-calisiyor" : "fill-terminal-fg/10"}
-        stroke="none"
-      >
+      <g className={live ? "fill-terminal-calisiyor" : "fill-terminal-fg/10"} stroke="none">
         <rect x="27.5" y="56.5" width="11" height="12" rx="3.5" />
         <rect x="57.5" y="56.5" width="11" height="12" rx="3.5" />
         <rect x="9.5" y="31.5" width="12" height="13" rx="4.5" />
@@ -53,9 +56,14 @@ function MiniHeader({ live }: { live: boolean }) {
       <span className={cn(bar, "w-5", live ? "bg-terminal-fg/85" : "bg-terminal-soft/60")} />
       <span className={cn(bar, "bg-terminal-muted/50 w-2.5")} />
       <span
-        className={cn("ml-auto size-[5px] rounded-full", live ? "bg-terminal-calisiyor" : "bg-terminal-muted/60")}
+        className={cn(
+          "ml-auto size-[5px] rounded-full",
+          live ? "bg-terminal-calisiyor" : "bg-terminal-muted/60",
+        )}
       />
-      <span className={cn(bar, "w-4", live ? "bg-terminal-calisiyor/70" : "bg-terminal-muted/40")} />
+      <span
+        className={cn(bar, "w-4", live ? "bg-terminal-calisiyor/70" : "bg-terminal-muted/40")}
+      />
     </div>
   );
 }
@@ -145,10 +153,15 @@ function MiniCard({ view, live }: { view: CardView; live: boolean }) {
           {/* Özet satırı: son adım; sağda süre ve bağlam halkası. */}
           <div className="flex items-center gap-1 px-2 pb-1">
             {live && <span className="bg-terminal-calisiyor size-[3px] rounded-full" />}
-            <span className={cn(bar, live ? "bg-terminal-fg/80 w-7" : "bg-terminal-muted/45 w-6")} />
+            <span
+              className={cn(bar, live ? "bg-terminal-fg/80 w-7" : "bg-terminal-muted/45 w-6")}
+            />
             {live && <span className={cn(bar, "bg-terminal-muted/50 ml-auto w-2")} />}
             <span
-              className={cn("ring-terminal-muted/50 size-[5px] rounded-full ring-1", !live && "ml-auto")}
+              className={cn(
+                "ring-terminal-muted/50 size-[5px] rounded-full ring-1",
+                !live && "ml-auto",
+              )}
             />
           </div>
           <MiniTerminal live={live} rows={4} />
@@ -206,9 +219,7 @@ export function CardViewChooser() {
                   <span className="text-[14px] leading-5">
                     {t.names[id]}
                     {id === DEFAULT_CARD_VIEW && (
-                      <span className="text-muted-foreground ml-1.5 text-[12px]">
-                        {t.default}
-                      </span>
+                      <span className="text-muted-foreground ml-1.5 text-[12px]">{t.default}</span>
                     )}
                   </span>
                   <span className="text-muted-foreground text-[13px] leading-5">{t.hints[id]}</span>

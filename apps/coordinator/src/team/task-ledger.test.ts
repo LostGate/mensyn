@@ -1,7 +1,15 @@
 // İş defteri: tek kayıt, numara, durum geçişleri, kilit, bozuk dosya; iş değişimi bekçisinin deftere
 // yazması; çalışan kancasının [#no] ile işi veren koordinatöre yönlendirmesi.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -110,7 +118,12 @@ describe("iş defteri: iş açma", () => {
     expect(ver({ topic: "a", repo: "sistem" }).task.no).toBe(1);
     expect(ver({ project: "workspace", time: 3000 }).task.no).toBe(1);
     // başka koordinatörün açık [devam]'ı da aynı iş; süren işte sahip değişmez (Ö2, 2026-11-30)
-    const d = ver({ coordinator: "koordinator-robot-projesi", project: null, followUp: true, time: 4000 });
+    const d = ver({
+      coordinator: "koordinator-robot-projesi",
+      project: null,
+      followUp: true,
+      time: 4000,
+    });
     expect(d).toMatchObject({ isNew: false, task: { no: 1, coordinator: "koordinator" } });
     expect(readLedger(dir).lastNo).toBe(1);
   });
@@ -195,9 +208,9 @@ describe("iş defteri: çalışan durumu ve onay", () => {
   });
 
   it("yanlış iş: yok, başka rolün, yarıda kapanmış, teslim edilmemiş onay", () => {
-    expect(() => writeStatus(dir, { role: "calisan1", status: "teslim", text: "x", time: 1 })).toThrow(
-      /no recorded task/,
-    );
+    expect(() =>
+      writeStatus(dir, { role: "calisan1", status: "teslim", text: "x", time: 1 }),
+    ).toThrow(/no recorded task/);
     ver({ topic: "a" });
     expect(() =>
       writeStatus(dir, { role: "calisan2", no: 1, status: "teslim", text: "x", time: 1 }),
@@ -407,7 +420,9 @@ describe("iş değişimi bekçisi: deftere yazma ve devir notu", () => {
     ver({ coordinator: "koordinator-robot-projesi", project: "robot-projesi", time: 1000 });
     const d = readLedger(dir);
     expect(otherCoordinatorOfTask(d, "calisan1", "koordinator", 2000)?.no).toBe(1);
-    expect(otherCoordinatorOfTask(d, "calisan1", "koordinator", 1000 + OWNER_PROTECTION_MS)).toBeNull();
+    expect(
+      otherCoordinatorOfTask(d, "calisan1", "koordinator", 1000 + OWNER_PROTECTION_MS),
+    ).toBeNull();
     expect(otherCoordinatorOfTask(d, "calisan1", "koordinator-robot-projesi", 2000)).toBeNull();
     d.tasks[0]!.status = "teslim";
     expect(otherCoordinatorOfTask(d, "calisan1", "koordinator", 2000)).toBeNull();
@@ -542,7 +557,12 @@ describe("iş defteri: biten iş açık kalmaz (#107)", () => {
       writePlainResult(dir, { role: "calisan1", text: "VLA raporu hazır", time: 1100 }),
     ).toBeNull();
     expect(
-      writePlainResult(dir, { role: "calisan1", no: 1, text: "[tubitak] Bitti: rapor v3", time: 1200 }),
+      writePlainResult(dir, {
+        role: "calisan1",
+        no: 1,
+        text: "[tubitak] Bitti: rapor v3",
+        time: 1200,
+      }),
     ).toMatchObject({
       no: 1,
       status: "teslim",
@@ -550,7 +570,9 @@ describe("iş defteri: biten iş açık kalmaz (#107)", () => {
       deliveredAt: 1200,
     });
     // zaten teslimli/onaylı iş değişmez
-    expect(writePlainResult(dir, { role: "calisan1", text: "Bitti: tekrar", time: 1300 })).toBeNull();
+    expect(
+      writePlainResult(dir, { role: "calisan1", text: "Bitti: tekrar", time: 1300 }),
+    ).toBeNull();
     expect(readLedger(dir).tasks[0]!.result).toBe("[tubitak] Bitti: rapor v3");
   });
 

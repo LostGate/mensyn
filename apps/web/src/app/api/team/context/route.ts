@@ -29,7 +29,8 @@ export function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request)) return NextResponse.json({ error: apiError.forbidden }, { status: 403 });
+  if (!sameOrigin(request))
+    return NextResponse.json({ error: apiError.forbidden }, { status: 403 });
   const role = new URL(request.url).searchParams.get("role") ?? "";
   if (!/^[\w-]{1,64}$/.test(role))
     return NextResponse.json({ error: apiError.invalidRole }, { status: 400 });

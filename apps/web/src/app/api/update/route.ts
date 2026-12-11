@@ -39,7 +39,11 @@ export async function POST(req: Request) {
   }
   const value = new Date().toISOString();
   const key =
-    action === "rollback" ? CORE_ROLLBACK_REQUEST_KEY : action === "restore" ? CORE_RESTORE_REQUEST_KEY : LIVE_UPDATE_REQUEST_KEY;
+    action === "rollback"
+      ? CORE_ROLLBACK_REQUEST_KEY
+      : action === "restore"
+        ? CORE_RESTORE_REQUEST_KEY
+        : LIVE_UPDATE_REQUEST_KEY;
   writeSetting(getDb(), key, value);
   return NextResponse.json({ ok: true, action });
 }

@@ -17,12 +17,7 @@ import { getDb } from "@/lib/db";
 import { agendaTexts, meetingTexts } from "@/lib/strings";
 import { approvalCards } from "@/lib/approvals";
 import { getProjects } from "@/lib/queries";
-import {
-  agendaView,
-  meetingAddress,
-  meetingTab,
-  type MeetingTab,
-} from "@/lib/page-urls";
+import { agendaView, meetingAddress, meetingTab, type MeetingTab } from "@/lib/page-urls";
 import { commandCenterData } from "@/lib/command-center-data";
 
 export const dynamic = "force-dynamic";

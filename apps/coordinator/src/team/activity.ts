@@ -117,7 +117,11 @@ export function toolAction(name: string, input: Record<string, unknown>, time: s
     case "Write":
     case "NotebookEdit": {
       const d = file();
-      const turn = DOCUMENT_EXTENSION.test(d) ? "belge" : IMAGE_EXTENSION.test(d) ? "gorsel" : "yaziyor";
+      const turn = DOCUMENT_EXTENSION.test(d)
+        ? "belge"
+        : IMAGE_EXTENSION.test(d)
+          ? "gorsel"
+          : "yaziyor";
       return { kind: turn, detail: shorten(d), time: time };
     }
     case "Bash":
@@ -164,7 +168,8 @@ export function toolAction(name: string, input: Record<string, unknown>, time: s
       if (!mcp) return { kind: "dusunuyor", time: time };
       const [, server, tool] = mcp as unknown as [string, string, string];
       const detail = shorten(`${mcpName(server)} · ${tool}`);
-      if (/blender/i.test(server) && /render/i.test(tool)) return { kind: "render", detail: detail, time: time };
+      if (/blender/i.test(server) && /render/i.test(tool))
+        return { kind: "render", detail: detail, time: time };
       if (IMAGE_MCP.test(server) || /generate_image|image_gen|create_image/i.test(tool))
         return { kind: "gorsel", detail: detail, time: time };
       return { kind: "komut", detail: detail, time: time };
@@ -425,9 +430,7 @@ export function commandSummary(command: string): string {
       .filter((k) => !/^\d?>|^<</.test(k))
       .filter((k, i, t) => !t.slice(0, i + 1).every((x) => /^[A-Za-z_]\w*=/.test(x)));
   const main =
-    parts.find((p) => !/^(cd|set-location|pushd)\b/i.test(p) && clean(p).length) ??
-    parts[0] ??
-    "";
+    parts.find((p) => !/^(cd|set-location|pushd)\b/i.test(p) && clean(p).length) ?? parts[0] ?? "";
   const words = clean(main).map((k, i) =>
     i === 0 && /[\\/]/.test(k) ? basename(k.replace(/^["']|["']$/g, "")) : k,
   );
@@ -856,7 +859,10 @@ function localRecord(g: Input, text: string): boolean {
 }
 
 /** JSONL satırlarını (sondan okunmuş parça) özetler. İlk satır yarım olabilir; atlanır. */
-export function sessionSummary(lines: string[], previous?: SessionSummary["yapilacaklar"]): SessionSummary {
+export function sessionSummary(
+  lines: string[],
+  previous?: SessionSummary["yapilacaklar"],
+): SessionSummary {
   // Kuyruk penceresi listenin kurulduğu çağrıları kaçırabilir: önceki okumanın listesiyle başlanır
   // (TodoWrite baştan yazar, TaskCreate aynı kimliği tekrar eklemez, TaskUpdate tekrarlanabilir).
   let todos = previous;
@@ -891,8 +897,13 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
   // Araç kimliği → (birleşmiş olabilen) adım kimliği; adımdaki sonuçlanmamış araç sayısı.
   const stepIdentity = new Map<string, string>();
   const openTools = new Map<string, number>();
-  let lastGroup: { anahtar: string; id: string; count: number; added: number; removed: number } | null =
-    null;
+  let lastGroup: {
+    anahtar: string;
+    id: string;
+    count: number;
+    added: number;
+    removed: number;
+  } | null = null;
   const lastStep = () => [...steps.values()].at(-1);
   const putStep = (id: string, a: Omit<TeamStep, "id">) => {
     steps.set(id, { id, ...a });
@@ -1027,7 +1038,11 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
       const narration =
         g.isApiErrorMessage || g.message?.model === "<synthetic>" ? "" : narrationText(visible);
       if (narration) {
-        narrations.push({ id: g.uuid ?? `${mid}:${narration}`, text: narration, time: g.timestamp });
+        narrations.push({
+          id: g.uuid ?? `${mid}:${narration}`,
+          text: narration,
+          time: g.timestamp,
+        });
         if (narrations.length > STEP_LIMIT) narrations.shift();
       }
       assistantText =
@@ -1043,7 +1058,8 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
           (b.name === "SendMessage" &&
             typeof input.to === "string" &&
             isCoordinatorName(addresses.get(input.to) ?? sessionName(input.to))) ||
-          ((b.name === "Bash" || b.name === "PowerShell") && REPORT_COMMAND.test(str(input.command)))
+          ((b.name === "Bash" || b.name === "PowerShell") &&
+            REPORT_COMMAND.test(str(input.command)))
         )
           turnReported = true;
       }
@@ -1212,7 +1228,11 @@ export function sessionSummary(lines: string[], previous?: SessionSummary["yapil
  * pencere içindeki son ADIM_LIMIT araç adımı; bitmemiş ama artık beklenmeyen (bayat) adım bitmiş
  * sayılır. Terminal kapalıysa boş.
  */
-export function memberSteps(summary: SessionSummary | null, open: boolean, now: number): TeamStep[] {
+export function memberSteps(
+  summary: SessionSummary | null,
+  open: boolean,
+  now: number,
+): TeamStep[] {
   if (!open || !summary) return [];
   const narrations = (summary.narrations ?? []).filter(
     (a) => now - Date.parse(a.time) < STEP_WINDOW_MS,
@@ -1400,7 +1420,8 @@ export function memberAction(
     return e;
   }
   const turn = summary?.kind;
-  if (turn && now - Date.parse(turn.son) < TURN_STALE_MS) return { kind: "dusunuyor", time: turn.son };
+  if (turn && now - Date.parse(turn.son) < TURN_STALE_MS)
+    return { kind: "dusunuyor", time: turn.son };
   // Tur kullanıcıya düz metinle soruyla bitti: boşta değil, cevabını bekliyor (arka plan işinden önce).
   if (summary?.sonSoru && !turn)
     return {

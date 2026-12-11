@@ -2,7 +2,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { LEGACY_SETTING_KEYS, LEGACY_SETTING_PREFIXES, UPDATE_RECORD_KEY, USAGE_WARN_KEY_PREFIX } from "@workspace/shared";
+import {
+  LEGACY_SETTING_KEYS,
+  LEGACY_SETTING_PREFIXES,
+  UPDATE_RECORD_KEY,
+  USAGE_WARN_KEY_PREFIX,
+} from "@workspace/shared";
 import { openDatabase, type Db } from "./client";
 import { defaultMigrationsFolder } from "./migrations";
 import { settings } from "./schema";
@@ -14,7 +19,10 @@ let close: () => void;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "settings-"));
-  const opened = openDatabase({ path: join(dir, "t.db"), migrationsFolder: defaultMigrationsFolder() });
+  const opened = openDatabase({
+    path: join(dir, "t.db"),
+    migrationsFolder: defaultMigrationsFolder(),
+  });
   db = opened.db;
   close = () => opened.sqlite.close();
 });
@@ -23,7 +31,13 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const keys = () => db.select().from(settings).all().map((r) => r.key).sort();
+const keys = () =>
+  db
+    .select()
+    .from(settings)
+    .all()
+    .map((r) => r.key)
+    .sort();
 
 describe("settings keys with legacy fallback", () => {
   it("reads a value stored under the old key", () => {
@@ -32,7 +46,12 @@ describe("settings keys with legacy fallback", () => {
   });
 
   it("prefers the new key when both exist", () => {
-    db.insert(settings).values([{ key: "guncelleme", value: "old" }, { key: UPDATE_RECORD_KEY, value: "new" }]).run();
+    db.insert(settings)
+      .values([
+        { key: "guncelleme", value: "old" },
+        { key: UPDATE_RECORD_KEY, value: "new" },
+      ])
+      .run();
     expect(readSetting(db, UPDATE_RECORD_KEY)).toBe("new");
   });
 

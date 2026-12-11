@@ -67,10 +67,7 @@ export interface IdleInfo {
 }
 
 /** Boştaki kartın küçük yazısı: son iş ve ne zamandır boşta. */
-export function idleInfo(
-  member: MemberActivity | undefined,
-  is: TaskCourse | undefined,
-): IdleInfo {
+export function idleInfo(member: MemberActivity | undefined, is: TaskCourse | undefined): IdleInfo {
   const times = [
     member?.lastDelivery,
     member?.steps?.at(-1)?.time,

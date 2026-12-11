@@ -22,7 +22,13 @@ describe("koordinatorYonlendir (karar)", () => {
   const projectExists = (s: string) =>
     ["video-projesi", "magaza-projesi", "robot-projesi", "workspace"].includes(s);
   const k = (source: string | null, to: string, message: string, prefix = "") =>
-    redirectCoordinator({ kaynak: source, to, message, projectExists: projectExists, prefix: prefix });
+    redirectCoordinator({
+      kaynak: source,
+      to,
+      message,
+      projectExists: projectExists,
+      prefix: prefix,
+    });
 
   it("Video Studio'den `koordinator`a yazılmış [magaza-projesi] işi Shop oturumuna gider (etiket adresten önce)", () => {
     expect(k("video-projesi", "koordinator", "[magaza-projesi] Higgsfield denemesi")).toEqual({
@@ -87,7 +93,9 @@ describe("onayHedefProjesi", () => {
     expect(
       approvalTargetProject("calisan2", "sistem", { calisan2: owner("koordinator-robot-projesi") }),
     ).toBe("robot-projesi");
-    expect(approvalTargetProject("yazilim2", "sistem", { calisan2: owner("koordinator") })).toBeNull();
+    expect(
+      approvalTargetProject("yazilim2", "sistem", { calisan2: owner("koordinator") }),
+    ).toBeNull();
   });
   it("iş sahibi kaydı yoksa kartın projesi", () => {
     expect(approvalTargetProject("calisan2", "robot-projesi", {})).toBe("robot-projesi");
@@ -338,9 +346,7 @@ describe("koordinatörler arası mesaj (2026-11-30 olayı)", () => {
     const third = fakeQuery();
     manager(third.query).start();
     await tick();
-    expect(texts(third.calls.find((c) => name(c) === "koordinator"))).not.toContain(
-      "kalıcı not",
-    );
+    expect(texts(third.calls.find((c) => name(c) === "koordinator"))).not.toContain("kalıcı not");
   });
 
   it("yenile(): bekleyen mesaj varken de temiz (fresh) oturum açılır, mesaj yeni oturuma gider", async () => {

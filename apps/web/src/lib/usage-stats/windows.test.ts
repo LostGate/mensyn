@@ -75,7 +75,9 @@ describe("tablo grupları", () => {
 
   it("koordinatör adını projeden alır", () => {
     expect(
-      roleName("koordinator-robot-projesi", (s) => (s === "robot-projesi" ? "Robot Kolu" : undefined)),
+      roleName("koordinator-robot-projesi", (s) =>
+        s === "robot-projesi" ? "Robot Kolu" : undefined,
+      ),
     ).toBe("Robot Kolu");
     expect(roleName("koordinator", () => undefined)).toBe("Genel");
     expect(roleName("koordinator-stake-oyun", () => undefined)).toBe("Stake oyun");

@@ -51,7 +51,10 @@ function Line({ r, most }: { r: TableRow; most: number }) {
       <span className="text-muted-foreground text-right text-[13px] tabular-nums">
         {empty ? "—" : percent(r.pay < 1 ? "<1" : Math.round(r.pay))}
       </span>
-      <NumberCell n={r.okuma} className="text-subtle-foreground hidden text-right text-[13px] sm:block" />
+      <NumberCell
+        n={r.okuma}
+        className="text-subtle-foreground hidden text-right text-[13px] sm:block"
+      />
       <NumberCell
         n={r.yardimci}
         className="text-subtle-foreground hidden text-right text-[13px] sm:block"
@@ -151,7 +154,10 @@ export function TokenTable({
         <span className="text-sm font-medium">{t.toplam}</span>
         <NumberCell n={total} className="text-right text-[13px] font-medium" />
         <span />
-        <NumberCell n={reading} className="text-muted-foreground hidden text-right text-[13px] sm:block" />
+        <NumberCell
+          n={reading}
+          className="text-muted-foreground hidden text-right text-[13px] sm:block"
+        />
         <span className="hidden sm:block" />
       </div>
       <p className="text-subtle-foreground px-5 py-3 text-xs">{status}</p>

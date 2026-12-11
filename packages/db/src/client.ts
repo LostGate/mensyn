@@ -32,13 +32,16 @@ export interface PendingMigration extends MigrationMeta {
 
 /** Klasördeki göçler, journal etiketleriyle (readMigrationFiles etiket vermiyor; sıra aynı). */
 export function readTaggedMigrations(migrationsFolder: string): PendingMigration[] {
-  const journal = JSON.parse(readFileSync(join(migrationsFolder, "meta", "_journal.json"), "utf8")) as {
+  const journal = JSON.parse(
+    readFileSync(join(migrationsFolder, "meta", "_journal.json"), "utf8"),
+  ) as {
     entries: { tag: string; when: number }[];
   };
   const files = readMigrationFiles({ migrationsFolder });
   return files.map((m, i) => {
     const entry = journal.entries[i];
-    if (!entry || entry.when !== m.folderMillis) throw new Error(`Göç günlüğü ile dosyalar uyuşmuyor (${i})`);
+    if (!entry || entry.when !== m.folderMillis)
+      throw new Error(`Göç günlüğü ile dosyalar uyuşmuyor (${i})`);
     return { ...m, tag: entry.tag };
   });
 }
@@ -53,9 +56,9 @@ export function pendingMigrations(
     .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '__drizzle_migrations'")
     .get();
   const last = hasTable
-    ? (sqlite.prepare("SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1").get() as
-        | { created_at: number | string }
-        | undefined)
+    ? (sqlite
+        .prepare("SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 1")
+        .get() as { created_at: number | string } | undefined)
     : undefined;
   const after = last ? Number(last.created_at) : -Infinity;
   const pending = all.filter((m) => m.folderMillis > after);
@@ -68,9 +71,16 @@ export function pendingMigrations(
  * DB'nin tutarlı kopyası (WAL dahil, VACUUM INTO). Yol döner. İçinde kullanıcı tablosu olmayan
  * (yeni kurulmuş) DB'de kopya alınmaz, null döner.
  */
-export function backupDatabase(sqlite: Database.Database, dbPath: string, dir: string, label: string): string | null {
+export function backupDatabase(
+  sqlite: Database.Database,
+  dbPath: string,
+  dir: string,
+  label: string,
+): string | null {
   const userTables = sqlite
-    .prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> '__drizzle_migrations'")
+    .prepare(
+      "SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> '__drizzle_migrations'",
+    )
     .get() as { n: number };
   if (userTables.n === 0) return null;
   mkdirSync(dir, { recursive: true });
@@ -98,14 +108,21 @@ export function openDatabase(options: OpenDatabaseOptions) {
       // Kırıcı göçten önce kopya: geri dönüşün ikinci yolu (scripts/db-downgrade.mjs birincisi).
       if (pending.some((m) => BREAKING_MIGRATIONS.has(m.tag))) {
         const label = pending.find((m) => BREAKING_MIGRATIONS.has(m.tag))!.tag;
-        backupDatabase(sqlite, options.path, options.backupDir ?? join(dirname(options.path), "backups"), label);
+        backupDatabase(
+          sqlite,
+          options.path,
+          options.backupDir ?? join(dirname(options.path), "backups"),
+          label,
+        );
       }
       // drizzle'ın migrate()'i ile aynı yol, yalnız süzülmüş listeyle (tek işlem, hata olursa geri sarılır).
       const internal = db as unknown as {
         dialect: { migrate(m: MigrationMeta[], s: unknown, c: { migrationsFolder: string }): void };
         session: unknown;
       };
-      internal.dialect.migrate(pending, internal.session, { migrationsFolder: options.migrationsFolder });
+      internal.dialect.migrate(pending, internal.session, {
+        migrationsFolder: options.migrationsFolder,
+      });
     }
   }
   return { db, sqlite };

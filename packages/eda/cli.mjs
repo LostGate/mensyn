@@ -179,14 +179,7 @@ switch (command) {
       // Sayfa PNG'leri (Read ile bakmak için) belge aracıyla.
       const doc = join(here, "..", "belge", "cli.mjs");
       // A3 şematikte küçük yazılar okunabilsin diye yüksek çözünürlük.
-      run(process.execPath, [
-        doc,
-        "onizleme",
-        pdf,
-        join(dir, `${name}-sayfalar`),
-        "--dpi",
-        "160",
-      ]);
+      run(process.execPath, [doc, "onizleme", pdf, join(dir, `${name}-sayfalar`), "--dpi", "160"]);
     } else fail("Yalnızca .kicad_pcb veya .kicad_sch");
     console.log(`EDA_SONUC ${JSON.stringify({ goruntuler: files })}`);
     break;

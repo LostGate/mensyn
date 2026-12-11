@@ -49,7 +49,10 @@ export function readTaskOwners(dbPath = process.env.DB_PATH): TaskOwners {
   if (!dbPath) return {};
   try {
     const v = JSON.parse(
-      readFileSync(stateFile(dataPlaceResolve(dirname(dbPath), "ekip"), "is-sahipleri.json"), "utf8"),
+      readFileSync(
+        stateFile(dataPlaceResolve(dirname(dbPath), "ekip"), "is-sahipleri.json"),
+        "utf8",
+      ),
     ) as unknown;
     return v && typeof v === "object" && !Array.isArray(v) ? (v as TaskOwners) : {};
   } catch {

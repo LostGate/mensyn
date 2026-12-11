@@ -62,7 +62,9 @@ describe.skipIf(!windows)("sıfırlanan oturumun durumu (uçtan uca)", () => {
 
   it("mesaj teslim edildiği an çalışıyor görünür, adımlar akar", async () => {
     process.env.WORKSPACE_CLAUDE_EXE = process.execPath;
-    process.env.WORKSPACE_CLAUDE_PRE_ARGS = JSON.stringify([join(testProcessDir, "fake-claude.mjs")]);
+    process.env.WORKSPACE_CLAUDE_PRE_ARGS = JSON.stringify([
+      join(testProcessDir, "fake-claude.mjs"),
+    ]);
     process.env.FAKE_CLAUDE_PROJECTS = projects;
     const root = join(tmp, "kok");
     mkdirSync(root, { recursive: true });
@@ -82,10 +84,7 @@ describe.skipIf(!windows)("sıfırlanan oturumun durumu (uçtan uca)", () => {
       const worker = await wait(() => (member().busy ? member() : null), 5000);
       expect(Date.now() - t0).toBeLessThan(5000);
       expect(worker.action?.kind).toBe("arama");
-      expect(worker.steps?.map((a) => a.text)).toEqual([
-        "Started working",
-        "Searching the code",
-      ]);
+      expect(worker.steps?.map((a) => a.text)).toEqual(["Started working", "Searching the code"]);
     } finally {
       team.stopAll();
     }

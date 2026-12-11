@@ -44,7 +44,11 @@ function sort(lines: LibraryLine[], threshold: number): LibraryLine[] {
 export function videoSec(
   lines: IndexLine[],
   query: string,
-  { excluded: haric = [], styleCount: stilSayisi = 3, componentCount: bilesenSayisi = 6 }: SelectionOption = {},
+  {
+    excluded: haric = [],
+    styleCount: stilSayisi = 3,
+    componentCount: bilesenSayisi = 6,
+  }: SelectionOption = {},
 ): VideoSelection {
   const scored: LibraryLine[] = lines.map((s) => ({
     ...s,
@@ -58,8 +62,7 @@ export function videoSec(
   // Tarif bulunduysa onun etiketleri de sorguya eklenir: "reel" diyen iş tarifin proje
   // etiketiyle o projenin bileşenlerini de bulur.
   const wideQuery = recipe ? `${query} ${recipe.konu} ${recipe.etiketler.join(" ")}` : query;
-  const again = (field: string) =>
-    group(field).map((s) => ({ ...s, puan: puanla(s, wideQuery) }));
+  const again = (field: string) => group(field).map((s) => ({ ...s, puan: puanla(s, wideQuery) }));
 
   const styles = sort(again("stil"), 3)
     .filter((s) => !excludedSet.has(sadele(s.konu)))
@@ -76,7 +79,9 @@ export function videoSec(
 }
 
 function line(s: LibraryLine, root: string, folder?: string): string {
-  const path = folder ? `\n     ${keyedResolve(root, "veri/video-kutuphanesi", folder, `${s.konu}.md`)}` : "";
+  const path = folder
+    ? `\n     ${keyedResolve(root, "veri/video-kutuphanesi", folder, `${s.konu}.md`)}`
+    : "";
   return `   - ${s.konu} — ${s.ne}${path}`;
 }
 
@@ -92,8 +97,17 @@ export function selectionText(selection: VideoSelection, root: string): string {
       `${title}:\n${list.length ? list.map((s) => line(s, root, folder)).join("\n") : `   ${empty}`}`,
     );
   block("Engine", selection.motorlar, "the engine in the recipe");
-  block("Style candidates (consider 2–3 directions, pick one and give the reason)", selection.stiller, "no suitable style", "stiller");
-  block("Components", selection.bilesenler, "no suitable component; if you write one, add it to the library");
+  block(
+    "Style candidates (consider 2–3 directions, pick one and give the reason)",
+    selection.stiller,
+    "no suitable style",
+    "stiller",
+  );
+  block(
+    "Components",
+    selection.bilesenler,
+    "no suitable component; if you write one, add it to the library",
+  );
   block("Tools", selection.araclar, "no extra tools");
   block("Required checks", selection.zorunlu, "not defined");
   part.push(`After render: video kontrol <mp4> --tur ${selection.tur}`);

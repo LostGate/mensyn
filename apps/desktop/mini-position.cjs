@@ -31,7 +31,8 @@ function startPosition(record, size, areas) {
   const middleY = record.y + size.height / 2;
   const area =
     areas.find(
-      (a) => middleX >= a.x && middleX < a.x + a.width && middleY >= a.y && middleY < a.y + a.height,
+      (a) =>
+        middleX >= a.x && middleX < a.x + a.width && middleY >= a.y && middleY < a.y + a.height,
     ) ?? primary;
   return limit(record, size, area);
 }

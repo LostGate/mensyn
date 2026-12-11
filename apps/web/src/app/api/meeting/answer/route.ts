@@ -86,7 +86,8 @@ export async function POST(request: Request) {
   if (!originAllowed(request.headers.get("origin"), request.headers.get("host")))
     return NextResponse.json({ error: apiError.invalidOrigin }, { status: 403 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   const c = parsed.data;
   try {
     if (c.kind === "koordinator-anket") {
@@ -94,7 +95,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
     if (c.kind === "koordinator-izin") {
-      await forwardToChat(c.project, { t: "izin_cevap", id: c.permissionId, permission: c.allow }, port());
+      await forwardToChat(
+        c.project,
+        { t: "izin_cevap", id: c.permissionId, permission: c.allow },
+        port(),
+      );
       return NextResponse.json({ ok: true });
     }
     const e = getTeamActivity(getDb())?.members[c.role]?.action;

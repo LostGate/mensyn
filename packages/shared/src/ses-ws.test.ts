@@ -21,9 +21,7 @@ describe("yankı ve araya girme", () => {
 
 describe("sesliIsaretleriniGizle", () => {
   it("tamamlanan işaretleri siler, düz metne dokunmaz", () => {
-    expect(voiceMarksHide("Bitti. [[sesli-bildir: Envanter bitti efendim.]]")).toBe(
-      "Bitti.",
-    );
+    expect(voiceMarksHide("Bitti. [[sesli-bildir: Envanter bitti efendim.]]")).toBe("Bitti.");
     expect(voiceMarksHide("Görüşürüz. [[sesli-kapat]]")).toBe("Görüşürüz.");
     expect(voiceMarksHide("Dizi [0] ve [[bağlantı]]")).toBe("Dizi [0] ve [[bağlantı]]");
   });

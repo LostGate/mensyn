@@ -31,7 +31,10 @@ export function parentFolder(path: string): string | null {
 /** En az bu kadar dosyası olan klasör tek öğede toplanır. */
 export const FOLDER_THRESHOLD = 2;
 
-export function edit<T extends Delivery>(deliveries: T[], option: { withFolder: boolean }): Item<T>[] {
+export function edit<T extends Delivery>(
+  deliveries: T[],
+  option: { withFolder: boolean },
+): Item<T>[] {
   // 1) Kopyalar
   const representative = new Map<string, Item<T> & { tur: "dosya" }>();
   const files: (Item<T> & { tur: "dosya" })[] = [];

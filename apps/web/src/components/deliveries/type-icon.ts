@@ -24,10 +24,7 @@ type TypeRecord = { Icon: typeof File; tur: keyof typeof deliveryExtraText.tur; 
 
 const TYPES: [RegExp, TypeRecord][] = [
   [/\.pdf$/i, { Icon: FileText, tur: "pdf", color: "text-status-error" }],
-  [
-    /\.(png|jpe?g|gif|webp|svg)$/i,
-    { Icon: FileImage, tur: "gorsel", color: "text-accent-purple" },
-  ],
+  [/\.(png|jpe?g|gif|webp|svg)$/i, { Icon: FileImage, tur: "gorsel", color: "text-accent-purple" }],
   [/\.(mp4|webm|mov|m4v)$/i, { Icon: FileVideoCamera, tur: "video", color: "text-accent-pink" }],
   [/\.pptx?$/i, { Icon: Presentation, tur: "sunum", color: "text-accent-amber" }],
   [/\.(xlsx?|csv|tsv)$/i, { Icon: FileSpreadsheet, tur: "tablo", color: "text-accent-green" }],
@@ -38,10 +35,7 @@ const TYPES: [RegExp, TypeRecord][] = [
     { Icon: FileAxis3d, tur: "cad", color: "text-accent-blue" },
   ],
   [/\.(zip|7z|rar|tar|gz)$/i, { Icon: FileArchive, tur: "arsiv", color: "text-accent-amber" }],
-  [
-    /\.(exe|msi|appx|msix)$/i,
-    { Icon: AppWindow, tur: "program", color: "text-muted-foreground" },
-  ],
+  [/\.(exe|msi|appx|msix)$/i, { Icon: AppWindow, tur: "program", color: "text-muted-foreground" }],
   [
     /\.(ts|tsx|js|jsx|mjs|cjs|json|py|c|h|cpp|hpp|ino|ps1|sh|ya?ml|toml|ini|css|html?|xml|sql|rs|go)$/i,
     { Icon: FileCode, tur: "kod", color: "text-muted-foreground" },

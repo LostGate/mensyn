@@ -92,7 +92,11 @@ export function targetSlots(m, cfg = {}) {
       : load !== null && load >= c.cpuAzaltEsik
         ? { tur: /** @type {const} */ ("cpu"), neden: `CPU yükü %${Math.round(load)}` }
         : null;
-  const artisDurur = baski ? baski.neden : load !== null && load >= c.cpuEsik ? `CPU yükü %${Math.round(load)}` : null;
+  const artisDurur = baski
+    ? baski.neden
+    : load !== null && load >= c.cpuEsik
+      ? `CPU yükü %${Math.round(load)}`
+      : null;
   return { target, talep, sinir: cap.n < talep ? cap.neden : null, baski, artisDurur };
 }
 
@@ -111,11 +115,18 @@ export const testSlotFor = (cpu, cfg = {}) =>
  */
 export function stepSlots(prev, t, now, cfg = {}) {
   const c = dynamicConfig(cfg);
-  const fresh = prev && Number.isFinite(prev.cpu) && prev.cpu >= 1 && now - (prev.at ?? 0) <= STATE_STALE_MS;
+  const fresh =
+    prev && Number.isFinite(prev.cpu) && prev.cpu >= 1 && now - (prev.at ?? 0) <= STATE_STALE_MS;
   if (!fresh) {
     const start = Math.max(1, Math.floor(num(cfg.slot, 1)));
     const cpu = Math.max(1, Math.min(start, t.target) - (t.baski ? 1 : 0));
-    return { cpu, changedAt: now, upSince: null, downSince: null, pressSince: t.baski ? now : null };
+    return {
+      cpu,
+      changedAt: now,
+      upSince: null,
+      downSince: null,
+      pressSince: t.baski ? now : null,
+    };
   }
   const s = {
     cpu: prev.cpu,
@@ -164,15 +175,18 @@ export function stepSlots(prev, t, now, cfg = {}) {
 /** Kısa açıklama: "6 aktif çalışan", "6 aktif çalışan · sınır: 16 çekirdek", "… · baskı: CPU sıcak (98 °C) (slot azalır)". */
 export function reasonText(state, t, active) {
   const base = `${active} aktif çalışan`;
-  if (t.baski) return `${base} · baskı: ${t.baski.neden} (${t.baski.tur === "cpu" ? "artış durdu, sürerse azalır" : "slot azalır"})`;
-  if (state.cpu < t.target) return `${base} · ${t.artisDurur ? `artış bekliyor: ${t.artisDurur}` : `artıyor → ${t.target}`}`;
+  if (t.baski)
+    return `${base} · baskı: ${t.baski.neden} (${t.baski.tur === "cpu" ? "artış durdu, sürerse azalır" : "slot azalır"})`;
+  if (state.cpu < t.target)
+    return `${base} · ${t.artisDurur ? `artış bekliyor: ${t.artisDurur}` : `artıyor → ${t.target}`}`;
   if (state.cpu > t.target) return `${base} · azalıyor → ${t.target}`;
   return t.sinir ? `${base} · sınır: ${t.sinir}` : base;
 }
 
 const readJson = (f) => {
   try {
-    return JSON.parse(readFileSync(f, "utf8").replace(/^﻿/, ""));
+    const text = readFileSync(f, "utf8");
+    return JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); // BOM'u at
   } catch {
     return null;
   }
@@ -225,10 +239,19 @@ export function loadBetween(a, b) {
  * Sıra girişlerinden ve makineden ölçüler. `queue`: sıra girişleri (canlı ya da ham).
  * @param {{ queue: any[], awarenessPath?: string, now?: number, prev?: any, cores?: number, freeBytes?: number, times?: { idle: number, total: number } }} o
  */
-export function measure({ queue, awarenessPath, now = Date.now(), prev = null, cores, freeBytes, times }) {
+export function measure({
+  queue,
+  awarenessPath,
+  now = Date.now(),
+  prev = null,
+  cores,
+  freeBytes,
+  times,
+}) {
   const cpuQueue = queue.filter((g) => g?.havuz !== "gpu");
   const keys = new Set(busyMembers(awarenessPath, now));
-  for (const g of queue) if (!(g.basladi && g.birakti)) keys.add(g.rol ? String(g.rol) : `pid:${g.pid}`);
+  for (const g of queue)
+    if (!(g.basladi && g.birakti)) keys.add(g.rol ? String(g.rol) : `pid:${g.pid}`);
   const running = cpuQueue.filter((g) => g.basladi && !g.birakti).length;
   const hot = queue.find((g) => g?.sicak)?.sicak ?? null;
   const sample = { ...(times ?? cpuTimes()), at: now };
@@ -236,7 +259,11 @@ export function measure({ queue, awarenessPath, now = Date.now(), prev = null, c
   const age = p ? now - p.at : Infinity;
   // 1 sn'den yakın örnek gürültülü: önceki yük kalır, örnek yenilenmez
   const keepSample = age < 1000;
-  const cpuLoad = keepSample ? (prev?.cpuLoad ?? null) : age <= 60_000 ? loadBetween(p, sample) : null;
+  const cpuLoad = keepSample
+    ? (prev?.cpuLoad ?? null)
+    : age <= 60_000
+      ? loadBetween(p, sample)
+      : null;
   return {
     active: keys.size,
     cores: cores ?? (availableParallelism ? availableParallelism() : cpus().length),
@@ -256,7 +283,15 @@ export const stateFile = (dir) => join(dir, "slot.json");
  * @param {{ dir: string, cfg: any, queue: any[], now?: number, write?: boolean, gpu?: number, awarenessPath?: string, cores?: number, freeBytes?: number, times?: { idle: number, total: number } }} o
  * @returns {{ cpu: number, gpu: number, test: number, oto: { aktif: number, hedef: number, neden: string } }}
  */
-export function dynamicSlots({ dir, cfg, queue, now = Date.now(), write = true, gpu = 1, ...metrics }) {
+export function dynamicSlots({
+  dir,
+  cfg,
+  queue,
+  now = Date.now(),
+  write = true,
+  gpu = 1,
+  ...metrics
+}) {
   const file = stateFile(dir);
   const prev = readJson(file);
   if (!write && prev && Number.isFinite(prev.cpu) && now - (prev.at ?? 0) <= STATE_STALE_MS) {

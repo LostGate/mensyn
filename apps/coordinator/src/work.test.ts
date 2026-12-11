@@ -96,17 +96,20 @@ afterEach(() => {
 });
 
 describe("calisma", () => {
-  it.skipIf(process.platform !== "win32")("ac: kullanıcı kurulumunda (system → core/vX) sistem deposunda çalışma açılmaz", () => {
-    const repo = join(root, "core", "repo.git");
-    git(root, "clone", "-q", "--bare", mainDir, repo);
-    git(repo, "worktree", "add", "-q", "--detach", join(root, "core", "v0.1.0"), "main");
-    symlinkSync(join(root, "core", "v0.1.0"), join(root, "system"), "junction");
-    const e = error(() => open(environment("calisan1"), "system", "fix"));
-    expect(e.message).toContain("is locked");
-    expect(e.message).toContain("bug-report.mjs draft");
-    // Projeler açık kalır.
-    expect(open(environment("calisan1"), "deneme", "ozellik").dal).toBe("calisan1/ozellik");
-  });
+  it.skipIf(process.platform !== "win32")(
+    "ac: kullanıcı kurulumunda (system → core/vX) sistem deposunda çalışma açılmaz",
+    () => {
+      const repo = join(root, "core", "repo.git");
+      git(root, "clone", "-q", "--bare", mainDir, repo);
+      git(repo, "worktree", "add", "-q", "--detach", join(root, "core", "v0.1.0"), "main");
+      symlinkSync(join(root, "core", "v0.1.0"), join(root, "system"), "junction");
+      const e = error(() => open(environment("calisan1"), "system", "fix"));
+      expect(e.message).toContain("is locked");
+      expect(e.message).toContain("bug-report.mjs draft");
+      // Projeler açık kalır.
+      expect(open(environment("calisan1"), "deneme", "ozellik").dal).toBe("calisan1/ozellik");
+    },
+  );
 
   it("ac: rol/konu dalıyla worktree açar, tekrar çağrılınca aynısını kullanır", () => {
     const r = open(environment("yazilim"), "deneme", "ozellik");
@@ -243,9 +246,7 @@ describe("calisma", () => {
       else delete process.env.THROTTLE_CONFIG;
     }
     expect(
-      lines.some((s) =>
-        /Heavy-job queue: sırada \(2\. sırada\) — çalışan: npx vitest run/.test(s),
-      ),
+      lines.some((s) => /Heavy-job queue: sırada \(2\. sırada\) — çalışan: npx vitest run/.test(s)),
     ).toBe(true);
     expect(checkAni - bas).toBeGreaterThanOrEqual(1500); // çalışan iş bitene kadar bekledi
     expect(checkEnvironment.THROTTLE_SLOT).toBe(String(process.pid));
@@ -305,7 +306,9 @@ describe("calisma", () => {
     expect(unapprovedCommits(path, approved)).toEqual([]);
     // onaydan sonra eklenen commit
     commit(path, "d.txt", "d\n", "Add unapproved d");
-    expect(unapprovedCommits(path, approved)).toEqual([expect.stringContaining("Add unapproved d")]);
+    expect(unapprovedCommits(path, approved)).toEqual([
+      expect.stringContaining("Add unapproved d"),
+    ]);
     const e = error(() => submit(environment("yazilim"), path, { onayli: approved }));
     expect(e.code).toBe(UNAPPROVED_CODE);
     expect(e.message).toContain("Add unapproved d");
@@ -316,9 +319,9 @@ describe("calisma", () => {
       UNAPPROVED_CODE,
     );
     // yeni HEAD onaylanınca birleşir
-    expect(submit(environment("yazilim"), path, { onayli: git(path, "rev-parse", "HEAD") }).merged).toBe(
-      true,
-    );
+    expect(
+      submit(environment("yazilim"), path, { onayli: git(path, "rev-parse", "HEAD") }).merged,
+    ).toBe(true);
     expect(git(mainDir, "log", "--format=%s", "-3")).toBe("Add unapproved d\nAdd b\nAdd c");
   });
 
@@ -386,9 +389,9 @@ describe("calisma", () => {
     // yaşayan süreç (bu test) → sırada bekler, süre dolunca vazgeçer
     writeFileSync(lock, `${process.pid} ${new Date().toISOString()}`);
     const t0 = Date.now();
-    expect(error(() => submit(environment("yazilim"), path, { lockWaitMs: 400 })).message).toContain(
-      "Another land is in progress",
-    );
+    expect(
+      error(() => submit(environment("yazilim"), path, { lockWaitMs: 400 })).message,
+    ).toContain("Another land is in progress");
     expect(Date.now() - t0).toBeGreaterThanOrEqual(350);
     // ölmüş süreç → hemen devral
     writeFileSync(lock, `999999 ${new Date().toISOString()}`);
@@ -399,13 +402,19 @@ describe("calisma", () => {
   it("commit'lenmemiş değişiklikte, kirli ana checkout'ta ve ana checkout'tan teslim etmez", () => {
     const { yol: path } = open(environment("yazilim"), "deneme", "ozellik");
     writeFileSync(join(path, "b.txt"), "yarım\n");
-    expect(error(() => submit(environment("yazilim"), path)).message).toContain("uncommitted changes");
+    expect(error(() => submit(environment("yazilim"), path)).message).toContain(
+      "uncommitted changes",
+    );
     git(path, "add", "b.txt");
     git(path, "commit", "-q", "-m", "Add b");
     writeFileSync(join(mainDir, "a.txt"), "elle değişti\n");
-    expect(error(() => submit(environment("yazilim"), path)).message).toContain("main checkout is not clean");
+    expect(error(() => submit(environment("yazilim"), path)).message).toContain(
+      "main checkout is not clean",
+    );
     git(mainDir, "checkout", "--", "a.txt");
-    expect(error(() => submit(environment("yazilim"), mainDir)).message).toContain("Landing is not done from the main checkout");
+    expect(error(() => submit(environment("yazilim"), mainDir)).message).toContain(
+      "Landing is not done from the main checkout",
+    );
     expect(submit(environment("yazilim"), path).merged).toBe(true);
   });
 
@@ -521,7 +530,9 @@ describe("alan kilidi (genel çalışanlar)", () => {
 
   it("örtüşen alan başka çalışana açılmaz; örtüşmeyen açılır; teslimde alan düşer", () => {
     const { yol: path } = open(environment("calisan1"), "deneme", "web", { alan: ["apps/web"] });
-    const e = error(() => open(environment("calisan2"), "deneme", "web2", { alan: ["apps\\web\\src"] }));
+    const e = error(() =>
+      open(environment("calisan2"), "deneme", "web2", { alan: ["apps\\web\\src"] }),
+    );
     expect(e.code).toBe(5);
     expect(e.message).toContain("calisan1");
     // reddedilen istekte worktree açılmaz
@@ -540,7 +551,9 @@ describe("alan kilidi (genel çalışanlar)", () => {
     commit(path, "b.txt", "yeni\n", "Add b");
     expect(submit(environment("calisan1"), path).merged).toBe(true);
     expect(readFields(root).map((k) => k.rol)).toEqual(["calisan2"]);
-    expect(() => open(environment("calisan3"), "deneme", "web3", { alan: ["apps/web"] })).not.toThrow();
+    expect(() =>
+      open(environment("calisan3"), "deneme", "web3", { alan: ["apps/web"] }),
+    ).not.toThrow();
   });
 
   it("dalı silinmiş kayıt ölüdür; alansız ac aynı çalışanın eski kaydını bırakır", () => {

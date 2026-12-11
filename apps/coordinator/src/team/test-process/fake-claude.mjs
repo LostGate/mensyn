@@ -5,12 +5,15 @@ import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : "");
+const arg = (name) =>
+  process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : "";
 const name = arg("--name");
 const fresh = process.argv.includes("--session-id");
 const session = arg("--session-id") || arg("--resume");
 const projects = process.env.FAKE_CLAUDE_PROJECTS;
-process.stdout.write(`SAHTE-CLAUDE ${name} pid=${process.pid} ${fresh ? "yeni" : "surdurulen"}\r\n`);
+process.stdout.write(
+  `SAHTE-CLAUDE ${name} pid=${process.pid} ${fresh ? "yeni" : "surdurulen"}\r\n`,
+);
 // FAKE_CLAUDE_ARGS verilirse her açılışın argümanları satır satır (JSON) bu dosyaya eklenir.
 if (process.env.FAKE_CLAUDE_ARGS)
   appendFileSync(process.env.FAKE_CLAUDE_ARGS, `${JSON.stringify(process.argv.slice(2))}\n`);

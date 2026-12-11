@@ -84,7 +84,9 @@ export function modelLabel(id: string): string {
   const name = p.filter((x) => !/^\d+$/.test(x));
   const version = p.filter((x) => /^\d+$/.test(x)).join(".");
   if (name.length === 0) return id;
-  const displayName = name.map((x) => x.charAt(0).toLocaleUpperCase(local()) + x.slice(1)).join(" ");
+  const displayName = name
+    .map((x) => x.charAt(0).toLocaleUpperCase(local()) + x.slice(1))
+    .join(" ");
   return version ? `${displayName} ${version}` : displayName;
 }
 
@@ -108,7 +110,10 @@ export function historyView(
   /** Ekipteki çalışan sayısı; dönemde verisi olan daha yüksek numaralı (ekipten çıkmış) çalışan da gösterilir. */
   teamSize = 0,
 ): HistoryView {
-  const count = shownWorkerCount(teamSize, g.roller.map((r) => r.id));
+  const count = shownWorkerCount(
+    teamSize,
+    g.roller.map((r) => r.id),
+  );
   const series: Series[] = [
     ...Array.from({ length: count }, (_, i) => ({
       id: `calisan${i + 1}`,
@@ -122,7 +127,8 @@ export function historyView(
 
   const slices: ChartSlice[] = g.dilimler.map((d) => {
     const values = series.map(() => 0);
-    for (const [role, t] of Object.entries(d.roller)) values[order.get(seriesIdentity(role))!]! += t;
+    for (const [role, t] of Object.entries(d.roller))
+      values[order.get(seriesIdentity(role))!]! += t;
     return {
       bas: d.bas,
       bit: d.bit,
@@ -164,8 +170,7 @@ export function historyView(
   const modelMap = new Map<string, number>();
   for (const m of g.modeller) {
     const name =
-      MODEL_LABELS[m.model] ??
-      (m.model === "?" ? usageLibText.unknownModel : modelLabel(m.model));
+      MODEL_LABELS[m.model] ?? (m.model === "?" ? usageLibText.unknownModel : modelLabel(m.model));
     modelMap.set(name, (modelMap.get(name) ?? 0) + m.toplam);
   }
 

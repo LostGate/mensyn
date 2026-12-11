@@ -1,7 +1,12 @@
 node_modules
 dist
 .next
+.next-*
 *.db
 package-lock.json
 packages/db/drizzle
 next-env.d.ts
+# Ajanların tek satırlık notları: biçimlendirici anlamı değiştirebilir (liste dışı satırı önceki maddeye katar)
+.memory
+# live-light.ts'ten üretilmiş paket (mini-kure.test.ts birebir karşılaştırır)
+apps/desktop/mini-kure.js

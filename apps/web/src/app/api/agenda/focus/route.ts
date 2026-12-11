@@ -25,7 +25,8 @@ const schema = z.object({ project: z.string().min(1).max(120).nullable() });
 
 export async function PUT(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   const focus = agendaFocusFix(getDb(), parsed.data.project);
   if (!focus) return NextResponse.json({ error: apiError.noProject }, { status: 404 });
   return answer(focus);

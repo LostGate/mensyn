@@ -49,11 +49,18 @@ function shortcutPaths(appData) {
  * Başlat menüsü önce gelir: masaüstündeki işaretçi kısayol onun yeni kopyasıyla değiştirilir.
  */
 function renamePaths({ appData, desktop }) {
-  const startMenu = { from: join(startMenuDir(appData), LEGACY_SHORTCUT_NAME), to: join(startMenuDir(appData), SHORTCUT_NAME) };
+  const startMenu = {
+    from: join(startMenuDir(appData), LEGACY_SHORTCUT_NAME),
+    to: join(startMenuDir(appData), SHORTCUT_NAME),
+  };
   if (!desktop) return [startMenu];
   return [
     startMenu,
-    { from: join(desktop, LEGACY_SHORTCUT_NAME), to: join(desktop, SHORTCUT_NAME), pointerSource: startMenu.to },
+    {
+      from: join(desktop, LEGACY_SHORTCUT_NAME),
+      to: join(desktop, SHORTCUT_NAME),
+      pointerSource: startMenu.to,
+    },
   ];
 }
 
@@ -75,14 +82,25 @@ function isStartMenuPointer(info, bytes) {
  * Başlat menüsü işaretçisi (`pointerSource` verilen çift) yeni Başlat menüsü kısayolunun kopyasıyla
  * değiştirilir. Her çift için sonucu döndürür: "yok" | "baska" | "tasindi" | "silindi" | "kopyalandi" | "hata".
  */
-function migrateShortcutNames({ shell, existsSync, renameSync, unlinkSync, readFileSync, copyFileSync, pairs }) {
+function migrateShortcutNames({
+  shell,
+  existsSync,
+  renameSync,
+  unlinkSync,
+  readFileSync,
+  copyFileSync,
+  pairs,
+}) {
   return pairs.map(({ from, to, pointerSource }) => {
     if (!existsSync(from)) return { from, to, result: "yok" };
     try {
       const info = shell.readShortcutLink(from);
       if (!isOurShortcut(info)) {
         const pointer =
-          pointerSource && readFileSync && copyFileSync && isStartMenuPointer(info, readFileSync(from));
+          pointerSource &&
+          readFileSync &&
+          copyFileSync &&
+          isStartMenuPointer(info, readFileSync(from));
         if (!pointer || !existsSync(pointerSource)) return { from, to, result: "baska" };
         if (!existsSync(to)) copyFileSync(pointerSource, to);
         unlinkSync(from);
@@ -119,7 +137,13 @@ function isOurShortcut(info) {
  * okuyarak doğrular. Başka bir uygulamayı açan aynı adlı kısayola dokunmaz. Her yol için sonucu
  * döndürür: "yok" | "baska" | "zaten" | "yazildi" | "hata".
  */
-function writeShortcutIdentity({ shell, existsSync, paths, identity = IDENTITY, clsid = NOTIFICATION_CLSID }) {
+function writeShortcutIdentity({
+  shell,
+  existsSync,
+  paths,
+  identity = IDENTITY,
+  clsid = NOTIFICATION_CLSID,
+}) {
   return paths.map((path) => {
     if (!existsSync(path)) return { path, result: "yok" };
     try {
@@ -132,7 +156,11 @@ function writeShortcutIdentity({ shell, existsSync, paths, identity = IDENTITY, 
         toastActivatorClsid: clsid,
       });
       const readBack = shell.readShortcutLink(path);
-      if (ok && readBack.appUserModelId === identity && sameClsid(readBack.toastActivatorClsid, clsid))
+      if (
+        ok &&
+        readBack.appUserModelId === identity &&
+        sameClsid(readBack.toastActivatorClsid, clsid)
+      )
         return { path, result: "yazildi" };
       return {
         path,

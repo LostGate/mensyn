@@ -279,7 +279,9 @@ export function SystemIndicator({ className }: { className?: string }) {
       });
     const y = selectLayout(limit, window.innerWidth / 2, items, width.current);
     const newValue = { kip: y.kip, orta: Math.round(y.orta - r.left) };
-    setPlace((old) => (old && old.kip === newValue.kip && old.orta === newValue.orta ? old : newValue));
+    setPlace((old) =>
+      old && old.kip === newValue.kip && old.orta === newValue.orta ? old : newValue,
+    );
   }, []);
 
   useLayoutEffect(() => {

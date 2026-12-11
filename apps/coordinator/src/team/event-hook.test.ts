@@ -81,7 +81,9 @@ describe("olay kancası kaydı", () => {
       finishedTasks: [] as string[],
     };
     expect(hookStatus(z, "s1", summary, undefined, T0 + 1000).helpers).toBe(1);
-    expect(hookStatus(z, "s1", { ...summary, finishedTasks: ["a1"] }, undefined, T0).helpers).toBe(0);
+    expect(hookStatus(z, "s1", { ...summary, finishedTasks: ["a1"] }, undefined, T0).helpers).toBe(
+      0,
+    );
   });
 
   it("yenileniyor: yeni oturum açılana dek; kanca yoksa kısa süre", () => {
@@ -134,9 +136,15 @@ describe("olay kancası betiği (uçtan uca)", () => {
     expect(command).toContain("event-hook.mjs");
     expect(readFileSync(join(dir, "event-hook.mjs"), "utf8")).toBe(EVENT_HOOK);
     // Eski ad tek satırlık yönlendirme: açık terminallerin ayarı onu çağırmaya devam eder.
-    expect(readFileSync(join(dir, "olay-kancasi.mjs"), "utf8")).toBe('import "./event-hook.mjs"' + ';' + String.fromCharCode(10));
-    expect(readFileSync(join(dir, "oturum-kancasi.mjs"), "utf8")).toBe('import "./session-hook.mjs"' + ';' + String.fromCharCode(10));
-    expect(readFileSync(join(dir, "is-sahibi-kancasi.mjs"), "utf8")).toBe('import "./task-owner-hook.mjs"' + ';' + String.fromCharCode(10));
+    expect(readFileSync(join(dir, "olay-kancasi.mjs"), "utf8")).toBe(
+      'import "./event-hook.mjs"' + ";" + String.fromCharCode(10),
+    );
+    expect(readFileSync(join(dir, "oturum-kancasi.mjs"), "utf8")).toBe(
+      'import "./session-hook.mjs"' + ";" + String.fromCharCode(10),
+    );
+    expect(readFileSync(join(dir, "is-sahibi-kancasi.mjs"), "utf8")).toBe(
+      'import "./task-owner-hook.mjs"' + ";" + String.fromCharCode(10),
+    );
     const viaOld = join(dir, "olay-kancasi.mjs");
     execFileSync(process.execPath, [viaOld, join(dir, "shim-test.ndjson")], {
       input: JSON.stringify({ hook_event_name: "SubagentStart", session_id: "s0", agent_id: "a0" }),

@@ -6,13 +6,7 @@ import type { ChatItem } from "@workspace/shared";
 import { openDatabase } from "./client";
 import { defaultMigrationsFolder } from "./migrations";
 import { upsertChatItem } from "./sohbet";
-import {
-  unreadMap,
-  unreadSignature,
-  unreadType,
-  chatRead,
-  chatReadRead,
-} from "./sohbet-okunma";
+import { unreadMap, unreadSignature, unreadType, chatRead, chatReadRead } from "./sohbet-okunma";
 
 const time = "2026-10-29T10:00:00.000Z";
 const assistant = (id: string): ChatItem => ({ id, at: time, kind: "asistan", text: "tamam" });

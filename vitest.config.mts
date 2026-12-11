@@ -43,6 +43,7 @@ export const UCTAN_UCA = [
   "scripts/language-switch.test.mjs",
   "scripts/language-switch-2.test.mjs",
   "scripts/installer/install-e2e.test.mjs",
+  "apps/coordinator/src/deps-install.test.ts",
 ];
 
 export default defineConfig({

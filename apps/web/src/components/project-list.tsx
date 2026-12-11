@@ -102,7 +102,9 @@ export function ProjectList({
   // Kaydedilen ama sunucu yanıtı henüz gelmemiş sıra; aynı projeler geldikçe geçerli kalır.
   const [local, setLocal] = useState<string[] | null>(null);
   const order =
-    local && local.length === incoming.length && local.every((s) => incoming.includes(s)) ? local : incoming;
+    local && local.length === incoming.length && local.every((s) => incoming.includes(s))
+      ? local
+      : incoming;
   const bySlug = new Map(projects.map((p) => [p.slug, p]));
 
   const [suruk, setSuruk] = useState<Drag | null>(null);
@@ -332,7 +334,8 @@ export function ProjectList({
 
   const activeOrder = activeSlug ? order.indexOf(activeSlug) : -1;
   const interaction = !!(suruk || snapTo || settling);
-  const activeShift = activeOrder >= 0 ? itemShift(activeSlug!, activeOrder) : { y: 0, anlik: false };
+  const activeShift =
+    activeOrder >= 0 ? itemShift(activeSlug!, activeOrder) : { y: 0, anlik: false };
 
   return (
     <div

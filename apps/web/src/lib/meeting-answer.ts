@@ -57,7 +57,10 @@ export function textKeys(text: string): string[] {
  * Soru kartı cevabının tuşları. Geçersiz cevapta (seçimsiz soru, sınır dışı sıra, çoklu seçimde
  * serbest metin) hata fırlatır.
  */
-export function surveyKeys(questions: TeamSurveyQuestion[], answers: SurveyAnswer[] | null): string[] {
+export function surveyKeys(
+  questions: TeamSurveyQuestion[],
+  answers: SurveyAnswer[] | null,
+): string[] {
   // Atla: soru kartı Esc ile kapanır (Claude Code turu keser; çalışan kendi önerisiyle sürdürmez).
   if (answers === null) return [""];
   if (!questions.length || answers.length !== questions.length)
@@ -183,9 +186,7 @@ export function writeTerminal(role: string, keys: readonly Key[], webPort: numbe
       if (!started) {
         clearTimeout(time);
         reject(
-          new Error(
-            code === 4404 ? helperLibText.noTerminal : helperLibText.terminalUnreachable,
-          ),
+          new Error(code === 4404 ? helperLibText.noTerminal : helperLibText.terminalUnreachable),
         );
       }
     });
@@ -193,7 +194,11 @@ export function writeTerminal(role: string, keys: readonly Key[], webPort: numbe
 }
 
 /** Koordinatör sohbetine tek ileti (geçmiş gelince gönderir, kapanır). proje null = genel oturum. */
-export function forwardToChat(project: string | null, message: ChatClientMessage, webPort: number): Promise<void> {
+export function forwardToChat(
+  project: string | null,
+  message: ChatClientMessage,
+  webPort: number,
+): Promise<void> {
   return new Promise((resolve, reject) => {
     const s = ws(project ? `/sohbet?proje=${encodeURIComponent(project)}` : "/sohbet", webPort);
     let gone = false;

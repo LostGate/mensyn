@@ -198,9 +198,7 @@ switch (command) {
       process.exit(result.gecti ? 0 : 1);
     } else if (sub === "karsilastir") {
       const [old, fresh] = need(2, "metin karsilastir <eski> <yeni>");
-      console.log(
-        comparison(audit(readPages(old)), audit(readPages(fresh)), old, fresh),
-      );
+      console.log(comparison(audit(readPages(old)), audit(readPages(fresh)), old, fresh));
     } else fail("kullanım: belge metin denetle <dosya> | belge metin karsilastir <eski> <yeni>");
     break;
   }

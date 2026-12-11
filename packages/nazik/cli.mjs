@@ -82,7 +82,9 @@ switch (command) {
     const [cmd, ...args] = i >= 0 ? rest.slice(i + 1) : rest;
     // `--` yoksa bayrak komut sayılmasın (`nazik calistir --help` sıraya girip bekliyordu)
     if (!cmd || (i < 0 && cmd.startsWith("-"))) fail(USAGE);
-    const idleMinutes = flags.includes("--bos-dk") ? Number(flags[flags.indexOf("--bos-dk") + 1]) : 0;
+    const idleMinutes = flags.includes("--bos-dk")
+      ? Number(flags[flags.indexOf("--bos-dk") + 1])
+      : 0;
     const label = flags.includes("--etiket") ? flags[flags.indexOf("--etiket") + 1] : undefined;
     const priority = flags.includes("--oncelik") ? 1 : 0;
     const independent = flags.includes("--bagimsiz");
@@ -90,7 +92,9 @@ switch (command) {
     const exits = flags.includes("--kapanir");
     const gpu = flags.includes("--gpu");
     const alone = flags.includes("--yalniz");
-    const lastMoment = flags.includes("--son-an") ? flags[flags.indexOf("--son-an") + 1] : undefined;
+    const lastMoment = flags.includes("--son-an")
+      ? flags[flags.indexOf("--son-an") + 1]
+      : undefined;
     if (lastMoment !== undefined && !Number.isFinite(Date.parse(lastMoment)))
       fail(`--son-an tarih olarak okunamadı: ${lastMoment} (ör. 2026-11-05T12:00:00+03:00)`);
     if ((process.env.THROTTLE_DISABLED ?? process.env.NAZIK_KAPALI) === "1") {
@@ -144,13 +148,25 @@ switch (command) {
     break;
   }
   case "isler": {
-    const { queue, birakilan: released, outsideQueue, slot, gpuSlot, testSlot, oto, odak: focus } = await tasks();
+    const {
+      queue,
+      birakilan: released,
+      outsideQueue,
+      slot,
+      gpuSlot,
+      testSlot,
+      oto,
+      odak: focus,
+    } = await tasks();
     const full = (h) => queue.filter((j) => j.havuz === h && j.durum !== "sirada").length;
-    if (!queue.length && !released.length && !outsideQueue.length) console.log("çalışan nazik işi yok");
+    if (!queue.length && !released.length && !outsideQueue.length)
+      console.log("çalışan nazik işi yok");
     console.log(slotLine({ cpu: full("cpu"), slot, gpu: full("gpu"), gpuSlot, testSlot, oto }));
     if (focus.acik) console.log(`odak modu: ${focusText(focus)}`);
     for (const j of queue) {
-      const who = [j.sahip === "kullanici" ? salutation() : j.rol, j.proje].filter(Boolean).join(" · ");
+      const who = [j.sahip === "kullanici" ? salutation() : j.rol, j.proje]
+        .filter(Boolean)
+        .join(" · ");
       const patch = j.ilerleme
         ? `  · ${progressText(j.ilerleme, durationText)}`
         : j.durum === "sirada" && Date.parse(j.sirayaGiris)
@@ -174,7 +190,9 @@ switch (command) {
     const [sub, minutes] = rest;
     try {
       if (sub === "ac") {
-        const o = openFocus(minutes, { acan: (process.env.WORKSPACE_ROLE ?? process.env.WORKSPACE_ROL) || undefined });
+        const o = openFocus(minutes, {
+          acan: (process.env.WORKSPACE_ROLE ?? process.env.WORKSPACE_ROL) || undefined,
+        });
         console.log(`odak modu ${focusText(o)}`);
         console.log(
           "askıya alınabilen render'lar ~1 sn içinde duraklar; yeni ağır iş başlamaz (--kullanici hariç)",

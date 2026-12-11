@@ -21,13 +21,17 @@ export const FOLLOW_UP_KEY = "workspace.ses.takip";
 /** Kayıtlı pencere (sn, localStorage metni) ms olarak; geçersizse varsayılan. */
 export function readFollowUpDuration(raw: string | null): number {
   const seconds = Number(raw);
-  return raw && Number.isFinite(seconds) && seconds >= 1 && seconds <= 120 ? seconds * 1000 : FOLLOW_UP_WINDOW_MS;
+  return raw && Number.isFinite(seconds) && seconds >= 1 && seconds <= 120
+    ? seconds * 1000
+    : FOLLOW_UP_WINDOW_MS;
 }
 
 /** Kayıtlı süre (sn, localStorage metni) ms olarak; geçersizse varsayılan. */
 export function readSilenceDuration(raw: string | null): number {
   const seconds = Number(raw);
-  return raw && Number.isFinite(seconds) && seconds >= 10 && seconds <= 3600 ? seconds * 1000 : SILENCE_MS;
+  return raw && Number.isFinite(seconds) && seconds >= 10 && seconds <= 3600
+    ? seconds * 1000
+    : SILENCE_MS;
 }
 
 /**

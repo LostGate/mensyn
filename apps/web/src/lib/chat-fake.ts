@@ -246,8 +246,24 @@ function fakeDeliveryScene(): ChatItem[] | null {
         "[workspace] [#207]\nBitti: UnreadType'ta ekip mesajı sessiz tur açıyor (sessiz sistem notu mantığı): ekip öğesi ve koordinatörün o turdaki düz cevabı kırmızı nokta çıkarmıyor; o turdaki soru (sarı) ve sonuç kartı (yeşil) sayılmaya devam ediyor. Bildirim taraması: ekip mesajları yalnız chat_items'a yazılıyor; masaüstü (answer/result-notification), telefon push (role=bildirim satırları) ve ses tetiklemiyor, ek değişiklik gerekmedi. 'Ekipten N güncelleme' satırına dokunulmadı. · Dosyalar: packages/db/src/sohbet-okunma.ts\n" +
         "Kanıt: vitest sohbet-okunma.test.ts → 12/12 geçti\nÖz puan: 4/5 · Eksikler: yok",
     },
-    { id: "t3", at: z(2), kind: "arac", name: "Bash", summary: "task approve 207", text: "", detail: "ok" },
-    { id: "t4", at: z(2), kind: "arac", name: "Bash", summary: "git log --oneline -3", text: "", detail: "3 satır" },
+    {
+      id: "t3",
+      at: z(2),
+      kind: "arac",
+      name: "Bash",
+      summary: "task approve 207",
+      text: "",
+      detail: "ok",
+    },
+    {
+      id: "t4",
+      at: z(2),
+      kind: "arac",
+      name: "Bash",
+      summary: "git log --oneline -3",
+      text: "",
+      detail: "3 satır",
+    },
     {
       id: "t5",
       at: z(2),
@@ -280,7 +296,15 @@ function fakeDeliveryScene(): ChatItem[] | null {
       kind: "sonuc",
       title: "Kapak görseli hazır",
       text: "Koyu zemin üstünde sade tipografiyle kapak; telefon ve masaüstü kırpımları teslim klasöründe.",
-      items: [{ kind: "dosya", path: image, name: image.split(/[\\/]/).pop() ?? image, size: 412_000, fileType: "gorsel" }],
+      items: [
+        {
+          kind: "dosya",
+          path: image,
+          name: image.split(/[\\/]/).pop() ?? image,
+          size: 412_000,
+          fileType: "gorsel",
+        },
+      ],
     });
   }
   if (q.has("ekipsoru")) {
@@ -306,7 +330,14 @@ export function fakeHistory(): ChatServerMessage {
       permissions: [],
     };
   const scene = fakeDeliveryScene();
-  if (scene) return { t: "gecmis", settings: { ...fakeSetting }, running: false, items: scene, permissions: [] };
+  if (scene)
+    return {
+      t: "gecmis",
+      settings: { ...fakeSetting },
+      running: false,
+      items: scene,
+      permissions: [],
+    };
   return {
     t: "gecmis",
     settings: { ...fakeSetting },

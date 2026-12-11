@@ -42,7 +42,9 @@ describe("tek satırlar", () => {
     expect(
       questionSummary("İş bitti.\n\n**Commit'leyeyim mi?** Yoksa bekleyeyim mi?\nNot: dal hazır."),
     ).toBe("Commit'leyeyim mi? Yoksa bekleyeyim mi?");
-    expect(questionSummary("Onay verirseniz birleştiririm.")).toBe("Onay verirseniz birleştiririm.");
+    expect(questionSummary("Onay verirseniz birleştiririm.")).toBe(
+      "Onay verirseniz birleştiririm.",
+    );
   });
 
   it("izin başlığı Türkçe", () => {
@@ -204,7 +206,9 @@ describe("bekleyenleri derleme", () => {
 
   // 2026-12-03: Luna'nın terminalinde araç çıktısı olarak görünen iç içe Claude Code ekranı izin
   // istemi sanıldı; başlık ve komut açılış afişinden ayrıştırıldı, bildirim ham afiş metniyle gitti.
-  const singleMember = (action: NonNullable<NonNullable<TeamActivity["members"][string]>["action"]>): TeamActivity => ({
+  const singleMember = (
+    action: NonNullable<NonNullable<TeamActivity["members"][string]>["action"]>,
+  ): TeamActivity => ({
     updated: "2026-12-03T01:34:30Z",
     members: { calisan4: { open: true, running: false, lastOutput: null, action: action } },
   });
@@ -231,10 +235,14 @@ describe("bekleyenleri derleme", () => {
 
   it("izin özetine terminal süsü girmez; temiz metin kalmazsa yedek metin", () => {
     const clean = pendingGather(
-      input({ ekip: singleMember(permissionAction("Bash command", ["\x1b[1mnpm install\x1b[0m"])) }),
+      input({
+        ekip: singleMember(permissionAction("Bash command", ["\x1b[1mnpm install\x1b[0m"])),
+      }),
     );
     expect(clean[0]!.summary).toBe("Komut: npm install");
-    const decorative = pendingGather(input({ ekip: singleMember(permissionAction("──────────", ["▐▛███▜▌"])) }));
+    const decorative = pendingGather(
+      input({ ekip: singleMember(permissionAction("──────────", ["▐▛███▜▌"])) }),
+    );
     expect(decorative[0]!.summary).toBe("İzin onayı bekliyor");
   });
 

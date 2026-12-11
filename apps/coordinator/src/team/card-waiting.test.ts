@@ -15,12 +15,7 @@ import { createLogger } from "../logger";
 import { QuestionCardWatcher, extractQuestionCard } from "./permission-screen";
 import { PERMISSION_PROMPT_334, FAKE_PROMPT_TEXT_334 } from "./permission-screen.samples";
 import { resetTeamActivity, writeTeamActivity } from "./queue-dispatcher";
-import {
-  TOKEN_TITLE,
-  infoFile,
-  type ServerMessage,
-  type MemberStatus,
-} from "./terminal-server";
+import { TOKEN_TITLE, infoFile, type ServerMessage, type MemberStatus } from "./terminal-server";
 import { RemoteTeam } from "./remote-team";
 
 const LINE = "─".repeat(120);
@@ -133,7 +128,12 @@ describe("kart Ali'yi bekleyince hemen bekliyor (koordinatör, uçtan uca)", () 
     });
     await new Promise((r) => wss.once("listening", r));
     const port = (wss.address() as { port: number }).port;
-    let member: MemberStatus = { id: "calisan1", open: true, lastOutputAt: Date.now(), busy: false };
+    let member: MemberStatus = {
+      id: "calisan1",
+      open: true,
+      lastOutputAt: Date.now(),
+      busy: false,
+    };
     let screen = RUNNING_SCREEN;
     let screenReading = 0;
     const status = (): ServerMessage => ({

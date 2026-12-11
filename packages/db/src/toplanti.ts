@@ -134,7 +134,16 @@ export interface BuildInput {
   koordinatorSorulari: { project: string | null; oge: Extract<ChatItem, { kind: "soru" }> }[];
   kartlar: Pick<
     ApprovalCard,
-    "id" | "no" | "title" | "project" | "status" | "action" | "risk" | "role" | "createdAt" | "summary"
+    | "id"
+    | "no"
+    | "title"
+    | "project"
+    | "status"
+    | "action"
+    | "risk"
+    | "role"
+    | "createdAt"
+    | "summary"
   >[];
   projeler: readonly MeetingProject[];
 }
@@ -165,7 +174,10 @@ export function pendingGather(g: BuildInput): MeetingPending[] {
         kind: "izin",
         role: role,
         istem: prompt,
-        summary: single(title ? `${title}${command ? `: ${command}` : ""}` : command, PENDING_BACKUP.izin),
+        summary: single(
+          title ? `${title}${command ? `: ${command}` : ""}` : command,
+          PENDING_BACKUP.izin,
+        ),
       });
     } else if (b?.kind === "ekran-anket") {
       out.push({
@@ -284,7 +296,10 @@ export function meetingPending(
         .all()
         .map((r) => ({
           project: r.project,
-          oge: withNewKeys<Extract<ChatItem, { kind: "soru" }>>(JSON.parse(r.veri), CHAT_ITEM_LEGACY_KEYS),
+          oge: withNewKeys<Extract<ChatItem, { kind: "soru" }>>(
+            JSON.parse(r.veri),
+            CHAT_ITEM_LEGACY_KEYS,
+          ),
         })),
     [],
   );

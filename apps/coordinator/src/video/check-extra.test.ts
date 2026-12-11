@@ -3,7 +3,13 @@ import { voiceRiskMoments, x264Crf } from "./check";
 
 describe("video kontrol: CRF ve ses tabanı", () => {
   it("x264 SEI metninden CRF okur, CRF değilse null", () => {
-    const sei = (s: string) => new Uint8Array(Buffer.from(`\0\0junk x264 - core 165 - H.264/MPEG-4 AVC codec - options: cabac=1 ref=3 rc=${s} mbtree=1 crf=10.0 qcomp=0.60\0`, "latin1"));
+    const sei = (s: string) =>
+      new Uint8Array(
+        Buffer.from(
+          `\0\0junk x264 - core 165 - H.264/MPEG-4 AVC codec - options: cabac=1 ref=3 rc=${s} mbtree=1 crf=10.0 qcomp=0.60\0`,
+          "latin1",
+        ),
+      );
     expect(x264Crf(sei("crf"))).toBe(10);
     expect(x264Crf(sei("abr"))).toBeNull();
     expect(x264Crf(new Uint8Array(16))).toBeNull();

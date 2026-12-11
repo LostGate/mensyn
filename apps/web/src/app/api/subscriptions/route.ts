@@ -24,7 +24,8 @@ export async function POST(request: Request) {
   const db = getDb();
   if (id) {
     const r = db.update(subscriptions).set(values).where(eq(subscriptions.id, id)).run();
-    if (r.changes === 0) return NextResponse.json({ error: apiError.noSubscription }, { status: 404 });
+    if (r.changes === 0)
+      return NextResponse.json({ error: apiError.noSubscription }, { status: 404 });
   } else {
     db.insert(subscriptions).values(values).run();
   }

@@ -162,7 +162,13 @@ describe("bayat iş bekçisi", () => {
     const fresh = ver(T0 + 4 * SA, { konu: "baska-is" });
     expect(fresh.no).toBe(2);
     expect(() =>
-      writeStatus(dir, { role: "calisan6", no: 1, status: "calisiyor", text: "x", time: T0 + 5 * SA }),
+      writeStatus(dir, {
+        role: "calisan6",
+        no: 1,
+        status: "calisiyor",
+        text: "x",
+        time: T0 + 5 * SA,
+      }),
     ).toThrow(LedgerError);
     // Numarasız ara güncel işe yazılır.
     expect(cli(["ara", "yeni işte"], T0 + 5 * SA).kod).toBe(0);
@@ -174,7 +180,13 @@ describe("bayat iş bekçisi", () => {
     ver();
     ver(T0 + SA, { konu: "baska-is" });
     expect(() =>
-      writeStatus(dir, { role: "calisan6", no: 1, status: "calisiyor", text: "x", time: T0 + 2 * SA }),
+      writeStatus(dir, {
+        role: "calisan6",
+        no: 1,
+        status: "calisiyor",
+        text: "x",
+        time: T0 + 2 * SA,
+      }),
     ).toThrow(/was closed midway/);
   });
 

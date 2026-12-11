@@ -24,10 +24,7 @@ beforeAll(() => {
   root = join(ws, "veri", "referanslar");
   const card = join(root, "arayuz", "kart-is-basligi");
   mkdirSync(card, { recursive: true });
-  writeFileSync(
-    join(card, "NEDEN.md"),
-    '# Neden\n\nAli\'nin sözü: "başlığı küçük ve sade yap."\n',
-  );
+  writeFileSync(join(card, "NEDEN.md"), '# Neden\n\nAli\'nin sözü: "başlığı küçük ve sade yap."\n');
   writeFileSync(
     join(card, "TARIF.md"),
     "# Kart iş başlığı (onay #72, 2026-10-19) — tarif\n\nKaynak: https://ornek.dev/a.\n",

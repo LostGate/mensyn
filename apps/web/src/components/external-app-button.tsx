@@ -22,7 +22,9 @@ export function ExternalAppButton({
   const openUp = async () => {
     setStatus("aciliyor");
     try {
-      const r = await fetch(`/api/external-app?name=${encodeURIComponent(name)}`, { method: "POST" });
+      const r = await fetch(`/api/external-app?name=${encodeURIComponent(name)}`, {
+        method: "POST",
+      });
       setStatus(r.ok ? "bos" : "yok");
     } catch {
       setStatus("yok");

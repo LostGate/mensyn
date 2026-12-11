@@ -69,7 +69,9 @@ export function TaskControls({ taskId, status, pending, lastRejected }: TaskCont
           placeholder={texts.intervention.instructionPlaceholder}
         />
       )}
-      {mode === "iptal" && <p className="text-sm leading-relaxed">{texts.intervention.cancelApproval}</p>}
+      {mode === "iptal" && (
+        <p className="text-sm leading-relaxed">{texts.intervention.cancelApproval}</p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         {mode === "idle" && (
           <>

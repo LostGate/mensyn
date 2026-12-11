@@ -66,7 +66,12 @@ function FileActions({ d }: { d: FileEntry }) {
           {t.ac}
         </button>
       ) : (
-        <a href={resultFileUrl(d.path)} target="_blank" rel="noopener noreferrer" className={button}>
+        <a
+          href={resultFileUrl(d.path)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={button}
+        >
           <ExternalLink className="size-3.5" aria-hidden />
           {t.ac}
         </a>
@@ -110,7 +115,9 @@ function PdfPreview({ d }: { d: FileEntry }) {
       </div>
       <div className="bg-card flex items-center gap-3 border-t px-3 py-2">
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-foreground truncate text-[13px] leading-5 font-medium">{d.name}</span>
+          <span className="text-foreground truncate text-[13px] leading-5 font-medium">
+            {d.name}
+          </span>
           <span className="text-muted-foreground text-[12px] leading-[18px] tabular-nums">
             PDF · {sizeText(d.size)}
           </span>
@@ -142,13 +149,19 @@ function Images({ gorseller: images }: { gorseller: FileEntry[] }) {
               <div
                 key={g.path}
                 data-gorsel-hata
-                className={cn(tile, "flex flex-col items-center justify-center gap-1 px-3 text-center", single && "h-40")}
+                className={cn(
+                  tile,
+                  "flex flex-col items-center justify-center gap-1 px-3 text-center",
+                  single && "h-40",
+                )}
               >
                 <ImageOff className="text-muted-foreground size-5" strokeWidth={1.5} aria-hidden />
                 <span className="text-foreground max-w-full truncate text-[13px] leading-5 font-medium">
                   {g.name}
                 </span>
-                <span className="text-muted-foreground text-[12px] leading-[18px]">{t.acilamadi}</span>
+                <span className="text-muted-foreground text-[12px] leading-[18px]">
+                  {t.acilamadi}
+                </span>
               </div>
             );
           }
@@ -190,7 +203,13 @@ function Images({ gorseller: images }: { gorseller: FileEntry[] }) {
   );
 }
 
-function CodeSummary({ k, tek: single }: { k: Extract<ResultItem, { kind: "kod" }>; tek: boolean }) {
+function CodeSummary({
+  k,
+  tek: single,
+}: {
+  k: Extract<ResultItem, { kind: "kod" }>;
+  tek: boolean;
+}) {
   const first = k.files.slice(0, 6);
   const remaining = k.files.length - first.length;
   return (
@@ -217,7 +236,9 @@ function CodeSummary({ k, tek: single }: { k: Extract<ResultItem, { kind: "kod" 
               {d}
             </li>
           ))}
-          {remaining > 0 && <li className="text-muted-foreground font-sans">{t.dahaFazla(remaining)}</li>}
+          {remaining > 0 && (
+            <li className="text-muted-foreground font-sans">{t.dahaFazla(remaining)}</li>
+          )}
         </ul>
       )}
     </div>
@@ -290,7 +311,9 @@ export function ResultCard({ oge: item }: { oge: ResultChatItem }) {
                   <>
                     <GitBranch className="size-3.5 shrink-0" aria-hidden />
                     <span className="min-w-0 truncate font-(family-name:--font-geist-mono)">
-                      {codes.length === 1 ? codes[0]!.branch : codes.map((k) => k.branch).join(", ")}
+                      {codes.length === 1
+                        ? codes[0]!.branch
+                        : codes.map((k) => k.branch).join(", ")}
                     </span>
                     <span className="shrink-0">· {t.dosyaSayisi(fileCount)}</span>
                   </>

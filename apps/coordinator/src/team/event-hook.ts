@@ -213,7 +213,10 @@ export function isRefreshing(
 export function hookStatus(
   event: EventSummary | null,
   sid: string | undefined,
-  summary: { arkaPlan: { id: string; kind: string; time: string }[]; finishedTasks: string[] } | null,
+  summary: {
+    arkaPlan: { id: string; kind: string; time: string }[];
+    finishedTasks: string[];
+  } | null,
   refresh: { time: number } | undefined,
   now: number,
   isFable: (id: string) => boolean = () => false,

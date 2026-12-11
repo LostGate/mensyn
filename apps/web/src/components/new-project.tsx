@@ -102,7 +102,9 @@ export function NewProjectButton() {
             void submit();
           }}
         >
-          <h2 className="font-serif text-[24px] leading-8 font-normal">{texts.newProject.baslik}</h2>
+          <h2 className="font-serif text-[24px] leading-8 font-normal">
+            {texts.newProject.baslik}
+          </h2>
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="text-muted-foreground text-[13px]">{texts.newProject.ad}</span>
             <input

@@ -131,9 +131,19 @@ describe("toplantı zamanlaması", () => {
   it("reads an old-format agenda row (rapor/veri/bitenler) with new keys", () => {
     const id = crypto.randomUUID();
     db.run(
-      sql`insert into meetings (id, kind, at, agenda, decisions) values (${id}, 'gunluk', '2026-12-01T00:00:00Z', ${JSON.stringify([
-        { rapor: "r", veri: { donem: { baslangic: "a", bitis: "b" }, bitenler: [{ baslik: "x", proje: "p", durum: "completed" }], sorular: [{ id: "q", soru: "s", gorev: "g", acil: true }], yedek: { at: "t", hata: 2 } } },
-      ])}, '[]')`,
+      sql`insert into meetings (id, kind, at, agenda, decisions) values (${id}, 'gunluk', '2026-12-01T00:00:00Z', ${JSON.stringify(
+        [
+          {
+            rapor: "r",
+            veri: {
+              donem: { baslangic: "a", bitis: "b" },
+              bitenler: [{ baslik: "x", proje: "p", durum: "completed" }],
+              sorular: [{ id: "q", soru: "s", gorev: "g", acil: true }],
+              yedek: { at: "t", hata: 2 },
+            },
+          },
+        ],
+      )}, '[]')`,
     );
     const row = db.select().from(meetings).where(eq(meetings.id, id)).get()!;
     expect(row.agenda[0]).toEqual({

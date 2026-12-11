@@ -88,7 +88,11 @@ function runWithThrottle(args) {
     {
       stdio: "inherit",
       windowsHide: true,
-      env: { ...process.env, THROTTLE_LABEL: `cad ${args.join(" ")}`, NAZIK_ETIKET: `cad ${args.join(" ")}` },
+      env: {
+        ...process.env,
+        THROTTLE_LABEL: `cad ${args.join(" ")}`,
+        NAZIK_ETIKET: `cad ${args.join(" ")}`,
+      },
     },
   );
   child.on("error", (e) => fail(`nazik başlatılamadı: ${e.message}`));

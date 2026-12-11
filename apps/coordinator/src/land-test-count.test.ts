@@ -51,7 +51,9 @@ describe("vitest özeti ayrıştırma", () => {
 
   it("özet yoksa null; metinde 'özet yok'", () => {
     expect(extractTestSummary("geçti")).toBeNull();
-    expect(extractTestSummary("Error: Worker exited unexpectedly\n Test Files  80 passed")).toBeNull();
+    expect(
+      extractTestSummary("Error: Worker exited unexpectedly\n Test Files  80 passed"),
+    ).toBeNull();
     expect(testCountsText(null)).toBe("no summary");
     expect(testCountsText(undefined)).toBe("no summary");
   });

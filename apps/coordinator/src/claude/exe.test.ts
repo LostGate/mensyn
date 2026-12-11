@@ -9,7 +9,10 @@ import {
   parseClaudeVersion,
 } from "./exe";
 
-const only = (...paths: string[]) => (p: string) => paths.includes(p);
+const only =
+  (...paths: string[]) =>
+  (p: string) =>
+    paths.includes(p);
 
 describe("kurulu Claude Code'u bulma", () => {
   const home = join("C:", "Users", "u");

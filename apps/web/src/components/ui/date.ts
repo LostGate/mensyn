@@ -70,7 +70,8 @@ export function panelPlace(
   const vertical = Math.max(EDGE, Math.min(r.top + (r.bottom - r.top) / 2 - h / 2, y - EDGE - h));
   if (h <= y - 2 * EDGE) {
     if (r.right + INTERIM + PANEL_G <= g - EDGE) return { left: r.right + INTERIM, top: vertical };
-    if (r.left - INTERIM - PANEL_G >= EDGE) return { left: r.left - INTERIM - PANEL_G, top: vertical };
+    if (r.left - INTERIM - PANEL_G >= EDGE)
+      return { left: r.left - INTERIM - PANEL_G, top: vertical };
   }
   return sub >= upper
     ? { left: fromLeft, top: r.bottom + INTERIM, maxHeight: Math.max(0, sub) }

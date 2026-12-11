@@ -255,7 +255,9 @@ describe("KoordinatorOturumu", () => {
       o.gonder("Olur");
       await tick();
       const c = contents(calls[0]!);
-      expect(c[0]).toMatch(/^darboğaz geçtimi şimdi\n\n\[Sistem · cevap dili: Türkçe — .+ Türkçe yazdı;/);
+      expect(c[0]).toMatch(
+        /^darboğaz geçtimi şimdi\n\n\[Sistem · cevap dili: Türkçe — .+ Türkçe yazdı;/,
+      );
       expect(c[1]).toContain(EN);
       expect(c[2]).toContain(EN); // belirsiz: önceki mesaj İngilizceydi
       expect(c[3]).toContain(TR);
@@ -449,7 +451,9 @@ describe("KoordinatorOturumu", () => {
     const input = { command: "git push" };
     const p = canUseTool("Bash", input, { signal: new AbortController().signal } as never);
     const card = seen.find((m) => m.t === "izin");
-    expect(card).toMatchObject({ permission: { tool: "Bash", summary: "git push", status: "bekliyor" } });
+    expect(card).toMatchObject({
+      permission: { tool: "Bash", summary: "git push", status: "bekliyor" },
+    });
     expect(o.gecmis().permissions).toHaveLength(1);
     expect(o.snapshot().busy).toBe(true);
     const id = card!.t === "izin" ? card!.permission.id : "";

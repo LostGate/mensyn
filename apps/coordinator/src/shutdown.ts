@@ -244,7 +244,10 @@ export function isClosingBusy(u: DevamUye, record: { zaman: number }): boolean {
 export function coordinatorInfo(u: ContinueMember): string {
   const who = `${u.id}${u.isNo ? ` (#${u.isNo})` : ""}`;
   // Kapanıştan önce yazılmış kayıt eski (Türkçe) metni taşıyabilir.
-  if (u.mesaj?.includes("[devam] The computer was restarted") || u.mesaj?.includes("[devam] Bilgisayar yeniden açıldı"))
+  if (
+    u.mesaj?.includes("[devam] The computer was restarted") ||
+    u.mesaj?.includes("[devam] Bilgisayar yeniden açıldı")
+  )
     return `[devam] ${who} left a handoff note before shutdown; told to resume from the note.`;
   return `[devam] ${who} was cut off when the computer shut down; told to resume where it left off.`;
 }
@@ -347,7 +350,8 @@ export class ClosingWatcher {
         { age: Math.round((now - snapshot.zaman) / 60_000), eski: snapshot.sunucu },
         "shutdown: old snapshot ignored",
       );
-    } else this.d.log.info({ eski: snapshot.sunucu }, "shutdown: server changed, no member was working");
+    } else
+      this.d.log.info({ eski: snapshot.sunucu }, "shutdown: server changed, no member was working");
     rmSync(this.yol(MARK_FILE), { force: true });
     rmSync(this.yol(WINDOWS_MARKER), { force: true });
     return decision;
@@ -362,7 +366,10 @@ export class ClosingWatcher {
     if (!mark) return;
     if (mark.sunucu !== server || this.now - mark.zaman > MARK_CANCEL_MS) {
       if (mark.sunucu === server)
-        this.d.log.info({}, "shutdown: computer did not shut down after the marker, marker removed");
+        this.d.log.info(
+          {},
+          "shutdown: computer did not shut down after the marker, marker removed",
+        );
       rmSync(this.yol(MARK_FILE), { force: true });
     }
   }

@@ -30,7 +30,9 @@ describe("withNewKeys", () => {
   });
 
   it("yeni adlı kayıttaki iç içe eski alanları da çevirir", () => {
-    expect(withNewKeys({ questions: [{ soru: "x" }] }, TABLE)).toEqual({ questions: [{ question: "x" }] });
+    expect(withNewKeys({ questions: [{ soru: "x" }] }, TABLE)).toEqual({
+      questions: [{ question: "x" }],
+    });
   });
 
   it("zaten yeni kayıtta değişiklik yapmaz; girdiyi değiştirmez", () => {
@@ -58,17 +60,28 @@ describe("readKey ve invertKeys", () => {
   });
 
   it("tabloyu tersine çevirir", () => {
-    expect(invertKeys(TABLE)).toEqual({ kind: "tur", text: "metin", questions: "sorular", ayar: "ayar" });
+    expect(invertKeys(TABLE)).toEqual({
+      kind: "tur",
+      text: "metin",
+      questions: "sorular",
+      ayar: "ayar",
+    });
   });
 });
 
 describe("withBothKeys", () => {
   it("yeni adların yanına eski adları da yazar (iç içe)", () => {
-    const out = withBothKeys({ kind: "a", questions: [{ question: "q" }], ayar: { level: 1 }, id: "1" }, TABLE);
+    const out = withBothKeys(
+      { kind: "a", questions: [{ question: "q" }], ayar: { level: 1 }, id: "1" },
+      TABLE,
+    );
     expect(out).toEqual({
-      kind: "a", tur: "a",
-      questions: [{ question: "q" }], sorular: [{ soru: "q" }],
-      ayar: { level: 1, seviye: 1 }, id: "1",
+      kind: "a",
+      tur: "a",
+      questions: [{ question: "q" }],
+      sorular: [{ soru: "q" }],
+      ayar: { level: 1, seviye: 1 },
+      id: "1",
     });
   });
 

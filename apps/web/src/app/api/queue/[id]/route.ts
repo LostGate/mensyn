@@ -19,7 +19,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   const db = getDb();
   const item = findQueueItem(db, id);
   if (!item || item.id !== id) {

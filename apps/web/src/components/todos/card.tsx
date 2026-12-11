@@ -184,9 +184,7 @@ export function LabelSelector({
   className?: string;
 }) {
   const list =
-    value && !labels.some((e) => e.slug === value)
-      ? [...labels, labelInfo(value, labels)]
-      : labels;
+    value && !labels.some((e) => e.slug === value) ? [...labels, labelInfo(value, labels)] : labels;
   return (
     <select
       aria-label={t.etiket}

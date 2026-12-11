@@ -15,12 +15,7 @@ import type { Logger } from "../logger";
 import { CoordinatorSession } from "./coordinator-session";
 import { AwarenessLoop, LIVE_VIEW_MAX_AGE_MS, type StatusView } from "./awareness-run";
 import type { HeavyTaskStatus } from "./heavy-job-status";
-import {
-  TEAM_LINE_UNCHANGED,
-  liveTeamLineBody,
-  nextTeamLine,
-  teamLineBody,
-} from "./team-line";
+import { TEAM_LINE_UNCHANGED, liveTeamLineBody, nextTeamLine, teamLineBody } from "./team-line";
 
 const log = { info() {}, warn() {}, debug() {}, error() {} } as unknown as Logger;
 
@@ -35,7 +30,11 @@ function view(over: Partial<StatusView> = {}): StatusView {
         durum: "calisiyor",
         sonEtkinlik: "2026-12-07T09:59:00.000Z",
         isler: [
-          { proje: "workspace", ozet: "Koordinatör derin düşün seçicisi", verildi: "2026-12-07T09:00:00.000Z" },
+          {
+            proje: "workspace",
+            ozet: "Koordinatör derin düşün seçicisi",
+            verildi: "2026-12-07T09:00:00.000Z",
+          },
           { proje: "robot-projesi", ozet: "Kalibrasyon raporu", verildi: "2026-12-07T09:30:00.000Z" },
         ],
       },
@@ -182,7 +181,10 @@ describe("koordinatöre giden mesajda canlı ekip satırı", () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "ws-ekip-satiri-"));
-    const opened = openDatabase({ path: join(dir, "t.db"), migrationsFolder: defaultMigrationsFolder() });
+    const opened = openDatabase({
+      path: join(dir, "t.db"),
+      migrationsFolder: defaultMigrationsFolder(),
+    });
     db = opened.db;
     close = () => opened.sqlite.close();
   });

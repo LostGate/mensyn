@@ -17,8 +17,11 @@ export interface LocalTool {
   description: string;
   inputSchema: Record<string, z.ZodType>;
   annotations?: Record<string, unknown> | undefined;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  handler: (args: any, extra: unknown) => Promise<ToolResult | { content: unknown[]; isError?: boolean }>;
+  handler: (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    args: any,
+    extra: unknown,
+  ) => Promise<ToolResult | { content: unknown[]; isError?: boolean }>;
 }
 
 /** Araç tanımlar (imza SDK'nın `tool()` işleviyle aynı). */
@@ -229,7 +232,12 @@ export class LocalMcpHost {
           const issues = parsed.error.issues
             .map((i) => `${i.path.join(".")}: ${i.message}`)
             .join("; ");
-          send({ result: { content: [{ type: "text", text: `Invalid arguments: ${issues}` }], isError: true } });
+          send({
+            result: {
+              content: [{ type: "text", text: `Invalid arguments: ${issues}` }],
+              isError: true,
+            },
+          });
           return;
         }
         // İstemci bağlantıyı keserse (tur durduruldu) süren çağrı iptal edilir.
@@ -286,7 +294,8 @@ export function approveTool(gate: LocalGate): LocalTool {
       tool_use_id: z.string().optional(),
     },
     async (a, extra) => {
-      const signal = (extra as { signal?: AbortSignal } | undefined)?.signal ?? new AbortController().signal;
+      const signal =
+        (extra as { signal?: AbortSignal } | undefined)?.signal ?? new AbortController().signal;
       const d = await gate(a.tool_name, a.input, signal);
       const payload =
         d.behavior === "allow"

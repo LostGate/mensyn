@@ -19,7 +19,10 @@ let accumulation = 0;
  * Bu tazelemede kare çizilsin mi: biriken süre bir kareyi doldurunca evet. 179 Hz'de her 3., 144 Hz'de
  * 2–3 tazelemede bir, 60 Hz'de her tazelemede çizer; ortalama 60/sn. (Saf; test için dışarıda.)
  */
-export function frameOrder(accumulation: number, elapsed: number): { draw: boolean; accumulation: number } {
+export function frameOrder(
+  accumulation: number,
+  elapsed: number,
+): { draw: boolean; accumulation: number } {
   const b = accumulation + elapsed;
   if (b < FRAME_MS - 1) return { draw: false, accumulation: b };
   return { draw: true, accumulation: Math.min(b - FRAME_MS, FRAME_MS) };

@@ -29,7 +29,14 @@ const ALL = { "--all": "--hepsi" };
 export const COMMANDS = {
   calisma: {
     yeni: "work",
-    alt: { open: "ac", scopes: "alanlar", land: "teslim", status: "durum", close: "kapat", prune: "supur" },
+    alt: {
+      open: "ac",
+      scopes: "alanlar",
+      land: "teslim",
+      status: "durum",
+      close: "kapat",
+      prune: "supur",
+    },
     bayrak: {
       "--scope": "--alan",
       "--no-install": "--kurulum-yok",
@@ -108,7 +115,15 @@ export const COMMANDS = {
   },
   yapilacak: {
     yeni: "todo",
-    alt: { add: "ekle", list: "liste", move: "tasi", done: "bitti", edit: "duzelt", delete: "sil", ...HELP },
+    alt: {
+      add: "ekle",
+      list: "liste",
+      move: "tasi",
+      done: "bitti",
+      edit: "duzelt",
+      delete: "sil",
+      ...HELP,
+    },
     bayrak: {
       "--project": "--proje",
       "--note": "--not",
@@ -119,7 +134,12 @@ export const COMMANDS = {
       ...ALL,
     },
     bayrakDegeri: {
-      "--sutun": { todo: "yapilacak", "in-progress": "suruyor", waiting: "bekliyor", done: "yapildi" },
+      "--sutun": {
+        todo: "yapilacak",
+        "in-progress": "suruyor",
+        waiting: "bekliyor",
+        done: "yapildi",
+      },
     },
     konumDegeri: {
       tasi: { todo: "yapilacak", "in-progress": "suruyor", waiting: "bekliyor", done: "yapildi" },
@@ -127,7 +147,15 @@ export const COMMANDS = {
   },
   yol: {
     yeni: "roadmap",
-    alt: { show: "goster", item: "madde", phase: "asama", block: "takildi", decision: "karar", close: "kapat", ...HELP },
+    alt: {
+      show: "goster",
+      item: "madde",
+      phase: "asama",
+      block: "takildi",
+      decision: "karar",
+      close: "kapat",
+      ...HELP,
+    },
     bayrak: { "--phase": "--asama", "--task": "--is" },
     konumDegeri: {
       madde: { done: "bitti", undo: "geri" },
@@ -140,7 +168,15 @@ export const COMMANDS = {
   },
   nazik: {
     yeni: "throttle",
-    alt: { run: "calistir", jobs: "isler", status: "durum", wait: "bekle", stop: "durdur", focus: "odak", ...HELP },
+    alt: {
+      run: "calistir",
+      jobs: "isler",
+      status: "durum",
+      wait: "bekle",
+      stop: "durdur",
+      focus: "odak",
+      ...HELP,
+    },
     alt2: { odak: { on: "ac", off: "kapat" } },
     bayrak: {
       "--idle-min": "--bos-dk",
@@ -155,7 +191,12 @@ export const COMMANDS = {
   beyin: {
     yeni: "knowledge",
     alt: { setup: "kur", save: "kaydet", status: "durum", search: "ara" },
-    bayrak: { "--refresh-rules": "--kurallari-yenile", "--project": "--proje", "--days": "--gun", ...ROLE },
+    bayrak: {
+      "--refresh-rules": "--kurallari-yenile",
+      "--project": "--proje",
+      "--days": "--gun",
+      ...ROLE,
+    },
     rolBayraklari: ["--rol"],
   },
   referans: {
@@ -175,7 +216,13 @@ export const COMMANDS = {
   },
   belge: {
     yeni: "doc",
-    alt: { screenshot: "ekran", preview: "onizleme", info: "bilgi", contrast: "kontrast", text: "metin" },
+    alt: {
+      screenshot: "ekran",
+      preview: "onizleme",
+      info: "bilgi",
+      contrast: "kontrast",
+      text: "metin",
+    },
     alt2: { metin: { lint: "denetle", compare: "karsilastir" } },
     bayrak: {
       "--landscape": "--yatay",
@@ -211,7 +258,12 @@ export const COMMANDS = {
 
 /** Eski ve yeni bütün komut adları → eski (iç) ad. */
 export const COMMAND_NAMES = Object.freeze(
-  Object.fromEntries(Object.entries(COMMANDS).flatMap(([old, t]) => [[old, old], [t.yeni, old]])),
+  Object.fromEntries(
+    Object.entries(COMMANDS).flatMap(([old, t]) => [
+      [old, old],
+      [t.yeni, old],
+    ]),
+  ),
 );
 
 /** Komut adının eski (iç) karşılığı; tanınmıyorsa null. @param {string} ad */
@@ -303,7 +355,12 @@ export function commandPattern(old, oldSubcommand) {
   if (!t) throw new Error(`Bilinmeyen komut: ${old}`);
   const names = [...new Set([old, t.yeni])].map(escapeRegex).join("|");
   if (!oldSubcommand) return `(?:${names})`;
-  const subs = [oldSubcommand, ...Object.entries(t.alt ?? {}).filter(([, v]) => v === oldSubcommand).map(([k]) => k)];
+  const subs = [
+    oldSubcommand,
+    ...Object.entries(t.alt ?? {})
+      .filter(([, v]) => v === oldSubcommand)
+      .map(([k]) => k),
+  ];
   return `(?:${names})\\s+(?:${[...new Set(subs)].map(escapeRegex).join("|")})`;
 }
 

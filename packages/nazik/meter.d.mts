@@ -51,10 +51,7 @@ export function cpuPercent(
   prev: Ham | null | undefined,
   now: Ham | null | undefined,
 ): number | null;
-export function cpuValue(
-  prev: Ham | null | undefined,
-  now: Ham | null | undefined,
-): number | null;
+export function cpuValue(prev: Ham | null | undefined, now: Ham | null | undefined): number | null;
 export function gpuLine(
   line: string,
 ): { ad: string; yuzde: number | null; c: number | null } | null;

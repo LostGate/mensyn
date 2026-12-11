@@ -45,7 +45,8 @@ export function oldFromSetupInput(data: string): SetupInput {
 export function setupWrite(setup: SetupInput, location: SetupLocation = {}): Setup {
   const path = setupFile(location);
   const right = setupSchema.parse(setup);
-  if (!path) throw new Error("Kurulum dosyası yazılamadı: veri klasörü bilinmiyor (WORKSPACE_ROOT).");
+  if (!path)
+    throw new Error("Kurulum dosyası yazılamadı: veri klasörü bilinmiyor (WORKSPACE_ROOT).");
   const temporary = `${path}.${process.pid}.tmp`;
   writeFileSync(temporary, `${JSON.stringify(right, null, 2)}\n`, "utf8");
   renameSync(temporary, path);

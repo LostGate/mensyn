@@ -33,16 +33,11 @@ export function teamPending(list: readonly MeetingPending[]): TeamPending[] {
  * Bir çalışan kartında gösterilecek bekleyen: terminali kilitleyen istek (izin, soru) önce gelir,
  * yoksa en eski onay kartı.
  */
-export function pendingOfRole(
-  list: readonly TeamPending[],
-  role: string,
-): TeamPending | undefined {
+export function pendingOfRole(list: readonly TeamPending[], role: string): TeamPending | undefined {
   const own = list.filter((b) => b.role === role);
   const terminal = own.find((b) => b.kind !== "onay-karti");
   if (terminal) return terminal;
-  return own
-    .filter((b) => b.kind === "onay-karti")
-    .sort((a, b) => a.time.localeCompare(b.time))[0];
+  return own.filter((b) => b.kind === "onay-karti").sort((a, b) => a.time.localeCompare(b.time))[0];
 }
 
 /** Bekleyenin karttaki kimliği: ekran anketinde soru değişince (sıradaki soru) yeni bekleyen sayılır. */
@@ -61,7 +56,10 @@ export interface CardOption {
 }
 
 /** İzin seçeneği metnini kısa Türkçe etikete çevirir (Toplantı kartıyla aynı kural). */
-type PermissionLabel = (text: string) => { label: string; kind: "evet" | "hep" | "hayir" | "diger" };
+type PermissionLabel = (text: string) => {
+  label: string;
+  kind: "evet" | "hep" | "hayir" | "diger";
+};
 
 /**
  * Kartta tek dokunuşla gönderilen seçenekler. Anket (AskUserQuestion, konuşma kaydından) kartta
@@ -82,13 +80,23 @@ export function cardOptions(b: TeamPending, permissionLabel: PermissionLabel): C
     if (b.istem?.variant === "bekletilen-mesaj") {
       // Bekletilen oturumlar arası mesaj: İlet, Her zaman ilet (kullanıcı istedi, 2026-11-26: kartta
       // bir kez seçilince bu oturuma sonraki mesajlar onaysız gelir), Reddet.
-      const body = (selection: number | "ret") => ({ kind: "izin", role: b.role, time: b.time, choice: selection });
+      const body = (selection: number | "ret") => ({
+        kind: "izin",
+        role: b.role,
+        time: b.time,
+        choice: selection,
+      });
       const no = (n: number) => select.find((s) => s.no === n);
       const forward = no(1);
       const always = no(3);
       if (!forward) return [];
       return [
-        { label: teamLibText.forward, description: forward.text, kind: "evet" as const, body: body(1) },
+        {
+          label: teamLibText.forward,
+          description: forward.text,
+          kind: "evet" as const,
+          body: body(1),
+        },
         ...(always
           ? [
               {
@@ -104,7 +112,12 @@ export function cardOptions(b: TeamPending, permissionLabel: PermissionLabel): C
     }
     const yes = select.find((s) => permissionLabel(s.text).kind === "evet");
     const no = select.find((s) => permissionLabel(s.text).kind === "hayir");
-    const body = (selection: number | "ret") => ({ kind: "izin", role: b.role, time: b.time, choice: selection });
+    const body = (selection: number | "ret") => ({
+      kind: "izin",
+      role: b.role,
+      time: b.time,
+      choice: selection,
+    });
     if (!yes) return [];
     return [
       {
@@ -224,5 +237,7 @@ export function shortWaiting(time: string, now: number): string {
   if (minutes < 1) return teamLibText.justNow;
   if (minutes < 60) return teamLibText.minutesWaiting(minutes);
   const hours = Math.floor(minutes / 60);
-  return hours < 24 ? teamLibText.hoursWaiting(hours) : teamLibText.dayWaiting(Math.floor(hours / 24));
+  return hours < 24
+    ? teamLibText.hoursWaiting(hours)
+    : teamLibText.dayWaiting(Math.floor(hours / 24));
 }

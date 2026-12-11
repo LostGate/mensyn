@@ -2,7 +2,12 @@
 // Türler yüz durumlarıyla aynı (components/face/face-state.ts DURUM: aile rengi ve etiket); öncelik
 // Hata > Yenileniyor > Onay > Cevap > Bekliyor (tur bitti, iş sürüyor) > araç çağrısı > Yardımcıları
 // bekliyor > Düşünüyor > Boşta.
-import type { ActionType, MemberActivity, MemberDelivered, MemberWaiting } from "@/lib/workshop/status";
+import type {
+  ActionType,
+  MemberActivity,
+  MemberDelivered,
+  MemberWaiting,
+} from "@/lib/workshop/status";
 import { STATUS, type FaceStatus } from "@/components/face/face-state";
 import { workshopText } from "./strings-lib";
 
@@ -76,7 +81,10 @@ export function terminalBadge(
   // Koordinatöre yönlenen soru (2026-12-07): kullanıcıyı değil koordinatörü bekliyor.
   // Üst satırdaki etiket kısa (dar kartta kesilmesin), gövde metni uzun.
   if (e?.kind === "cevap" && e.routedTo)
-    return { ...badge("waiting", "", workshopText.coordinatorAnswerShort), text: workshopText.coordinatorAnswer };
+    return {
+      ...badge("waiting", "", workshopText.coordinatorAnswerShort),
+      text: workshopText.coordinatorAnswer,
+    };
   if (e) {
     const type = ACTION[e.kind] ?? "dusunuyor";
     if (type === "mesaj") return badge(type, e.recipient ? `@${e.recipient}` : "");

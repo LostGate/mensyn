@@ -98,14 +98,23 @@ describe("video kontrol: ayrıştırma ve hesap", () => {
   });
 
   it("scdet kesmeleri ve oran", () => {
-    expect(sceneCuts("[scdet] lavfi.scd.score: 40.1, lavfi.scd.time: 1.5\n lavfi.scd.time: 3.033")).toEqual([1.5, 3.033]);
+    expect(
+      sceneCuts("[scdet] lavfi.scd.score: 40.1, lavfi.scd.time: 1.5\n lavfi.scd.time: 3.033"),
+    ).toEqual([1.5, 3.033]);
     expect(ratioNumber("30000/1001")).toBeCloseTo(29.97, 2);
     expect(ratioNumber("0/0")).toBeNull();
   });
 
   it("donuk aralıklar: art arda donuk örnekler tek aralık", () => {
     const frame = (t: number, y: number) => ({ t, YAVG: y });
-    const k = [frame(0.1, 5), frame(0.2, 0.1), frame(0.3, 0.1), frame(0.4, 0.2), frame(0.5, 4), frame(0.6, 0.1)];
+    const k = [
+      frame(0.1, 5),
+      frame(0.2, 0.1),
+      frame(0.3, 0.1),
+      frame(0.4, 0.2),
+      frame(0.5, 4),
+      frame(0.6, 0.1),
+    ];
     expect(frozenIntervals(k)).toEqual([
       { bas: 0.1, bit: 0.4 },
       { bas: 0.5, bit: 0.6 },
@@ -113,14 +122,23 @@ describe("video kontrol: ayrıştırma ve hesap", () => {
   });
 
   it("parlaklık sıçraması eşikten büyük farkı bulur", () => {
-    expect(brightnessSpikes([{ t: 0, YAVG: 20 }, { t: 0.1, YAVG: 30 }, { t: 0.2, YAVG: 200 }])).toEqual([{ t: 0.2, difference: 170 }]);
+    expect(
+      brightnessSpikes([
+        { t: 0, YAVG: 20 },
+        { t: 0.1, YAVG: 30 },
+        { t: 0.2, YAVG: 200 },
+      ]),
+    ).toEqual([{ t: 0.2, difference: 170 }]);
   });
 
   it("faststart: moov mdat'tan önce mi", () => {
     const box = (tur: string, height = 8) => {
       const b = new Uint8Array(height);
       new DataView(b.buffer).setUint32(0, height);
-      b.set([...tur].map((c) => c.charCodeAt(0)), 4);
+      b.set(
+        [...tur].map((c) => c.charCodeAt(0)),
+        4,
+      );
       return b;
     };
     const merge = (...p: Uint8Array[]) => {
@@ -138,7 +156,8 @@ describe("video kontrol: ayrıştırma ve hesap", () => {
   });
 
   it("altyazı: SRT ve JSON, okuma hızı sınırları", () => {
-    const srt = "1\n00:00:00,000 --> 00:00:01,000\nKısa\n\n2\n00:00:01,000 --> 00:00:02,000\nBu cümle bir saniyede okunamayacak kadar uzun yazılmış\n";
+    const srt =
+      "1\n00:00:00,000 --> 00:00:01,000\nKısa\n\n2\n00:00:01,000 --> 00:00:02,000\nBu cümle bir saniyede okunamayacak kadar uzun yazılmış\n";
     const s = parseSubtitle(srt);
     expect(s).toHaveLength(2);
     expect(s[1]!.bas).toBe(1);
@@ -146,13 +165,19 @@ describe("video kontrol: ayrıştırma ve hesap", () => {
     expect(problem.map((x) => x.bas)).toEqual([1, 1]);
     expect(problem[0]!.neden).toMatch(/chars\/s/);
     expect(problem[1]!.neden).toMatch(/line of \d+ characters/);
-    expect(parseSubtitle('[{"start":0,"end":2,"text":"Merhaba"}]')).toEqual([{ bas: 0, bit: 2, metin: "Merhaba" }]);
+    expect(parseSubtitle('[{"start":0,"end":2,"text":"Merhaba"}]')).toEqual([
+      { bas: 0, bit: 2, metin: "Merhaba" },
+    ]);
   });
 
   it("geçiş tekrarı ve kaynaksız sayılar", () => {
-    expect(transitionRepeats({ sahneler: [{ gecis: "kayma" }, { gecis: "kayma" }, { gecis: "zoom" }] })).toEqual([{ sira: 2, gecis: "kayma" }]);
+    expect(
+      transitionRepeats({ sahneler: [{ gecis: "kayma" }, { gecis: "kayma" }, { gecis: "zoom" }] }),
+    ).toEqual([{ sira: 2, gecis: "kayma" }]);
     expect(transitionRepeats([{ gecis: "a" }, { gecis: "b" }])).toEqual([]);
-    expect(sourcelessNumbers("Kompresör 1.200 W, 3,5 bar ve 42 derece", "güç: 1200 W; basınç 3.5 bar")).toEqual(["42"]);
+    expect(
+      sourcelessNumbers("Kompresör 1.200 W, 3,5 bar ve 42 derece", "güç: 1200 W; basınç 3.5 bar"),
+    ).toEqual(["42"]);
   });
 
   it("ses riski: ses olayı olmayan kesme dinlenecek anlara girer", () => {
@@ -180,20 +205,62 @@ describe.skipIf(!ffmpegVar())("video kontrol: gerçek dosya", () => {
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), "video-kontrol-"));
     const ff = (args: string[]) => {
-      const r = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { encoding: "utf8", windowsHide: true });
+      const r = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], {
+        encoding: "utf8",
+        windowsHide: true,
+      });
       if (r.status !== 0) throw new Error(r.stderr);
     };
     // 4 sn siyah, sessiz, donuk; moov sonda.
-    ff(["-f", "lavfi", "-i", "color=c=black:s=216x384:r=30:d=4", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", join(dir, "donuk.mp4")]);
+    ff([
+      "-f",
+      "lavfi",
+      "-i",
+      "color=c=black:s=216x384:r=30:d=4",
+      "-f",
+      "lavfi",
+      "-i",
+      "anullsrc=r=44100:cl=mono",
+      "-t",
+      "4",
+      "-c:v",
+      "libx264",
+      "-pix_fmt",
+      "yuv420p",
+      "-c:a",
+      "aac",
+      join(dir, "donuk.mp4"),
+    ]);
     // 4 sn hareketli test deseni + ton, BT.709 etiketli, faststart.
     ff([
-      "-f", "lavfi", "-i", "testsrc2=s=216x384:r=30:d=4",
-      "-f", "lavfi", "-i", "sine=f=440:r=48000:d=4",
-      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", "12M",
-      "-vf", "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709",
-      "-c:a", "aac", "-af", "volume=-6dB", "-movflags", "+faststart", join(dir, "hareketli.mp4"),
+      "-f",
+      "lavfi",
+      "-i",
+      "testsrc2=s=216x384:r=30:d=4",
+      "-f",
+      "lavfi",
+      "-i",
+      "sine=f=440:r=48000:d=4",
+      "-c:v",
+      "libx264",
+      "-pix_fmt",
+      "yuv420p",
+      "-b:v",
+      "12M",
+      "-vf",
+      "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+      "-c:a",
+      "aac",
+      "-af",
+      "volume=-6dB",
+      "-movflags",
+      "+faststart",
+      join(dir, "hareketli.mp4"),
     ]);
-    writeFileSync(join(dir, "alt.srt"), "1\n00:00:00,000 --> 00:00:00,500\nÇok uzun bir altyazı satırı burada duruyor\n");
+    writeFileSync(
+      join(dir, "alt.srt"),
+      "1\n00:00:00,000 --> 00:00:00,500\nÇok uzun bir altyazı satırı burada duruyor\n",
+    );
     writeFileSync(join(dir, "plan.json"), JSON.stringify([{ gecis: "kayma" }, { gecis: "kayma" }]));
   }, 60_000);
   afterAll(() => {
@@ -203,7 +270,11 @@ describe.skipIf(!ffmpegVar())("video kontrol: gerçek dosya", () => {
   const entry = (m: ReturnType<typeof videoCheck>, no: string) => m.filter((x) => x.no === no);
 
   it("donuk ve siyah videoyu yakalar", () => {
-    const m = videoCheck({ dosya: join(dir, "donuk.mp4"), profil: KINDS.genel!, outputDir: join(dir, "c1") });
+    const m = videoCheck({
+      dosya: join(dir, "donuk.mp4"),
+      profil: KINDS.genel!,
+      outputDir: join(dir, "c1"),
+    });
     expect(entry(m, "6")[0]!.sonuc).toBe("kaldı");
     expect(entry(m, "7")[0]!.sonuc).toBe("kaldı");
     expect(m.find((x) => x.ad === "faststart (moov first)")!.sonuc).toBe("kaldı");

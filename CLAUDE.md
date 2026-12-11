@@ -38,9 +38,10 @@ repo, in the owner profile (`data\owner-profile.md`) and `data\setup.json`.
 
 ## Claude identity
 
-- Mensyn runs the Claude Code CLI signed in with the owner's own Claude subscription.
-- **Never define the `ANTHROPIC_API_KEY` environment variable, write it to `.env` or use it in code.** If it
-  is defined at startup, the coordinator must warn and stop.
+- By default (`CLAUDE_AUTH=subscription`) Mensyn runs the Claude Code CLI signed in with the owner's own
+  Claude subscription. In that mode, never define `ANTHROPIC_API_KEY`, write it to `.env` or use it in
+  code; if it is defined at startup, the coordinator warns and never passes it to Claude processes.
+- An API key is used only when the owner chooses `CLAUDE_AUTH=apikey` (required for `CLAUDE_BACKEND=sdk`).
 - Do not use unofficial proxies, token extraction or identity spoofing methods.
 
 ## Safety and limits

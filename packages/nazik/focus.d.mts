@@ -13,7 +13,10 @@ export const FOCUS_MAX_MINUTES: number;
 export function readFocus(path?: string, now?: number): OdakDurumu;
 export function isFocusOn(path?: string, now?: number): boolean;
 export function focusMinutes(v: unknown): number;
-export function openFocus(minutes: unknown, o?: { acan?: string; path?: string; now?: number }): OdakDurumu;
+export function openFocus(
+  minutes: unknown,
+  o?: { acan?: string; path?: string; now?: number },
+): OdakDurumu;
 export function closeFocus(o?: { path?: string; now?: number }): boolean;
 export function durationText(ms: number): string;
 export function focusText(o?: OdakDurumu): string;

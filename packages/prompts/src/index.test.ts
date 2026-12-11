@@ -39,10 +39,20 @@ function allPrompts(): string[] {
 let data: string;
 const oldEnv = { ...process.env };
 
-function writeSetup(team: Record<string, unknown>, user = { ad: "Deniz", hitap: "Deniz", unvan: "Baş Mühendis" }): void {
+function writeSetup(
+  team: Record<string, unknown>,
+  user = { ad: "Deniz", hitap: "Deniz", unvan: "Baş Mühendis" },
+): void {
   writeFileSync(
     join(data, "kurulum.json"),
-    JSON.stringify({ surum: 1, durum: "hazir", kullanici: user, dil: "tr", yollar: { kok: ROOT }, ekip: team }),
+    JSON.stringify({
+      surum: 1,
+      durum: "hazir",
+      kullanici: user,
+      dil: "tr",
+      yollar: { kok: ROOT },
+      ekip: team,
+    }),
   );
   setupCacheReset();
 }
@@ -79,13 +89,17 @@ describe("istem tohumu kurulumdan dolar", () => {
     for (const text of prompts) {
       for (const name of OLD_NAMES) expect(text).not.toMatch(new RegExp(`\\b${name}\\b`));
       expect(text).not.toContain("C:\\Workspace");
-      expect(text).not.toMatch(/\{\{(hitap|hitapIn|hitapE|unvanParantez|calisanListesi|kok|zorIs\w*)\}\}/);
+      expect(text).not.toMatch(
+        /\{\{(hitap|hitapIn|hitapE|unvanParantez|calisanListesi|kok|zorIs\w*)\}\}/,
+      );
       expect(text).not.toMatch(/\{\{[#/]/);
     }
     const common = rolePrompt("calisan");
     expect(common).toContain("member of Deniz's (Baş Mühendis) personal AI team");
     expect(common).toContain("display names in order: Ada, Bora, Cem, Defne, Ece, Fırat");
-    expect(common).toContain(`Root \`${ROOT}\`. Projects live under \`${ROOT}\\projects\\<name>\\\``);
+    expect(common).toContain(
+      `Root \`${ROOT}\`. Projects live under \`${ROOT}\\projects\\<name>\\\``,
+    );
     expect(common).toContain("Reply in the language Deniz writes in");
     expect(common).toContain("Do not send questions to Cem (the Fable agent).");
     const coordinator = rolePrompt("koordinator");
@@ -99,7 +113,9 @@ describe("istem tohumu kurulumdan dolar", () => {
     writeSetup({ calisanSayisi: 6, adlar: NAMES }, { ad: "Ayşe", hitap: "Ayşe", unvan: "" });
     const coordinator = rolePrompt("koordinator");
     expect(coordinator).not.toContain("Fable agent");
-    expect(coordinator).toContain("- **To whom:** an idle agent; otherwise the one with the shortest queue.");
+    expect(coordinator).toContain(
+      "- **To whom:** an idle agent; otherwise the one with the shortest queue.",
+    );
     // Düşen tam satır boş satır bırakmaz.
     expect(coordinator).not.toContain("\n\n- **To whom:**");
     expect(coordinator).toContain("member of Ayşe's personal AI team");

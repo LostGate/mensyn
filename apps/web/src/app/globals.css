@@ -967,14 +967,21 @@
     }
   }
   /*
-   * Mensyn işareti (components/mensyn-mark.tsx). Süzülme (boşta da): her ajan noktası iki iç içe grupta
-   * x ve y'de ayrı sürelerle gidip gelir, iç grup hafifçe büyüyüp küçülür (ileri-geri hissi). Süreler ve
-   * fazlar noktadan noktaya farklı, eğri sinüs benzeri (--ease-dongu): organik ama sakin. translate/scale
-   * ayrı özellikler; dalga ve giriş noktanın kendi transform'unda, birbirini ezmez.
-   * Giriş arayüzün kendi süreleriyle: üç çizgi sırayla --sure-yuzey'de çizilir, ajanlar koordinatörden
-   * dışa 60 ms arayla --sure-orta'da belirir; koordinatör zaten çalışıyorsa giriş atlanır, doğrudan dalga başlar.
-   * Bekleme: koordinatör noktasından dışa sakin bir dalga; her halka 140 ms sonra gelir (2,4 sn döngü).
+   * Mensyn işareti (components/mensyn-mark.tsx): koordinatör + altı çalışan. Renk temaya göre
+   * (light-dark, temanın color-scheme'inden): koyuda krem nokta + #da7250, açıkta mürekkep + #c35834
+   * (apps/desktop/ikon/ikon_uret.py ile aynı). Süzülme (boşta da): her çalışan noktası iki iç içe grupta
+   * x ve y'de ayrı sürelerle gidip gelir, iç grup hafifçe büyüyüp küçülür. Süreler ve fazlar noktadan
+   * noktaya farklı, eğri sinüs benzeri (--ease-dongu); genlik küçük, altıgen okunur kalır.
+   * translate/scale ayrı özellikler; dalga ve giriş noktanın kendi transform'unda, birbirini ezmez.
+   * Giriş: önce koordinatör, sonra çalışanlar --sure-orta'da belirir; koordinatör zaten çalışıyorsa giriş
+   * atlanır, doğrudan dalga başlar. Bekleme: koordinatörden dışa sakin bir dalga (140 ms arayla, 2,4 sn döngü).
    */
+  .mensyn-mark .mm-merkez {
+    fill: light-dark(#c35834, #da7250);
+  }
+  .mensyn-mark .mm-nokta {
+    fill: light-dark(#141413, #f0efec);
+  }
   .mensyn-mark .mm-dot {
     transform-box: fill-box;
     transform-origin: center;
@@ -1007,10 +1014,10 @@
   }
   @keyframes mensyn-nefes {
     from {
-      scale: 0.92;
+      scale: 0.94;
     }
     to {
-      scale: 1.08;
+      scale: 1.06;
     }
   }
   .mensyn-mark[data-animate] .mm-dot {
@@ -1029,21 +1036,15 @@
       transform: scale(0.68);
     }
   }
-  .mensyn-mark[data-intro]:not([data-animate]) .mm-govde {
-    stroke-dasharray: 1;
-    animation: mensyn-ciz var(--sure-yuzey) var(--ease-out) backwards;
-    animation-delay: calc(var(--j, 0) * 90ms);
-  }
   .mensyn-mark[data-intro]:not([data-animate]) .mm-dot {
     animation: mensyn-belir var(--sure-orta) var(--ease-out) backwards;
-    animation-delay: calc(260ms + var(--i) * 60ms);
+    animation-delay: calc(120ms + var(--i) * 140ms);
   }
   /* 16/24 px piksel ızgarası: ölçek yok, yalnız saydamlık (2 px nokta ölçeklenince bulanır). */
   .mensyn-mark[data-px][data-animate] .mm-dot {
     animation-name: mensyn-dalga-px;
   }
-  .mensyn-mark[data-px][data-intro]:not([data-animate]) .mm-dot,
-  .mensyn-mark[data-px][data-intro]:not([data-animate]) .mm-taban {
+  .mensyn-mark[data-px][data-intro]:not([data-animate]) .mm-dot {
     animation-name: mensyn-sol;
   }
   @keyframes mensyn-dalga-px {
@@ -1061,14 +1062,6 @@
       opacity: 0;
     }
   }
-  @keyframes mensyn-ciz {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
   @keyframes mensyn-belir {
     from {
       opacity: 0;
@@ -1079,9 +1072,7 @@
     .mensyn-mark .mm-suz-x,
     .mensyn-mark .mm-suz-y,
     .mensyn-mark[data-animate] .mm-dot,
-    .mensyn-mark[data-intro] .mm-dot,
-    .mensyn-mark[data-intro] .mm-govde,
-    .mensyn-mark[data-intro] .mm-taban {
+    .mensyn-mark[data-intro] .mm-dot {
       animation: none;
     }
   }

@@ -74,9 +74,14 @@ describe.skipIf(!windows)("konsol kopması (uçtan uca)", () => {
         r = await runScenario();
       }
       const { sonuc: result, cikti: output, kod: code } = r;
-      expect(result, `senaryo sonuç vermedi (çıkış ${code}):\n${output.slice(-2000)}`).toBeDefined();
+      expect(
+        result,
+        `senaryo sonuç vermedi (çıkış ${code}):\n${output.slice(-2000)}`,
+      ).toBeDefined();
       expect(result!.hata).toBeUndefined();
-      const roles = terminalRoleList().map((r) => r.id).sort();
+      const roles = terminalRoleList()
+        .map((r) => r.id)
+        .sort();
       expect([...result!.acik!].sort()).toEqual(roles);
       expect(result!.eskiYasayan).toEqual([]);
       expect([...result!.surdurulen!].sort()).toEqual(roles);

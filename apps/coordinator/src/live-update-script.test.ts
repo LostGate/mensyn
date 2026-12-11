@@ -2,7 +2,16 @@
 // yeniden açar ve başlatan ağaç öldürülse de sürer; aynı anda ikinci çağrı kilitte bekleyip çıkar.
 // Geçici "kök" (kirli git deposu) kullanılır: betik kirli kontrolünde durur, hiçbir servise dokunmaz.
 import { execFileSync, spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -44,7 +53,10 @@ const alive = (pid: number) => {
 
 const killTree = (pid: number) => {
   try {
-    execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+    execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], {
+      stdio: "ignore",
+      windowsHide: true,
+    });
   } catch {
     // zaten kapanmış
   }
@@ -56,7 +68,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // node süreçleri (spec JSON'unda yol `\\` ile kaçışlı). Hepsi testin açtığı ağaçtan gelir; sorguyu
 // yapan powershell kendini dışarıda bırakır.
 const processesInRoot = (root: string): { pid: number; komut: string }[] => {
-  const paths = [root, root.replaceAll("\\", "\\\\")].map((y) => `'${y.replaceAll("'", "''")}'`).join(",");
+  const paths = [root, root.replaceAll("\\", "\\\\")]
+    .map((y) => `'${y.replaceAll("'", "''")}'`)
+    .join(",");
   const ps =
     `$y = @(${paths}); Get-CimInstance Win32_Process | Where-Object { $c = $_.CommandLine; ` +
     `$_.ProcessId -ne $PID -and $c -and ($y | Where-Object { $c.Contains($_) }) } | ` +
@@ -92,10 +106,15 @@ const deleteLockOnRelease = async (root: string, ms: number) => {
       if (!["EBUSY", "EPERM", "EACCES", "ENOTEMPTY"].includes(code)) throw e;
       const remaining = processesInRoot(root);
       if (Date.now() > son) {
-        const list = remaining.map((p) => `${p.pid} ${p.komut}`).join("\n") || "(komut satırında kökü taşıyan süreç yok)";
-        throw new Error(`${root} ${ms / 1000} sn içinde silinemedi (${code}). Kökü tutan olası süreçler:\n${list}`, {
-          cause: e,
-        });
+        const list =
+          remaining.map((p) => `${p.pid} ${p.komut}`).join("\n") ||
+          "(komut satırında kökü taşıyan süreç yok)";
+        throw new Error(
+          `${root} ${ms / 1000} sn içinde silinemedi (${code}). Kökü tutan olası süreçler:\n${list}`,
+          {
+            cause: e,
+          },
+        );
       }
       for (const p of remaining) killTree(p.pid);
       await sleep(Math.min(250 * 2 ** attempt, 2_000));
@@ -114,7 +133,13 @@ describe.skipIf(!run)("live-update.ps1 (geçici kökte)", () => {
 
   mkdirSync(join(root, "scripts"), { recursive: true });
   mkdirSync(join(root, "apps", "coordinator", "src"), { recursive: true });
-  for (const f of ["live-update.ps1", "web-build.ps1", "detached-start.mts"])
+  for (const f of [
+    "live-update.ps1",
+    "web-build.ps1",
+    "rollback-tree.ps1",
+    "deps-install.ps1",
+    "detached-start.mts",
+  ])
     copyFileSync(join(repoRoot, "scripts", f), join(root, "scripts", f));
   copyFileSync(
     join(repoRoot, "apps", "coordinator", "src", "detached-process.ts"),
@@ -122,7 +147,8 @@ describe.skipIf(!run)("live-update.ps1 (geçici kökte)", () => {
   );
   symlinkSync(join(repoRoot, "node_modules"), join(root, "node_modules"), "junction");
   writeFileSync(join(root, ".env"), `LOG_DIR=${join(root, "logs")}\nWEB_PORT=4279\n`);
-  const git = (...a: string[]) => execFileSync("git", ["-C", root, ...a], { windowsHide: true, stdio: "ignore" });
+  const git = (...a: string[]) =>
+    execFileSync("git", ["-C", root, ...a], { windowsHide: true, stdio: "ignore" });
   git("init", "-q");
   writeFileSync(join(root, "a.txt"), "a\n");
   git("add", "a.txt");
@@ -132,8 +158,18 @@ describe.skipIf(!run)("live-update.ps1 (geçici kökte)", () => {
   const script = (target: string, ek: string[] = []) => {
     const c = spawn(
       "powershell.exe",
-      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(root, "scripts", "live-update.ps1"),
-        "-Onceki", "aaaaaaa1", "-Hedef", target, ...ek],
+      [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        join(root, "scripts", "live-update.ps1"),
+        "-Onceki",
+        "aaaaaaa1",
+        "-Hedef",
+        target,
+        ...ek,
+      ],
       { cwd: root, windowsHide: true, stdio: "ignore" },
     );
     if (c.pid) pids.add(c.pid);
@@ -157,8 +193,11 @@ describe.skipIf(!run)("live-update.ps1 (geçici kökte)", () => {
     const release = join(root, "kilidi-birak");
     const placeholder = spawn(
       "powershell.exe",
-      ["-NoProfile", "-Command",
-        `$ad = 'Local\\WorkspaceCanliGuncelle-' + [BitConverter]::ToString([Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('${root}'.ToLowerInvariant()))).Replace('-', '').Substring(0, 16); $m = New-Object System.Threading.Mutex($false, $ad); [void]$m.WaitOne(); 'tutuldu'; $son = (Get-Date).AddSeconds(80); while (-not (Test-Path '${release}') -and (Get-Date) -lt $son) { Start-Sleep -Milliseconds 200 }; $m.ReleaseMutex()`],
+      [
+        "-NoProfile",
+        "-Command",
+        `$ad = 'Local\\WorkspaceCanliGuncelle-' + [BitConverter]::ToString([Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes('${root}'.ToLowerInvariant()))).Replace('-', '').Substring(0, 16); $m = New-Object System.Threading.Mutex($false, $ad); [void]$m.WaitOne(); 'tutuldu'; $son = (Get-Date).AddSeconds(80); while (-not (Test-Path '${release}') -and (Get-Date) -lt $son) { Start-Sleep -Milliseconds 200 }; $m.ReleaseMutex()`,
+      ],
       { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] },
     );
     if (placeholder.pid) pids.add(placeholder.pid);

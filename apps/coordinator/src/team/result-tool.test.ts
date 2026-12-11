@@ -55,7 +55,9 @@ describe("sonuç kartı", () => {
     mkdirSync(join(root, "veri", "gecici"), { recursive: true });
     try {
       symlinkSync(outer, join(root, "veri", "gecici", "kopru"), "junction");
-      expect(resultFileResolve(join(root, "veri", "gecici", "kopru", "gizli.txt"), root)).toBeNull();
+      expect(
+        resultFileResolve(join(root, "veri", "gecici", "kopru", "gizli.txt"), root),
+      ).toBeNull();
     } finally {
       rmSync(outer, { recursive: true, force: true });
     }

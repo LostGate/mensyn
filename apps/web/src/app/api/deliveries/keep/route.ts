@@ -29,7 +29,8 @@ export async function POST(request: Request) {
   if (!request.headers.get("content-type")?.includes("application/json"))
     return NextResponse.json({ error: "JSON gerekli" }, { status: 415 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   const { project, path, keep } = parsed.data;
   if (keep && !resolveDelivery(getDeliveryRoots(), project, path.split("/")))
     return NextResponse.json({ error: apiError.noFile }, { status: 404 });

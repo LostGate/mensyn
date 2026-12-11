@@ -25,7 +25,8 @@ function args(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--dry-run") out.dryRun = true;
-    else if (a.startsWith("--")) out[a.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = argv[++i];
+    else if (a.startsWith("--"))
+      out[a.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = argv[++i];
   }
   return out;
 }
@@ -52,8 +53,11 @@ function loadSqlite(root) {
 
 export function downgrade(opts) {
   const root = resolve(opts.root ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
-  const dbPath = resolve(opts.db ?? envValue(root, "DB_PATH") ?? join(root, "..", "data", "workspace.db"));
-  const journalPath = opts.journal ?? join(root, "packages", "db", "drizzle", "meta", "_journal.json");
+  const dbPath = resolve(
+    opts.db ?? envValue(root, "DB_PATH") ?? join(root, "..", "data", "workspace.db"),
+  );
+  const journalPath =
+    opts.journal ?? join(root, "packages", "db", "drizzle", "meta", "_journal.json");
   const downDir = opts.down ?? join(root, "packages", "db", "drizzle", "down");
   const log = opts.log ?? ((s) => console.log(s));
   if (!existsSync(dbPath)) {
@@ -83,7 +87,9 @@ export function downgrade(opts) {
       log("Göç tablosu yok; yapacak bir şey yok.");
       return { undone: [], backup: null };
     }
-    const rows = db.prepare("SELECT rowid AS rid, created_at FROM __drizzle_migrations ORDER BY created_at DESC").all();
+    const rows = db
+      .prepare("SELECT rowid AS rid, created_at FROM __drizzle_migrations ORDER BY created_at DESC")
+      .all();
     const targets = rows.filter((r) =>
       limit !== undefined ? Number(r.created_at) > limit : !known.has(Number(r.created_at)),
     );
@@ -95,7 +101,9 @@ export function downgrade(opts) {
       const tag = tagByWhen.get(Number(r.created_at));
       const file = tag && join(downDir, `${tag}.sql`);
       if (!file || !existsSync(file)) {
-        const err = new Error(`Geri dönüşü bilinmeyen göç (created_at ${r.created_at}); hiçbir şey değişmedi.`);
+        const err = new Error(
+          `Geri dönüşü bilinmeyen göç (created_at ${r.created_at}); hiçbir şey değişmedi.`,
+        );
         err.code = 2;
         throw err;
       }

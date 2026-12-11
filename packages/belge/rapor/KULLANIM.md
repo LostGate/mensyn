@@ -27,15 +27,15 @@ belge onizleme rapor.pdf on                   # sayfalara bak
 
 ## Yapı taşları: içerik neyse onu seç (FT görsel sözlüğü)
 
-| Ne göstermek istiyorsun   | Yapı taşı                                                      |
-| ------------------------- | -------------------------------------------------------------- |
-| Sıralama, büyüklük        | `bar` (yatay, 0'dan), `dot` (hafif, çok kalem)             |
-| Zaman içinde büyüklük     | `column` (dikey), `small_multiples` (birkaç seri, ortak ölçek)      |
-| Olaylar sırası            | `timeline` (etiketler çakışmayan şeride yerleşir)       |
-| Parça-bütün (≤ 5 parça)   | `part_whole`; küçük sayılar tek tek: `unit_chart`          |
-| İki eksenli karşılaştırma | `matrix` (önem × büyüklük gibi), `columns`                    |
-| Tek manşet sayı           | `stat_cards`, `cover_number`                                  |
-| Ekran görüntüsü anlatımı  | `annotated_image` (numaralı işaret + liste), `gallery`        |
+| Ne göstermek istiyorsun   | Yapı taşı                                                         |
+| ------------------------- | ----------------------------------------------------------------- |
+| Sıralama, büyüklük        | `bar` (yatay, 0'dan), `dot` (hafif, çok kalem)                    |
+| Zaman içinde büyüklük     | `column` (dikey), `small_multiples` (birkaç seri, ortak ölçek)    |
+| Olaylar sırası            | `timeline` (etiketler çakışmayan şeride yerleşir)                 |
+| Parça-bütün (≤ 5 parça)   | `part_whole`; küçük sayılar tek tek: `unit_chart`                 |
+| İki eksenli karşılaştırma | `matrix` (önem × büyüklük gibi), `columns`                        |
+| Tek manşet sayı           | `stat_cards`, `cover_number`                                      |
+| Ekran görüntüsü anlatımı  | `annotated_image` (numaralı işaret + liste), `gallery`            |
 | Var / kısmen / yok        | `chip("var")`, `chip("kismen")`, `chip("yok")`; anlamı yazı taşır |
 
 Kurallar: grafik başlığı bulgu cümlesi; seri doğrudan etiketli; altında `source_note=` (kaynak, tarih, grafik türü). Okurun alıntısı (yorum, kaynak metni) `class="alinti"` ile işaretlenir, metin denetimi onu saymaz.

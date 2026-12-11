@@ -130,10 +130,7 @@ export function CardLayer({
         left: location?.left ?? -9999,
         top: location?.top,
         bottom: location?.bottom,
-        width: Math.min(
-          width,
-          typeof window === "undefined" ? width : window.innerWidth - 16,
-        ),
+        width: Math.min(width, typeof window === "undefined" ? width : window.innerWidth - 16),
         maxHeight: location?.maxHeight,
         transformOrigin: location?.origin,
         visibility: location ? "visible" : "hidden",
@@ -143,7 +140,9 @@ export function CardLayer({
       <div className="flex shrink-0 items-center gap-2 py-2 pr-2 pl-3.5">
         <span className="text-[12px] leading-4 font-medium text-terminal-fg">{title}</span>
         {extra && (
-          <span className="min-w-0 truncate text-[12px] leading-4 text-terminal-muted">{extra}</span>
+          <span className="min-w-0 truncate text-[12px] leading-4 text-terminal-muted">
+            {extra}
+          </span>
         )}
         <button
           type="button"

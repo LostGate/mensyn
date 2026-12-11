@@ -21,12 +21,7 @@ const label = { koordinatorler: "Koordinatörler", diger: "Diğer" };
 describe("geçmiş görünümü", () => {
   for (const period of ["7g", "30g", "3a", "6a", "1y"] as const) {
     it(`${period}: çalışan + koordinatör + diğer toplamı genel toplama eşit`, () => {
-      const v = historyView(
-        periodView(data, scope, period, today),
-        scope,
-        () => undefined,
-        label,
-      );
+      const v = historyView(periodView(data, scope, period, today), scope, () => undefined, label);
       expect(v.roller.reduce((s, r) => s + r.toplam, 0)).toBe(v.toplam);
       for (const d of v.dilimler) expect(d.degerler.reduce((s, x) => s + x, 0)).toBe(d.toplam);
       // rol kartlarının dilim değerleri grafikteki dilim toplamlarını verir
@@ -77,7 +72,9 @@ describe("geçmiş görünümü", () => {
     expect(v.roller).toHaveLength(6);
     expect(v.kapsamBaslangici).toBeNull();
     // Ekip 3'e indiyse üç kart; verisi olan daha yüksek numaralı çalışan yine görünür.
-    expect(historyView(periodView({}, [], "1y", today), [], () => undefined, label, 3).roller).toHaveLength(3);
+    expect(
+      historyView(periodView({}, [], "1y", today), [], () => undefined, label, 3).roller,
+    ).toHaveLength(3);
     expect(shownWorkerCount(3, ["calisan1", "calisan8", "koordinator"])).toBe(8);
   });
 });

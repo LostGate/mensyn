@@ -144,7 +144,11 @@ export function keepAdjust(data: string, key: string, keep: boolean): void {
 }
 
 /** Teslim kökü + göreli yol → arşivdeki mutlak yer (özgün klasör yapısı korunur). */
-export function archivePlace(environment: ArchiveEnvironment, root: DeliveryRoot, path: string): string {
+export function archivePlace(
+  environment: ArchiveEnvironment,
+  root: DeliveryRoot,
+  path: string,
+): string {
   const archiveDir = archiveRoot(environment.veri);
   let base: string;
   if (root.key === GENERAL_KEY) base = basename(dataPlaceResolve(environment.veri, "ciktilar"));
@@ -401,7 +405,12 @@ export function fromArchiveResolveAbsolute(data: string, source: string): string
 export class BackFetchingError extends Error {}
 
 /** Arşivdeki dosyayı eski yerine koyar; yer doluysa dokunmaz (üzerine yazma yok). */
-export function backFetch(environment: ArchiveEnvironment, project: string, path: string, now = new Date()) {
+export function backFetch(
+  environment: ArchiveEnvironment,
+  project: string,
+  path: string,
+  now = new Date(),
+) {
   const record = archiveRecordRead(environment.veri);
   const g = record.girdiler.find((x) => x.project === project && x.path === path);
   if (!g) throw new BackFetchingError("Arşivde böyle bir dosya yok");
@@ -435,5 +444,7 @@ export function submitOrArchive(
   project: string,
   parts: string[],
 ): string | null {
-  return resolveDelivery(roots, project, parts) ?? fromArchiveResolve(data, project, parts.join("/"));
+  return (
+    resolveDelivery(roots, project, parts) ?? fromArchiveResolve(data, project, parts.join("/"))
+  );
 }

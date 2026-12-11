@@ -83,7 +83,10 @@ export function FolderCard({
         </span>
         <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs leading-4">
           <span
-            className={cn("size-1.5 shrink-0 rounded-full", accentClass(item.accentColor ?? "blue"))}
+            className={cn(
+              "size-1.5 shrink-0 rounded-full",
+              accentClass(item.accentColor ?? "blue"),
+            )}
             aria-hidden
           />
           <span className="truncate">

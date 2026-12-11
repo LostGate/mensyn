@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { teamNames, setupResolve, clientSetupView, defaultSetup, defaultRoleName } from "./kurulum";
+import { setupView } from "./setup-view";
 import { kurulumDosyasi, kurulumOnbellekSifirla, setupLoad } from "./kurulum-yukle";
 
 describe("kurulum şeması", () => {
@@ -11,7 +12,11 @@ describe("kurulum şeması", () => {
     expect(k.durum).toBe("kurulmadi");
     expect(k.kullanici.ad).toBe("Kullanıcı");
     expect(k.ekip.calisanSayisi).toBe(6);
-    expect(teamNames(k)).toMatchObject({ koordinator: "Koordinatör", calisan1: "Çalışan 1", calisan6: "Çalışan 6" });
+    expect(teamNames(k)).toMatchObject({
+      koordinator: "Koordinatör",
+      calisan1: "Çalışan 1",
+      calisan6: "Çalışan 6",
+    });
   });
 
   it("verilen ekip adları rol bazında kullanılır, eksikler varsayılan kalır", () => {
@@ -32,7 +37,26 @@ describe("kurulum şeması", () => {
 
   it("hitap boşsa ad kullanılır", () => {
     const { kurulum: setup } = setupResolve({ kullanici: { ad: "Deniz", unvan: "Mühendis" } });
-    expect(clientSetupView(setup).kullanici).toEqual({ ad: "Deniz", hitap: "Deniz", unvan: "Mühendis" });
+    expect(clientSetupView(setup).kullanici).toEqual({
+      ad: "Deniz",
+      hitap: "Deniz",
+      unvan: "Mühendis",
+    });
+  });
+
+  it("ad girilmemişse arayüze yer tutucu ad dilde gider, selamlama adsız olur", () => {
+    const setup = defaultSetup();
+    expect(clientSetupView(setup, "en").kullanici).toEqual({ ad: "User", hitap: "", unvan: "" });
+    expect(clientSetupView(setup, "tr").kullanici).toEqual({
+      ad: "Kullanıcı",
+      hitap: "",
+      unvan: "",
+    });
+    // İngilizce kaydedilmiş yer tutucu da Türkçe arayüzde çevrilir; hitap verilmişse korunur.
+    const { kurulum: k } = setupResolve({ kullanici: { ad: "User", hitap: "Patron" } });
+    expect(clientSetupView(k, "tr").kullanici).toMatchObject({ ad: "Kullanıcı", hitap: "Patron" });
+    expect(setupView(setup, "en").ownerName).toBe("User");
+    expect(setupView(setup, "tr").ownerName).toBe("Kullanıcı");
   });
 
   it("sesli mod bayrağı varsayılan kapalı, kurulumdan açılır ve görünüme geçer", () => {
@@ -74,7 +98,11 @@ describe("kurulumYukle", () => {
   it("var olan dosyayı okur, BOM'a dayanıklı", () => {
     writeFileSync(
       join(data, "kurulum.json"),
-      "﻿" + JSON.stringify({ kullanici: { ad: "Ece", unvan: "Direktör" }, ekip: { adlar: { calisan1: "Su" } } }),
+      "﻿" +
+        JSON.stringify({
+          kullanici: { ad: "Ece", unvan: "Direktör" },
+          ekip: { adlar: { calisan1: "Su" } },
+        }),
     );
     const k = setupLoad({ env: env() });
     expect(k.kullanici).toMatchObject({ ad: "Ece", unvan: "Direktör" });

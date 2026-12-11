@@ -173,8 +173,7 @@ export function Board({
     const visible = week ? cards.filter((k) => isThisWeek(k, now)) : cards;
     return TODO_COLUMNS.map((s) => {
       const list = orderedColumn(visible, s);
-      if (s !== "yapildi")
-        return { sutun: s, yeni: list, eski: [] as Card[], toplam: list.length };
+      if (s !== "yapildi") return { sutun: s, yeni: list, eski: [] as Card[], toplam: list.length };
       const b = doneSplit(list, now);
       return { sutun: s, ...b, toplam: list.length };
     });
@@ -204,10 +203,15 @@ export function Board({
         : itemAbove
           ? full.findIndex((k) => k.id === itemAbove.id) + 1
           : 0;
-      const order = orderBetween(full[fullLocation - 1]?.position ?? null, full[fullLocation]?.position ?? null);
+      const order = orderBetween(
+        full[fullLocation - 1]?.position ?? null,
+        full[fullLocation]?.position ?? null,
+      );
       const time = new Date().toISOString();
       const done = column === "yapildi" ? (card.column === "yapildi" ? card.doneAt : time) : null;
-      setCards((ks) => ks.map((k) => (k.id === id ? { ...k, column, position: order, doneAt: done } : k)));
+      setCards((ks) =>
+        ks.map((k) => (k.id === id ? { ...k, column, position: order, doneAt: done } : k)),
+      );
       if (card.column !== column) setAnnouncement(t.moved(card.title, t.sutun[column]));
       void save(() =>
         request(`/api/todos/${id}`, {
@@ -413,11 +417,7 @@ export function Board({
       if (list) {
         const r = list.getBoundingClientRect();
         const h =
-          y < r.top + EDGE
-            ? -(r.top + EDGE - y)
-            : y > r.bottom - EDGE
-              ? y - r.bottom + EDGE
-              : 0;
+          y < r.top + EDGE ? -(r.top + EDGE - y) : y > r.bottom - EDGE ? y - r.bottom + EDGE : 0;
         if (h) {
           const before = list.scrollTop;
           list.scrollTop += Math.max(-14, Math.min(14, h / 3));
@@ -428,11 +428,7 @@ export function Board({
       if (p && p.scrollWidth > p.clientWidth) {
         const r = p.getBoundingClientRect();
         const h =
-          x < r.left + EDGE
-            ? -(r.left + EDGE - x)
-            : x > r.right - EDGE
-              ? x - r.right + EDGE
-              : 0;
+          x < r.left + EDGE ? -(r.left + EDGE - x) : x > r.right - EDGE ? x - r.right + EDGE : 0;
         if (h) {
           const before = p.scrollLeft;
           p.scrollLeft += Math.max(-14, Math.min(14, h / 3));
@@ -656,9 +652,7 @@ export function Board({
             </button>
           ))}
         </div>
-        <p className="text-subtle-foreground truncate text-[12px] mobil:hidden">
-          {t.dragHint}
-        </p>
+        <p className="text-subtle-foreground truncate text-[12px] mobil:hidden">{t.dragHint}</p>
         {error && (
           <p role="alert" className="text-status-error ml-auto truncate text-[12px]">
             {error}

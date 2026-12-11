@@ -36,7 +36,6 @@ export interface PanelInput {
   sirada: { rol?: string; etiket: string; tur?: string; tahminMs?: number }[];
 }
 
-
 const COMMAND =
   /^(?:npx|npm|pnpm|yarn|node|tsx|python3?|py|pytest|vitest|jest|tsc|next|blender|git|cmd|bash|sh|powershell|uv)\b|\s--?\w|[\\/]|\.(?:ts|js|mjs|cjs|py|ps1|blend)\b/i;
 const REPO_NAME: Record<string, string> = { sistem: "Mensyn" };
@@ -51,8 +50,7 @@ export function heavyName(label: string, type?: string, title?: string): string 
   const delivery = /^teslim kontrolü:\s*(.+)$/i.exec(e);
   if (delivery) return progressText.deliveryCheck(REPO_NAME[delivery[1]!] ?? delivery[1]!);
   if (COMMAND.test(e) || !e) {
-    if (/\b(?:vitest|jest|pytest|test)\b/i.test(e) || type === "test")
-      return progressText.testRun;
+    if (/\b(?:vitest|jest|pytest|test)\b/i.test(e) || type === "test") return progressText.testRun;
     if (/\b(?:blender|render)\b/i.test(e) || type === "render") return progressText.render;
     if (/\b(?:tsc|typecheck)\b/i.test(e)) return progressText.typeAudit;
     if (/\bbuild\b/i.test(e) || type === "build") return progressText.build;
@@ -84,7 +82,10 @@ export function memberInputs(
         running: u.running,
         ...(u.action
           ? {
-              action: { kind: u.action.kind, ...(u.action.detail ? { detail: u.action.detail } : {}) },
+              action: {
+                kind: u.action.kind,
+                ...(u.action.detail ? { detail: u.action.detail } : {}),
+              },
             }
           : {}),
         ...(u.todo ? { todo: u.todo } : {}),

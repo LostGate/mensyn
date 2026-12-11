@@ -149,9 +149,9 @@ describe("çalışan kancası: yanlış adresli mesaj işi veren koordinatöre",
         "deneme-",
       ),
     ).toBeNull();
-    expect(
-      hook("calisan1", { to: "koordinator", message: "[video-projesi] x" }, "deneme-")?.to,
-    ).toBe("deneme-koordinator-video-projesi");
+    expect(hook("calisan1", { to: "koordinator", message: "[video-projesi] x" }, "deneme-")?.to).toBe(
+      "deneme-koordinator-video-projesi",
+    );
   });
 
   it("bozuk kayıt dosyası mesajı durdurmaz", () => {
@@ -162,12 +162,12 @@ describe("çalışan kancası: yanlış adresli mesaj işi veren koordinatöre",
 
 describe("çalışan kancası: genel koordinatöre katılan proje (Workspace)", () => {
   it("eski koordinator-workspace adresi, kayıt olmasa da genel koordinatöre gider; etiket korunur", () => {
-    expect(
-      hook("calisan2", { to: "koordinator-workspace", message: "[workspace] bitti" }),
-    ).toEqual({
-      to: "koordinator",
-      message: "[workspace] bitti",
-    });
+    expect(hook("calisan2", { to: "koordinator-workspace", message: "[workspace] bitti" })).toEqual(
+      {
+        to: "koordinator",
+        message: "[workspace] bitti",
+      },
+    );
     expect(readRedirects(dir)).toMatchObject([
       { role: "calisan2", kind: "yonlendirildi", from: "koordinator-workspace", to: "koordinator" },
     ]);
@@ -372,7 +372,9 @@ describe("çalışandan çalışana mesaj (kodla engel)", () => {
     ] as const) {
       const r = rawHook("calisan1", { to, message: "[robot-projesi] şuna bakar mısın" }, prefix);
       expect(r?.hookSpecificOutput.permissionDecision, to).toBe("deny");
-      expect(r?.hookSpecificOutput.permissionDecisionReason).toContain("your only counterpart is the coordinator");
+      expect(r?.hookSpecificOutput.permissionDecisionReason).toContain(
+        "your only counterpart is the coordinator",
+      );
     }
     expect(readRedirects(dir).some((k) => k.kind === "calisana-engellendi")).toBe(true);
   });

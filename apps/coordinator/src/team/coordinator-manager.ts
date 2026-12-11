@@ -220,7 +220,8 @@ export class CoordinatorManager {
       baglamMetni: () => this.baglamMetni(null),
       chatSource: () => this.chatSource(null),
       teamArrived: (item) => this.redirectTeam(item),
-      forwardCoordinator: (to, message, sender) => this.forwardCoordinator(null, to, message, sender),
+      forwardCoordinator: (to, message, sender) =>
+        this.forwardCoordinator(null, to, message, sender),
     });
   }
 
@@ -229,7 +230,12 @@ export class CoordinatorManager {
    * hedef oturuma sistem içinden verilir (kapalıysa açılır, meşgul/sesliyse bekletilir). Modele
    * gösterilecek nedeni döner; koordinatöre gitmiyorsa null (SendMessage olduğu gibi gider).
    */
-  forwardCoordinator(source: string | null, to: string, message: string, sender: string): string | null {
+  forwardCoordinator(
+    source: string | null,
+    to: string,
+    message: string,
+    sender: string,
+  ): string | null {
     const decision = redirectCoordinator({
       kaynak: source,
       to,
@@ -245,7 +251,9 @@ export class CoordinatorManager {
       { kaynak: source, to, target: target.sessionName, bekletildi: held },
       "coordinator message delivered",
     );
-    const name = target.project ? `the ${target.baglam.name} coordinator` : "the general coordinator";
+    const name = target.project
+      ? `the ${target.baglam.name} coordinator`
+      : "the general coordinator";
     return forwardedReason(name, held);
   }
 
@@ -268,7 +276,12 @@ export class CoordinatorManager {
     try {
       const last = readSummary(this.summaryPath(o.project)).son;
       if (!last) return 0;
-      const n = moveArchive(this.d.db, o.project, archivePath(this.d.generalFolder, o.project), last);
+      const n = moveArchive(
+        this.d.db,
+        o.project,
+        archivePath(this.d.generalFolder, o.project),
+        last,
+      );
       if (n) this.d.log.info({ proje: o.project, n }, "old chat moved to the archive");
       return n;
     } catch (err) {
@@ -345,7 +358,8 @@ export class CoordinatorManager {
         project: { slug: p.slug, ad: p.ad, renk: p.renk },
         baglamMetni: () => this.baglamMetni(p.slug),
         chatSource: () => this.chatSource(p.slug),
-        forwardCoordinator: (to, message, sender) => this.forwardCoordinator(p.slug, to, message, sender),
+        forwardCoordinator: (to, message, sender) =>
+          this.forwardCoordinator(p.slug, to, message, sender),
       });
       this.withProject.set(p.slug, o);
       this.archive(o);

@@ -37,7 +37,12 @@ describe("sarmalayıcılar", () => {
 
 describe("gerçek CLI: eski ve yeni ad aynı çıktı", () => {
   const run = (cli, ...a) => {
-    const r = spawnSync(process.execPath, [join(root, cli), ...a], { cwd: root, encoding: "utf8", timeout: 30_000, windowsHide: true });
+    const r = spawnSync(process.execPath, [join(root, cli), ...a], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 30_000,
+      windowsHide: true,
+    });
     return { kod: r.status, out: r.stdout, err: r.stderr };
   };
 

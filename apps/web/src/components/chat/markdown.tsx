@@ -17,7 +17,13 @@ import {
 import { chatExtraText } from "@/lib/strings-extra";
 import { columnWidths, hideHalfFence, hideHalfLine } from "./stream-table";
 import { CodeBlock } from "./code-block";
-import { separateToBlocks, lineInner, numberColumn, type Alignment, type List } from "./markdown-parse";
+import {
+  separateToBlocks,
+  lineInner,
+  numberColumn,
+  type Alignment,
+  type List,
+} from "./markdown-parse";
 import { useSidePanel } from "./side-panel-context";
 
 /** Düz metni basar; akışta genç kelimeler yalnız opaklıkla belirir. */
@@ -103,7 +109,13 @@ const PANEL_COLUMN = 6;
 const PANEL_ROW = 14;
 
 /** Geniş ya da uzun tabloda "Panelde aç": tablo sohbetin yanında tam genişlikte okunur. */
-function TablePanelButton({ satirlar: lines, alignment }: { satirlar: string[][]; alignment: Alignment[] }) {
+function TablePanelButton({
+  satirlar: lines,
+  alignment,
+}: {
+  satirlar: string[][];
+  alignment: Alignment[];
+}) {
   const panel = useSidePanel();
   if (!panel) return null;
   return (
@@ -111,7 +123,12 @@ function TablePanelButton({ satirlar: lines, alignment }: { satirlar: string[][]
       type="button"
       className="s-satir mt-2 text-[13px]"
       onClick={() =>
-        panel.ac({ tur: "tablo", baslik: lines[0]?.[0] || chatExtraText.tablo, satirlar: lines, alignment })
+        panel.ac({
+          tur: "tablo",
+          baslik: lines[0]?.[0] || chatExtraText.tablo,
+          satirlar: lines,
+          alignment,
+        })
       }
     >
       {chatExtraText.inPanel}
@@ -220,7 +237,8 @@ export const ChatMarkdown = memo(function ChatMarkdown({
 }) {
   // Akarken yarım çit ve yarım tablo satırı gizlenir (kod bloğu açıkken tabloya dokunulmaz).
   const fenceless = flowing ? hideHalfFence(rawText) : rawText;
-  const text = flowing && fenceless.split("```").length % 2 === 1 ? hideHalfLine(fenceless) : fenceless;
+  const text =
+    flowing && fenceless.split("```").length % 2 === 1 ? hideHalfLine(fenceless) : fenceless;
   // İz çizimler arasında yaşayan değişken bir nesne; yalnız layout effect'te yazılır.
   const [trace] = useState<FlowTrace>(newTrace);
   // Bu bileşende akmış mesaj, akış bitince de sabit sütunlu kalır (bitişte zıplama olmasın);

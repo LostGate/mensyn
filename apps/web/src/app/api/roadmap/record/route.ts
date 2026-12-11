@@ -12,7 +12,8 @@ const schema = z.object({ id: z.string().min(1).max(200), action: z.literal("kap
 
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   try {
     pathRecordClose(getDb(), parsed.data.id);
   } catch {

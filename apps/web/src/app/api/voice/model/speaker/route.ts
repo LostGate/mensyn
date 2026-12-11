@@ -18,7 +18,10 @@ const SPEAKER_MODEL = {
 let download: Promise<Buffer> | null = null;
 
 function modelPath(): string {
-  return join(dataPlaceResolve(dirname(process.env.DB_PATH ?? "veri/x"), "modeller"), SPEAKER_MODEL.dosya);
+  return join(
+    dataPlaceResolve(dirname(process.env.DB_PATH ?? "veri/x"), "modeller"),
+    SPEAKER_MODEL.dosya,
+  );
 }
 
 async function getModel(): Promise<Buffer> {

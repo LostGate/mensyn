@@ -22,8 +22,13 @@ export function kind(name: string): { Icon: typeof File; label: string; color: s
   if (/\.pptx?$/i.test(name))
     return { Icon: Presentation, label: deliveryExtraText.tur.sunum, color: "text-accent-amber" };
   if (/\.(xlsx?|csv)$/i.test(name))
-    return { Icon: FileSpreadsheet, label: deliveryExtraText.tur.tablo, color: "text-accent-green" };
-  if (/\.pdf$/i.test(name)) return { Icon: FileText, label: deliveryExtraText.tur.pdf, color: "text-status-error" };
+    return {
+      Icon: FileSpreadsheet,
+      label: deliveryExtraText.tur.tablo,
+      color: "text-accent-green",
+    };
+  if (/\.pdf$/i.test(name))
+    return { Icon: FileText, label: deliveryExtraText.tur.pdf, color: "text-status-error" };
   if (/\.(docx?)$/i.test(name))
     return { Icon: FileText, label: deliveryExtraText.tur.belge, color: "text-accent-blue" };
   if (/\.(md|txt)$/i.test(name))

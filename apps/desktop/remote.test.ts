@@ -17,7 +17,11 @@ describe("detectMode", () => {
 
   it("adres varsa remote kip; sondaki eğik çizgi, yol ve sorgu atılır", () => {
     for (const value of [LAPTOP, `${LAPTOP}/`, ` ${LAPTOP}/sohbet?x=1 `])
-      expect(detectMode({ value, port: 4100 })).toEqual({ remote: true, base: LAPTOP, error: null });
+      expect(detectMode({ value, port: 4100 })).toEqual({
+        remote: true,
+        base: LAPTOP,
+        error: null,
+      });
   });
 
   it("protokolsüz adres https sayılır, http ve port korunur", () => {
@@ -131,7 +135,8 @@ describe("remoteErrorText", () => {
   });
   it("geçersiz adres", () => {
     expect(
-      remoteErrorText({ base: "", error: "WORKSPACE_SERVER geçersiz: x", status: "gecersiz" }).title,
+      remoteErrorText({ base: "", error: "WORKSPACE_SERVER geçersiz: x", status: "gecersiz" })
+        .title,
     ).toBe("Sunucu adresi geçersiz.");
   });
 });

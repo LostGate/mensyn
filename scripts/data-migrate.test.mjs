@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -50,7 +59,13 @@ function tree(data) {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
       const rel = relative(data, p).split(sep).join("/");
-      if (rel === "backups" || rel === "migrations" || rel.startsWith("backups/") || rel.startsWith("migrations/")) continue;
+      if (
+        rel === "backups" ||
+        rel === "migrations" ||
+        rel.startsWith("backups/") ||
+        rel.startsWith("migrations/")
+      )
+        continue;
       if (e.isDirectory()) {
         out[rel + "/"] = "";
         walk(p);
@@ -92,7 +107,8 @@ describe("data-migrate", () => {
     expect(t["team/is-defteri.json"]).toBeUndefined();
     // rol istemi ve kancalar yerinde
     expect(t["team/calisan1.md"]).toBe("prompt");
-    for (const h of ["oturum-kancasi.mjs", "olay-kancasi.mjs", "is-sahibi-kancasi.mjs"]) expect(t[`team/${h}`]).toContain("import");
+    for (const h of ["oturum-kancasi.mjs", "olay-kancasi.mjs", "is-sahibi-kancasi.mjs"])
+      expect(t[`team/${h}`]).toContain("import");
     // bilgi deposu dokunulmadı
     expect(t["knowledge/rules/ekip/ortak.md"]).toBe("kural");
     // dosyalar yedeklendi, klasörler kopyalanmadı
@@ -103,7 +119,9 @@ describe("data-migrate", () => {
     const again = migrateUp(data, { now: new Date("2026-12-04T10:05:00Z") });
     expect(again.moves).toEqual([]);
     expect(again.manifest).toBeNull();
-    expect(readdirSync(join(data, "migrations")).filter((f) => f.endsWith(".json"))).toHaveLength(1);
+    expect(readdirSync(join(data, "migrations")).filter((f) => f.endsWith(".json"))).toHaveLength(
+      1,
+    );
     // göç bitti işareti: bundan sonra ikisi de yoksa yeni ad
     expect(existsSync(join(data, "migrations", "data-migrate.done"))).toBe(true);
     // geri alma
@@ -121,7 +139,10 @@ describe("data-migrate", () => {
     write(join(data, "team", "task-ledger.json"), "yeni");
     write(join(data, "logs", "update.log"), "yeni log");
     const r = migrateUp(data, { now: new Date("2026-12-04T11:00:00Z") });
-    expect(r.skipped.map((s) => s.key).sort()).toEqual(["veri/ekip/is-defteri.json", "veri/logs/guncelleme.log"]);
+    expect(r.skipped.map((s) => s.key).sort()).toEqual([
+      "veri/ekip/is-defteri.json",
+      "veri/logs/guncelleme.log",
+    ]);
     expect(readFileSync(join(data, "team", "task-ledger.json"), "utf8")).toBe("yeni");
     expect(readFileSync(join(data, "team", "is-defteri.json"), "utf8")).toBe('{"isler":[]}');
     expect(readFileSync(join(data, "logs", "update.log"), "utf8")).toBe("yeni log");

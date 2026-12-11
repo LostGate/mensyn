@@ -125,7 +125,9 @@ describe("güncelleme simülasyonu (uçtan uca)", () => {
       snapshot: () => [{ id: "calisan1", busy: false, open: true, lastOutputAt: 0 }],
       submit: () => true,
     };
-    expect(new UpdateContinue({ dosya: file, ekip: teamLike, tasks: () => [], log }).kaydet("x")).toEqual([]);
+    expect(
+      new UpdateContinue({ dosya: file, ekip: teamLike, tasks: () => [], log }).kaydet("x"),
+    ).toEqual([]);
     expect(existsSync(file)).toBe(false);
   });
 });

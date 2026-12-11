@@ -69,8 +69,7 @@ export function ProgressChart({
 
   const W = Math.max(0, KW - 32);
   const H = Math.max(0, KH - 16);
-  const highlighted =
-    chart.seriler.find((s) => s.slug === selected) ?? chart.seriler[0] ?? null;
+  const highlighted = chart.seriler.find((s) => s.slug === selected) ?? chart.seriler[0] ?? null;
   const others = chart.seriler.filter((s) => s !== highlighted);
 
   const drawing = useMemo(() => {
@@ -82,8 +81,7 @@ export function ProgressChart({
     const ymax = Math.min(1, Math.max(0.5, Math.ceil((largest + 0.05) * 4) / 4));
     const x = (d: number) => (d / day) * (W - RIGHT);
     const y = (v: number) => H - BOTTOM - (v / ymax) * (H - BOTTOM - TOP);
-    const dot = (s: ChartSeries) =>
-      cut(s).map((v, d) => [x(d), y(v)] as [number, number]);
+    const dot = (s: ChartSeries) => cut(s).map((v, d) => [x(d), y(v)] as [number, number]);
     const field = (pts: [number, number][]) =>
       `${path(pts)} L${x(day).toFixed(1)},${H - BOTTOM} L0,${H - BOTTOM} Z`;
     const grid: number[] = [];
@@ -97,7 +95,18 @@ export function ProgressChart({
     const transitions = highlighted.gecisler
       .filter((g) => g.gun - start >= 0)
       .map((g) => ({ ...g, d: g.gun - start }));
-    return { bas: start, n, x, y, dot, alan: field, izgara: grid, marks, gecisler: transitions, bugun: today };
+    return {
+      bas: start,
+      n,
+      x,
+      y,
+      dot,
+      alan: field,
+      izgara: grid,
+      marks,
+      gecisler: transitions,
+      bugun: today,
+    };
   }, [W, H, highlighted, chart, day]);
 
   useLayoutEffect(() => {
@@ -133,8 +142,7 @@ export function ProgressChart({
     const closing = Math.round(value * highlighted.toplam);
     const stage = stageName(highlighted, drawing.bas + top, drawing.n);
     const order = stage === highlighted.suAnki?.ad ? highlighted.suAnki.sira : null;
-    const sol =
-      16 + hx + 12 + cardHeight.w > KW - 8 ? 16 + hx - 12 - cardHeight.w : 16 + hx + 12;
+    const sol = 16 + hx + 12 + cardHeight.w > KW - 8 ? 16 + hx - 12 - cardHeight.w : 16 + hx + 12;
     hint = (
       <div
         ref={card}
@@ -221,7 +229,8 @@ export function ProgressChart({
             const px = drawing.x(g.d);
             const py = drawing.y(highlighted.degerler[drawing.bas + g.d] ?? 0);
             const last = j === drawing.gecisler.length - 1;
-            const ey = last && W < 700 && drawing.gecisler.length > 1 ? H - BOTTOM - 24 : H - BOTTOM - 8;
+            const ey =
+              last && W < 700 && drawing.gecisler.length > 1 ? H - BOTTOM - 24 : H - BOTTOM - 8;
             return (
               <g key={`${g.gun}-${g.asama}-${g.tur}`}>
                 <line
@@ -252,7 +261,10 @@ export function ProgressChart({
                     textAnchor={last ? "end" : "start"}
                     style={{ fill: "var(--muted-foreground)" }}
                   >
-                    {g.asama} {g.tur === "basladi" ? commandCenterExtraText.basladi : commandCenterExtraText.bitti}
+                    {g.asama}{" "}
+                    {g.tur === "basladi"
+                      ? commandCenterExtraText.basladi
+                      : commandCenterExtraText.bitti}
                   </text>
                 )}
               </g>
@@ -268,17 +280,18 @@ export function ProgressChart({
                 y2={H - BOTTOM + 4}
                 stroke={tone(20)}
               />
-              <text
-                className="ek"
-                x={drawing.x(m.d)}
-                y={H - 4}
-                textAnchor={j ? "middle" : "start"}
-              >
+              <text className="ek" x={drawing.x(m.d)} y={H - 4} textAnchor={j ? "middle" : "start"}>
                 {m.etiket}
               </text>
             </g>
           ))}
-          <line x1={drawing.x(day)} x2={drawing.x(day)} y1="0" y2={H - BOTTOM} stroke="var(--ring)" />
+          <line
+            x1={drawing.x(day)}
+            x2={drawing.x(day)}
+            y1="0"
+            y2={H - BOTTOM}
+            stroke="var(--ring)"
+          />
           <text
             className="ek"
             x={drawing.x(day)}

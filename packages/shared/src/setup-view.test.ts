@@ -48,7 +48,11 @@ describe("/api/setup görünümü", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.kurulum.ekip.calisanSayisi).toBe(9);
-    expect(r.kurulum.ekip.adlar).toMatchObject({ calisan7: "Byte", calisan8: "Nova", calisan9: "Luna" });
+    expect(r.kurulum.ekip.adlar).toMatchObject({
+      calisan7: "Byte",
+      calisan8: "Nova",
+      calisan9: "Luna",
+    });
     // İlk altının adı verilmediyse varsayılan kalır (hazır liste yalnız 7 ve sonrası için).
     expect(r.kurulum.ekip.adlar.calisan3).toBeUndefined();
     // Azalıp yeniden artınca verilen ad korunur.
@@ -77,9 +81,9 @@ describe("/api/setup görünümü", () => {
       setupPatchSchema.parse({ workerCount: 8, teamModels: { calisan8: "sonnet" } }),
     );
     expect(both.ok && both.kurulum.ekip.modeller.calisan8).toBe("sonnet");
-    expect(applySetupPatch(k, setupPatchSchema.parse({ teamModels: { calisan8: "sonnet" } })).ok).toBe(
-      false,
-    );
+    expect(
+      applySetupPatch(k, setupPatchSchema.parse({ teamModels: { calisan8: "sonnet" } })).ok,
+    ).toBe(false);
   });
 
   it("iki çalışan aynı adı taşıyamaz (büyük/küçük harf ayrımsız)", () => {

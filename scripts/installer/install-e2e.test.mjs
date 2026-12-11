@@ -19,6 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as cv from "../../packages/shared/src/core-version.mjs";
 import { installKind } from "../../packages/shared/src/install-kind.mjs";
 import { checkTag, stage } from "./build.mjs";
+import { writeUpdateKit } from "./update-kit.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, "..", "..");
@@ -44,11 +45,11 @@ const git = (args, cwd) =>
     encoding: "utf8",
     windowsHide: true,
   }).trim();
-const ps = (file, args) =>
+const ps = (file, args, env = process.env) =>
   spawnSync(
     "powershell.exe",
     ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", file, ...args],
-    { encoding: "utf8", windowsHide: true, timeout: 5 * 60_000 },
+    { encoding: "utf8", windowsHide: true, timeout: 5 * 60_000, env },
   );
 
 let repo, key, staging;
@@ -135,7 +136,14 @@ describe.runIf(process.platform === "win32")("installer install path", () => {
       "-Progress",
     ];
     const setup = join(staging, "tree", "scripts", "setup.ps1");
-    const first = ps(setup, args);
+    // Claude Code güveni gerçek ~/.claude.json yerine geçici ayar klasörüne (CLAUDE_CONFIG_DIR).
+    const claudeDir = temp("mensyn-inst-claude-");
+    writeFileSync(
+      join(claudeDir, ".claude.json"),
+      JSON.stringify({ numStartups: 1, projects: {} }),
+    );
+    const env = { ...process.env, CLAUDE_CONFIG_DIR: claudeDir };
+    const first = ps(setup, [...args, "-TrustFolder"], env);
     expect(first.status, first.stdout + first.stderr).toBe(0);
     for (const k of ["prereqs", "folder", "code", "settings"])
       expect(first.stdout).toContain(`##mensyn:step:${k}`);
@@ -151,12 +159,20 @@ describe.runIf(process.platform === "win32")("installer install path", () => {
     expect(readFileSync(join(root, "data", "config", ".env"), "utf8")).toMatch(
       /^WORKSPACE_SAMPLE_PROJECT=0$/m,
     );
+    // Güven onayı: kök Claude Code'un yazımıyla güvenilir, diğer anahtarlar yerinde, onay .env'de.
+    const claude = JSON.parse(readFileSync(join(claudeDir, ".claude.json"), "utf8"));
+    expect(claude.numStartups).toBe(1);
+    expect(claude.projects[root.replace(/\\/g, "/")]).toEqual({ hasTrustDialogAccepted: true });
+    expect(readFileSync(join(root, "data", "config", ".env"), "utf8")).toMatch(
+      /^WORKSPACE_CLAUDE_TRUST=1$/m,
+    );
     expect(cv.checkIntegrity(root, { signature: false }).state).toBe("clean");
     // Çekirdek kilidi: izlenen dosyalar salt okunur.
     expect(statSync(join(root, "system", "package.json")).mode & 0o200).toBe(0);
 
-    const again = ps(setup, args);
+    const again = ps(setup, args, env);
     expect(again.status, again.stdout + again.stderr).toBe(0);
+    expect(again.stdout).toContain("Claude Code bu klasöre zaten güveniyor.");
     expect(again.stdout).toMatch(/Zaten kurulu \(v9\.9\.9\)/);
     expect(cv.readState(root).history).toHaveLength(1);
 
@@ -168,5 +184,75 @@ describe.runIf(process.platform === "win32")("installer install path", () => {
     expect(existsSync(join(root, "system"))).toBe(false);
     expect(readFileSync(join(root, "projects", "p", "a.md"), "utf8")).toBe("keep");
     expect(existsSync(join(root, "data", "config", ".env"))).toBe(true);
+  }, 300_000);
+
+  it("applies an offline update kit: fetches the signed tag, keeps origin, keeps the old version when prepare fails", () => {
+    const root = join(temp("mensyn-upd-root-"), "Mensyn");
+    const setup = join(staging, "tree", "scripts", "setup.ps1");
+    const inst = ps(setup, [
+      "-Root",
+      root,
+      "-Bundle",
+      join(staging, "mensyn.bundle"),
+      "-Tag",
+      TAG,
+      "-Upstream",
+      UPSTREAM,
+      "-Unattended",
+      "-SkipPrereqs",
+      "-NoDeps",
+      "-NoShortcut",
+      "-NoSignIn",
+      "-NoStart",
+    ]);
+    expect(inst.status, inst.stdout + inst.stderr).toBe(0);
+
+    // Yeni sürüm: ikinci commit + imzalı etiket; imzasız etiketten paket üretilmez.
+    const next = "v9.9.11";
+    writeFileSync(join(repo, "NEXT.md"), "next\n");
+    git(["add", "NEXT.md"], repo);
+    git(["commit", "-q", "-m", "Next"], repo);
+    expect(() => writeUpdateKit({ repo, tag: "v9.9.10", out: temp("mensyn-upd-x-") })).toThrow(
+      /not signed/,
+    );
+    git(
+      ["-c", "gpg.format=ssh", "-c", `user.signingkey=${key}`, "tag", "-s", next, "-m", next],
+      repo,
+    );
+    const kit = temp("mensyn-upd-kit-");
+    writeUpdateKit({ repo, tag: next, out: kit });
+    for (const f of ["mensyn.bundle", "Guncelle.ps1", "Guncelle.cmd", "SHA256SUMS.txt"])
+      expect(existsSync(join(kit, f)), f).toBe(true);
+    const heads = execFileSync("git", ["bundle", "list-heads", join(kit, "mensyn.bundle")], {
+      encoding: "utf8",
+      windowsHide: true,
+    });
+    expect(heads).toContain(`refs/tags/${next}`);
+    expect(heads).not.toContain(`refs/tags/${TAG}`);
+
+    writeFileSync(
+      join(root, "data", "config", ".env"),
+      `${readFileSync(join(root, "data", "config", ".env"), "utf8")}# kalsin\n`,
+    );
+    const envBefore = readFileSync(join(root, "data", "config", ".env"), "utf8");
+    const bare = join(root, "core", "repo.git");
+    // Hazırlık başarısız (benzetim): etiket alınır, origin ve etkin sürüm aynı kalır, veri dokunulmaz.
+    const fail = ps(join(kit, "Guncelle.ps1"), ["-Root", root, "-Deneme", "prepare-fail"]);
+    expect(fail.status, fail.stdout + fail.stderr).toBe(2);
+    expect(fail.stdout).toMatch(/hazırlanamadı/);
+    expect(fail.stdout).toContain(`Paketteki sürüm: ${next}`);
+    expect(git(["tag", "--list", next], bare)).toBe(next);
+    expect(git(["remote", "get-url", "origin"], bare)).toBe(UPSTREAM);
+    expect(cv.currentVersion(root)).toBe(TAG);
+    expect(readFileSync(join(root, "data", "config", ".env"), "utf8")).toBe(envBefore);
+
+    // Paketteki sürüm kurulu olandan eskiyse ya da aynıysa hiçbir şey yapılmaz.
+    const same = ps(join(kit, "Guncelle.ps1"), ["-Root", root, "-Tag", TAG]);
+    expect(same.status, same.stdout + same.stderr).toBe(0);
+    expect(same.stdout).toMatch(/zaten güncel/);
+
+    const missing = ps(join(kit, "Guncelle.ps1"), ["-Root", join(root, "yok")]);
+    expect(missing.status).toBe(1);
+    expect(missing.stdout).toMatch(/kurulumu bulunamadı/);
   }, 300_000);
 });

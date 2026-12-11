@@ -35,15 +35,13 @@ export class TodoError extends Error {}
 function cleanTitle(title: string): string {
   const s = title.replace(/\s+/g, " ").trim();
   if (!s) throw new TodoError("Başlık boş olamaz.");
-  if (s.length > TODO_TITLE_MAX)
-    throw new TodoError(`Başlık en çok ${TODO_TITLE_MAX} karakter.`);
+  if (s.length > TODO_TITLE_MAX) throw new TodoError(`Başlık en çok ${TODO_TITLE_MAX} karakter.`);
   return s;
 }
 
 function cleanNot(note: string | null | undefined): string | null {
   const s = note?.trim() ?? "";
-  if (s.length > TODO_NOT_MAX)
-    throw new TodoError(`Not en çok ${TODO_NOT_MAX} karakter.`);
+  if (s.length > TODO_NOT_MAX) throw new TodoError(`Not en çok ${TODO_NOT_MAX} karakter.`);
   return s || null;
 }
 
@@ -81,12 +79,7 @@ export function todoSignature(db: Db): string {
 }
 
 function columnCards(db: Pick<Db, "select">, column: TodoColumn): Todo[] {
-  return db
-    .select()
-    .from(todos)
-    .where(eq(todos.column, column))
-    .orderBy(asc(todos.position))
-    .all();
+  return db.select().from(todos).where(eq(todos.column, column)).orderBy(asc(todos.position)).all();
 }
 
 export function todoAdd(db: Db, g: TodoInput): Todo {
@@ -102,7 +95,8 @@ export function todoAdd(db: Db, g: TodoInput): Todo {
       .where(eq(todos.column, column))
       .orderBy(g.atEnd ? desc(todos.position) : asc(todos.position))
       .get()?.sira;
-    const order = limit === undefined ? 1000 : g.atEnd ? orderBetween(limit, null) : orderBetween(null, limit);
+    const order =
+      limit === undefined ? 1000 : g.atEnd ? orderBetween(limit, null) : orderBetween(null, limit);
     const no =
       (tx
         .select({ n: sql<number>`max(${todos.no})` })
@@ -152,7 +146,12 @@ export function todoMove(db: Db, id: string, column: TodoColumn, location = 0): 
     const done = column === "yapildi" ? (card.column === "yapildi" ? card.doneAt : time) : null;
     return tx
       .update(todos)
-      .set({ column: column, position: orderBetween(previous, next), doneAt: done, updatedAt: time })
+      .set({
+        column: column,
+        position: orderBetween(previous, next),
+        doneAt: done,
+        updatedAt: time,
+      })
       .where(eq(todos.id, id))
       .returning()
       .get();

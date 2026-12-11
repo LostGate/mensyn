@@ -174,7 +174,11 @@ export function DailySection() {
       {daily && (
         <Group>
           <Row label={t.toggle} hint={t.toggleHint} leading={<IconTile icon={Newspaper} />}>
-            <Switch label={t.toggle} checked={daily.enabled} onChange={(enabled) => update({ enabled })} />
+            <Switch
+              label={t.toggle}
+              checked={daily.enabled}
+              onChange={(enabled) => update({ enabled })}
+            />
           </Row>
           <Row
             label={<span id="settings-daily-time">{t.time}</span>}

@@ -542,7 +542,8 @@ function SegmentedBar({
 function ModelType({ v }: { v: HistoryView }) {
   const models = v.modeller.slice(0, 3);
   const remaining = v.modeller.slice(3).reduce((s, m) => s + m.toplam, 0);
-  if (remaining > 0) models.push({ ad: t.diger, toplam: remaining, pay: (remaining / v.toplam) * 100 });
+  if (remaining > 0)
+    models.push({ ad: t.diger, toplam: remaining, pay: (remaining / v.toplam) * 100 });
   // Giriş ve önbellek yazma "okunan", çıkış "üretilen": çıkış en koyu ton.
   const typeTone = [MODEL_TONES[2]!, MODEL_TONES[1]!, MODEL_TONES[0]!];
   return (
@@ -615,7 +616,9 @@ export function TokenHistory({
               deger={v.toplam > 0 ? <Short n={v.toplam} /> : "—"}
               alt={
                 v.okuma > 0 ? (
-                  <span title={`${full(v.okuma)} token`}>{t.readingAlso(shortTokens(v.okuma))}</span>
+                  <span title={`${full(v.okuma)} token`}>
+                    {t.readingAlso(shortTokens(v.okuma))}
+                  </span>
                 ) : undefined
               }
             />
@@ -641,7 +644,12 @@ export function TokenHistory({
             title={
               v.lider ? (
                 <span title={`${full(v.toplam)} token`}>
-                  {t.finding(t.periodName[v.donem]!, shortTokens(v.toplam), v.lider.ad, v.lider.pay)}
+                  {t.finding(
+                    t.periodName[v.donem]!,
+                    shortTokens(v.toplam),
+                    v.lider.ad,
+                    v.lider.pay,
+                  )}
                 </span>
               ) : (
                 t.findingEmpty

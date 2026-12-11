@@ -43,7 +43,9 @@ export function progressText(o: CourseSummary): string {
       : (i.asama?.name ?? "stage unknown");
     lines.push(
       `- #${i.no} ${roleLabel(i.role)}: ${i.topic} · ${stage} · ${durationText(i.sureMs)} · remaining ${
-        i.tahmin ? `${intervalText(i.tahmin)} (${i.tahmin.dayanak})` : `no estimate (${i.tahminYok})`
+        i.tahmin
+          ? `${intervalText(i.tahmin)} (${i.tahmin.dayanak})`
+          : `no estimate (${i.tahminYok})`
       }`,
       `  if closed: ${CLOSE[i.kapat.status]}${i.kapat.items.length ? ` — ${i.kapat.items.join(", ")}` : ""}${
         i.kapat.surer ? " · resumes by itself on reopen" : ""

@@ -43,7 +43,9 @@ export function layout(root, exists = existsSync) {
 export function envFromExample(example, { root, data, port }) {
   const r = root.replace(/[\\/]+$/, "");
   // Tek geçiş: kök "C:\Workspace\…" altındaysa ikinci değiştirme yeni yolu yeniden büyütmesin.
-  let text = example.replace(/C:\\Workspace(\\(?:data|veri)(?![\w-]))?/g, (_m, sub) => (sub ? data : r));
+  let text = example.replace(/C:\\Workspace(\\(?:data|veri)(?![\w-]))?/g, (_m, sub) =>
+    sub ? data : r,
+  );
   if (port) text = text.replace(/^WEB_PORT=.*$/m, `WEB_PORT=${port}`);
   return text;
 }
@@ -85,7 +87,16 @@ function writeIfMissing(path, text) {
  * @param {{ root: string, system: string, templates: string, name?: string, port?: number,
  *   lang?: string, kind?: string }} o
  */
-export function ensureFiles({ root, system, templates, name, port, lang, kind = "tam", gitLayer = true }) {
+export function ensureFiles({
+  root,
+  system,
+  templates,
+  name,
+  port,
+  lang,
+  kind = "tam",
+  gitLayer = true,
+}) {
   const r = resolve(root);
   const { data, projects } = layout(r);
   const written = [];
@@ -94,7 +105,14 @@ export function ensureFiles({ root, system, templates, name, port, lang, kind = 
 
   // Önce veri klasörü: çözümleyici (yerlesim.mjs) düzeni buna bakarak seçer.
   for (const dir of [data, projects]) mkdirSync(dir, { recursive: true });
-  for (const parts of [["gecici"], ["referanslar"], ["ciktilar"], ["logs"], ["yedek"], ["worktrees"]])
+  for (const parts of [
+    ["gecici"],
+    ["referanslar"],
+    ["ciktilar"],
+    ["logs"],
+    ["yedek"],
+    ["worktrees"],
+  ])
     mkdirSync(placeResolve(r, "veri", ...parts), { recursive: true });
 
   // Yeni yer <veri>\config\.env; eski kurulumda system\.env varsa o korunur (envFileFor).
@@ -104,14 +122,23 @@ export function ensureFiles({ root, system, templates, name, port, lang, kind = 
   note(envPath, writeIfMissing(envPath, envFromExample(example, { root: r, data, port })));
 
   const setupPath = dataPlaceResolve(data, "kurulum.json");
-  note(setupPath, writeIfMissing(setupPath, `${JSON.stringify(initialSetup({ root: r, name, lang }), null, 2)}\n`));
+  note(
+    setupPath,
+    writeIfMissing(
+      setupPath,
+      `${JSON.stringify(initialSetup({ root: r, name, lang }), null, 2)}\n`,
+    ),
+  );
 
   const profilePath = join(data, PROFILE_FILE);
   const profileTemplate = readFileSync(join(templates, "owner-profile.md"), "utf8");
   note(profilePath, writeIfMissing(profilePath, profileFromTemplate(profileTemplate, name)));
 
   const indexPath = join(placeResolve(r, "veri", "referanslar"), "INDEX.md");
-  note(indexPath, writeIfMissing(indexPath, readFileSync(join(templates, "referanslar", "INDEX.md"), "utf8")));
+  note(
+    indexPath,
+    writeIfMissing(indexPath, readFileSync(join(templates, "referanslar", "INDEX.md"), "utf8")),
+  );
 
   // Kullanıcı katmanı: <kök>\extensions (ayrı git deposu; güncelleme dokunmaz).
   for (const p of ensureExtensions(r, { git: gitLayer }).yazilan) written.push(p);
@@ -122,7 +149,10 @@ export function ensureFiles({ root, system, templates, name, port, lang, kind = 
     mkdirSync(reportTemplates, { recursive: true });
     const source = join(templates, "referanslar", "sablonlar", "INDEX.md");
     if (existsSync(source))
-      note(join(reportTemplates, "INDEX.md"), writeIfMissing(join(reportTemplates, "INDEX.md"), readFileSync(source, "utf8")));
+      note(
+        join(reportTemplates, "INDEX.md"),
+        writeIfMissing(join(reportTemplates, "INDEX.md"), readFileSync(source, "utf8")),
+      );
     mkdirSync(join(r, "Raporlar"), { recursive: true });
   }
   return { data, projects, written, kept };
@@ -142,13 +172,16 @@ export function portFree(port) {
  * @param {number} prefer @param {(p: number) => Promise<boolean>} [free]
  */
 export async function pickPort(prefer = 4100, free = portFree) {
-  for (let p = prefer; p < prefer + 200; p += 10) if ((await free(p)) && (await free(p + 1))) return p;
+  for (let p = prefer; p < prefer + 200; p += 10)
+    if ((await free(p)) && (await free(p + 1))) return p;
   throw new Error(`${prefer}–${prefer + 199} arasında boş port yok.`);
 }
 
 function arg(argv, name) {
   const i = argv.indexOf(`--${name}`);
-  return i >= 0 && argv[i + 1] !== undefined && !argv[i + 1].startsWith("--") ? argv[i + 1] : undefined;
+  return i >= 0 && argv[i + 1] !== undefined && !argv[i + 1].startsWith("--")
+    ? argv[i + 1]
+    : undefined;
 }
 
 async function main(argv) {

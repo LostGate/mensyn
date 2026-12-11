@@ -111,7 +111,8 @@ export function visibleInterval<T>(
 /** Düz listedeki `index`. dosyayı taşıyan satır. */
 export function itemLine<T>(lines: VirtualLine<T>[], index: number): VirtualLine<T> | null {
   for (const s of lines)
-    if (s.tur === "ogeler" && index >= s.firstIndex && index < s.firstIndex + s.files.length) return s;
+    if (s.tur === "ogeler" && index >= s.firstIndex && index < s.firstIndex + s.files.length)
+      return s;
   return null;
 }
 

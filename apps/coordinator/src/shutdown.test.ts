@@ -135,8 +135,15 @@ describe("kapanisKarari", () => {
     expect(k.uyeler[0]!.mesaj).toContain("half-done rebase");
   });
   it("koordinatör açıkken yalnız sunucu çöktüyse metin bunu söyler; Windows işareti varsa bilgisayar", () => {
-    const g = { ...base, anlik: snapshot([member("calisan1", true)], 0), sunucu: "B", ayniSurec: true };
-    expect(closingDecision(g)!.uyeler[0]!.mesaj).toContain("The terminal server shut down unexpectedly");
+    const g = {
+      ...base,
+      anlik: snapshot([member("calisan1", true)], 0),
+      sunucu: "B",
+      ayniSurec: true,
+    };
+    expect(closingDecision(g)!.uyeler[0]!.mesaj).toContain(
+      "The terminal server shut down unexpectedly",
+    );
     expect(closingDecision({ ...g, windows: { zaman: 3 } })!.uyeler[0]!.mesaj).toContain(
       "The computer was shut down",
     );
@@ -144,7 +151,11 @@ describe("kapanisKarari", () => {
   it("kapanış komutunda hazır olan (artık boşta) devir notundan sürdürür; hazır olmayan plansız metni alır", () => {
     const k = closingDecision({
       ...base,
-      anlik: snapshot([member("calisan1", false, 4), member("calisan2", true), member("calisan3", false)]),
+      anlik: snapshot([
+        member("calisan1", false, 4),
+        member("calisan2", true),
+        member("calisan3", false),
+      ]),
       isaret: {
         zaman: 0,
         sunucu: "A",
@@ -257,7 +268,9 @@ describe("KapanisBekcisi", () => {
       hour.t += 5_000;
     }
     expect(fresh.ekip.gelen.map(([id]) => id)).toEqual(["calisan1"]);
-    expect(fresh.ekip.gelen[0]![1]).toContain("[workspace] [devam] The computer was shut down (task #7)");
+    expect(fresh.ekip.gelen[0]![1]).toContain(
+      "[workspace] [devam] The computer was shut down (task #7)",
+    );
     expect(fresh.bilgi).toEqual([
       "koordinator-workspace: [devam] calisan1 (#7) was cut off when the computer shut down; told to resume where it left off.",
     ]);

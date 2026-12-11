@@ -234,8 +234,7 @@ switch (command) {
 
   case "gonder": {
     const file = args[0];
-    if (!file)
-      fail("kullanım: yazici gonder <dosya.gcode.3mf> (--ams 0,1 | --ams-yok) [--onayla]");
+    if (!file) fail("kullanım: yazici gonder <dosya.gcode.3mf> (--ams 0,1 | --ams-yok) [--onayla]");
     const sd = flags.has("sd");
     const local = sd ? null : resolve(file);
     if (local && !existsSync(local)) fail(`dosya yok: ${local}`);

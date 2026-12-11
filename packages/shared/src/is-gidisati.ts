@@ -186,7 +186,8 @@ export function historyDurations(
     (k) => CLOSED_COMPLETE.has(k.status) && duration(k) > 0 && duration(k) <= HISTORY_MAX_MS,
   );
   const same = finished.filter((k) => k.project === project).map(duration);
-  if (same.length >= HISTORY_MIN_SAMPLES) return { sureler: same.sort((a, b) => a - b), kapsam: "proje" };
+  if (same.length >= HISTORY_MIN_SAMPLES)
+    return { sureler: same.sort((a, b) => a - b), kapsam: "proje" };
   return { sureler: finished.map(duration).sort((a, b) => a - b), kapsam: "tum" };
 }
 
@@ -195,7 +196,9 @@ export function shortText(text: string | null | undefined): string | null {
   const single = (text ?? "").replace(/\s+/g, " ").trim();
   if (!single) return null;
   const sentence = /^(.+?[.!?])(\s|$)/.exec(single)?.[1] ?? single;
-  return sentence.length > SHORT_TEXT ? `${sentence.slice(0, SHORT_TEXT - 1).trimEnd()}…` : sentence;
+  return sentence.length > SHORT_TEXT
+    ? `${sentence.slice(0, SHORT_TEXT - 1).trimEnd()}…`
+    : sentence;
 }
 
 /** Yapılacaklar listesi şimdiki işe aitse (iş verildikten sonra değişmiş) özeti. */
@@ -348,7 +351,8 @@ export function courseCompute(g: CourseInput): CourseSummary {
   }
   const used = new Set<CourseHeavyTask>();
   const heavyFind = (role: string) => {
-    const a = g.agir.find((x) => x.role === role && !x.sirada) ?? g.agir.find((x) => x.role === role);
+    const a =
+      g.agir.find((x) => x.role === role && !x.sirada) ?? g.agir.find((x) => x.role === role);
     if (a) used.add(a);
     return a;
   };
@@ -416,7 +420,8 @@ export function courseCompute(g: CourseInput): CourseSummary {
   const orphanHeavy = g.agir.filter((a) => !used.has(a));
   const halfwayRemaining = g.tasks
     .filter(
-      (k) => k.status === "yarida" && k.staleClosedAt && g.now - k.staleClosedAt <= HALFWAY_VISIBLE_MS,
+      (k) =>
+        k.status === "yarida" && k.staleClosedAt && g.now - k.staleClosedAt <= HALFWAY_VISIBLE_MS,
     )
     .sort((a, b) => b.staleClosedAt! - a.staleClosedAt!)
     .map((k) => ({

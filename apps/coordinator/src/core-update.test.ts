@@ -12,9 +12,21 @@ const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() } as 
 
 function setup(view: Partial<CoreView> = {}, integrity?: () => Integrity) {
   let now = Date.parse("2026-12-06T10:00:00Z");
-  const v: CoreView = { current: "v0.4.0", previous: "v0.3.0", newest: "v0.5.0", journal: null, ...view };
+  const v: CoreView = {
+    current: "v0.4.0",
+    previous: "v0.3.0",
+    newest: "v0.5.0",
+    journal: null,
+    ...view,
+  };
   const applied: [string, string][] = [];
-  const state = { busy: null as string | null, coordinatorBusy: null as string | null, abandoned: false, recovered: 0, fetched: 0 };
+  const state = {
+    busy: null as string | null,
+    coordinatorBusy: null as string | null,
+    abandoned: false,
+    recovered: 0,
+    fetched: 0,
+  };
   const u = new CoreUpdate({
     log,
     view: () => v,
@@ -40,7 +52,10 @@ describe("CoreUpdate", () => {
     expect(applied).toEqual([]);
     expect(state.fetched).toBe(1);
     const s = u.ozet();
-    expect(s).toMatchObject({ status: "hazir", release: { running: "v0.4.0", target: "v0.5.0", previous: "v0.3.0" } });
+    expect(s).toMatchObject({
+      status: "hazir",
+      release: { running: "v0.4.0", target: "v0.5.0", previous: "v0.3.0" },
+    });
     expect(s.notes).toEqual(["Yeni kart"]);
     expect(s.withoutNotes).toBe(1);
   });
@@ -95,7 +110,15 @@ describe("CoreUpdate", () => {
     const { u, v, applied, now } = setup();
     u.request("update");
     u.tick();
-    v.journal = { id: "x", kind: "update", from: "v0.4.0", to: "v0.5.0", phase: "rolled-back", pid: 1, startedAt: new Date(now()).toISOString() };
+    v.journal = {
+      id: "x",
+      kind: "update",
+      from: "v0.4.0",
+      to: "v0.5.0",
+      phase: "rolled-back",
+      pid: 1,
+      startedAt: new Date(now()).toISOString(),
+    };
     expect(u.tick()).toBe("basarisiz");
     expect(u.ozet().status).toBe("basarisiz");
     u.request("update");
@@ -113,7 +136,15 @@ describe("CoreUpdate", () => {
 
   it("yarıda kalmış güncelleme: bir kez geri dönüş başlatır", () => {
     const { u, v, state } = setup();
-    v.journal = { id: "j1", kind: "update", from: "v0.4.0", to: "v0.5.0", phase: "checking", pid: 99999, startedAt: "2026-12-06T09:00:00Z" };
+    v.journal = {
+      id: "j1",
+      kind: "update",
+      from: "v0.4.0",
+      to: "v0.5.0",
+      phase: "checking",
+      pid: 99999,
+      startedAt: "2026-12-06T09:00:00Z",
+    };
     state.abandoned = true;
     expect(u.tick()).toBe("kurtariliyor");
     expect(u.tick()).not.toBe("kurtariliyor");
@@ -137,7 +168,12 @@ describe("CoreUpdate", () => {
     expect(u.ozet().install).toEqual({ kind: "user", core: null });
     u.tick();
     expect(calls).toBe(1);
-    expect(u.ozet().install?.core).toMatchObject({ state: "modified", changed: ["apps/web/src/x.tsx"], restoring: false, signer: "release@mensyn" });
+    expect(u.ozet().install?.core).toMatchObject({
+      state: "modified",
+      changed: ["apps/web/src/x.tsx"],
+      restoring: false,
+      signer: "release@mensyn",
+    });
     u.tick();
     expect(calls).toBe(1);
     u.request("restore");
@@ -155,7 +191,13 @@ describe("CoreUpdate", () => {
   });
 
   it("temizken 'Temiz sürüme dön' isteği bir şey yapmaz", () => {
-    const integrity = (): Integrity => ({ state: "clean", version: "v0.4.0", changed: [], signature: null, checkedAt: "x" });
+    const integrity = (): Integrity => ({
+      state: "clean",
+      version: "v0.4.0",
+      changed: [],
+      signature: null,
+      checkedAt: "x",
+    });
     const { u, applied } = setup({ newest: null }, integrity);
     u.tick();
     u.request("restore");

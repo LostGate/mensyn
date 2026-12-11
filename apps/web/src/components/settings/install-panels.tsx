@@ -17,7 +17,7 @@ import {
   Tag,
 } from "lucide-react";
 import type { VersionSummary } from "@workspace/shared";
-import type { BugReport, ContribStatus, ReleaseStatus } from "@/lib/mensyn-scripts";
+import type { BugReport, ContribStatus, ReleaseResult, ReleaseStatus } from "@/lib/mensyn-scripts";
 import { Button } from "@/components/ui/button";
 import { local } from "@/lib/language";
 import { installText } from "@/lib/strings-install";
@@ -429,24 +429,30 @@ function SyncRow({ st, onDone }: { st: ContribStatus; onDone: () => void }) {
   );
 }
 
-/** Ana depo kurulumu: main'e imzalı sürüm etiketi (GitHub'a gönderme yok). */
+/** Ana depo kurulumu: tek adımda yayın deposuna imzalı sürüm (GitHub'a gönderme yok; komutlar gösterilir). */
 export function ReleaseGroup() {
   const t = installText;
   const [data, reload] = useJson<{ status: ReleaseStatus | null }>("/api/mensyn/release");
   const st = data?.status ?? null;
-  const [part, setPart] = useState<"patch" | "minor" | "major">("minor");
+  const [picked, setPart] = useState<"beta" | "patch" | "minor" | "major" | null>(null);
   const [armed, press, disarm] = useConfirm();
-  const [state, setState] = useState<{ s: "idle" | "busy" | "done" | "failed"; text?: string }>({
+  const [state, setState] = useState<{
+    s: "idle" | "busy" | "done" | "failed";
+    text?: string;
+    push?: string[];
+  }>({
     s: "idle",
   });
   if (!st) return null;
-  const version = st.suggest[part];
+  // Son sürüm betaysa varsayılan bir sonraki beta (ör. beta.3 → beta.4).
+  const part = picked ?? (st.suggest.beta ? "beta" : "minor");
+  const version = (part === "beta" ? st.suggest.beta : st.suggest[part]) ?? st.suggest.minor;
   const cut = async () => {
     if (!press()) return;
     setState({ s: "busy" });
-    const r = await post<{ tag: string }>("/api/mensyn/release", { version });
+    const r = await post<ReleaseResult>("/api/mensyn/release", { version });
     if (r.ok && r.result) {
-      setState({ s: "done", text: r.result.tag });
+      setState({ s: "done", text: r.result.tag, push: r.result.push });
       reload();
     } else setState({ s: "failed", text: r.error ?? "" });
   };
@@ -457,9 +463,23 @@ export function ReleaseGroup() {
     <Group title={t.release} note={t.releaseHint}>
       <Row label={t.release} hint={hint} leading={<IconTile icon={Tag} />} stack>
         {state.s === "done" ? (
-          <StatusText tone="on">{t.releaseDone(state.text ?? version)}</StatusText>
+          <div className="flex flex-col gap-1.5">
+            <StatusText tone="on">{t.releaseDone(state.text ?? version)}</StatusText>
+            {state.push?.length ? (
+              <>
+                <span className="text-subtle-foreground text-[13px] leading-5">
+                  {t.releasePush}
+                </span>
+                <pre className="bg-muted/60 text-foreground-soft overflow-x-auto rounded-lg px-3 py-2 font-mono text-[12px] leading-[18px] select-all">
+                  {state.push.join("\n")}
+                </pre>
+              </>
+            ) : null}
+          </div>
         ) : !st.key ? (
           <StatusText tone="warn">{t.releaseNoKey}</StatusText>
+        ) : st.publish && !st.publish.ready ? (
+          <StatusText tone="warn">{t.releaseNoRepo(st.publish.repo)}</StatusText>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             <Segmented
@@ -471,6 +491,7 @@ export function ReleaseGroup() {
               }}
               disabled={state.s === "busy"}
               options={[
+                ...(st.suggest.beta ? [{ id: "beta" as const, label: t.releaseBeta }] : []),
                 { id: "patch", label: t.releasePatch },
                 { id: "minor", label: t.releaseMinor },
                 { id: "major", label: t.releaseMajor },

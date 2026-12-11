@@ -66,12 +66,12 @@ describe("süre geçmişi", () => {
     writeToHistory({ etiket: "npm run build", proje: "sistem", sureMs: 5000, kod: 0 }, path);
     writeFileSync(path, `${readFileSync(path, "utf8")}{bozuk\n`);
     writeToHistory({ etiket: "npm run build", proje: "sistem", sureMs: 7000, kod: 0 }, path);
-    expect(readHistory(path).map((x: { imza: string; sureMs: number }) => [x.imza, x.sureMs])).toEqual(
-      [
-        ["is·sistem·npm run build", 5000],
-        ["is·sistem·npm run build", 7000],
-      ],
-    );
+    expect(
+      readHistory(path).map((x: { imza: string; sureMs: number }) => [x.imza, x.sureMs]),
+    ).toEqual([
+      ["is·sistem·npm run build", 5000],
+      ["is·sistem·npm run build", 7000],
+    ]);
   });
 });
 

@@ -218,11 +218,7 @@ export function useCardAnswer(b: TeamPending | undefined) {
 
   const sendText = (text: string) => {
     if (b?.kind !== "soru" || !text.trim()) return;
-    void send(
-      answerPath,
-      { kind: "soru", role: b.role, time: b.time, text: text.trim() },
-      "cevap",
-    );
+    void send(answerPath, { kind: "soru", role: b.role, time: b.time, text: text.trim() }, "cevap");
   };
 
   const approve = () => {
@@ -233,9 +229,14 @@ export function useCardAnswer(b: TeamPending | undefined) {
     if (b?.kind !== "onay-karti" || !not.trim()) return;
     update((o) => ({ ...o, duzelt: false }));
     // Hata olursa not alanı yazılan notla geri açılır.
-    void send(`/api/approval-cards/${b.kartId}`, { decision: "duzelt", note: not.trim() }, "duzelt", {
-      duzelt: true,
-    });
+    void send(
+      `/api/approval-cards/${b.kartId}`,
+      { decision: "duzelt", note: not.trim() },
+      "duzelt",
+      {
+        duzelt: true,
+      },
+    );
   };
   const openCorrection = (openUp: boolean) => update((o) => ({ ...o, duzelt: openUp }));
 
@@ -423,9 +424,7 @@ export function CardPending({
                   aria-hidden
                   className={cn(
                     "inline-flex size-3.5 shrink-0 items-center justify-center rounded-[4px] ring-1 ring-inset",
-                    s.marked
-                      ? "bg-terminal-fg text-terminal-bg ring-terminal-fg"
-                      : "ring-white/40",
+                    s.marked ? "bg-terminal-fg text-terminal-bg ring-terminal-fg" : "ring-white/40",
                   )}
                 >
                   {s.marked && <Check className="size-3" strokeWidth={3} />}
@@ -483,9 +482,7 @@ export function CardPending({
             card ? "text-left" : "text-center",
           )}
         >
-          {status.hata
-            ? teamExtraText.gonderilemedi(status.hata)
-            : teamExtraText.sendFailedRetry}
+          {status.hata ? teamExtraText.gonderilemedi(status.hata) : teamExtraText.sendFailedRetry}
         </p>
       )}
     </div>
@@ -557,7 +554,11 @@ function ApprovalAnswer({ cevap: answer, kart: card }: { cevap: CardAnswer; kart
           className={cn(field, "resize-none py-2 leading-[18px]")}
         />
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={() => answer.openCorrection(false)} className={cn(button, silent)}>
+          <button
+            type="button"
+            onClick={() => answer.openCorrection(false)}
+            className={cn(button, silent)}
+          >
             {ot.giveUp}
           </button>
           <button
@@ -619,13 +620,7 @@ function ApprovalAnswer({ cevap: answer, kart: card }: { cevap: CardAnswer; kart
 }
 
 /** Tam bekleyen kartı (Toplantı'dakiyle aynı) pencerede; Esc ya da dışına tıklamak kapatır. */
-export function PendingWindow({
-  b,
-  onClose,
-}: {
-  b: TeamPending | null;
-  onClose: () => void;
-}) {
+export function PendingWindow({ b, onClose }: { b: TeamPending | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {

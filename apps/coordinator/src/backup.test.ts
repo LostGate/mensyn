@@ -69,7 +69,9 @@ describe("büyük dosya yedeği", () => {
     const s = await backupIfDue(db, root, new Date("2026-09-28T03:00:00Z"));
     expect(s).toMatchObject({ files: 1, copied: 1 });
     const backupDir = join(root, "depo");
-    expect(readFileSync(join(backupDir, "kol", "cad", "govde.SLDPRT"), "utf8")).toBe("v2-daha-uzun");
+    expect(readFileSync(join(backupDir, "kol", "cad", "govde.SLDPRT"), "utf8")).toBe(
+      "v2-daha-uzun",
+    );
     expect(
       readFileSync(join(backupDir, "_onceki", "2026-09-28", "kol", "cad", "govde.SLDPRT"), "utf8"),
     ).toBe("v1");

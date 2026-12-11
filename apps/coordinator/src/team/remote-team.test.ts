@@ -212,7 +212,8 @@ describe.skipIf(!windows)("terminal sunucusu (uçtan uca)", () => {
       expect(fresh.pid).not.toBe(old.pid);
       await wait(
         () =>
-          team.snapshot().length === terminalRoleList().length && team.snapshot().every((u) => u.open),
+          team.snapshot().length === terminalRoleList().length &&
+          team.snapshot().every((u) => u.open),
       );
       // Kayıtlı oturum sürdürülmez, yenisi açılır (--session-id).
       const p = window(port, "calisan1");

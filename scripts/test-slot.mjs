@@ -21,7 +21,8 @@ import { changedBase, relatedArgs } from "./changed-readers.mjs";
 
 const PULSE_MS = 10_000;
 const PULSE_OLD_MS = 2 * 60_000;
-const WAIT_MS = Number(process.env.TEST_SLOT_WAIT_MS ?? process.env.TEST_YUVASI_BEKLE_MS) || 45 * 60_000;
+const WAIT_MS =
+  Number(process.env.TEST_SLOT_WAIT_MS ?? process.env.TEST_YUVASI_BEKLE_MS) || 45 * 60_000;
 
 const live = (pid) => {
   if (!Number.isInteger(pid) || pid <= 0) return false;
@@ -127,7 +128,8 @@ function withRuntimeReaders(args) {
   const base = changedBase(args);
   if (!base) return args;
   const related = relatedArgs(args, changedSince(base));
-  if (related) console.error("test-slot: istem dosyası değişti; okuyan modüllere dayanan testler de koşuyor.");
+  if (related)
+    console.error("test-slot: istem dosyası değişti; okuyan modüllere dayanan testler de koşuyor.");
   return related ?? args;
 }
 
@@ -149,9 +151,13 @@ async function run(gitDir) {
   // (apps/coordinator/src/daily-full-test.ts). Yavaş uçtan uca testler ("uctan-uca" projesi) tam
   // koşuda atlanır, artımlı koşuda (--changed) değişen dosyalara dayananları koşar. Karar: .memory/decisions.md.
   if ((process.env.LAND_CHECK ?? process.env.TESLIM_KONTROLU) === "1") {
-    const projects = changedBase(raw) ? ["--project", "genel", "--project", "uctan-uca"] : ["--project", "genel"];
+    const projects = changedBase(raw)
+      ? ["--project", "genel", "--project", "uctan-uca"]
+      : ["--project", "genel"];
     // `related …` komutunda proje seçimi sona; `run`da başa (komut sözcüğünden sonra)
-    return (await runVitest(args[0] === "related" ? [...args, ...projects] : [...projects, ...args])).kod;
+    return (
+      await runVitest(args[0] === "related" ? [...args, ...projects] : [...projects, ...args])
+    ).kod;
   }
   if (args.length) return (await runVitest(args)).kod; // npm test -- <dosya>: olduğu gibi
   const main = await runVitest(ISOLATED.flatMap((f) => ["--exclude", f]));
@@ -171,7 +177,8 @@ const common = spawnSync("git", ["rev-parse", "--path-format=absolute", "--git-c
   encoding: "utf8",
   windowsHide: true,
 });
-if ((process.env.TEST_SLOT ?? process.env.TEST_YUVASI) === "0" || common.status !== 0) process.exit(await run(null));
+if ((process.env.TEST_SLOT ?? process.env.TEST_YUVASI) === "0" || common.status !== 0)
+  process.exit(await run(null));
 
 const gitDir = resolve(common.stdout.trim());
 const file = join(gitDir, "test-yuvasi.lock");

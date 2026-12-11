@@ -23,7 +23,9 @@ afterEach(() => {
 
 describe("approvals.previews legacy fields", () => {
   it("reads old file entries (ad/boyut) with new keys and leaves string file lists alone", () => {
-    db.insert(projects).values({ id: "p", slug: "p", name: "P", category: "aktif", repoPath: "x" }).run();
+    db.insert(projects)
+      .values({ id: "p", slug: "p", name: "P", category: "aktif", repoPath: "x" })
+      .run();
     db.insert(tasks).values({ id: "t", projectId: "p", requestText: "r" }).run();
     const previews = [
       { type: "dosyalar", files: [{ ad: "a.png", boyut: 12 }] },

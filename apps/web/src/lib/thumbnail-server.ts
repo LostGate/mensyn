@@ -217,7 +217,11 @@ export async function thumbnail(full: string, width = 480): Promise<Thumbnail | 
       } catch {
         /* süre yok */
       }
-      return { veri: data, tur: "image/webp", ...(duration !== undefined ? { sure: duration } : {}) };
+      return {
+        veri: data,
+        tur: "image/webp",
+        ...(duration !== undefined ? { sure: duration } : {}),
+      };
     } catch {
       return null;
     }
@@ -244,7 +248,11 @@ export async function thumbnail(full: string, width = 480): Promise<Thumbnail | 
       mkdirSync(root, { recursive: true });
       writeFileSync(file, data);
       if (duration !== undefined) writeFileSync(meta, JSON.stringify({ sure: duration }));
-      return { veri: data, tur: "image/webp" as const, ...(duration !== undefined ? { sure: duration } : {}) };
+      return {
+        veri: data,
+        tur: "image/webp" as const,
+        ...(duration !== undefined ? { sure: duration } : {}),
+      };
     } catch {
       negative.set(key, Date.now());
       return null;

@@ -5,9 +5,12 @@
 # verirse hiçbir şey durdurulmaz, eski sürüm çalışmaya devam eder. Derleme geçerse koordinatör (ve web)
 # durdurulur, etkin klasör değiştirilir, servisler yeniden açılır, sağlık ve ekip kontrolü beklenir.
 # Terminal sunucusu ve Claude Code oturumları hiç kapanmaz. Bağımlılık değiştiyse kurulum ve derleme
-# servisler durduktan sonra yapılır (çalışan süreçlerin kilitli dosyaları).
-# Koordinatör ayağa kalkmazsa Onceki..Hedef arası geri alınır (git revert; geçmiş silinmez) ve eski
-# derleme klasörüne dönülür.
+# servisler durduktan sonra yapılır (çalışan süreçlerin kilitli dosyaları). Masaüstü uygulaması açıksa
+# electron paketi kurulum dışında kalır ve ertelenir (deps-install.ps1); güncelleme bu yüzden düşmez.
+# Koordinatör ayağa kalkmazsa önceki sürüm ayrı bir klasöre (<kök>\system-rollback, ayrık worktree;
+# rollback-tree.ps1) açılır ve servisler oradan başlatılır. Ana checkout'a ve main'in geçmişine
+# dokunulmaz (revert/reset yok): main Hedef'te temiz kalır, teslimler sürer. Geri dönen koordinatör ana
+# checkout'u izlemeye devam eder; sonraki başarılı güncelleme geri alma klasörünü kaldırır.
 #
 # Elle: powershell -ExecutionPolicy Bypass -File scripts\live-update.ps1 -Onceki <c> -Hedef <c> [-Web] [-Bagimlilik]
 # (elle çağrı kendini ayrık süreçte yeniden açıp hemen döner; ilerleme update.log'da)
@@ -129,20 +132,27 @@ function Record([string]$status, [string]$detail) {
     Log "[$status] $commit $detail"
 }
 
+. (Join-Path $PSScriptRoot "rollback-tree.ps1")
+. (Join-Path $PSScriptRoot "deps-install.ps1")
+# Arayüz geri alma klasöründen çalışıyorsa bu güncelleme onu da ana checkout'a geri taşır.
+$activeRollback = Get-RollbackInfo $root
+if ($activeRollback -and $activeRollback.web) { $Web = $true }
+
 $services = @("coordinator")
 if ($Web) { $services += "web" }
 
-function Start-Services {
+# Servisleri verilen klasördeki koddan başlatır (varsayılan ana checkout; geri almada system-rollback).
+function Start-Services([string]$dir = $root) {
     $fresh = @()
     foreach ($svc in $services) {
         $svcLog = Join-Path $logDir "$svc-cikti.log"
         $p = Start-Process -FilePath "cmd.exe" `
             -ArgumentList @("/c", "npm run start:$svc >> `"$svcLog`" 2>&1") `
-            -WorkingDirectory $root -WindowStyle Hidden -PassThru
+            -WorkingDirectory $dir -WindowStyle Hidden -PassThru
         $fresh += "$svc=$($p.Id)"
-        Log "$svc başlatıldı (PID $($p.Id))"
+        Log "$svc başlatıldı (PID $($p.Id)$(if ($dir -ne $root) { "; $dir" }))"
     }
-    $old = if (Test-Path $pidFile) { @(Get-Content $pidFile | Where-Object { $_ }) } else { @() }
+    $old = @(if (Test-Path $pidFile) { Get-Content $pidFile | Where-Object { $_ } })
     ($old + $fresh) -join "`n" | Set-Content -Path $pidFile -Encoding ascii
 }
 
@@ -161,7 +171,8 @@ function Build-Web {
 }
 
 # Yeni koordinatör ayakta mı: durdurmadan sonra yazılmış bir kalp atışı (web açık olmalı).
-function Wait-Health([datetime]$later, [int]$seconds) {
+# -AnyCommit: geri almada arayüz önceki sürümü bildirir; hedef commit aranmaz.
+function Wait-Health([datetime]$later, [int]$seconds, [switch]$AnyCommit) {
     $deadline = (Get-Date).AddSeconds($seconds)
     $observation = "hiç denenmedi"
     while ((Get-Date) -lt $deadline) {
@@ -177,7 +188,7 @@ function Wait-Health([datetime]$later, [int]$seconds) {
             if ($h.ok -and $h.coordinator.alive -and $h.coordinator.heartbeatAt) {
                 $beatAt = [datetime]::Parse($h.coordinator.heartbeatAt).ToUniversalTime()
                 if ($beatAt -le $later) { continue }
-                if ($Web) {
+                if ($Web -and -not $AnyCommit) {
                     git -C $root merge-base --is-ancestor $Target "$($h.commit)" 2>$null
                     if ($LASTEXITCODE -ne 0) { continue }
                 }
@@ -213,9 +224,7 @@ function Test-NewOwner([int]$p, [datetime]$later) {
 # 66f36e5 koordinatörünü kapattı). İkinci çağrı birincinin bitmesini bekler ve hiçbir şey yapmadan
 # çıkar: HEAD yine ilerideyse yeni koordinatör kendi güncellemesini başlatır. Kilit bu sürecin ömrü
 # kadar tutulur (süreç ölürse "abandoned" olur, sıradaki onu devralır).
-$lockName = "Local\WorkspaceCanliGuncelle-" + [BitConverter]::ToString(
-    [Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToLowerInvariant()))
-).Replace("-", "").Substring(0, 16)
+$lockName = Get-UpdateLockName $root
 $script:lock = New-Object System.Threading.Mutex($false, $lockName)
 function Get-Lock([TimeSpan]$duration) {
     try { return $script:lock.WaitOne($duration) }
@@ -262,70 +271,82 @@ try {
     $stoppedTime = (Get-Date).ToUniversalTime()
     if ($Dependencies) {
         Log "Bağımlılıklar değişmiş; npm install"
-        cmd.exe /c "npm install --no-audit --no-fund >> `"$log`" 2>&1"
-        if ($LASTEXITCODE -ne 0) { throw "npm install başarısız" }
+        # Masaüstü uygulaması açıksa electron dosyaları kilitlidir: o paket ertelenir, güncelleme sürer.
+        $deps = Invoke-DepsInstall $root $log
+        if ($deps.Deferred) { Log "Masaüstü paketi ertelendi ($($deps.Detail)); servis bağımlılıkları kuruldu." }
         if ($Web) { Build-Web }
     }
     if ($Web) { Set-WebActive $root $newDist }
     Start-Services
     if (-not (Wait-Health $stoppedTime 120)) { throw "Koordinatör sağlık kontrolünden geçmedi" }
-    $team = & node (Join-Path $root "node_modules\tsx\dist\cli.mjs") (Get-ScriptPath "team-check.mts" "ekip-kontrol.mts") $port 90 --onceki $teamPrevious 2>&1
+    $team = & node (Join-Path $root "node_modules\tsx\dist\cli.mjs") (Get-ScriptPath "team-check.mts" "ekip-kontrol.mts") $port 180 --onceki $teamPrevious 2>&1
     Log "$team"
     if ($LASTEXITCODE -ne 0) { throw "Ekip kontrolü geçmedi: $team" }
-    Record "basarili" "Yeni sürüm canlıda; terminaller açık kaldı"
+    # Ertelenmiş masaüstü adımı: uygulama kapalıysa şimdi tamamlanır, açıksa kapanınca (desktop-deps.ps1).
+    $desktop = "none"
+    try { $desktop = Complete-DesktopDeps $root $log } catch { $desktop = "failed"; Log "Masaüstü adımı: $($_.Exception.Message)" }
+    if ($desktop -eq "done") { Log "Ertelenmiş masaüstü güncellemesi tamamlandı." }
+    if ($desktop -eq "locked" -or $desktop -eq "failed") {
+        Record "basarili" "Yeni sürüm canlıda; terminaller açık kaldı. $DesktopDeferredNote"
+    }
+    else { Record "basarili" "Yeni sürüm canlıda; terminaller açık kaldı" }
+    # Önceki başarısızlıktan kalan geri alma klasörü artık kullanılmıyor (servisleri yukarıda durduruldu).
+    if (Test-Path -LiteralPath (Get-RollbackDir $root)) {
+        if (Remove-RollbackTree $root) { Log "Geri alma klasörü kaldırıldı." }
+        else { Log "Geri alma klasörü kaldırılamadı: $(Get-RollbackDir $root)" }
+    }
 }
 catch {
-    $reason = $_.Exception.Message
-    Log "HATA: $reason — geri alınıyor"
+    $reason = "$($_.Exception.Message)"
+    Log "HATA: $reason — önceki sürüme dönülüyor (ana checkout'a dokunulmaz)"
     try { Stop-Services } catch { }
-    # DB göçü geri dönüşü: yeni sürüm açılışta ad değiştiren göç uyguladıysa eski kod DB'yi okuyamaz.
-    # Betik ve down SQL'leri revert onları silmeden önce kopyalanır, revert'ten sonra eski journal'la koşar.
-    $downgradeCopy = Join-Path $logDir "db-downgrade"
+
+    # Önceki sürümü ayrı klasörde hazırla. Burada hata olursa yeni sürüm yeniden açılır (aşağıda).
+    $rollbackDir = $null
     try {
-        Remove-Item $downgradeCopy -Recurse -Force -ErrorAction SilentlyContinue
-        New-Item -ItemType Directory -Force $downgradeCopy | Out-Null
-        Copy-Item (Join-Path $root "scripts\db-downgrade.mjs") $downgradeCopy -ErrorAction Stop
-        Copy-Item (Join-Path $root "packages\db\drizzle\down") (Join-Path $downgradeCopy "down") -Recurse -ErrorAction Stop
-    }
-    catch { $downgradeCopy = $null; Log "DB geri dönüş betiği kopyalanamadı: $($_.Exception.Message)" }
-    $revertOk = $false
-    git -C $root revert --no-edit --no-commit "$Previous..$Target" 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-        git -C $root commit -q -m "Revert $($Previous.Substring(0,7))..$($Target.Substring(0,7)): live update failed ($reason)" 2>&1 | Out-Null
-        $revertOk = ($LASTEXITCODE -eq 0)
-    }
-    if (-not $revertOk) {
-        git -C $root revert --abort 2>&1 | Out-Null
-        Log "Geri alma yapılamadı (çakışma)."
-    }
-    # Geri alınan kod .env'i yalnız system\.env'de arıyor olabilir (Mensyn Aşama 1 öncesi): yeni yerdeki
-    # dosyanın bir kopyası eski yere konur. Yeni kod yeni yeri önce okuduğu için kopya zararsızdır.
-    if ($revertOk) {
-        $legacyEnv = Join-Path $root ".env"
-        $configEnv = Resolve-EnvFile $root
-        if (-not (Test-Path -LiteralPath $legacyEnv) -and (Test-Path -LiteralPath $configEnv)) {
-            try { Copy-Item -LiteralPath $configEnv $legacyEnv; Log ".env eski yere kopyalandı (geri alınan kod için)." }
-            catch { Log ".env eski yere kopyalanamadı: $($_.Exception.Message)" }
+        $tree = New-RollbackTree $root $Previous
+        Log "Geri alma klasörü: $($tree.Dir) ($(if ($tree.Reused) { 'hazırdı' } else { 'yeni açıldı' }))"
+        Initialize-RollbackTree $tree.Dir ([bool]$Web) $log (Join-Path $logDir "web-build-rollback.log")
+        # DB göçü geri dönüşü: yeni sürüm açılışta göç uyguladıysa eski kod DB'yi okuyamaz. Betik ve down
+        # SQL'leri yeni koddan (ana checkout), göç günlüğü geri dönülen koddan okunur.
+        try {
+            $down = & node (Join-Path $root "scripts\db-downgrade.mjs") --root $root `
+                --journal (Join-Path $tree.Dir "packages\db\drizzle\meta\_journal.json") `
+                --down (Join-Path $root "packages\db\drizzle\down") 2>&1 | ForEach-Object { "$_" }
+            Log "DB geri dönüşü (çıkış $LASTEXITCODE): $($down -join ' | ')"
         }
+        catch { Log "DB geri dönüşü çalıştırılamadı: $($_.Exception.Message)" }
+        Set-RollbackInfo $root $Previous $Target $reason ([bool]$Web)
+        $rollbackDir = $tree.Dir
     }
-    if ($revertOk -and $downgradeCopy) {
-        $down = & node (Join-Path $downgradeCopy "db-downgrade.mjs") --root $root --down (Join-Path $downgradeCopy "down") 2>&1
-        Log "DB geri dönüşü (çıkış $LASTEXITCODE): $($down -join ' | ')"
-    }
-    try {
-        if ($Dependencies) { cmd.exe /c "npm install --no-audit --no-fund >> `"$log`" 2>&1" }
-        if ($Web) { Set-WebActive $root $oldDist }   # eski derleme olduğu gibi duruyor
-        $stoppedTime = (Get-Date).ToUniversalTime()
-        Start-Services
-        if (-not (Wait-Health $stoppedTime 120)) { throw "sağlık kontrolü yine geçmedi" }
-        if ($revertOk) {
-            Record "geri_alindi" "Canlı güncelleme sağlık kontrolünden geçmedi ($reason); değişiklik geri alındı. Terminaller açık."
-        } else {
-            Record "basarisiz" "Canlı güncelleme başarısız ($reason); geri alınamadı, servisler yeniden açıldı."
+    catch { Log "Önceki sürüm hazırlanamadı: $($_.Exception.Message)" }
+
+    # Önce önceki sürüm (geri alma klasörü), olmazsa yeni sürüm (ana checkout): servisler kapalı kalmasın.
+    $startedFrom = $null
+    foreach ($dir in @($rollbackDir, $root)) {
+        if (-not $dir) { continue }
+        try {
+            try { Stop-Services } catch { }
+            if ($dir -eq $root -and $rollbackDir) {
+                [void](Remove-RollbackTree $root)
+                if ($Web -and (Test-Path (Join-Path $root "apps\web\$newDist\BUILD_ID"))) { Set-WebActive $root $newDist }
+            }
+            elseif ($dir -ne $root -and $Web) { Set-WebActive $root $oldDist }   # ana checkout'un eski derlemesi duruyor
+            $stoppedTime = (Get-Date).ToUniversalTime()
+            Start-Services $dir
+            if (Wait-Health $stoppedTime 180 -AnyCommit) { $startedFrom = $dir; break }
+            Log "Servisler $dir klasöründen sağlık kontrolünü geçmedi."
         }
+        catch { Log "Servisler $dir klasöründen başlatılamadı: $($_.Exception.Message)" }
     }
-    catch {
-        Record "basarisiz" "Canlı güncelleme de geri alma da başarısız ($reason; $($_.Exception.Message)). Terminallerden müdahale gerekli."
+    if ($startedFrom -and $startedFrom -ne $root) {
+        Record "geri_alindi" "Canlı güncelleme sağlık kontrolünden geçmedi ($reason); önceki sürüm ($($Previous.Substring(0,7))) çalışıyor, main değişmedi. Terminaller açık."
+    }
+    elseif ($startedFrom) {
+        Record "basarisiz" "Canlı güncelleme başarısız ($reason); önceki sürüm hazırlanamadı, yeni sürüm yeniden açıldı."
+    }
+    else {
+        Record "basarisiz" "Canlı güncelleme de geri alma da başarısız ($reason). Servisler kapalı; terminallerden müdahale gerekli."
         exit 1
     }
 }

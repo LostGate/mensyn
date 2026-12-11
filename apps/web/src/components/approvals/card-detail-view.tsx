@@ -152,7 +152,9 @@ export function CardDetailView({
           </span>
         </div>
         <h2 className="font-serif text-[24px] leading-8 font-medium text-pretty">{card.title}</h2>
-        <p className="text-foreground-soft text-[16px] leading-relaxed text-pretty">{card.summary}</p>
+        <p className="text-foreground-soft text-[16px] leading-relaxed text-pretty">
+          {card.summary}
+        </p>
         {(card.role || card.branch || card.degisiklik) && (
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px]">
             {card.role && <OpenerRole rol={card.role} />}
@@ -284,15 +286,20 @@ export function CardDetailView({
             </pre>
           </section>
         )}
-        {card.status !== "hata" && card.status !== "koordinatorde" && card.result && !isDecidable && (
-          <section className="flex flex-col gap-2 sm:col-span-2">
-            <h3 className="text-muted-foreground text-[12px] leading-5 font-semibold">{t.sonuc}</h3>
-            <p className="text-muted-foreground text-[13px] whitespace-pre-wrap">
-              {card.note ? `${card.note}\n` : ""}
-              {card.result.split("\n")[0]}
-            </p>
-          </section>
-        )}
+        {card.status !== "hata" &&
+          card.status !== "koordinatorde" &&
+          card.result &&
+          !isDecidable && (
+            <section className="flex flex-col gap-2 sm:col-span-2">
+              <h3 className="text-muted-foreground text-[12px] leading-5 font-semibold">
+                {t.sonuc}
+              </h3>
+              <p className="text-muted-foreground text-[13px] whitespace-pre-wrap">
+                {card.note ? `${card.note}\n` : ""}
+                {card.result.split("\n")[0]}
+              </p>
+            </section>
+          )}
       </div>
 
       <footer

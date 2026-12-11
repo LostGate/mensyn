@@ -92,7 +92,11 @@ export async function clearDrafts(
     }
     let remove = false;
     if (st.isDirectory()) {
-      if (protectedValue.has(resolve(path).toLowerCase()) || existsSync(join(path, PERSISTENT_STAMP))) continue;
+      if (
+        protectedValue.has(resolve(path).toLowerCase()) ||
+        existsSync(join(path, PERSISTENT_STAMP))
+      )
+        continue;
       const stamp = join(path, APPROVAL_STAMP);
       if (existsSync(stamp)) remove = now - statSync(stamp).mtimeMs >= APPROVAL_AFTER_MS;
       else remove = now - lastChange(path, now - ABANDON_MS) >= ABANDON_MS;

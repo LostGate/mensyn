@@ -19,7 +19,11 @@ type State = { no: number; card: TaskResultCard | null; error: boolean };
 const cache = new Map<number, TaskResultCard>();
 
 export function TaskResult({ no }: { no: number }) {
-  const [state, setState] = useState<State>(() => ({ no, card: cache.get(no) ?? null, error: false }));
+  const [state, setState] = useState<State>(() => ({
+    no,
+    card: cache.get(no) ?? null,
+    error: false,
+  }));
   const current = state.no === no ? state : { no, card: cache.get(no) ?? null, error: false };
 
   useEffect(() => {
@@ -32,14 +36,18 @@ export function TaskResult({ no }: { no: number }) {
         setState({ no, card, error: false });
       })
       .catch(() => {
-        if (!ctrl.signal.aborted) setState((s) => ({ no, card: s.no === no ? s.card : null, error: true }));
+        if (!ctrl.signal.aborted)
+          setState((s) => ({ no, card: s.no === no ? s.card : null, error: true }));
       });
     return () => ctrl.abort();
   }, [no]);
 
   if (current.card) return <WithPanel card={current.card} />;
   return (
-    <p className={current.error ? "km-hata km-sonuc-durum" : "km-sonuc-durum"} role={current.error ? "alert" : "status"}>
+    <p
+      className={current.error ? "km-hata km-sonuc-durum" : "km-sonuc-durum"}
+      role={current.error ? "alert" : "status"}
+    >
       {current.error ? t.resultError : t.resultLoading}
     </p>
   );

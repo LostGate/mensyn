@@ -173,8 +173,12 @@ describe("KoordinatorYoneticisi", () => {
     expect(name(project.options)).toBe("koordinator-eski-oyun");
     expect(sessions["koordinator@eski-oyun"]).toBeDefined();
     expect(sessions["koordinator@eski-oyun"]).not.toBe(sessions.koordinator);
-    expect(project.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual(["Roblox'ta envanter ne durumda?"]);
-    expect(general.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual(["Genel soru"]);
+    expect(project.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual([
+      "Roblox'ta envanter ne durumda?",
+    ]);
+    expect(general.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual([
+      "Genel soru",
+    ]);
 
     // geçmiş ve bağlam bağlantıya göre
     expect(roblox.gecmis().items.map((o) => o.text)).toEqual(["Roblox'ta envanter ne durumda?"]);
@@ -301,7 +305,9 @@ describe("KoordinatorYoneticisi", () => {
     o.gonder("uzun");
     await wait();
     await y.summarizeAndRefresh(o, "not");
-    expect(readSummary(y.summaryPath("eski-oyun")).metin.length).toBeLessThanOrEqual(SUMMARY_MAX + 2);
+    expect(readSummary(y.summaryPath("eski-oyun")).metin.length).toBeLessThanOrEqual(
+      SUMMARY_MAX + 2,
+    );
 
     const faulty = new CoordinatorManager({
       role,
@@ -473,7 +479,10 @@ describe("KoordinatorYoneticisi", () => {
       path: "/sohbet",
       project: "eski-oyun",
     });
-    expect(withProjectPathResolve("/sohbet?proje=../x")).toEqual({ path: "/sohbet", project: null });
+    expect(withProjectPathResolve("/sohbet?proje=../x")).toEqual({
+      path: "/sohbet",
+      project: null,
+    });
 
     const { query, calls } = fakeQuery();
     const y = manager(query);
@@ -525,7 +534,9 @@ describe("KoordinatorYoneticisi", () => {
       p.ws.send(JSON.stringify({ t: "gonder", text: "Roblox sorusu" }));
       await new Promise((r) => setTimeout(r, 50));
       const roblox = calls.find((c) => name(c.options) === "koordinator-eski-oyun")!;
-      expect(roblox.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual(["Roblox sorusu"]);
+      expect(roblox.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual([
+        "Roblox sorusu",
+      ]);
 
       const g = await connect(CHAT_WS_PATH);
       if (g.ilk.t !== "gecmis") throw new Error("geçmiş bekleniyordu");
@@ -658,7 +669,10 @@ describe("KoordinatorYoneticisi", () => {
       await new Promise((r) => setTimeout(r, 50));
 
       // Proje oturumu kendiliğinden açıldı ve cevap modeline iletildi.
-      expect(calls.map((c) => name(c.options))).toEqual(["koordinator", "koordinator-eski-oyun"]);
+      expect(calls.map((c) => name(c.options))).toEqual([
+        "koordinator",
+        "koordinator-eski-oyun",
+      ]);
       const project = calls[1]!;
       expect(project.inputs).toHaveLength(1);
       expect(project.inputs[0]!.message.content).toContain(
@@ -933,7 +947,9 @@ describe("KoordinatorYoneticisi", () => {
       expect(fresh).toContain("- düğme işi");
       await wait(() =>
         expect(
-          incoming.some((m) => m.t === "mesaj" && m.item.kind === "sistem" && m.item.text === MANUAL_NOTE),
+          incoming.some(
+            (m) => m.t === "mesaj" && m.item.kind === "sistem" && m.item.text === MANUAL_NOTE,
+          ),
         ).toBe(true),
       );
       ws.close();

@@ -27,7 +27,13 @@ async function measure(changeMs?: number): Promise<number[]> {
   let action: TeamAction | undefined;
   const fake = {
     snapshot: () => [
-      { id: "calisan1", open: true, lastOutputAt: 0, busy: !!action, ...(action ? { action: action } : {}) },
+      {
+        id: "calisan1",
+        open: true,
+        lastOutputAt: 0,
+        busy: !!action,
+        ...(action ? { action: action } : {}),
+      },
     ],
     measurements: () => [],
     messages: () => [],

@@ -22,7 +22,17 @@
 // İmza (Aşama 2): yalnız güvenilen anahtarla (core\trusted_signers) imzalı etiket kurulur; sürüm klasöründeki
 // git'li dosyalar salt okunur (çekirdek kilidi, core-lock.mjs).
 // --simulate: prepare-fail | disk-full | crash-before-switch | crash-after-switch | health (deneme)
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync, appendFileSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+  appendFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { basename, dirname, join, resolve } from "node:path";
@@ -42,7 +52,9 @@ export function readEnv(root) {
   /** @type {Record<string, string>} */
   const out = {};
   if (existsSync(file)) {
-    for (const line of readFileSync(file, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    for (const line of readFileSync(file, "utf8")
+      .replace(/^\uFEFF/, "")
+      .split(/\r?\n/)) {
       const m = /^\s*([A-Z0-9_]+)\s*=\s*([^#]*)/.exec(line);
       if (m && m[2].trim()) out[m[1]] = m[2].trim();
     }
@@ -96,14 +108,24 @@ let childEnv = process.env;
 
 /** @param {string} cmd @param {string[]} args @param {import("node:child_process").ExecFileSyncOptions} [o] */
 function run(cmd, args, o = {}) {
-  return execFileSync(cmd, args, { windowsHide: true, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8", env: childEnv, ...o });
+  return execFileSync(cmd, args, {
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+    encoding: "utf8",
+    env: childEnv,
+    ...o,
+  });
 }
 
 /** @param {string} script @param {string[]} args */
 function ps(script, args = []) {
-  return run("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args], {
-    timeout: 15 * 60_000,
-  });
+  return run(
+    "powershell.exe",
+    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args],
+    {
+      timeout: 15 * 60_000,
+    },
+  );
 }
 
 /** Bağlantıyı tek adımda çevirir (set-junction.ps1). @param {string} link @param {string} target */
@@ -134,29 +156,47 @@ export function defaultOps(root) {
     }
   };
   const tsx = (/** @type {string} */ dir, /** @type {string[]} */ args) =>
-    run(process.execPath, [join(dir, "node_modules", "tsx", "dist", "cli.mjs"), ...args], { cwd: dir, timeout: 5 * 60_000 });
+    run(process.execPath, [join(dir, "node_modules", "tsx", "dist", "cli.mjs"), ...args], {
+      cwd: dir,
+      timeout: 5 * 60_000,
+    });
   return {
     log,
     install(dir) {
-      run("cmd.exe", ["/d", "/s", "/c", "npm ci --no-audit --no-fund"], { cwd: dir, timeout: 30 * 60_000 });
+      run("cmd.exe", ["/d", "/s", "/c", "npm ci --no-audit --no-fund"], {
+        cwd: dir,
+        timeout: 30 * 60_000,
+      });
       // npm ci Electron ikilisini indirmiyor (kilit dosyasında kurulum betiği işaretsiz; setup.ps1 ile aynı
       // önlem): masaüstü uygulaması yeni sürüm klasöründe de açılsın.
       const electron = join(dir, "node_modules", "electron", "install.js");
-      if (existsSync(electron)) run(process.execPath, [electron], { cwd: dir, timeout: 15 * 60_000 });
+      if (existsSync(electron))
+        run(process.execPath, [electron], { cwd: dir, timeout: 15 * 60_000 });
     },
     build(dir) {
       const buildLog = join(env.logDir, "web-build.log");
       const q = (/** @type {string} */ s) => `'${s.replace(/'/g, "''")}'`;
-      run("powershell.exe", [
-        "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
-        `$ErrorActionPreference='Stop'; Set-Location -LiteralPath ${q(dir)}; . ${q(join(dir, "scripts", "web-build.ps1"))}; ` +
-          `Invoke-WebBuild ${q(dir)} '.next' ${q(buildLog)}; Set-WebActive ${q(dir)} '.next'`,
-      ], { cwd: dir, timeout: 30 * 60_000 });
+      run(
+        "powershell.exe",
+        [
+          "-NoProfile",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          `$ErrorActionPreference='Stop'; Set-Location -LiteralPath ${q(dir)}; . ${q(join(dir, "scripts", "web-build.ps1"))}; ` +
+            `Invoke-WebBuild ${q(dir)} '.next' ${q(buildLog)}; Set-WebActive ${q(dir)} '.next'`,
+        ],
+        { cwd: dir, timeout: 30 * 60_000 },
+      );
     },
     smoke(dir) {
-      if (!existsSync(join(dir, "apps", "web", ".next", "BUILD_ID"))) throw new Error("web build missing");
+      if (!existsSync(join(dir, "apps", "web", ".next", "BUILD_ID")))
+        throw new Error("web build missing");
       // Bağımlılıklar yükleniyor mu (yarım npm ci): reddedilen söz süreci sıfır dışı kodla bitirir.
-      tsx(dir, ["-e", "(async () => { await import('@workspace/shared'); await import('@workspace/db'); })()"]);
+      tsx(dir, [
+        "-e",
+        "(async () => { await import('@workspace/shared'); await import('@workspace/db'); })()",
+      ]);
     },
     snapshotDb(dest) {
       if (!env.dbPath || !existsSync(env.dbPath)) return null;
@@ -196,7 +236,12 @@ export function defaultOps(root) {
     },
     teamSnapshot(file) {
       try {
-        tsx(system, [join(system, "scripts", "team-check.mts"), String(env.webPort), "--anlik", file]);
+        tsx(system, [
+          join(system, "scripts", "team-check.mts"),
+          String(env.webPort),
+          "--anlik",
+          file,
+        ]);
       } catch (e) {
         log(`team snapshot failed: ${/** @type {Error} */ (e).message}`);
       }
@@ -206,20 +251,32 @@ export function defaultOps(root) {
         log("trial mode (WORKSPACE_TEST_MODE=1): no team terminals; team check skipped");
         return;
       }
-      tsx(system, [join(system, "scripts", "team-check.mts"), String(env.webPort), "90", "--onceki", file]);
+      tsx(system, [
+        join(system, "scripts", "team-check.mts"),
+        String(env.webPort),
+        "90",
+        "--onceki",
+        file,
+      ]);
     },
     health(commit) {
       const deadline = Date.now() + 120_000;
       let last = "no answer";
       while (Date.now() < deadline) {
         try {
-          const out = run("powershell.exe", [
-            "-NoProfile", "-Command",
-            `(Invoke-RestMethod -TimeoutSec 5 -Uri 'http://127.0.0.1:${env.webPort}/api/health') | ConvertTo-Json -Compress`,
-          ], { timeout: 20_000 });
+          const out = run(
+            "powershell.exe",
+            [
+              "-NoProfile",
+              "-Command",
+              `(Invoke-RestMethod -TimeoutSec 5 -Uri 'http://127.0.0.1:${env.webPort}/api/health') | ConvertTo-Json -Compress`,
+            ],
+            { timeout: 20_000 },
+          );
           const h = JSON.parse(out);
           const c = String(h.commit ?? "");
-          if (h.ok && h.coordinator?.alive && c && (commit.startsWith(c) || c.startsWith(commit))) return;
+          if (h.ok && h.coordinator?.alive && c && (commit.startsWith(c) || c.startsWith(commit)))
+            return;
           last = `ok=${h.ok} alive=${h.coordinator?.alive} commit=${c}`;
         } catch (e) {
           last = /** @type {Error} */ (e).message.split("\n")[0];
@@ -233,7 +290,13 @@ export function defaultOps(root) {
       log(`[${status}] ${version ?? ""} ${detail}`);
       if (!env.dbPath || !existsSync(env.dbPath)) return;
       try {
-        run(process.execPath, [join(HERE, "record-update.mjs"), env.dbPath, status, version ?? "", detail]);
+        run(process.execPath, [
+          join(HERE, "record-update.mjs"),
+          env.dbPath,
+          status,
+          version ?? "",
+          detail,
+        ]);
       } catch (e) {
         log(`record failed: ${/** @type {Error} */ (e).message}`);
       }
@@ -245,7 +308,9 @@ export function defaultOps(root) {
 function acquireLock(lock, alive) {
   mkdirSync(dirname(lock), { recursive: true });
   try {
-    writeFileSync(lock, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }), { flag: "wx" });
+    writeFileSync(lock, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }), {
+      flag: "wx",
+    });
     return true;
   } catch {
     const held = cv.readJson(lock);
@@ -258,7 +323,8 @@ function acquireLock(lock, alive) {
 /** Sürüm klasöründeki derleme bu sürüme mi ait. @param {string} dir */
 function buildReady(dir) {
   const stamp = join(dir, "apps", "web", ".next", "workspace-build.txt");
-  if (!existsSync(join(dir, "apps", "web", ".next", "BUILD_ID")) || !existsSync(stamp)) return false;
+  if (!existsSync(join(dir, "apps", "web", ".next", "BUILD_ID")) || !existsSync(stamp))
+    return false;
   try {
     return readFileSync(stamp, "utf8").trim() === cv.git(["rev-parse", "HEAD"], dir);
   } catch {
@@ -269,19 +335,23 @@ function buildReady(dir) {
 /**
  * Sürüm klasörünü kurulmaya hazır hale getirir: worktree, bağımlılıklar, web derlemesi, duman testi.
  * Hazırsa hiçbir şey yapmaz. Çalışan sürüme dokunmaz (güncellemeden önce de çağrılabilir).
- * @param {string} root @param {string} tag @param {Ops} ops
+ * İçerik imzası doğrulanan commit'ten açılır (etiket adı sonradan başka yere taşınsa da).
+ * @param {string} root @param {string} tag @param {Ops} ops @param {string} commit doğrulanan commit (verifyTag)
  */
-export function prepareVersion(root, tag, ops) {
+export function prepareVersion(root, tag, ops, commit) {
+  if (!commit) throw new Error(`${tag}: prepare needs the verified commit`);
   const existing = join(cv.corePaths(root).core, tag);
   // Güncelleme her zaman temiz sürümü kurar: önceden hazırlanmış klasör değiştiyse yeniden açılır.
   if (existsSync(join(existing, ".git")) && tag !== cv.currentVersion(root)) {
-    const f = cv.folderChanges(root, tag);
+    const f = cv.folderChanges(root, tag, commit);
     if (!f.clean) {
-      ops.log(`${tag} folder changed (${f.changed.slice(0, 5).join(", ")}); recreating it from the tag`);
+      ops.log(
+        `${tag} folder changed (${f.changed.slice(0, 5).join(", ")}); recreating it from the tag`,
+      );
       cv.removeVersionFolder(root, tag);
     }
   }
-  const dir = cv.addVersionFolder(root, tag);
+  const dir = cv.addVersionFolder(root, tag, commit);
   if (!existsSync(join(dir, "node_modules"))) ops.install(dir);
   if (!buildReady(dir)) ops.build(dir);
   ops.smoke(dir);
@@ -308,7 +378,8 @@ export function rollBack(root, journal, ops, o) {
   }
   const fromDir = join(p.core, journal.from);
   const target = cv.linkTarget(p.system);
-  if (!target || resolve(target).toLowerCase() !== fromDir.toLowerCase()) ops.setJunction(p.system, fromDir);
+  if (!target || resolve(target).toLowerCase() !== fromDir.toLowerCase())
+    ops.setJunction(p.system, fromDir);
   let dbRestored = false;
   const snap = journal.snapshot;
   if (snap?.db && existsSync(snap.db)) {
@@ -331,7 +402,15 @@ export function rollBack(root, journal, ops, o) {
   cv.writeState(root, {
     ...state,
     current: journal.from,
-    history: [...state.history, { version: journal.to, from: journal.from, at: new Date().toISOString(), result: "rolled-back" }],
+    history: [
+      ...state.history,
+      {
+        version: journal.to,
+        from: journal.from,
+        at: new Date().toISOString(),
+        result: "rolled-back",
+      },
+    ],
   });
   cv.writeJournal(root, { ...journal, phase: started ? "rolled-back" : "failed", error: o.reason });
   return { dbRestored, started };
@@ -356,21 +435,33 @@ export function runUpdate(opts, ops) {
 
     const from = /** @type {string} */ (cv.currentVersion(root));
     const state = cv.readState(root);
-    const to = opts.rollback ? (opts.to ?? state.previous) : (opts.to ?? cv.newestVerified(root, cv.availableVersions(root, opts.channel), from));
+    const to = opts.rollback
+      ? (opts.to ?? state.previous)
+      : (opts.to ?? cv.newestVerified(root, cv.availableVersions(root, opts.channel), from));
     if (!to) return { result: opts.rollback ? "no-previous" : "up-to-date" };
     // Bütünlük güncellemeden önce de denetlenir (kayda geçer; güncellemeyi durdurmaz: yeni sürüm temiz kurulur).
     try {
       const integ = cv.checkIntegrity(root, { signature: false });
-      if (integ.state === "modified") ops.log(`active ${from} differs from its tag: ${integ.changed.slice(0, 10).join(", ")}`);
+      if (integ.state === "modified")
+        ops.log(`active ${from} differs from its tag: ${integ.changed.slice(0, 10).join(", ")}`);
     } catch (e) {
       ops.log(`integrity check failed: ${/** @type {Error} */ (e).message}`);
     }
+    // Doğrulanan commit saklanır: hazırlık ve sağlık denetimi etiket adına değil buna bakar.
+    /** @type {string | null} */
+    let verified = null;
     const check = cv.verifyTarget({
       current: from,
       target: to,
       allowDowngrade: !!opts.rollback,
-      verifySignature: (t) => cv.verifyTag(root, t),
+      verifySignature: (t) => {
+        const sig = cv.verifyTag(root, t);
+        verified = sig.ok ? (sig.commit ?? null) : null;
+        return sig;
+      },
     });
+    if (check.ok && !verified)
+      return { result: "rejected", reason: `${to} signature: no verified commit` };
     if (!check.ok) {
       ops.record("basarisiz", `Sürüm ${to} kurulmadı: ${check.reason}`, from);
       return { result: "rejected", reason: check.reason };
@@ -399,21 +490,28 @@ export function runUpdate(opts, ops) {
     let dir;
     try {
       if (opts.simulate === "prepare-fail") throw new Error("simulated build error");
-      dir = prepareVersion(root, to, ops);
+      dir = prepareVersion(root, to, ops, /** @type {string} */ (verified));
       step("prepared");
       // 2. Anlık kopya: DB + config (setup.json, .env).
       const snapDir = join(p.backups, `update-${to}-${stamp()}`);
-      if (opts.simulate === "disk-full") throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" });
+      if (opts.simulate === "disk-full")
+        throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" });
       mkdirSync(snapDir, { recursive: true });
       const dbFile = join(snapDir, "workspace.db");
       const migrations = ops.snapshotDb(dbFile);
       const config = join(dataFolder(root), "config");
       if (existsSync(config)) cpSync(config, join(snapDir, "config"), { recursive: true });
-      step("snapshot", { snapshot: { dir: snapDir, db: migrations === null ? null : dbFile, migrations } });
+      step("snapshot", {
+        snapshot: { dir: snapDir, db: migrations === null ? null : dbFile, migrations },
+      });
     } catch (e) {
       const msg = /** @type {Error} */ (e).message.split("\n")[0];
       step("failed", { error: msg });
-      ops.record("basarisiz", `Mensyn ${to} hazırlanamadı (${msg}); ${from} çalışmaya devam ediyor.`, from);
+      ops.record(
+        "basarisiz",
+        `Mensyn ${to} hazırlanamadı (${msg}); ${from} çalışmaya devam ediyor.`,
+        from,
+      );
       return { result: "prepare-failed", reason: msg };
     }
 
@@ -432,7 +530,7 @@ export function runUpdate(opts, ops) {
       ops.startServices();
       if (opts.simulate === "health") throw new Error("simulated health error");
       step("checking");
-      ops.health(cv.tagCommit(root, to));
+      ops.health(/** @type {string} */ (verified));
       ops.teamCheck(teamFile);
     } catch (e) {
       if (e instanceof SimulatedCrash) {
@@ -443,8 +541,18 @@ export function runUpdate(opts, ops) {
       const switched = !["stopping"].includes(journal.phase);
       const r = rollBack(root, journal, ops, { stop: switched, start: true, reason: msg });
       const db = r.dbRestored ? " Veritabanı güncelleme öncesine döndü." : "";
-      if (r.started) ops.record("geri_alindi", `Mensyn ${to} sağlık kontrolünden geçmedi (${msg}); ${from} sürümüne dönüldü.${db}`, from);
-      else ops.record("basarisiz", `Mensyn ${to} geçmedi ve ${from} de açılamadı (${msg}). Elle müdahale gerekli.`, from);
+      if (r.started)
+        ops.record(
+          "geri_alindi",
+          `Mensyn ${to} sağlık kontrolünden geçmedi (${msg}); ${from} sürümüne dönüldü.${db}`,
+          from,
+        );
+      else
+        ops.record(
+          "basarisiz",
+          `Mensyn ${to} geçmedi ve ${from} de açılamadı (${msg}). Elle müdahale gerekli.`,
+          from,
+        );
       return { result: "rolled-back", reason: msg, dbRestored: r.dbRestored };
     }
 
@@ -455,7 +563,10 @@ export function runUpdate(opts, ops) {
     cv.writeState(root, {
       current: to,
       previous: from,
-      history: [...state.history, { version: to, from, at: new Date().toISOString(), result: "done" }],
+      history: [
+        ...state.history,
+        { version: to, from, at: new Date().toISOString(), result: "done" },
+      ],
     });
     step("done");
     ops.record("basarili", `Mensyn ${to} çalışıyor; sağlık ve ekip kontrolü geçti`, to);
@@ -479,7 +590,13 @@ function readEnvSafe(root) {
   try {
     return readEnv(root);
   } catch {
-    return { values: {}, logDir: join(dataFolder(resolve(root)), "logs"), dbPath: null, webPort: 4100, testMode: false };
+    return {
+      values: {},
+      logDir: join(dataFolder(resolve(root)), "logs"),
+      dbPath: null,
+      webPort: 4100,
+      testMode: false,
+    };
   }
 }
 
@@ -496,17 +613,32 @@ export function recover(opts, ops) {
   const j = /** @type {cv.Journal} */ (journal);
   if (cv.PRE_SWITCH_PHASES.includes(j.phase)) {
     cv.writeJournal(root, { ...j, phase: "failed", error: `interrupted at ${j.phase}` });
-    ops.record("basarisiz", `Mensyn ${j.to} güncellemesi yarıda kesildi; sürüm değişmedi (${j.from}).`, j.from);
+    ops.record(
+      "basarisiz",
+      `Mensyn ${j.to} güncellemesi yarıda kesildi; sürüm değişmedi (${j.from}).`,
+      j.from,
+    );
     if (opts.restart && j.phase === "stopping") ops.startServices();
     return { action: "aborted", junctionChanged: false };
   }
   const p = cv.corePaths(root);
   const before = cv.linkTarget(p.system);
-  const r = rollBack(root, j, ops, { stop: !!opts.restart, start: !!opts.restart, reason: `interrupted at ${j.phase}` });
+  const r = rollBack(root, j, ops, {
+    stop: !!opts.restart,
+    start: !!opts.restart,
+    reason: `interrupted at ${j.phase}`,
+  });
   const after = cv.linkTarget(p.system);
   const db = r.dbRestored ? " Veritabanı güncelleme öncesine döndü." : "";
-  ops.record("geri_alindi", `Mensyn ${j.to} güncellemesi yarıda kesildi; ${j.from} sürümüne dönüldü.${db}`, j.from);
-  return { action: "rolled-back", junctionChanged: (before ?? "").toLowerCase() !== (after ?? "").toLowerCase() };
+  ops.record(
+    "geri_alindi",
+    `Mensyn ${j.to} güncellemesi yarıda kesildi; ${j.from} sürümüne dönüldü.${db}`,
+    j.from,
+  );
+  return {
+    action: "rolled-back",
+    junctionChanged: (before ?? "").toLowerCase() !== (after ?? "").toLowerCase(),
+  };
 }
 
 /** Arayüz ve koordinatör için durum. @param {string} root */
@@ -524,7 +656,8 @@ export function status(root) {
   return {
     layout: true,
     current,
-    previous: state.previous && cv.installedVersions(r).includes(state.previous) ? state.previous : null,
+    previous:
+      state.previous && cv.installedVersions(r).includes(state.previous) ? state.previous : null,
     newest: cv.newestVerified(r, available, current),
     installed: cv.installedVersions(r),
     journal: cv.readJournal(r),
@@ -545,7 +678,23 @@ export function restore(opts, ops) {
   try {
     const tag = /** @type {string} */ (cv.currentVersion(root));
     const dir = join(p.core, tag);
-    const before = cv.folderChanges(root, tag);
+    // Klasör etiketin şimdiki yerine değil, imzası doğrulanan commit'e döner (zorla taşınmış etiket imzasız
+    // kodu açamaz).
+    const sig = cv.verifyTag(root, tag);
+    if (!sig.ok || !sig.commit) {
+      ops.record(
+        "basarisiz",
+        `Çekirdek temiz sürüme döndürülemedi (imza: ${sig.reason ?? "yok"}).`,
+        tag,
+      );
+      return {
+        result: "failed",
+        reason: `${tag} signature: ${sig.reason ?? "no verified commit"}`,
+        version: tag,
+      };
+    }
+    const commit = sig.commit;
+    const before = cv.folderChanges(root, tag, commit);
     if (before.clean) {
       cv.setTrackedReadOnly(dir, true);
       return { result: "clean", version: tag };
@@ -557,15 +706,15 @@ export function restore(opts, ops) {
     let started = false;
     try {
       ops.stopServices(dir);
-      cv.resetFolder(root, tag);
+      cv.resetFolder(root, tag, commit);
       if (needsInstall) ops.install(dir);
       if (needsBuild) ops.build(dir);
       cv.setTrackedReadOnly(dir, true);
-      const after = cv.folderChanges(root, tag);
+      const after = cv.folderChanges(root, tag, commit);
       if (!after.clean) throw new Error(`still differs: ${after.changed.slice(0, 5).join(", ")}`);
       ops.startServices();
       started = true;
-      ops.health(cv.tagCommit(root, tag));
+      ops.health(commit);
     } catch (e) {
       const msg = /** @type {Error} */ (e).message.split("\n")[0];
       if (!started) {
@@ -578,7 +727,11 @@ export function restore(opts, ops) {
       ops.record("basarisiz", `Çekirdek temiz sürüme döndürülemedi (${msg}).`, tag);
       return { result: "failed", reason: msg, version: tag };
     }
-    ops.record("basarili", `Çekirdek temiz ${tag} sürümüne döndü (${before.changed.length} dosya)`, tag);
+    ops.record(
+      "basarili",
+      `Çekirdek temiz ${tag} sürümüne döndü (${before.changed.length} dosya)`,
+      tag,
+    );
     return { result: "restored", version: tag, changed: before.changed };
   } finally {
     rmSync(p.lock, { force: true });
@@ -594,30 +747,37 @@ export function adopt(o, ops) {
   const root = resolve(o.root);
   const p = cv.corePaths(root);
   mkdirSync(p.core, { recursive: true });
-  if (!existsSync(p.repo)) run("git", ["clone", "--bare", o.upstream, p.repo], { timeout: 30 * 60_000 });
+  if (!existsSync(p.repo))
+    run("git", ["clone", "--bare", o.upstream, p.repo], { timeout: 30 * 60_000 });
   cv.fetchTags(root);
   // İlk kurulum: güvenilen imzacılar etiketin kendi listesinden (kaynak: ana depo), etiket bu listeyle
   // doğrulanmalı. Sonraki her etiket bu kopyayla doğrulanır.
   const signers = cv.signersAt(root, o.tag);
-  if (!signers || !/\bssh-/.test(signers)) throw new Error(`${o.tag} has no ${cv.SIGNERS_FILE}; refusing an unsigned install`);
+  if (!signers || !/\bssh-/.test(signers))
+    throw new Error(`${o.tag} has no ${cv.SIGNERS_FILE}; refusing an unsigned install`);
   cv.pinSigners(root, signers);
   const sig = cv.verifyTag(root, o.tag);
   if (!sig.ok) {
     rmSync(cv.trustedSignersPath(root), { force: true });
     throw new Error(`${o.tag} signature: ${sig.reason}`);
   }
-  const dir = cv.addVersionFolder(root, o.tag);
+  const dir = cv.addVersionFolder(root, o.tag, sig.commit);
   if (!o.skipInstall) {
     if (!existsSync(join(dir, "node_modules"))) ops.install(dir);
     if (!buildReady(dir)) ops.build(dir);
   }
   cv.setTrackedReadOnly(dir, true);
   if (existsSync(p.system) && !cv.linkTarget(p.system)) {
-    if (!o.moveExisting) throw new Error(`${p.system} is a real folder; pass --move-existing to set it aside`);
+    if (!o.moveExisting)
+      throw new Error(`${p.system} is a real folder; pass --move-existing to set it aside`);
     renameSync(p.system, `${p.system}.pre-core-${stamp()}`);
   }
   ops.setJunction(p.system, dir);
-  cv.writeState(root, { current: o.tag, previous: null, history: [{ version: o.tag, from: null, at: new Date().toISOString(), result: "adopted" }] });
+  cv.writeState(root, {
+    current: o.tag,
+    previous: null,
+    history: [{ version: o.tag, from: null, at: new Date().toISOString(), result: "adopted" }],
+  });
   return { current: o.tag };
 }
 
@@ -645,7 +805,15 @@ if (isMainModule(import.meta.url)) {
   const ops = defaultOps(root);
   try {
     if (a._ === "update") {
-      const r = runUpdate({ root, to: a.to ? String(a.to) : null, rollback: !!a.rollback, simulate: a.simulate ? String(a.simulate) : null }, ops);
+      const r = runUpdate(
+        {
+          root,
+          to: a.to ? String(a.to) : null,
+          rollback: !!a.rollback,
+          simulate: a.simulate ? String(a.simulate) : null,
+        },
+        ops,
+      );
       console.log(JSON.stringify(r));
       process.exit(r.result === "done" || r.result === "up-to-date" ? 0 : 1);
     } else if (a._ === "recover") {
@@ -654,7 +822,13 @@ if (isMainModule(import.meta.url)) {
       process.exit(r.junctionChanged ? 10 : 0);
     } else if (a._ === "prepare") {
       if (!a.to) throw new Error("prepare needs --to");
-      console.log(JSON.stringify({ prepared: prepareVersion(root, String(a.to), ops) }));
+      // Hazırlık da paket kurar ve derler (etiketin kodunu çalıştırır): önce imza.
+      const sig = cv.verifyTag(root, String(a.to));
+      if (!sig.ok || !sig.commit)
+        throw new Error(`${a.to} signature: ${sig.reason ?? "no verified commit"}`);
+      console.log(
+        JSON.stringify({ prepared: prepareVersion(root, String(a.to), ops, sig.commit) }),
+      );
     } else if (a._ === "status") {
       console.log(JSON.stringify(status(root)));
     } else if (a._ === "fetch") {
@@ -668,9 +842,24 @@ if (isMainModule(import.meta.url)) {
       process.exit(r.result === "restored" || r.result === "clean" ? 0 : 1);
     } else if (a._ === "adopt") {
       if (!a.upstream || !a.tag) throw new Error("adopt needs --upstream and --tag");
-      console.log(JSON.stringify(adopt({ root, upstream: String(a.upstream), tag: String(a.tag), skipInstall: !!a["skip-install"], moveExisting: !!a["move-existing"] }, ops)));
+      console.log(
+        JSON.stringify(
+          adopt(
+            {
+              root,
+              upstream: String(a.upstream),
+              tag: String(a.tag),
+              skipInstall: !!a["skip-install"],
+              moveExisting: !!a["move-existing"],
+            },
+            ops,
+          ),
+        ),
+      );
     } else {
-      console.error("usage: core-update.mjs update|recover|status|fetch|prepare|adopt|integrity|restore --root <kök>");
+      console.error(
+        "usage: core-update.mjs update|recover|status|fetch|prepare|adopt|integrity|restore --root <kök>",
+      );
       process.exit(2);
     }
   } catch (e) {

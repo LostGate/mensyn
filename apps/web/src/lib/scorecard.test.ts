@@ -191,11 +191,7 @@ describe("sohbetten düzeltme", () => {
   });
 
   it("eski uzman adı (@yazilim2) yeni çalışana bağlanır; yazilim, yazilim2 ile karışmaz", () => {
-    const m = chatCorrections(
-      [{ zaman: hour(3), metin: "@yazilim2 düzelt" }],
-      deliveries,
-      roles,
-    );
+    const m = chatCorrections([{ zaman: hour(3), metin: "@yazilim2 düzelt" }], deliveries, roles);
     expect([...m.keys()]).toEqual(["sistem\tcalisan2/b"]);
     const y = chatCorrections([{ zaman: hour(3), metin: "yazilim düzelt" }], deliveries, roles);
     expect([...y.keys()]).toEqual(["sistem\tcalisan1/a"]);

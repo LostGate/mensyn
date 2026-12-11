@@ -159,7 +159,14 @@ async function compute(now: number): Promise<Scorecard> {
   }
   const chatCorrection = chatCorrections(messages, deliveries, roles);
   const scorecard: Scorecard = {
-    satirlar: computeScorecard({ roller: roles, teslimler: deliveries, acilis: opening, kullanim: usage, sohbetDuzeltme: chatCorrection, simdi: now }),
+    satirlar: computeScorecard({
+      roller: roles,
+      teslimler: deliveries,
+      acilis: opening,
+      kullanim: usage,
+      sohbetDuzeltme: chatCorrection,
+      simdi: now,
+    }),
     sohbetDuzeltme: [...chatCorrection.values()].reduce((a, b) => a + b, 0),
     depo: ds.length,
     hesaplandi: new Date(now).toISOString(),

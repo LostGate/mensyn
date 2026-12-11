@@ -157,7 +157,11 @@ export function OutputFlow({
       const n = accumulation.add(pending);
       pending = "";
       if (!atEndRef.current && n) setNew((y) => y + n);
-      setView({ satirlar: [...accumulation.satirlar], son: accumulation.son, dropped: accumulation.dropped });
+      setView({
+        satirlar: [...accumulation.satirlar],
+        son: accumulation.son,
+        dropped: accumulation.dropped,
+      });
     };
     const add = (text: string) => {
       pending += text;

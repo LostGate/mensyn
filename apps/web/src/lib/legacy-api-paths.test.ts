@@ -9,7 +9,9 @@ const routeExists = (path: string): boolean => {
   const parts = path
     .replace(/^\/api\//, "")
     .split("/")
-    .map((p) => (p.endsWith("*") ? `[...${p.slice(1, -1)}]` : p.startsWith(":") ? `[${p.slice(1)}]` : p));
+    .map((p) =>
+      p.endsWith("*") ? `[...${p.slice(1, -1)}]` : p.startsWith(":") ? `[${p.slice(1)}]` : p,
+    );
   return ["route.ts", "route.tsx"].some((f) => existsSync(join(api, ...parts, f)));
 };
 

@@ -137,7 +137,10 @@ export function readInfo(stateDir: string): ServerInfo | null {
   const file = infoFile(stateDir);
   if (!existsSync(file)) return null;
   try {
-    const b = storedRead<Partial<ServerInfo>>(JSON.parse(readFileSync(file, "utf8")), SERVER_INFO_KEYS);
+    const b = storedRead<Partial<ServerInfo>>(
+      JSON.parse(readFileSync(file, "utf8")),
+      SERVER_INFO_KEYS,
+    );
     if (typeof b.pid !== "number" || typeof b.port !== "number" || typeof b.anahtar !== "string")
       return null;
     return {
@@ -250,7 +253,8 @@ export function bindLocalTerminal(team: TeamTerminals, id: string, ws: WebSocket
     else if (m.t === "r") client.resize(m.c, m.r);
     else if (m.t === "baglamOlc") {
       const status = team.requestContext?.(id) ?? "kapali";
-      if (ws.readyState === ws.OPEN) ws.send(JSON.stringify({ t: "baglamOlcSonuc", status, durum: status }));
+      if (ws.readyState === ws.OPEN)
+        ws.send(JSON.stringify({ t: "baglamOlcSonuc", status, durum: status }));
     } else term.restart(m.kaynak);
   });
   ws.on("close", client.close);
@@ -307,7 +311,10 @@ export async function openTerminalServer(
     ...(opts.depo ? { depo: opts.depo } : {}),
   };
   // alan 12: eski anahtarlar da yazılır (eski süreçler ve geri alma)
-  writeFileSync(infoFile(opts.stateDir), JSON.stringify(storedWrite(info, SERVER_INFO_KEYS), null, 2));
+  writeFileSync(
+    infoFile(opts.stateDir),
+    JSON.stringify(storedWrite(info, SERVER_INFO_KEYS), null, 2),
+  );
 
   const cleaner =
     opts.cleanup === false
@@ -354,7 +361,9 @@ export async function openTerminalServer(
         // Canlı ölçüm önce (her adımda); temizliğin son ölçümü yalnız yoksa (temizlik aralığı seyrek).
         const measurement = o?.context ?? g.context ?? null;
         const dump =
-          o?.dump || pending ? { ...o?.dump, ...(pending ? { measurement: pending } : {}) } : undefined;
+          o?.dump || pending
+            ? { ...o?.dump, ...(pending ? { measurement: pending } : {}) }
+            : undefined;
         return {
           ...u,
           ...(dump ? { contextDump: dump } : {}),

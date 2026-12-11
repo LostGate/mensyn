@@ -76,16 +76,23 @@ export class CoreUpdate {
       return this.integ;
     }
     if (this.integ.state === "modified")
-      this.d.log.warn({ changed: this.integ.changed.slice(0, 20) }, "core differs from its signed tag");
+      this.d.log.warn(
+        { changed: this.integ.changed.slice(0, 20) },
+        "core differs from its signed tag",
+      );
     else if (this.integ.state === "unsigned")
-      this.d.log.warn({ signature: this.integ.signature }, "core tag signature could not be verified");
+      this.d.log.warn(
+        { signature: this.integ.signature },
+        "core tag signature could not be verified",
+      );
     if (this.restoringSince && this.integ.state !== "modified") this.restoringSince = 0;
     return this.integ;
   }
 
   private maybeIntegrity(): void {
     if (!this.d.integrity) return;
-    if (this.restoringSince && this.now - this.restoringSince > CORE_APP_TIMEOUT_MS) this.restoringSince = 0;
+    if (this.restoringSince && this.now - this.restoringSince > CORE_APP_TIMEOUT_MS)
+      this.restoringSince = 0;
     const every = this.restoringSince ? INTEGRITY_RESTORING_MS : INTEGRITY_INTERVAL_MS;
     if (!this.integAt || this.now - this.integAt >= every) this.checkIntegrity();
   }
@@ -125,15 +132,23 @@ export class CoreUpdate {
     const v = this.d.view();
     const time = new Date(this.now).toISOString();
     const release = { running: v.current, target: v.newest, previous: v.previous };
-    const base = { running: v.current, target: v.newest, time, release, install: this.installView() };
-    if (this.appTime) return { ...base, target: this.appTarget, status: "uygulaniyor", waiting: null };
+    const base = {
+      running: v.current,
+      target: v.newest,
+      time,
+      release,
+      install: this.installView(),
+    };
+    if (this.appTime)
+      return { ...base, target: this.appTarget, status: "uygulaniyor", waiting: null };
     if (this.manual === "rollback")
       return { ...base, target: v.previous, status: "istendi", waiting: this.waiting };
     if (this.manual === "restore") return { ...base, status: "guncel", waiting: this.waiting };
     if (!v.newest || !v.current) return { ...base, status: "guncel", waiting: null };
     const notes = this.notes(v.current, v.newest);
     if (this.manual) return { ...base, ...notes, status: "istendi", waiting: this.waiting };
-    if (v.newest === this.failedTarget) return { ...base, ...notes, status: "basarisiz", waiting: null };
+    if (v.newest === this.failedTarget)
+      return { ...base, ...notes, status: "basarisiz", waiting: null };
     return { ...base, ...notes, status: "hazir", waiting: null };
   }
 
@@ -252,7 +267,10 @@ export function coreView(root: string): { view: () => CoreView; refresh: () => v
       const installed = cv.installedVersions(root);
       return {
         current,
-        previous: state.previous && state.previous !== current && installed.includes(state.previous) ? state.previous : null,
+        previous:
+          state.previous && state.previous !== current && installed.includes(state.previous)
+            ? state.previous
+            : null,
         newest: newestFor(current),
         journal: cv.readJournal(root),
       };
@@ -266,5 +284,8 @@ export function coreView(root: string): { view: () => CoreView; refresh: () => v
  */
 export function startCoreScript(root: string, args: string[], outputLog: string): void {
   const script = join(realpathSync(join(root, "system")), "scripts", "core-update.mjs");
-  startSeparate(process.execPath, [script, ...args, "--root", root], { cwd: root, cikti: outputLog });
+  startSeparate(process.execPath, [script, ...args, "--root", root], {
+    cwd: root,
+    cikti: outputLog,
+  });
 }

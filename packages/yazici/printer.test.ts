@@ -115,9 +115,8 @@ async function fakeFtp(files: Map<string, Buffer>) {
                 (k) =>
                   `-rw-r--r-- 1 root root ${files.get(k)!.length} Sep 27 18:0${k.length % 10} ${k.split("/").pop()}`,
               );
-            s.end(
-              `drwxr-xr-x 2 root root 0 Sep 20 10:00 cache\r\n${lines.join("\r\n")}\r\n`,
-              () => c.write("226 Bitti\r\n"),
+            s.end(`drwxr-xr-x 2 root root 0 Sep 20 10:00 cache\r\n${lines.join("\r\n")}\r\n`, () =>
+              c.write("226 Bitti\r\n"),
             );
           } else if (cmd === "RETR") {
             const s = await dataSocket!;

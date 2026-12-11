@@ -285,7 +285,12 @@ export function otherCoordinatorOfTask(
 function projectTask(d: Ledger, role: string, project: string): TaskRecord | null {
   let most: TaskRecord | null = null;
   for (const i of d.tasks)
-    if (i.role === role && i.project === project && i.status !== "yarida" && (!most || newer(i, most)))
+    if (
+      i.role === role &&
+      i.project === project &&
+      i.status !== "yarida" &&
+      (!most || newer(i, most))
+    )
       most = i;
   return most;
 }
@@ -338,7 +343,8 @@ export function assignTask(
   return changeLedger(stateDir, (d) => {
     // Açık [devam]: bu projenin işi (son kayıt başka projede olsa da). Yoksa yeni iş, ama oturum
     // sürdüğü için öbür projenin açık işi yarıda kapanmaz.
-    const projectContinuation = g.continueLabel && g.project ? projectTask(d, g.role, g.project) : null;
+    const projectContinuation =
+      g.continueLabel && g.project ? projectTask(d, g.role, g.project) : null;
     const last = projectContinuation ?? lastTask(d, g.role);
     if (last && (projectContinuation || isContinue(last, g))) {
       // Süren işe başka koordinatörün [devam]'ı (Genel'in "durumun ne?" eki gibi) sahibini değiştirmez:
@@ -413,7 +419,8 @@ export function writeStatus(
       throw new LedgerError(
         g.no != null ? `no task numbered #${g.no}` : `no recorded task for ${g.role}`,
       );
-    if (task.role !== g.role) throw new LedgerError(`#${task.no} belongs to ${task.role}, not ${g.role}`);
+    if (task.role !== g.role)
+      throw new LedgerError(`#${task.no} belongs to ${task.role}, not ${g.role}`);
     if (task.status === "yarida") {
       if (!againOpenable(d, task))
         throw new LedgerError(

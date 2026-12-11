@@ -177,7 +177,9 @@ export function ReferenceGrid({
   const number = (a: string) => remaining.filter((o) => o.alan === a).length;
   const tabs = [
     { alan: null, etiket: t.tumu, sayi: remaining.length },
-    ...fields.map((a) => ({ ...a, sayi: number(a.alan) })).filter((a) => a.sayi || a.alan === field),
+    ...fields
+      .map((a) => ({ ...a, sayi: number(a.alan) }))
+      .filter((a) => a.sayi || a.alan === field),
   ];
 
   return (

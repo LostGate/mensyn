@@ -32,7 +32,10 @@ export function nameOrAdd(
       : { kod: 1, mesaj: `Project not found: ${slug}` };
   }
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
-    return { kod: 1, mesaj: `Slug must contain only lowercase letters, digits and hyphens: ${slug}` };
+    return {
+      kod: 1,
+      mesaj: `Slug must contain only lowercase letters, digits and hyphens: ${slug}`,
+    };
   const repoPath = folder ?? placeResolve(workspaceRoot, "projeler", slug);
   if (!existsSync(join(repoPath, ".git")))
     return { kod: 1, mesaj: `Not a git repository: ${repoPath}` };
@@ -113,9 +116,7 @@ async function main(argv: string[]): Promise<number> {
     for (const [t, n] of Object.entries(result)) console.log(`  ${t}: ${n} rows deleted`);
     for (const f of removeFromTeamStatus(dataPlaceResolve(data, "ekip"), slug))
       console.log(`  ${f}: record deleted`);
-    console.log(
-      `${slug} removed. Any open project terminal closes when the coordinator restarts.`,
-    );
+    console.log(`${slug} removed. Any open project terminal closes when the coordinator restarts.`);
     return 0;
   } finally {
     sqlite.close();

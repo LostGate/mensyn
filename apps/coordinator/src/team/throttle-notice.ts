@@ -2,7 +2,12 @@
 // nazik sıra girişine `birakti` yazar; bu döngü yeni bırakmayı görünce koordinatöre (işin projesinin
 // oturumuna) ve işi başlatan üyenin terminaline tek satır gönderir. Başlatan oturum kapanmışsa üyeye
 // gitmez. Her bırakma bir kez bildirilir; koordinatör yeniden başlarsa eski bırakmalar tekrar gitmez.
-import { releasedEntries, entries, readableLabel, type SiraGirisi } from "@workspace/nazik/queue.mjs";
+import {
+  releasedEntries,
+  entries,
+  readableLabel,
+  type SiraGirisi,
+} from "@workspace/nazik/queue.mjs";
 import { durationText } from "@workspace/nazik/focus.mjs";
 import { roleLabel } from "@workspace/shared";
 import { processAlive } from "./throttle-queue";
@@ -29,7 +34,10 @@ const reason = (g: SiraGirisi) =>
 /** Koordinatöre giden satır (saf). */
 export function coordinatorText(g: SiraGirisi): string {
   const label = g.rol ? roleLabel(g.rol) : "";
-  const who = [!g.rol ? "starter unknown" : label === g.rol ? label : `${label} (${g.rol})`, g.proje]
+  const who = [
+    !g.rol ? "starter unknown" : label === g.rol ? label : `${label} (${g.rol})`,
+    g.proje,
+  ]
     .filter(Boolean)
     .join(" · ");
   const later = g.sahipOldu

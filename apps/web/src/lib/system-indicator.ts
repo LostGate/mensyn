@@ -11,7 +11,10 @@ const t = lazy(() => texts.sistem);
 export type Tone = "normal" | "uyari" | "tehlike";
 
 /** Sıcaklık tonu: nazik eşikleri (sakin değer uyarı, duraklatma eşiği tehlike); okunamazsa normal. */
-export function temperatureTone(c: number | null, threshold: SistemOrnegi["esik"] | undefined): Tone {
+export function temperatureTone(
+  c: number | null,
+  threshold: SistemOrnegi["esik"] | undefined,
+): Tone {
   if (c === null || !threshold) return "normal";
   if (threshold.tehlike !== null && c >= threshold.tehlike) return "tehlike";
   if (threshold.uyari !== null && c >= threshold.uyari) return "uyari";
@@ -136,7 +139,9 @@ export function throttleStatus(
       return {
         is,
         neden:
-          g.tur === "test" ? t.hotThrottled(g.sicak) : t.hotStopped(g.sicak, threshold?.uyari ?? null),
+          g.tur === "test"
+            ? t.hotThrottled(g.sicak)
+            : t.hotStopped(g.sicak, threshold?.uyari ?? null),
         ton: "tehlike" as const,
       };
     if (g.durum === "duraklatildi")

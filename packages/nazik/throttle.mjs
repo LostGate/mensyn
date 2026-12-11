@@ -9,7 +9,7 @@
 //   (Chrome sekmesi donunca zamanlayıcılar aşılır); Remotion için kapasite modu kullanın.
 // - CPU sıcaklığı: sicaklikEsik (90 °C) üstünde iş ağacı duraklatılır (test işi dondurulmaz, %25'e
 //   sınırlanır: dondurulan vitest zaman aşımına düşer); sicaklikSakin (80 °C) altına inince sürer.
-//   Dizüstü sunucu kararı (veri/makineler/laptop-cyborg15.md). Sıcaklık okunamayan makinede kapalıdır.
+//   Dizüstü sunucu kararı. Sıcaklık okunamayan makinede kapalıdır.
 // Ayar (isteğe bağlı): <kök>\veri\nazik.json ya da THROTTLE_CONFIG.
 import { dataPlaceResolve } from "../shared/src/yerlesim.mjs";
 import { execFile, spawn } from "node:child_process";
@@ -112,11 +112,15 @@ export function isHot(c, wasHot, cfg) {
   if (c >= threshold) return true;
   const s = cfg.sicaklikSakin;
   const calm =
-    s !== null && s !== undefined && Number.isFinite(Number(s)) ? Math.min(Number(s), threshold) : threshold;
+    s !== null && s !== undefined && Number.isFinite(Number(s))
+      ? Math.min(Number(s), threshold)
+      : threshold;
   return wasHot && c > calm;
 }
 
-export function loadConfig(path = (process.env.THROTTLE_CONFIG ?? process.env.NAZIK_AYAR) || dataPath("nazik.json")) {
+export function loadConfig(
+  path = (process.env.THROTTLE_CONFIG ?? process.env.NAZIK_AYAR) || dataPath("nazik.json"),
+) {
   if (!existsSync(path)) return { ...DEFAULTS };
   const user = JSON.parse(readFileSync(path, "utf8"));
   return {
@@ -396,8 +400,7 @@ export function jobType(cmd, args, label) {
   const line = [cmd, ...args].map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ");
   if (/\b(?:calisma\s+teslim|work\s+land)\b/i.test(`${label ?? ""} ${line}`)) return "test";
   const k = heavyCommand(line);
-  if (k.agir && k.reasons.some((n) => /test koşusu|tip denetimi|typecheck/i.test(n)))
-    return "test";
+  if (k.agir && k.reasons.some((n) => /test koşusu|tip denetimi|typecheck/i.test(n))) return "test";
   if (isTestRun(cmd, args)) return "test";
   if (/^cad\s+(?:calistir|run)\b/i.test(label ?? "")) return "render";
   const [a0, a1, a2] = [cmd, ...args.slice(0, 2)].map(exeName);
@@ -604,7 +607,9 @@ export async function run(cmd, args, opts = {}) {
       const type = opts.tur !== undefined ? opts.tur : jobType(cmd, args, label);
       // GPU işi (Blender/Cycles) CPU işleriyle aynı slotu paylaşmaz; --gpu ile elle de işaretlenir
       const pool = opts.havuz ?? jobPool(cmd, args, label, type);
-      const lastMoment = readDeadline(opts.sonAn ?? process.env.THROTTLE_LAST_AT ?? process.env.NAZIK_SON_AN);
+      const lastMoment = readDeadline(
+        opts.sonAn ?? process.env.THROTTLE_LAST_AT ?? process.env.NAZIK_SON_AN,
+      );
       const line = label || [cmd, ...args].join(" ");
       // Etiketliyse cmd etiketin kendisidir (geçmiş imzası); gerçek komut ayrıca tutulur (pencere).
       const fullCommand = label
@@ -653,7 +658,9 @@ export async function run(cmd, args, opts = {}) {
         dir: opts.queueDir,
         // Ayar verilmediyse slot her yoklamada dosyadan okunur: beklerken yükselen sınır hemen geçerli.
         // otoSlot: true ise slot aktif çalışan sayısına göre dinamik (dynamic-slot.mjs).
-        slot: opts.cfg ? configuredSlots(cfg, opts.queueDir) : () => configuredSlots(loadConfig(), opts.queueDir),
+        slot: opts.cfg
+          ? configuredSlots(cfg, opts.queueDir)
+          : () => configuredSlots(loadConfig(), opts.queueDir),
       });
       // Çıktı günlüğü: pencere seçili işin çıktısını buradan canlı okur (output-log.mjs).
       // Test sıra klasörü verdiyse günlük de yanına yazılır (gerçek veri\nazik-log'a değil).
@@ -900,7 +907,12 @@ export async function run(cmd, args, opts = {}) {
     await onal;
     if (history) {
       const { basladi: started, ...k } = history;
-      writeToHistory({ ...k, sureMs: Date.now() - started, kod: code, bitti: new Date().toISOString() });
+      writeToHistory({
+        ...k,
+        sureMs: Date.now() - started,
+        kod: code,
+        bitti: new Date().toISOString(),
+      });
     }
     return code;
   } finally {
@@ -917,7 +929,17 @@ export async function run(cmd, args, opts = {}) {
  * aynı süreçleri sürdürür. Askıya alınamazsa girişe `askiyaHata` yazar: test eski davranışla bekler.
  * Askı sayacı süreç başınadır; meşguliyet dondurmasıyla (mesgulKapasite 0) iç içe güvenle çalışır.
  */
-async function preemptLoop({ helper, entry, kok: root, dir, slot, intervalMs, bitti: done, exited, say }) {
+async function preemptLoop({
+  helper,
+  entry,
+  kok: root,
+  dir,
+  slot,
+  intervalMs,
+  bitti: done,
+  exited,
+  say,
+}) {
   const isAlive = isAliveFn(helper);
   /** askıya aldığımız PID'ler (null: çalışıyor) */
   let pausedPids = null;
@@ -1162,7 +1184,8 @@ export async function stop(pid, { helper, kill, selfPid = process.pid } = {}) {
     const throttle = (await h.ata(pid)).find(
       (z) => THROTTLE_CMD.test(z.cmd ?? "") && !myAncestors.has(z.pid),
     );
-    if (!throttle) throw new Error(`${pid} bir nazik işi değil (ne kendisi ne üstü 'nazik calistir')`);
+    if (!throttle)
+      throw new Error(`${pid} bir nazik işi değil (ne kendisi ne üstü 'nazik calistir')`);
     const tree = await h.tree(throttle.pid);
     return { nazik: throttle.pid, closed: killAll(tree, kill) };
   } finally {

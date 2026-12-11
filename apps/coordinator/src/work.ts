@@ -166,7 +166,12 @@ export function mainCheckout(path: string): string {
 export function findRepo(root: string, repo: string): string {
   const candidates = isAbsolute(repo)
     ? [repo]
-    : [resolve(repo), placeResolve(root, repo), join(root, repo), placeResolve(root, "projeler", repo)];
+    : [
+        resolve(repo),
+        placeResolve(root, repo),
+        join(root, repo),
+        placeResolve(root, "projeler", repo),
+      ];
   for (const a of candidates) {
     if (existsSync(a) && statSync(a).isDirectory() && tryGit(a, ["rev-parse"]).ok) {
       return mainCheckout(a);
@@ -200,7 +205,9 @@ function changes(path: string, untracked = true): string[] {
 function roleRequired(o: Environment): string {
   const role = o.rol?.trim();
   if (!role)
-    throw new WorkError("Unknown role: the WORKSPACE_ROLE environment variable or --role is required");
+    throw new WorkError(
+      "Unknown role: the WORKSPACE_ROLE environment variable or --role is required",
+    );
   if (!ROLE.test(role)) throw new WorkError(`Invalid role: ${role}`);
   return role;
 }
@@ -371,7 +378,8 @@ export function open(
   const branch = `${role}/${topic}`;
   const main = mainBranch(mainDir);
   // Alan kilidi: başka bir çalışanın açık işiyle örtüşen klasör reddedilir (worktree açılmadan önce).
-  if (option.alan?.length) saveField(o.kok, { rol: role, ana: mainDir, dal: branch, alanlar: option.alan });
+  if (option.alan?.length)
+    saveField(o.kok, { rol: role, ana: mainDir, dal: branch, alanlar: option.alan });
   else releaseField(o.kok, (k) => k.rol === role && same(k.ana, mainDir));
   tryGit(mainDir, ["worktree", "prune"]);
   const base = worktreePath(o.kok, role, mainDir);
@@ -408,7 +416,9 @@ export function open(
     mkdirSync(dirname(path), { recursive: true });
     git(
       mainDir,
-      hasBranch(mainDir, branch) ? ["worktree", "add", path, branch] : ["worktree", "add", "-b", branch, path, main],
+      hasBranch(mainDir, branch)
+        ? ["worktree", "add", path, branch]
+        : ["worktree", "add", "-b", branch, path, main],
     );
     fresh = true;
     o.log?.(`Worktree opened: ${path} (${branch}, from ${main})`);
@@ -512,7 +522,8 @@ function enterHeavyQueue(
   if (!o.heavyOrder || envValue("THROTTLE_DISABLED", "NAZIK_KAPALI") === "1") return null;
   // Zaten bir nazik slotunun altındaysak (ör. `nazik calistir -- calisma teslim`) yeniden girme.
   const upper = Number(envValue("THROTTLE_SLOT", "NAZIK_SLOT"));
-  if (Number.isInteger(upper) && upper > 0 && upper !== process.pid && processLive(upper)) return null;
+  if (Number.isInteger(upper) && upper > 0 && upper !== process.pid && processLive(upper))
+    return null;
   const dir = typeof o.heavyOrder === "string" ? o.heavyOrder : undefined;
   const entry = enqueue(
     {
@@ -796,7 +807,11 @@ export function unapprovedCommits(
  * Commit'in (ya da dalın) main'de olmayan değişiklikleri ("%h %s"). Yeniden kurulup birleşen commit'ler
  * (patch-id eşit) sayılmaz; boş liste = tamamı main'de. Onaylı birleştirmenin son denetimi.
  */
-export function outsideMain(path: string, end: string, main = mainBranch(mainCheckout(path))): string[] {
+export function outsideMain(
+  path: string,
+  end: string,
+  main = mainBranch(mainCheckout(path)),
+): string[] {
   if (!tryGit(path, ["cat-file", "-e", `${end}^{commit}`]).ok) {
     throw new WorkError(`Commit not found: ${end}`);
   }
@@ -828,9 +843,7 @@ export function mergeAttributes(mainDir: string) {
   );
   const current = existsSync(file) ? readFileSync(file, "utf8") : "";
   const lines = current.split(/\r?\n/);
-  const missing = MERGE_FILES.map((d) => `${d} merge=union`).filter(
-    (s) => !lines.includes(s),
-  );
+  const missing = MERGE_FILES.map((d) => `${d} merge=union`).filter((s) => !lines.includes(s));
   if (!missing.length) return;
   mkdirSync(dirname(file), { recursive: true });
   const ek = (current && !current.endsWith("\n") ? "\n" : "") + missing.join("\n") + "\n";
@@ -898,7 +911,12 @@ interface TestRun extends CommandResult {
  * işçisi çöktüyse aynı komutla. İkinci denemede geçerse geçmiş sayılır, ilk düşenler "kararsız" döner.
  * Test dışı komutlar ve test adı çıkmayan hatalar (derleme, yapılandırma) yeniden denenmez.
  */
-function runTested(o: Environment, command: string, path: string, ek: Record<string, string>): TestRun {
+function runTested(
+  o: Environment,
+  command: string,
+  path: string,
+  ek: Record<string, string>,
+): TestRun {
   const run = o.komut ?? shell;
   const r = run(command, path, ek);
   if (!/^npm test\b/.test(command)) return { ...r, kararsiz: [], dusen: [] };
@@ -976,8 +994,7 @@ export function runChecks(
   // Artımlı (2026-12-02: kayıt yoksa da): taban dalın son kaydı, yoksa main. Aradan beri değişen
   // dosyalar çekirdek değilse yalnız onları etkileyen testler (vitest --changed), etkilenen paketlerin
   // typecheck'i ve etkilenen uygulamanın derlemesi koşar. Tam takım günde bir kez (gunluk-tam-test.ts).
-  let base: { commit: string; kayit: CheckRecord | null; affected: AffectedPackages } | null =
-    null;
+  let base: { commit: string; kayit: CheckRecord | null; affected: AffectedPackages } | null = null;
   if (commands.some((k) => FULL_TEST.test(k))) {
     const son = lastRecord(path, b.dal, commands);
     const baseCommit = son?.commit ?? tryGit(b.ana, ["rev-parse", b.main]).out;
@@ -985,7 +1002,9 @@ export function runChecks(
     if (changed) {
       const core = coreFiles(path, changed, baseCommit, b.built);
       if (core.length) {
-        o.log?.(`A core file changed (${core.slice(0, 5).join(", ")}); the full test run will be used.`);
+        o.log?.(
+          `A core file changed (${core.slice(0, 5).join(", ")}); the full test run will be used.`,
+        );
       } else if (changed.length > INCREMENTAL_MAX_FILE) {
         o.log?.(`${changed.length} files changed; the full test run will be used.`);
       } else {
@@ -1060,7 +1079,9 @@ export function runChecks(
       ...(test !== undefined ? { test } : {}),
     });
   } catch (e) {
-    o.log?.(`Warning: could not write the check record (${e instanceof Error ? e.message : String(e)}).`);
+    o.log?.(
+      `Warning: could not write the check record (${e instanceof Error ? e.message : String(e)}).`,
+    );
   }
   if (flaky.length) {
     writeFlakyToLog(o.kok, {
@@ -1104,7 +1125,8 @@ export function incrementalCommand(
   }
   if (TYPECHECK.test(command)) {
     const script = rootScript(path, "typecheck");
-    if (!script?.includes("typecheck-parallel") && !script?.includes("typecheck-paralel")) return command;
+    if (!script?.includes("typecheck-parallel") && !script?.includes("typecheck-paralel"))
+      return command;
     return affected.typecheckable.length
       ? `${command} -- ${affected.typecheckable.join(" ")}`
       : null;
@@ -1153,7 +1175,9 @@ export function testLine(k: CheckResult): string | null {
   }
   if (k.test === undefined) return null;
   const number = testCountsText(k.test);
-  return k.tur === "tam" ? `Full tests: ${number}` : `Tests (incremental, related tests only): ${number}`;
+  return k.tur === "tam"
+    ? `Full tests: ${number}`
+    : `Tests (incremental, related tests only): ${number}`;
 }
 
 export interface PrecheckResult {
@@ -1179,13 +1203,13 @@ export function precheck(o: Environment, cwd: string): PrecheckResult {
   }
   const branch = git(path, ["rev-parse", "--abbrev-ref", "HEAD"]);
   const main = mainBranch(mainDir);
-  if (branch === "HEAD") throw new WorkError("The worktree is not on a branch (a rebase may be half done).");
-  if (branch === main) throw new WorkError(`The worktree is on branch ${main}; work on your own branch.`);
+  if (branch === "HEAD")
+    throw new WorkError("The worktree is not on a branch (a rebase may be half done).");
+  if (branch === main)
+    throw new WorkError(`The worktree is on branch ${main}; work on your own branch.`);
   const dirty = changes(path);
   if (dirty.length) {
-    throw new WorkError(
-      `There are uncommitted changes; commit them first:\n${dirty.join("\n")}`,
-    );
+    throw new WorkError(`There are uncommitted changes; commit them first:\n${dirty.join("\n")}`);
   }
   o.log?.(`Rebasing ${branch} onto ${main} (pre-check)…`);
   rebuild(path, branch, main);
@@ -1266,13 +1290,13 @@ export function submit(
   }
   const branch = git(path, ["rev-parse", "--abbrev-ref", "HEAD"]);
   const main = mainBranch(mainDir);
-  if (branch === "HEAD") throw new WorkError("The worktree is not on a branch (a rebase may be half done).");
-  if (branch === main) throw new WorkError(`The worktree is on branch ${main}; work on your own branch.`);
+  if (branch === "HEAD")
+    throw new WorkError("The worktree is not on a branch (a rebase may be half done).");
+  if (branch === main)
+    throw new WorkError(`The worktree is on branch ${main}; work on your own branch.`);
   const dirty = changes(path);
   if (dirty.length) {
-    throw new WorkError(
-      `There are uncommitted changes; commit them first:\n${dirty.join("\n")}`,
-    );
+    throw new WorkError(`There are uncommitted changes; commit them first:\n${dirty.join("\n")}`);
   }
 
   const release = acquireLock(mainDir, {
@@ -1430,7 +1454,8 @@ export function close(o: Environment, repo: string, option: { zorla?: boolean } 
   }
   releaseField(o.kok, (k) => k.rol === role && same(k.ana, mainDir));
   const rm = tryGit(mainDir, ["worktree", "remove", ...(option.zorla ? ["--force"] : []), path]);
-  if (branch !== main && branch !== "HEAD") tryGit(mainDir, ["branch", option.zorla ? "-D" : "-d", branch]);
+  if (branch !== main && branch !== "HEAD")
+    tryGit(mainDir, ["branch", option.zorla ? "-D" : "-d", branch]);
   // Kilitli dosya yüzünden silme yarıda kalırsa git kaydı düşer ama klasör kalır; sonraki `ac`
   // yeni bir yol seçer. Kullanıcıya bildir.
   if (!rm.ok || existsSync(path)) {
@@ -1514,6 +1539,9 @@ export function saveField(
     }
   }
   const record: FieldRecord = { ...fresh, alanlar: fields, zaman: new Date().toISOString() };
-  writeFields(root, [...live.filter((k) => !(k.rol === fresh.rol && same(k.ana, fresh.ana))), record]);
+  writeFields(root, [
+    ...live.filter((k) => !(k.rol === fresh.rol && same(k.ana, fresh.ana))),
+    record,
+  ]);
   return record;
 }

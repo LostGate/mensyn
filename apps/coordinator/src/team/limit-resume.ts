@@ -143,7 +143,9 @@ export function fromTextReset(text: string, recordMs: number): number | null {
   const r = /\bresets?\s+(.+)$/i.exec(text);
   if (!r) return null;
   let body = r[1]!.trim();
-  const duration = /^in\s+(?:(\d+)\s*h(?:ours?|rs?)?)?\s*(?:(\d+)\s*m(?:in(?:utes?)?)?)?/i.exec(body);
+  const duration = /^in\s+(?:(\d+)\s*h(?:ours?|rs?)?)?\s*(?:(\d+)\s*m(?:in(?:utes?)?)?)?/i.exec(
+    body,
+  );
   if (duration && (duration[1] || duration[2]))
     return recordMs + (Number(duration[1] ?? 0) * 60 + Number(duration[2] ?? 0)) * 60_000;
   const slice = /\(([A-Za-z_]+(?:\/[A-Za-z_+\-0-9]+)+|UTC)\)/.exec(body);

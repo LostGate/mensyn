@@ -11,7 +11,6 @@
  * wave: 3 = veri dosyası/klasör adları dalgası (scripts/data-migrate.mjs taşır; folder-move.mjs dokunmaz).
  */
 
-
 /**
  * Workspace köküne göre eski yol (parçalar `/` ile) → yeni son parça. Proje içi yollar `proje:` önekli.
  * @type {Record<string, KlasorTanimi>}
@@ -123,7 +122,10 @@ export const FOLDERS = {
   "veri/logs/web-derleme.log": { yeni: "web-build.log", wave: 3 },
   "veri/logs/ekip-oncesi.json": { yeni: "team-before.json", wave: 3 },
   "veri/anthropic-guncellemeler.json": { yeni: "anthropic-updates.json", wave: 3 },
-  "veri/anthropic-guncellemeler-istekler.json": { yeni: "anthropic-updates-requests.json", wave: 3 },
+  "veri/anthropic-guncellemeler-istekler.json": {
+    yeni: "anthropic-updates-requests.json",
+    wave: 3,
+  },
   "veri/push-anahtar.json": { yeni: "push-keys.json", wave: 3 },
   "veri/araclar/ENVANTER.md": { yeni: "INVENTORY.md", wave: 3 },
   "veri/araclar/gece-modu": { yeni: "night-mode", wave: 3 },
@@ -157,7 +159,14 @@ export const FOLDERS = {
 export const NAME_PATTERNS = Object.freeze([
   { parent: "veri/ekip", oldSuffix: ".ayarlar.json", newSuffix: ".settings.json", wave: 3 },
   { parent: "veri/ekip", oldSuffix: ".olaylar.ndjson", newSuffix: ".events.ndjson", wave: 3 },
-  { parent: "veri/claude-surumleri", oldPrefix: "kotu-", oldSuffix: ".json", newPrefix: "bad-", newSuffix: ".json", wave: 3 },
+  {
+    parent: "veri/claude-surumleri",
+    oldPrefix: "kotu-",
+    oldSuffix: ".json",
+    newPrefix: "bad-",
+    newSuffix: ".json",
+    wave: 3,
+  },
   // site-onizleme.log, site-onizleme-4401.log, ...log.err: yalnız önek değişir
   { parent: "veri/logs", oldPrefix: "site-onizleme", newPrefix: "site-preview", wave: 3 },
 ]);
@@ -231,7 +240,9 @@ export function memoryPathspecs(file) {
 
 /** Göreli yol hafıza klasöründe mi (iki ad da). @param {string} goreli */
 export function isMemoryPath(relative) {
-  const first = String(relative).replace(/^[\\/]+/, "").split(/[\\/]/)[0];
+  const first = String(relative)
+    .replace(/^[\\/]+/, "")
+    .split(/[\\/]/)[0];
   return first === MEMORY_DIR || first === OLD_MEMORY_DIR;
 }
 
@@ -240,8 +251,12 @@ const LAYOUT_MARKER = "data";
 
 /** @template T @param {string} ad @returns {T | null} */
 function builtin(name) {
-  const p = /** @type {{ getBuiltinModule?: (ad: string) => unknown } | undefined} */ (globalThis.process);
-  return typeof p?.getBuiltinModule === "function" ? /** @type {T} */ (p.getBuiltinModule(name)) : null;
+  const p = /** @type {{ getBuiltinModule?: (ad: string) => unknown } | undefined} */ (
+    globalThis.process
+  );
+  return typeof p?.getBuiltinModule === "function"
+    ? /** @type {T} */ (p.getBuiltinModule(name))
+    : null;
 }
 
 /** @type {{ var: (p: string) => boolean }} */
@@ -346,7 +361,10 @@ export function placeResolveFs(fs, root, ...parts) {
  */
 export function projectPlaceResolve(repo, parts, o = {}) {
   const fs = o.fs ?? defaultFs;
-  const root = o.kok ?? /** @type {{ env?: Record<string, string | undefined> } | undefined} */ (globalThis.process)?.env?.WORKSPACE_ROOT;
+  const root =
+    o.kok ??
+    /** @type {{ env?: Record<string, string | undefined> } | undefined} */ (globalThis.process)
+      ?.env?.WORKSPACE_ROOT;
   const newValue = root ? isNewLayout(root, fs) : false;
   return resolve(repo, "proje:", splitParts(Array.isArray(parts) ? parts : [parts]), newValue, fs);
 }
@@ -355,7 +373,11 @@ export function projectPlaceResolve(repo, parts, o = {}) {
 export const dataFolder = (root) => placeResolve(root, "veri");
 
 /** Klasör adı (son parça). @param {string} p */
-const lastPart = (p) => p.replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? "";
+const lastPart = (p) =>
+  p
+    .replace(/[\\/]+$/, "")
+    .split(/[\\/]/)
+    .pop() ?? "";
 
 /**
  * Veri klasörünün (ör. `dirname(DB_PATH)`) içindeki yol, eski adlarla: `veriYerCoz(veri, "ekip")` →
@@ -436,7 +458,13 @@ export function movingMappings() {
     .filter(([key, t]) => !t.ertelendi && t.yeni !== key.split("/").pop())
     .map(([key, t]) => {
       const project = key.startsWith("proje:");
-      return { anahtar: key, eski: (project ? key.slice(6) : key).split("/"), yeni: t.yeni, proje: project, wave: t.wave ?? 0 };
+      return {
+        anahtar: key,
+        eski: (project ? key.slice(6) : key).split("/"),
+        yeni: t.yeni,
+        proje: project,
+        wave: t.wave ?? 0,
+      };
     })
     .sort((a, b) => b.eski.length - a.eski.length);
 }
@@ -484,7 +512,11 @@ export const extensionsFolder = (root) => merge(root.replace(/[\\/]+$/, ""), EXT
 export function envFileCandidates(systemDir, fs = defaultFs) {
   const system = logicalSystemDir(systemDir, fs);
   const data = placeResolveFs(fs, parentOf(system), "veri");
-  return { yeni: merge(merge(data, ENV_CONFIG_PARTS[0]), ENV_CONFIG_PARTS[1]), eski: merge(system, ".env"), veri: data };
+  return {
+    yeni: merge(merge(data, ENV_CONFIG_PARTS[0]), ENV_CONFIG_PARTS[1]),
+    eski: merge(system, ".env"),
+    veri: data,
+  };
 }
 
 /** Sürüm klasörlerinin üst klasörü: `<kök>\core\<sürüm>` (Mensyn Aşama 3). */
@@ -565,9 +597,16 @@ export function ruleLayers(root, o = {}) {
   const ext = extensionsFolder(k);
   return [
     { layer: "core", dir: merge(merge(system, "packages"), "prompts") },
-    ...enabledPlugins(k, o.read).map((id) => ({ layer: "plugin", id, dir: merge(merge(ext, "plugins"), id) })),
+    ...enabledPlugins(k, o.read).map((id) => ({
+      layer: "plugin",
+      id,
+      dir: merge(merge(ext, "plugins"), id),
+    })),
     { layer: "overrides", dir: merge(ext, "overrides") },
-    { layer: "user", dir: dataPlaceResolveFs(fs, placeResolveFs(fs, k, "veri"), "beyin", "kurallar") },
+    {
+      layer: "user",
+      dir: dataPlaceResolveFs(fs, placeResolveFs(fs, k, "veri"), "beyin", "kurallar"),
+    },
   ];
 }
 

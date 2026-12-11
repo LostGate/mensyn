@@ -41,10 +41,9 @@ describe("adimlariAyikla", () => {
   });
 
   it("İngilizce Steps: başlığı da geçer; Steps, To-do'dan önce gelir (dil geçişi #142)", () => {
-    expect(stepsExtract("[workspace] Translate rules.\nSteps:\n1. List files\n2. Translate")).toEqual([
-      "List files",
-      "Translate",
-    ]);
+    expect(
+      stepsExtract("[workspace] Translate rules.\nSteps:\n1. List files\n2. Translate"),
+    ).toEqual(["List files", "Translate"]);
     expect(stepsExtract("To-do:\n- a\n- b\n\n**Steps:**\n1. x\n2. y")).toEqual(["x", "y"]);
   });
 

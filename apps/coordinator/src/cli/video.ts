@@ -42,9 +42,11 @@ function positional(args: string[], valuable: string[]): string[] {
 
 function main(argv: string[]): number {
   const [command, ...rest] = argv;
-  const refRoot = envValue("REFERENCE_ROOT", "REFERANS_KOKU") || teamPaths(workspaceRoot()).references;
+  const refRoot =
+    envValue("REFERENCE_ROOT", "REFERANS_KOKU") || teamPaths(workspaceRoot()).references;
   const data = dirname(refRoot);
-  const libraryRoot = envValue("VIDEO_LIBRARY", "VIDEO_KUTUPHANESI") || dataPlaceResolve(data, "video-kutuphanesi");
+  const libraryRoot =
+    envValue("VIDEO_LIBRARY", "VIDEO_KUTUPHANESI") || dataPlaceResolve(data, "video-kutuphanesi");
   switch (command) {
     case "sec": {
       const query = positional(rest, ["--haric"]).join(" ").trim();
@@ -52,7 +54,10 @@ function main(argv: string[]): number {
         console.log(HELP);
         return 1;
       }
-      const excluded = (option(rest, "--haric") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+      const excluded = (option(rest, "--haric") ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
       const selection = videoSec(readLibrary(libraryRoot), query, { excluded: excluded });
       const refs = findReference(readIndexFile(refRoot), query, refRoot);
       const bars = findBar(readBarFiles(refRoot), `video ${query}`);
@@ -85,7 +90,9 @@ function main(argv: string[]): number {
         return 2;
       }
       const name = basename(file, extname(file));
-      const exit = resolve(option(rest, "--cikti") ?? dataPlaceResolve(data, "gecici", "video-kontrol", name));
+      const exit = resolve(
+        option(rest, "--cikti") ?? dataPlaceResolve(data, "gecici", "video-kontrol", name),
+      );
       const items = videoCheck({
         dosya: resolve(file),
         profil: profile,
@@ -97,7 +104,8 @@ function main(argv: string[]): number {
       mkdirSync(exit, { recursive: true });
       const table = barTable(`${basename(file)} (${tur})`, items);
       writeFileSync(join(exit, "cita.md"), table, "utf8");
-      if (rest.includes("--json")) console.log(JSON.stringify({ tur, cikis: exit, maddeler: items }, null, 2));
+      if (rest.includes("--json"))
+        console.log(JSON.stringify({ tur, cikis: exit, maddeler: items }, null, 2));
       else console.log(`${table}\n→ ${join(exit, "cita.md")}`);
       console.error(`video check: ${summaryLine(items)}`);
       return items.some((m) => m.sonuc === "kaldı") ? 1 : 0;

@@ -39,13 +39,7 @@ import { dateTime } from "@/lib/format";
 import { lazy, percent } from "@/lib/language";
 import { texts } from "@/lib/strings";
 import { coordinatorExtraText, chatExtraText } from "@/lib/strings-extra";
-import {
-  contextView,
-  emptyState,
-  chatReducer,
-  chatPath,
-  type ChatState,
-} from "@/lib/chat-state";
+import { contextView, emptyState, chatReducer, chatPath, type ChatState } from "@/lib/chat-state";
 import { fakeAnswer, fakeHistory, fakeVoiceStatus } from "@/lib/chat-fake";
 import { cn } from "@/lib/utils";
 import { type ClickAnchor, getAnchor, keepAnchor } from "@/lib/click-anchor";
@@ -73,9 +67,12 @@ import { MensynMark } from "../mensyn-mark";
 import { accentClass } from "../status";
 
 // Ses ayarları yalnızca istemcide (cihazdaki ayar, localStorage).
-const VoiceSettings = dynamic(() => import("../voice/voice-settings").then((m) => m.VoiceSettings), {
-  ssr: false,
-});
+const VoiceSettings = dynamic(
+  () => import("../voice/voice-settings").then((m) => m.VoiceSettings),
+  {
+    ssr: false,
+  },
+);
 
 const t = lazy(() => texts.sohbet);
 /** Kayıt sırasında Enter: son parça bu süre içinde gelmezse kutudaki yazı gönderilir. */
@@ -88,7 +85,8 @@ const watchAddress = (cb: () => void) => {
 type Connection = "baglaniyor" | "acik" | "kopuk";
 
 // durum.eylem ham araç adıyla gelir; bilinenler (dile göre) eyleme çevrilir.
-const actionText = (e: string | undefined) => (e ? (coordinatorExtraText.actions[e] ?? e) : t.yaziyor);
+const actionText = (e: string | undefined) =>
+  e ? (coordinatorExtraText.actions[e] ?? e) : t.yaziyor;
 
 /**
  * ws bağlantısı (ya da sahte akış); koparsa 2 sn sonra yeniden bağlanır. Proje değişince eski
@@ -311,7 +309,9 @@ function SessionCheck({
   onNew: () => void;
 }) {
   // Tek düğme: sohbet hafızasının doluluğu + tıklayınca yeni oturum. İpucu ikisini de söyler.
-  const full = token ? coordinatorExtraText.memoryFull(percent(Math.round(contextRatio(token) * 100))) : null;
+  const full = token
+    ? coordinatorExtraText.memoryFull(percent(Math.round(contextRatio(token) * 100)))
+    : null;
   const action = inProgress ? t.newSessionOngoing : running ? t.newSessionBusy : t.newSessionHint;
   const hint = full ? `${full}. ${action}` : action;
   return (
@@ -420,7 +420,13 @@ function PreviousSpeech({
   );
 }
 
-function PermissionCard({ izin: permission, onAnswer }: { izin: ChatPermission; onAnswer: (permission: boolean) => void }) {
+function PermissionCard({
+  izin: permission,
+  onAnswer,
+}: {
+  izin: ChatPermission;
+  onAnswer: (permission: boolean) => void;
+}) {
   return (
     <div
       data-izin-karti
@@ -435,7 +441,9 @@ function PermissionCard({ izin: permission, onAnswer }: { izin: ChatPermission; 
       <pre className="bg-muted/60 overflow-x-auto rounded-lg border px-3 py-2 font-(family-name:--font-geist-mono) text-[13px] whitespace-pre-wrap">
         {permission.summary}
       </pre>
-      {permission.detail && <p className="text-muted-foreground text-[13px]">{permission.detail}</p>}
+      {permission.detail && (
+        <p className="text-muted-foreground text-[13px]">{permission.detail}</p>
+      )}
       <div className="flex gap-2">
         <button
           type="button"
@@ -684,7 +692,10 @@ export function CoordinatorChat({
   const addFiles = (files: File[]) => {
     for (const file of files) {
       const key = crypto.randomUUID();
-      setPending((p) => [...p, { durum: "yukleniyor", ad: file.name || chatExtraText.imageName, key }]);
+      setPending((p) => [
+        ...p,
+        { durum: "yukleniyor", ad: file.name || chatExtraText.imageName, key },
+      ]);
       uploadFile(file)
         .then((extra) =>
           setPending((p) => p.map((a) => (a.key === key ? { durum: "hazir", ek: extra, key } : a))),
@@ -779,8 +790,7 @@ export function CoordinatorChat({
   };
 
   const submit = (value: string = text) => {
-    const sendable =
-      (!!value.trim() || ready.length > 0) && !uploading && connection === "acik";
+    const sendable = (!!value.trim() || ready.length > 0) && !uploading && connection === "acik";
     if (!sendable) return;
     send({ t: "gonder", text: value.trim(), ...(ready.length ? { attachments: ready } : {}) });
     stick.current = true;
@@ -808,7 +818,10 @@ export function CoordinatorChat({
   const suggestions = useMemo<Suggestion[]>(() => {
     if (!trigger) return [];
     if (trigger.tur === "komut")
-      return filterCommand(commands ?? [], trigger.sorgu).map((command) => ({ tur: "komut", komut: command }));
+      return filterCommand(commands ?? [], trigger.sorgu).map((command) => ({
+        tur: "komut",
+        komut: command,
+      }));
     return (fileResult?.dosyalar ?? []).map((file) => ({ tur: "dosya", dosya: file }));
     // tetik her çizimde yeni nesne: içeriğine göre izlenir
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -861,7 +874,9 @@ export function CoordinatorChat({
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
           const direction = e.key === "ArrowDown" ? 1 : -1;
-          setSuggestionActive((activeSuggestion + direction + suggestions.length) % suggestions.length);
+          setSuggestionActive(
+            (activeSuggestion + direction + suggestions.length) % suggestions.length,
+          );
           return;
         }
         if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
@@ -1025,7 +1040,9 @@ export function CoordinatorChat({
             }}
             onSelect={(e) => setCursor(e.currentTarget.selectionStart)}
             onKeyDown={onKeyDown}
-            placeholder={empty ? t.todayWhat : state.calisiyor ? t.placeholderOrder : t.placeholderCommand}
+            placeholder={
+              empty ? t.todayWhat : state.calisiyor ? t.placeholderOrder : t.placeholderCommand
+            }
             aria-label={t.placeholder}
             className="placeholder:text-muted-foreground placeholder:transition-opacity focus:placeholder:opacity-70 min-h-8 w-full min-w-0 flex-1 resize-none bg-transparent px-1 py-1 font-sans text-[15px] leading-6 outline-none"
           />
@@ -1070,7 +1087,10 @@ export function CoordinatorChat({
       <div data-yazi-alt className="flex h-9 items-center gap-1 pt-1 pr-1 pl-3 font-sans">
         <span className="text-muted-foreground inline-flex min-w-0 items-center gap-2 text-[13px] leading-5 font-medium">
           <span
-            className={cn("size-1.5 shrink-0 rounded-full", accentClass(context.color ?? "neutral"))}
+            className={cn(
+              "size-1.5 shrink-0 rounded-full",
+              accentClass(context.color ?? "neutral"),
+            )}
             aria-hidden
           />
           <span className="truncate">{context.name}</span>
@@ -1188,9 +1208,7 @@ export function CoordinatorChat({
                       editable={
                         b.oge.kind === "kullanici" && !!session && b.oge.session === session
                       }
-                      retryId={
-                        b.oge.id === lastAssistant && !state.calisiyor ? retryId : undefined
-                      }
+                      retryId={b.oge.id === lastAssistant && !state.calisiyor ? retryId : undefined}
                       onQuestionAnswer={questionAnswer}
                       onEdit={edit}
                     />
@@ -1201,7 +1219,9 @@ export function CoordinatorChat({
                 <PermissionCard
                   key={i.id}
                   izin={i}
-                  onAnswer={(permission) => send({ t: "izin_cevap", id: i.id, permission: permission })}
+                  onAnswer={(permission) =>
+                    send({ t: "izin_cevap", id: i.id, permission: permission })
+                  }
                 />
               ))}
               {connection !== "acik" ? (
@@ -1272,11 +1292,7 @@ export function CoordinatorChat({
               <div data-is-kutusu>
                 <TaskLists proje={project?.slug ?? null} compact={cardWaiting} />
               </div>
-              <Todos
-                liste={state.yapilacaklar}
-                calisiyor={state.calisiyor}
-                compact={cardWaiting}
-              />
+              <Todos liste={state.yapilacaklar} calisiyor={state.calisiyor} compact={cardWaiting} />
             </div>
             {composer}
           </div>

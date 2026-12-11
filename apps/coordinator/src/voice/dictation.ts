@@ -1,7 +1,11 @@
 // Dikte bağlantısı (/ses?kip=dikte): sesli modun yazıya çevirme hattını (Scribe, SozOturumu) tek başına
 // kullanır. Metin istemciye döner, koordinatöre gitmez; kendiliğinden gönderilmez.
 import type { WebSocket } from "ws";
-import { dictationMessageResolve, type DictationServerMessage, type VoiceErrorType } from "@workspace/shared";
+import {
+  dictationMessageResolve,
+  type DictationServerMessage,
+  type VoiceErrorType,
+} from "@workspace/shared";
 import type { Logger } from "../logger";
 import { VoiceError, WordSession, voiceKey } from "./elevenlabs";
 

@@ -44,7 +44,10 @@ beforeAll(() => {
   // Göreli yolla başka pakete import (yol metninde "packages/yazici/" geçmez); paket içi göreli
   // import ve kardeş paketle aynı adlı iç klasör sayılmaz.
   write("packages/kart/package.json", JSON.stringify({ name: "@workspace/kart" }));
-  write("packages/kart/k.test.ts", 'import { y } from "../yazici/y.mjs";\nimport { c } from "./c";\n');
+  write(
+    "packages/kart/k.test.ts",
+    'import { y } from "../yazici/y.mjs";\nimport { c } from "./c";\n',
+  );
   write("apps/web/src/coordinator/card.ts", 'import { a } from "../coordinator/../a";\n');
   execFileSync("git", ["init", "-q"], { cwd: root, windowsHide: true });
   execFileSync("git", ["add", "."], { cwd: root, windowsHide: true });

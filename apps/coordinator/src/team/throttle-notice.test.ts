@@ -22,7 +22,14 @@ function setup(roles = ["calisan2", "calisan5"]) {
     coordinator: (project, text) => coordinator.push({ proje: project, metin: text }),
     toMember: (role, text) => (toMember.push({ rol: role, metin: text }), true),
   });
-  return { dir, yaz: write, b, koordinatore: coordinator, uyeye: toMember, forward: (ms: number) => (now += ms) };
+  return {
+    dir,
+    yaz: write,
+    b,
+    koordinatore: coordinator,
+    uyeye: toMember,
+    forward: (ms: number) => (now += ms),
+  };
 }
 
 describe("nazik: slotu bırakan işin bildirimi", () => {

@@ -128,7 +128,9 @@ function inside(dir: string, full: string): boolean {
 
 /** İçerik kaydının yeri: `<veri>/teslim-kaydi.json` (DB klasörü); DB yoksa kayıt tutulmaz. */
 export function defaultSubmitRecord(): string | null {
-  return process.env.DB_PATH ? dataPlaceResolve(join(process.env.DB_PATH, ".."), "teslim-kaydi.json") : null;
+  return process.env.DB_PATH
+    ? dataPlaceResolve(join(process.env.DB_PATH, ".."), "teslim-kaydi.json")
+    : null;
 }
 
 /** Tüm teslim dosyaları, en yeni üstte. Gizli dosyalar/klasörler atlanır. */

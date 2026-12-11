@@ -3,7 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error — düz JS modülü
-import { openFocus, isFocusOn, focusMinutes, closeFocus, focusText, readFocus, durationText } from "./focus.mjs";
+import {
+  openFocus,
+  isFocusOn,
+  focusMinutes,
+  closeFocus,
+  focusText,
+  readFocus,
+  durationText,
+} from "./focus.mjs";
 
 const path = () => join(mkdtempSync(join(tmpdir(), "nazik-odak-")), "odak.json");
 const T0 = Date.parse("2026-11-02T10:00:00Z");

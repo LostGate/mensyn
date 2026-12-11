@@ -45,7 +45,11 @@ describe("typecheckKomutu", () => {
 
   it("zincirli betik ya da tsc kurulu değilse eskisi gibi npm run typecheck", () => {
     paket("apps/a", "tsc --noEmit");
-    expect(typecheckCommand("apps/a", root)).toEqual({ cmd: "npm run typecheck", args: [], shell: true });
+    expect(typecheckCommand("apps/a", root)).toEqual({
+      cmd: "npm run typecheck",
+      args: [],
+      shell: true,
+    });
     fakeTsc();
     paket("apps/b", "next typegen && tsc --noEmit");
     expect(typecheckCommand("apps/b", root).shell).toBe(true);

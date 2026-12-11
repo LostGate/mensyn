@@ -103,17 +103,28 @@ export class UpdateContinue {
       rmSync(this.d.dosya, { force: true });
       return members;
     }
-    const record: ContinueRecord = { pid: this.pid, zaman: this.now, hedef: target, uyeler: members };
+    const record: ContinueRecord = {
+      pid: this.pid,
+      zaman: this.now,
+      hedef: target,
+      uyeler: members,
+    };
     // alan 12: eski anahtarlar da yazılır (eski süreçler ve geri alma)
     writeFileSync(this.d.dosya, JSON.stringify(storedWrite(record, CONTINUE_RECORD_KEYS), null, 2));
-    this.d.log.info({ uyeler: members.map((u) => u.id), hedef: target }, "update: members that will continue");
+    this.d.log.info(
+      { uyeler: members.map((u) => u.id), hedef: target },
+      "update: members that will continue",
+    );
     return members;
   }
 
   private oku(): ContinueRecord | null {
     if (!existsSync(this.d.dosya)) return null;
     try {
-      return storedRead<ContinueRecord>(JSON.parse(readFileSync(this.d.dosya, "utf8")), CONTINUE_RECORD_KEYS);
+      return storedRead<ContinueRecord>(
+        JSON.parse(readFileSync(this.d.dosya, "utf8")),
+        CONTINUE_RECORD_KEYS,
+      );
     } catch {
       rmSync(this.d.dosya, { force: true });
       return null;
@@ -158,7 +169,11 @@ export class UpdateContinue {
     if (remaining.length)
       writeFileSync(
         this.d.dosya,
-        JSON.stringify(storedWrite({ ...record, uyeler: remaining }, CONTINUE_RECORD_KEYS), null, 2),
+        JSON.stringify(
+          storedWrite({ ...record, uyeler: remaining }, CONTINUE_RECORD_KEYS),
+          null,
+          2,
+        ),
       );
     else rmSync(this.d.dosya, { force: true });
     return sent;

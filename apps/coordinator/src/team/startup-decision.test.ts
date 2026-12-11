@@ -33,7 +33,9 @@ describe("acilisKarari", () => {
     expect(openingDecision({ ...g, exitCode: 0 })).toEqual({ tur: "olagan" });
   });
   it("kapanış sürerken hızlı çıkış sayılmaz (ortam kodu da, kod 1 de)", () => {
-    expect(openingDecision({ ...g, kapanis: true, exitCode: DLL_INIT })).toEqual({ tur: "kapanis" });
+    expect(openingDecision({ ...g, kapanis: true, exitCode: DLL_INIT })).toEqual({
+      tur: "kapanis",
+    });
     expect(openingDecision({ ...g, kapanis: true })).toEqual({ tur: "kapanis" });
   });
   it("0xC0000142 aralıklı yeniden denenir, oturum korunur; üçüncüde işaretlenir", () => {
@@ -130,7 +132,8 @@ function play(o: {
   const bad = (t: number) => (o.kural === "eski" ? oldBad : badVersions(root, t));
   const pick = (t: number) => o.versions.find((v) => !bad(t).has(v)) ?? "0.3.325";
   const finish = o.bitir ?? 10 * 60_000;
-  const open = (t: number, role: string, fresh: boolean) => queue.push({ t, rol: role, tur: "ac", fresh });
+  const open = (t: number, role: string, fresh: boolean) =>
+    queue.push({ t, rol: role, tur: "ac", fresh });
   const waitRemaining = (t: number) => t + watcher.kalanMs(t);
 
   while (queue.length) {
@@ -226,12 +229,24 @@ describe("2026-11-24 olayı (calisan2+5, 0.3.330 etkin, 0.3.329 yedek)", () => {
   const versions = ["0.3.330", "0.3.329"];
 
   it("eski kural iki sürümü de işaretler (günlükteki sonuç)", () => {
-    const r = play({ kural: "eski", closings: closings, acilis: closing(olum), versions: versions, olum });
+    const r = play({
+      kural: "eski",
+      closings: closings,
+      acilis: closing(olum),
+      versions: versions,
+      olum,
+    });
     expect(r.kotu).toEqual(["0.3.329", "0.3.330"]);
   });
 
   it("yeni kural: kapanış penceresinde yeniden açmaz, hiçbir sürümü işaretlemez", () => {
-    const r = play({ kural: "yeni", closings: closings, acilis: closing(olum), versions: versions, olum });
+    const r = play({
+      kural: "yeni",
+      closings: closings,
+      acilis: closing(olum),
+      versions: versions,
+      olum,
+    });
     expect(r.kotu).toEqual([]);
     expect(r.acilislar).toEqual([]);
   });
@@ -257,12 +272,24 @@ describe("2026-11-29 olayı (calisan4+5+6, 0.3.332 etkin, 0.3.331 yedek)", () =>
   const versions = ["0.3.332", "0.3.331"];
 
   it("eski kural iki sürümü de işaretler", () => {
-    const r = play({ kural: "eski", closings: closings, acilis: closing(olum), versions: versions, olum });
+    const r = play({
+      kural: "eski",
+      closings: closings,
+      acilis: closing(olum),
+      versions: versions,
+      olum,
+    });
     expect(r.kotu).toEqual(["0.3.331", "0.3.332"]);
   });
 
   it("yeni kural işaretlemez", () => {
-    const r = play({ kural: "yeni", closings: closings, acilis: closing(olum), versions: versions, olum });
+    const r = play({
+      kural: "yeni",
+      closings: closings,
+      acilis: closing(olum),
+      versions: versions,
+      olum,
+    });
     expect(r.kotu).toEqual([]);
   });
 

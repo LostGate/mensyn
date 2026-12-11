@@ -60,10 +60,9 @@ function sessionMapping(): Record<string, string> {
   const db = process.env.DB_PATH;
   if (!db) return {};
   try {
-    return JSON.parse(readFileSync(stateFile(dataPlaceResolve(dirname(db), "ekip"), "oturumlar.json"), "utf8")) as Record<
-      string,
-      string
-    >;
+    return JSON.parse(
+      readFileSync(stateFile(dataPlaceResolve(dirname(db), "ekip"), "oturumlar.json"), "utf8"),
+    ) as Record<string, string>;
   } catch {
     return {};
   }
@@ -136,7 +135,12 @@ async function roleRecords(
       if (now - st.mtimeMs > WINDOW_MS) continue;
       let o = files.get(f);
       if (!o) {
-        o = { ajan: await agentName(f).catch(() => null), okunan: 0, artik: "", ozet: EMPTY_SUMMARY };
+        o = {
+          ajan: await agentName(f).catch(() => null),
+          okunan: 0,
+          artik: "",
+          ozet: EMPTY_SUMMARY,
+        };
         files.set(f, o);
       }
       const ours = o.ajan === role || (sid !== undefined && a === `${sid}.jsonl`);

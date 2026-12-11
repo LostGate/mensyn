@@ -4,11 +4,11 @@ Mensyn is a personal AI team that carries out the work in your projects for you.
 
 ## Starting and stopping
 
-| What      | Command (PowerShell, inside `C:\Workspace\system`)            |
-| --------- | ------------------------------------------------------------- |
+| What      | Command (PowerShell, inside `C:\Workspace\system`)           |
+| --------- | ------------------------------------------------------------ |
 | Start     | `powershell -ExecutionPolicy Bypass -File scripts\start.ps1` |
-| Stop      | `powershell -ExecutionPolicy Bypass -File scripts\stop.ps1` |
-| Interface | http://127.0.0.1:4100                                         |
+| Stop      | `powershell -ExecutionPolicy Bypass -File scripts\stop.ps1`  |
+| Interface | http://127.0.0.1:4100                                        |
 
 New code that reaches main through `work land` goes live on its own: once the system is idle (no voice conversation and no running task), the coordinator restarts, and the interface too if needed; agent terminals stay open. Stop closes everything, terminals included; to leave the terminals open, use `stop.ps1 -TerminallerKalsin`.
 
@@ -47,13 +47,13 @@ If Tailscale is installed and signed in: `powershell -ExecutionPolicy Bypass -Fi
 
 ## Quota and cost
 
-All agents run on your own Claude subscription and share its limits with your own Claude chats. If a limit runs out, the task becomes _Rate limited_ and continues by itself when the limit resets. See [Usage limits and cost](../README.md#usage-limits-and-cost) in the README.
+All agents run on your own Claude subscription and share its limits with your own Claude chats. If a limit runs out, the task becomes _Rate limited_ and continues by itself when the limit resets. See [Usage limits and cost](../README.md#your-claude-account-and-usage-limits) in the README.
 
 ## Troubleshooting
 
 | Symptom                                  | What to do                                                                       |
 | ---------------------------------------- | -------------------------------------------------------------------------------- |
-| "Coordinator offline" on the main screen | Restart with `scripts\start.ps1`                                                |
+| "Coordinator offline" on the main screen | Restart with `scripts\start.ps1`                                                 |
 | Task is _Blocked_                        | Read the error on the task page, fix the problem, then **Retry**                 |
 | An approved task could not be merged     | The main project has uncommitted changes: commit or discard them, then **Retry** |
 | Details                                  | Logs: `C:\Workspace\data\logs\` · Health: http://127.0.0.1:4100/api/saglik       |

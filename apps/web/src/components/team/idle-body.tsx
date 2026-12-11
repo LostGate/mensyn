@@ -119,7 +119,9 @@ export function IdleBody({
             {info.sonIs}
           </span>
         ) : (
-          <span className="text-[13px] leading-[19px] text-terminal-muted">{teamExtraText.taskWaiting}</span>
+          <span className="text-[13px] leading-[19px] text-terminal-muted">
+            {teamExtraText.taskWaiting}
+          </span>
         )}
         {!closed && info.teslim && (
           // Teslim etti, incelemede: boşta kart gibi sakin; uyarı tonu yok, yalnız küçük bir onay işareti.

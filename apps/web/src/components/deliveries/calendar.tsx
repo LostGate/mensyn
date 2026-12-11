@@ -7,7 +7,12 @@ import type { Delivery } from "@/lib/deliveries";
 import { local } from "@/lib/language";
 import { relativeTime } from "@/lib/format";
 import { deliveryText as t } from "@/lib/strings";
-import { thisMonthCount, calendarLevel, deliveryCalendar, type CalendarDay } from "@/lib/delivery-view";
+import {
+  thisMonthCount,
+  calendarLevel,
+  deliveryCalendar,
+  type CalendarDay,
+} from "@/lib/delivery-view";
 import { cn } from "@/lib/utils";
 import { useDeliveryList } from "./delivery-store";
 
@@ -63,9 +68,7 @@ export function DeliveryCalendar({ first, now }: { first: Delivery[]; now: numbe
   const week = useMemo(() => deliveryCalendar(files, now, WEEK), [files, now]);
   const months = useMemo(() => monthLabels(week), [week]);
   const today = week.flat().findLast((g) => !g.future)?.gun;
-  const [over, setOver] = useState<{ g: CalendarDay; sutun: number; y: number } | null>(
-    null,
-  );
+  const [over, setOver] = useState<{ g: CalendarDay; sutun: number; y: number } | null>(null);
   const newest = files.reduce<string | null>(
     (m, f) => (m === null || f.modifiedAt > m ? f.modifiedAt : m),
     null,
@@ -123,7 +126,10 @@ export function DeliveryCalendar({ first, now }: { first: Delivery[]; now: numbe
         )}
       </div>
       <div className="flex gap-8 pb-px mobil:gap-5">
-        <NumberCell etiket={t.calendar.thisMonth} deger={t.calendar.dosya(thisMonthCount(files, now))} />
+        <NumberCell
+          etiket={t.calendar.thisMonth}
+          deger={t.calendar.dosya(thisMonthCount(files, now))}
+        />
         <NumberCell etiket={t.calendar.son} deger={newest ? relativeTime(newest, now) : "—"} />
       </div>
     </div>

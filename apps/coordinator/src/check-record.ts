@@ -306,7 +306,8 @@ export function lastRecord(
     .filter((k): k is CheckRecord => !!k && k.dal === branch && sameCommand(k))
     .sort((a, b) => Date.parse(b.zaman) - Date.parse(a.zaman));
   return (
-    candidates.find((k) => readGit(path, ["cat-file", "-e", `${k.commit}^{commit}`]) !== null) ?? null
+    candidates.find((k) => readGit(path, ["cat-file", "-e", `${k.commit}^{commit}`]) !== null) ??
+    null
   );
 }
 

@@ -84,7 +84,10 @@ describe("çalışan yapılacaklar listesi", () => {
       timestamp: at(5),
       message: { content: "x".repeat(2000) },
     });
-    writeFileSync(path, [...todo(at(0), "t1", ["completed", "in_progress"]), padding, ""].join("\n"));
+    writeFileSync(
+      path,
+      [...todo(at(0), "t1", ["completed", "in_progress"]), padding, ""].join("\n"),
+    );
     const k = new JsonlQueue(1000);
     expect(todoSummary(k.oku(path))).toMatchObject({ complete: 1, total: 2 });
     writeFileSync(

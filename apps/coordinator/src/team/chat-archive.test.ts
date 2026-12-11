@@ -1,6 +1,13 @@
 // Sohbet arşivi: ekran penceresi son mesajlar, özetlenen eski kısım diske taşınır (kayıp ve tekrar yok),
 // "Eski mesajlar" sayfaları veritabanından arşive kesintisiz geriye gider.
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -101,7 +108,10 @@ describe("sohbet arşivi", () => {
     expect(a.at(-1)!.id).toBe("a60");
     // ikinci çağrı bir şey taşımaz; dosya satırları JSON ve projeyi taşır
     expect(moveArchive(db, null, archive, z(60), 30)).toBe(0);
-    const first = JSON.parse(readFileSync(archive, "utf8").split("\n")[0]!) as Record<string, unknown>;
+    const first = JSON.parse(readFileSync(archive, "utf8").split("\n")[0]!) as Record<
+      string,
+      unknown
+    >;
     expect(first).toMatchObject({ project: null, item: { id: "k0" } });
     expect(typeof first.seq).toBe("number");
   });

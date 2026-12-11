@@ -134,7 +134,8 @@ export function roleClass(
 ): { id: string; grup: RoleGroup } {
   const identity = name ? roleIdentity(name) : null;
   if (identity && /^calisan\d+$/.test(identity)) return { id: identity, grup: "calisan" };
-  if (identity && /^koordinator(-.+)?$/.test(identity)) return { id: identity, grup: "koordinator" };
+  if (identity && /^koordinator(-.+)?$/.test(identity))
+    return { id: identity, grup: "koordinator" };
   if (identity?.startsWith("deneme-")) return { id: "deneme", grup: "arka-plan" };
   if (!identity && entry?.startsWith("sdk")) {
     if (/tiktok|gunluk-3b-hat/i.test(folder)) return { id: "video-hatti", grup: "arka-plan" };
@@ -175,7 +176,11 @@ export function windowSummary(
   const roles = new Map<string, RoleUsage & { _m: Map<string, number> }>();
   for (const [path, d] of files) {
     const owner = d.ebeveyn ? files.get(d.ebeveyn) : d;
-    const { id, grup: group } = roleClass(owner?.ad ?? null, owner?.giris ?? d.giris, projectFolder(path));
+    const { id, grup: group } = roleClass(
+      owner?.ad ?? null,
+      owner?.giris ?? d.giris,
+      projectFolder(path),
+    );
     for (const [key, k] of Object.entries(d.kovalar)) {
       const separator = key.indexOf("|");
       const minute = Number(key.slice(0, separator));

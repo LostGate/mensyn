@@ -23,7 +23,12 @@ export async function GET(
       return p;
     }
   };
-  const file = submitOrArchive(getDeliveryRoots(), currentData(), decode(project), path.map(decode));
+  const file = submitOrArchive(
+    getDeliveryRoots(),
+    currentData(),
+    decode(project),
+    path.map(decode),
+  );
   if (!file) return new Response(apiError.noFile, { status: 404 });
   const w = Number(new URL(request.url).searchParams.get("w"));
   const width = PERMITTED.has(w) ? w : 480;

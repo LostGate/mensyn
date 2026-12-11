@@ -72,8 +72,19 @@ export interface ReleaseStatus {
   commits: number;
   notes: string[];
   withoutNotes: number;
-  suggest: { patch: string; minor: string; major: string };
+  suggest: { beta: string | null; patch: string; minor: string; major: string };
   key: boolean;
+  publish?: { repo: string; ready: boolean };
+}
+
+export interface ReleaseResult {
+  tag: string;
+  commit: string;
+  principal: string;
+  publishRepo: string;
+  report: string;
+  /** Gönderme komutları (çalıştırılmadı). */
+  push: string[];
 }
 
 export interface ContribStatus {

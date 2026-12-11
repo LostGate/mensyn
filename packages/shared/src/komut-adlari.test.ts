@@ -13,7 +13,9 @@ describe("komutArgv: yeni ad eskiyle aynı iç argümanı verir", () => {
   for (const [old, t] of Object.entries(COMMANDS)) {
     for (const [newSubcommand, oldSubcommand] of Object.entries(t.alt ?? {})) {
       it(`${t.yeni} ${newSubcommand} == ${old} ${oldSubcommand}`, () => {
-        expect(commandArgv(t.yeni, [newSubcommand, "x"])).toEqual(commandArgv(old, [oldSubcommand, "x"]));
+        expect(commandArgv(t.yeni, [newSubcommand, "x"])).toEqual(
+          commandArgv(old, [oldSubcommand, "x"]),
+        );
         expect(commandArgv(old, [oldSubcommand, "x"])).toEqual([oldSubcommand, "x"]);
       });
     }
@@ -28,14 +30,9 @@ describe("komutArgv: yeni ad eskiyle aynı iç argümanı verir", () => {
 
 describe("komutArgv: örnekler", () => {
   it("work land / calisma teslim, bayraklar ve rol", () => {
-    expect(commandArgv("work", ["land", "--skip-checks", "--approved", "abc", "--role", "agent-2"])).toEqual([
-      "teslim",
-      "--kontrol-yok",
-      "--onayli",
-      "abc",
-      "--rol",
-      "calisan2",
-    ]);
+    expect(
+      commandArgv("work", ["land", "--skip-checks", "--approved", "abc", "--role", "agent-2"]),
+    ).toEqual(["teslim", "--kontrol-yok", "--onayli", "abc", "--rol", "calisan2"]);
     expect(commandArgv("work", ["open", "sistem", "konu", "--scope", "apps,packages"])).toEqual([
       "ac",
       "sistem",
@@ -46,22 +43,29 @@ describe("komutArgv: örnekler", () => {
   });
 
   it("throttle run: -- sonrası komuta dokunmaz", () => {
-    expect(commandArgv("throttle", ["run", "--label", "x", "--exits", "--", "npm", "run", "--all", "list"])).toEqual([
-      "calistir",
-      "--etiket",
-      "x",
-      "--kapanir",
-      "--",
-      "npm",
-      "run",
-      "--all",
-      "list",
-    ]);
+    expect(
+      commandArgv("throttle", [
+        "run",
+        "--label",
+        "x",
+        "--exits",
+        "--",
+        "npm",
+        "run",
+        "--all",
+        "list",
+      ]),
+    ).toEqual(["calistir", "--etiket", "x", "--kapanir", "--", "npm", "run", "--all", "list"]);
     expect(commandArgv("throttle", ["focus", "on", "30"])).toEqual(["odak", "ac", "30"]);
   });
 
   it("task submit metni değişmez; approval --action değeri", () => {
-    expect(commandArgv("task", ["submit", "done", "--id", "4"])).toEqual(["teslim", "done", "--no", "4"]);
+    expect(commandArgv("task", ["submit", "done", "--id", "4"])).toEqual([
+      "teslim",
+      "done",
+      "--no",
+      "4",
+    ]);
     expect(commandArgv("approval", ["open", "--action", "publish", "--title", "merge"])).toEqual([
       "ac",
       "--eylem",
@@ -73,7 +77,11 @@ describe("komutArgv: örnekler", () => {
 
   it("team reset all / agent-4; queue auto off; todo move done; roadmap item done", () => {
     expect(commandArgv("team", ["reset", "all"])).toEqual(["sifirla", "hepsi"]);
-    expect(commandArgv("team", ["reset", "agent-4", "--json"])).toEqual(["sifirla", "calisan4", "--json"]);
+    expect(commandArgv("team", ["reset", "agent-4", "--json"])).toEqual([
+      "sifirla",
+      "calisan4",
+      "--json",
+    ]);
     expect(commandArgv("queue", ["auto", "off"])).toEqual(["otomatik", "kapat"]);
     expect(commandArgv("todo", ["move", "7", "in-progress", "--position", "1"])).toEqual([
       "tasi",
@@ -91,7 +99,11 @@ describe("komutArgv: örnekler", () => {
     expect(commandArgv("roadmap", ["item", "3", "done"])).toEqual(["madde", "3", "bitti"]);
     expect(commandArgv("roadmap", ["phase", "2", "hold"])).toEqual(["asama", "2", "beklet"]);
     expect(commandArgv("doc", ["text", "lint", "a.md"])).toEqual(["metin", "denetle", "a.md"]);
-    expect(commandArgv("doc", ["screenshot", "--theme", "light"])).toEqual(["ekran", "--tema", "acik"]);
+    expect(commandArgv("doc", ["screenshot", "--theme", "light"])).toEqual([
+      "ekran",
+      "--tema",
+      "acik",
+    ]);
   });
 
   it("bilinmeyen komut aynen döner", () => {

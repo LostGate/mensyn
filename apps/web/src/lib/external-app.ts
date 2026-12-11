@@ -18,7 +18,9 @@ const isTexts = (x: unknown): x is Texts =>
   !!x && typeof (x as Texts).en === "string" && typeof (x as Texts).tr === "string";
 
 /** Gömülü listeyi okur; bozuk ya da eksik öğe atlanır. */
-export function externalApps(raw: string | undefined = process.env.WORKSPACE_EXTERNAL_APPS): ExternalApp[] {
+export function externalApps(
+  raw: string | undefined = process.env.WORKSPACE_EXTERNAL_APPS,
+): ExternalApp[] {
   if (!raw) return [];
   try {
     const list = JSON.parse(raw) as unknown;

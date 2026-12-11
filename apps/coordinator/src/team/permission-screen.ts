@@ -123,8 +123,7 @@ export function extractPermissionPrompt(screen: string): PermissionPrompt | null
   if (held) return held;
   const sub = lines.findLastIndex((l) => SUB_INFO.test(l));
   // Soru kartının (AskUserQuestion) ipucu da "Esc to cancel" içerir; o ayrı okunur.
-  if (sub < 0 || /Enter to select/i.test(lines[sub]!) || !underEmpty(lines, sub + 1))
-    return null;
+  if (sub < 0 || /Enter to select/i.test(lines[sub]!) || !underEmpty(lines, sub + 1)) return null;
   // Çerçevenin üst kenarı: ipucunun üstündeki en yakın düz çizgi.
   let upper = -1;
   for (let i = sub - 1; i >= 0; i--) {
@@ -294,7 +293,9 @@ export function extractQuestionCard(screen: string): ScreenSurvey | null {
   const reviewNo = block.findIndex((l) => /Review your answers/i.test(l));
   if (reviewNo >= 0) {
     const lastNo = block.findIndex((l) => /Ready to submit/i.test(l));
-    const inner = block.slice(reviewNo + 1, lastNo < 0 ? undefined : lastNo).filter((l) => l.trim());
+    const inner = block
+      .slice(reviewNo + 1, lastNo < 0 ? undefined : lastNo)
+      .filter((l) => l.trim());
     const warning = inner.find((l) => /^\s*⚠/.test(l))?.replace(/^\s*⚠\s*/, "");
     const line: string[] = [];
     for (const l of inner) {

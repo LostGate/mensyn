@@ -40,7 +40,9 @@ export function ContextRing({
       data-baglam-halkasi={measure ?? "yok"}
       aria-expanded={open}
       aria-label={
-        measure === null ? teamExtraText.contextNotMeasured : teamExtraText.baglamToken(shortToken(measure))
+        measure === null
+          ? teamExtraText.contextNotMeasured
+          : teamExtraText.baglamToken(shortToken(measure))
       }
       title={measure === null ? teamExtraText.contextNotMeasuredYet : teamExtraText.baglamDokumu}
       disabled={measure === null}

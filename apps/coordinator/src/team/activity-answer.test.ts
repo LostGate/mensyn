@@ -44,7 +44,11 @@ describe("düz metinle soru: cevap bekliyor", () => {
     expect(summary?.sonSoru).toEqual({ time: at(5), text: QUESTION });
     const action = memberAction(summary, status, now);
     // Toplantı sayfası soruyu terminale girmeden gösterir.
-    expect(action).toEqual({ kind: "cevap", time: at(5), pending: { kind: "soru", text: QUESTION } });
+    expect(action).toEqual({
+      kind: "cevap",
+      time: at(5),
+      pending: { kind: "soru", text: QUESTION },
+    });
     // Kart ve farkındalık: çalışıyor sayılmaz.
     expect(PENDING.has(action!.kind)).toBe(true);
 
@@ -95,7 +99,9 @@ describe("düz metinle soru: cevap bekliyor", () => {
 
   it("izin istemi açıksa onay önce gelir", () => {
     const summary = sessionSummary((prompt(0, "işi yap") + reply(5, "m1", QUESTION)).split("\n"));
-    expect(memberAction(summary, { open: true, approvalTime: at(6) }, T0 + 60_000)?.kind).toBe("onay");
+    expect(memberAction(summary, { open: true, approvalTime: at(6) }, T0 + 60_000)?.kind).toBe(
+      "onay",
+    );
   });
 
   it("bekleyen AskUserQuestion da cevap bekler; saatlerce sürse de boşta düşmez", () => {

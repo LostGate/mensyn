@@ -176,7 +176,9 @@ describe("model cevabı", () => {
   });
 
   it("JSON değilse null (parti sonra yeniden denenir)", () => {
-    expect(resolveAnswer("üzgünüm", "platform", [item("a", "2026-11-10")], new Date(T0))).toBeNull();
+    expect(
+      resolveAnswer("üzgünüm", "platform", [item("a", "2026-11-10")], new Date(T0)),
+    ).toBeNull();
   });
 
   it("istem öğeleri, bağlamı ve önceki başlıkları taşır", () => {
@@ -235,7 +237,14 @@ function setup(
     log: { info: vi.fn(), warn: vi.fn() },
     now: () => now,
   });
-  return { dosya: file, takip: tracking, getir: fetch, sorgu: query, sayfalar: pages, advance: (ms: number) => (now += ms) };
+  return {
+    dosya: file,
+    takip: tracking,
+    getir: fetch,
+    sorgu: query,
+    sayfalar: pages,
+    advance: (ms: number) => (now += ms),
+  };
 }
 
 describe("GuncellemeTakibi", () => {
@@ -425,9 +434,7 @@ describe("Türkçe sayfa adı denetimi", () => {
     expect(fixPageNames("Meeting sekmesindeki günlük özet kartı")).toBe(
       "Gündem sekmesindeki günlük özet kartı",
     );
-    expect(fixPageNames("Meeting > Daily summary sekmesi")).toBe(
-      "Gündem > Günlük özet sekmesi",
-    );
+    expect(fixPageNames("Meeting > Daily summary sekmesi")).toBe("Gündem > Günlük özet sekmesi");
     expect(fixPageNames('"Files" sayfası')).toBe('"Dosyalar" sayfası');
     expect(fixPageNames("Claude Meetings ile toplantıya katılma")).toBe(
       "Claude Meetings ile toplantıya katılma",

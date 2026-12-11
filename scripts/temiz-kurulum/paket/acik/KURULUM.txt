@@ -14,7 +14,7 @@ A) Mensyn-Setup.exe ile (önerilen)
    Belgeler ya da OneDrive içinde olmasın (uygun değilse ekran nedenini söyler).
 4. Kurulum birkaç dakika sürer. Node.js ya da Git eksikse Windows bir kez yönetici izni sorar: Evet.
 5. Bitiş ekranında "Bitti"ye tıklayın. Claude girişi yapılmamışsa bir pencere açılır: tarayıcıda kendi
-   hesabınızla oturum açın, "Do you trust the files in this folder?" sorusuna Yes deyin, /exit yazın.
+   hesabınızla oturum açın, "Do you trust the files in this folder?" diye sorarsa Yes deyin, /exit yazın.
    Ardından Mensyn açılır. Sonra Başlat menüsünden "Mensyn" ile açabilirsiniz.
 
    Bir sorun çıkarsa ekran nedenini söyler; "Kurulum günlüğünü aç" düğmesi günlüğü gösterir
@@ -26,7 +26,7 @@ A) Mensyn-Setup.exe ile (önerilen)
    Windows "Akıllı Uygulama Denetimi bu uygulamayı engelledi" der ve "Yine de çalıştır" seçeneği
    sunmaz. Aynı kurulumu Windows'un kendi PowerShell'iyle yapın: Başlat'a "PowerShell" yazıp açın,
    şu satırı yapıştırıp Enter'a basın:
-     $env:MENSYN_KIND = "user"; irm https://<mensyn-adresi>/get-mensyn.ps1 | iex
+     $env:MENSYN_KIND = "user"; irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex
    Kurulum klasörünü sorar (Enter = C:\Mensyn), eksik Node.js/Git/Claude Code'u sorarak kurar ve
    exe ile aynı kurulumu yapar; Programlar'dan aynı şekilde kaldırılır. Akıllı Uygulama Denetimi'ni
    kapatmayın: Windows'ta çoğu zaman yeniden açılamaz.

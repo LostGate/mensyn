@@ -125,7 +125,11 @@ export function PendingChips({
             const name = a.durum === "hazir" ? a.ek.name : a.ad;
             const order = readyItems.findIndex((h) => h.key === a.key);
             return (
-              <div key={a.key} className="animate-fade-in relative shrink-0 snap-start" title={name}>
+              <div
+                key={a.key}
+                className="animate-fade-in relative shrink-0 snap-start"
+                title={name}
+              >
                 {a.durum === "hazir" ? (
                   <button
                     type="button"

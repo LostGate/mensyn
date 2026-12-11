@@ -186,7 +186,8 @@ export class VoiceSession {
     this.lastWord = this.now;
     this.release = d.beyin.subscribe((m) => this.fromBrain(m));
     this.releaseSilent = d.beyin.listenSilent?.(() => this.silentAnswer()) ?? (() => {});
-    this.releaseNotification = d.beyin.listenNotification?.((m) => this.notificationArrived(m)) ?? (() => {});
+    this.releaseNotification =
+      d.beyin.listenNotification?.((m) => this.notificationArrived(m)) ?? (() => {});
     d.beyin.voiceMode?.(true);
   }
 
@@ -280,7 +281,10 @@ export class VoiceSession {
           "voice mode diagnostic recording saved",
         );
     } catch (err) {
-      this.d.log.warn({ hata: (err as Error).message }, "voice mode diagnostic recording could not be saved");
+      this.d.log.warn(
+        { hata: (err as Error).message },
+        "voice mode diagnostic recording could not be saved",
+      );
     }
   }
 
@@ -380,18 +384,24 @@ export class VoiceSession {
       olcum: { bitti: done, soz: this.now },
     };
     this.aktif = a;
-    this.d.log.info({ tur: no, yonelim: orientation, metin: text.slice(0, 80) }, "voice turn started");
+    this.d.log.info(
+      { tur: no, yonelim: orientation, metin: text.slice(0, 80) },
+      "voice turn started",
+    );
     this.d.sendChunk({ t: "durum", durum: "dusunuyor" });
     const speedStart = this.now;
     await this.d.beyin.voiceTurn?.(true);
     a.olcum.speedSetting = this.now - speedStart;
     const long = text.trim().split(/\s+/).length > EARLY_REPLY_MAX_WORD;
-    const earlyReply = long ? null : (this.fromFront ?? this.d.earlyReply?.(text, orientation) ?? null);
+    const earlyReply = long
+      ? null
+      : (this.fromFront ?? this.d.earlyReply?.(text, orientation) ?? null);
     this.fromFront = null;
     const earlyReplyPut = (c: string | null) => {
       a.olcum.earlyReply ??= this.now;
       // Gerek yoksa (sohbet, selam) ya da asıl cevap başladıysa atlanır.
-      if (!c || this.aktif !== a || a.earlyReply || a.voiceStarted || a.playing || a.kuyruk.length) return;
+      if (!c || this.aktif !== a || a.earlyReply || a.voiceStarted || a.playing || a.kuyruk.length)
+        return;
       a.earlyReply = c;
       a.kuyruk.unshift(c);
       void this.cal(a);
@@ -409,7 +419,8 @@ export class VoiceSession {
   private echoText(): string | null {
     const parts: string[] = [];
     if (this.aktif) parts.push(this.aktif.said);
-    if (this.lastPlaying && this.wordStart < this.lastPlaying.bitis) parts.push(this.lastPlaying.said);
+    if (this.lastPlaying && this.wordStart < this.lastPlaying.bitis)
+      parts.push(this.lastPlaying.said);
     return parts.length ? parts.join(" ") : null;
   }
 
@@ -556,7 +567,10 @@ export class VoiceSession {
   private notificationArrived(text: string): void {
     const a = this.aktif;
     if (a && !a.bildirim && !a.textDone) {
-      this.d.log.info({ tur: a.no, metin: text }, "voice notification: inside a voice turn, skipped");
+      this.d.log.info(
+        { tur: a.no, metin: text },
+        "voice notification: inside a voice turn, skipped",
+      );
       return;
     }
     this.notifications.push({ metin: text, zaman: this.now });
@@ -613,7 +627,10 @@ export class VoiceSession {
       olcum: { bitti: this.now },
     };
     this.aktif = a;
-    this.d.log.info({ tur: a.no, count: fresh.length, yenile: refresh }, "voice notification being read");
+    this.d.log.info(
+      { tur: a.no, count: fresh.length, yenile: refresh },
+      "voice notification being read",
+    );
     this.d.sendChunk({ t: "bildirim", tur: a.no, yenile: refresh });
     void this.cal(a);
   }
@@ -652,7 +669,8 @@ export class VoiceSession {
         firstSentenceMs: difference(o.firstSentence),
         ilkSesMs: difference(o.firstVoice),
         firstToolMs: difference(o.firstTool),
-        toolFromVoice: o.firstTool !== undefined && (o.firstVoice === undefined || o.firstTool < o.firstVoice),
+        toolFromVoice:
+          o.firstTool !== undefined && (o.firstVoice === undefined || o.firstTool < o.firstVoice),
         speedSettingMs: o.speedSetting === undefined ? null : Math.round(o.speedSetting),
       },
       "voice mode latency (server, from end of speech)",

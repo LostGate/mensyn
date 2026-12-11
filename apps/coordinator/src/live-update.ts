@@ -10,7 +10,14 @@
 // ile arayüze yayınlanır.
 import { execFileSync } from "node:child_process";
 import { type Db, readSetting, writeSetting, deleteSetting } from "@workspace/db";
-import { LIVE_UPDATE_REQUEST_KEY, VERSION_STATUS_KEY, type VersionSummary, UPDATE_RECORD_KEY, parseLiveUpdateRecord, type LiveUpdateRecord } from "@workspace/shared";
+import {
+  LIVE_UPDATE_REQUEST_KEY,
+  VERSION_STATUS_KEY,
+  type VersionSummary,
+  UPDATE_RECORD_KEY,
+  parseLiveUpdateRecord,
+  type LiveUpdateRecord,
+} from "@workspace/shared";
 import { startSeparate } from "./detached-process";
 import { separateBodies, versionNotes } from "./release-notes";
 import { join, resolve } from "node:path";
@@ -158,7 +165,9 @@ export function gitReader(root: string = repoRoot): GitReader {
     clean: () => git(["status", "--porcelain", "--untracked-files=no"]) === "",
     // --no-renames: taşınan dosyanın eski yolu da listelenir (eski kod eski yolu okur).
     changed: (a, b) =>
-      (pair(a, b, ["diff", "--name-only", "--no-renames", a, b]) ?? "").split(/\r?\n/).filter(Boolean),
+      (pair(a, b, ["diff", "--name-only", "--no-renames", a, b]) ?? "")
+        .split(/\r?\n/)
+        .filter(Boolean),
     bodies: (a, b) =>
       separateBodies(pair(a, b, ["log", "--no-merges", "--format=%B%x1e", `${a}..${b}`]) ?? ""),
   };
@@ -247,6 +256,13 @@ export interface LiveUpdateDependency {
   lastRecord?: () => LiveUpdateRecord | null;
   /** Yeniden başlatmayı bağımsız süreçte başlatır (bu süreç orada kapatılır). */
   apply: (request: AppRequest) => void;
+  /**
+   * Bu sürecin çalıştırdığı kodun commit'i; verilmezse açılıştaki HEAD. Geri alma klasöründen
+   * çalışırken (rollback-state.ts) `git` ana checkout'u okur, çalışan commit ondan farklıdır.
+   */
+  running?: string | null;
+  /** Açılışta başarısız sayılan hedef (geri alınan güncelleme): HEAD ilerleyene ya da elle isteğe dek denenmez. */
+  failedTarget?: string | null;
   now?: () => number;
 }
 
@@ -266,7 +282,8 @@ export class LiveUpdate {
   private notCache: { anahtar: string; notlar: string[]; notsuz: number } | null = null;
 
   constructor(private readonly d: LiveUpdateDependency) {
-    this.calisan = d.git.head();
+    this.calisan = d.running !== undefined ? d.running : d.git.head();
+    this.failedTarget = d.failedTarget ?? null;
   }
 
   /** Direktör "Güncelle"ye bastı: önceki başarısız hedef de yeniden denenir. */

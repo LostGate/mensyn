@@ -30,7 +30,9 @@ describe("tailnet", () => {
       }),
     ).toBe("red");
     // açık izin listesi sahibin yerine geçer
-    expect(remoteAccess({ ...remote, login: "baska@x.com", izinli: ["baska@x.com"] })).toBe("izinli");
+    expect(remoteAccess({ ...remote, login: "baska@x.com", izinli: ["baska@x.com"] })).toBe(
+      "izinli",
+    );
     // tailscale yoksa tailnet isteği kimse için kabul edilmez
     expect(remoteAccess({ ...remote, login: "owner@example.com", tailnet: null })).toBe("red");
   });

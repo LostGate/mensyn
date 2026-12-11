@@ -418,7 +418,10 @@ export function ContextOutput({
   return (
     <div data-context-cikti className="flex flex-col">
       <div
-        className={cn("flex items-baseline justify-between gap-3 tabular-nums", hideTotal && "hidden")}
+        className={cn(
+          "flex items-baseline justify-between gap-3 tabular-nums",
+          hideTotal && "hidden",
+        )}
       >
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="font-medium text-terminal-fg">

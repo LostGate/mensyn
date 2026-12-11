@@ -48,8 +48,11 @@ const git = (...a) =>
 const mainRepo = resolve(git("rev-parse", "--path-format=absolute", "--git-common-dir"), "..");
 const root = resolve(mainRepo, "..");
 // Kişiye özel terimler depo dışında (yoksa yalnız genel kurallar: e-posta, yol, anahtar, tailnet, telefon).
-const termsFile = resolve(arg("terimler", join(placeResolve(root, "veri"), "private", "publish-terms.json")));
-if (!loadTerms(termsFile)) console.warn(`Terim dosyası yok (${termsFile}); yalnız genel kurallarla taranıyor.`);
+const termsFile = resolve(
+  arg("terimler", join(placeResolve(root, "veri"), "private", "publish-terms.json")),
+);
+if (!loadTerms(termsFile))
+  console.warn(`Terim dosyası yok (${termsFile}); yalnız genel kurallarla taranıyor.`);
 const ref = arg("ref", "main");
 const commit = git("rev-parse", "--short", ref);
 const date = new Date().toISOString().slice(0, 10);

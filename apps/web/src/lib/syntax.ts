@@ -29,9 +29,7 @@ function isComment(code: string, i: number, m: string): boolean {
   if (lineStart && m.startsWith("#")) return true;
   const mark = m.startsWith("#") ? 1 : 2;
   const next = m[mark];
-  return (
-    (lineStart || /\s/.test(code[i - 1] ?? "")) && (next === undefined || /\s/.test(next))
-  );
+  return (lineStart || /\s/.test(code[i - 1] ?? "")) && (next === undefined || /\s/.test(next));
 }
 
 export function tokenize(code: string): Token[] {

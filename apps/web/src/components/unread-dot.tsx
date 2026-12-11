@@ -34,7 +34,13 @@ export function UnreadDot({ tur: type, className }: { tur: UnreadType; className
 }
 
 /** Anahtarı (slug, genel "") verilen sohbetin noktası; okunmamış yoksa hiçbir şey (sunucu bileşenlerinden). */
-export function ChatUnreadDot({ anahtar: key, className }: { anahtar: string; className?: string }) {
+export function ChatUnreadDot({
+  anahtar: key,
+  className,
+}: {
+  anahtar: string;
+  className?: string;
+}) {
   const type = useUnread()[key];
   return type ? <UnreadDot tur={type} className={className} /> : null;
 }

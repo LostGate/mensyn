@@ -85,7 +85,9 @@ describe("arka plan işi: bekliyor durumu", () => {
         },
       }),
     );
-    expect(memberAction(queue.oku(path), status, T0 + 61_000, () => true)?.detail).toBe("1 subagent");
+    expect(memberAction(queue.oku(path), status, T0 + 61_000, () => true)?.detail).toBe(
+      "1 subagent",
+    );
 
     // Ajan biter: bildirim kullanıcı mesajı olarak gelir, tur yeniden başlar ve biter.
     appendFileSync(
@@ -121,7 +123,9 @@ describe("arka plan işi: bekliyor durumu", () => {
       result(4, "t3", "dosya") + assistant(5, [{ type: "text", text: "tamam" }], "end_turn"),
     );
     expect(memberAction(queue.oku(path), status, T0 + 6_000)?.kind).toBe("bekliyor");
-    expect(memberAction(queue.oku(path), status, T0 + BACKGROUND_STALE_MS + 10_000)).toBeUndefined();
+    expect(
+      memberAction(queue.oku(path), status, T0 + BACKGROUND_STALE_MS + 10_000),
+    ).toBeUndefined();
     expect(
       memberAction(queue.oku(path), { open: false, approvalTime: null }, T0 + 6_000),
     ).toBeUndefined();
@@ -156,7 +160,9 @@ describe("arka plan işi: bekliyor durumu", () => {
     );
     const summary = queue.oku(path);
     expect(summary?.arkaPlan.map((i) => i.id)).toEqual(["bj0t08cjc"]);
-    expect(memberAction(summary, { open: true, approvalTime: null }, T0 + 30 * 60_000)).toBeUndefined();
+    expect(
+      memberAction(summary, { open: true, approvalTime: null }, T0 + 30 * 60_000),
+    ).toBeUndefined();
   });
 
   it("tur bitmiş, arka plan komutunun çıktısı akıyor (Mochi'nin test koşusu, 2026-10-20): bekliyor", () => {
@@ -266,7 +272,9 @@ describe("arka plan işi: bekliyor durumu", () => {
       )?.output,
     ).toBe("C:\\Users\\m\\tasks\\bl3j.output");
     expect(backgroundStart("Read sonucu", at(0))).toBeNull();
-    expect(finishedTasks(notification(0, "k1", "failed") + notification(0, "k2", "running"))).toEqual(["k1"]);
+    expect(
+      finishedTasks(notification(0, "k1", "failed") + notification(0, "k2", "running")),
+    ).toEqual(["k1"]);
   });
 });
 
@@ -294,7 +302,12 @@ describe("pencereden büyük kayıt: düşünen üye boşta görünmez", () => {
     const summary = queue.oku(path);
     expect(summary?.kind?.son).toBe(at(2));
     // Model 5 dk sessizce düşünüyor (kayda bir şey yazılmıyor).
-    const action = memberAction(summary, { open: true, approvalTime: null }, T0 + 5 * 60_000, () => false);
+    const action = memberAction(
+      summary,
+      { open: true, approvalTime: null },
+      T0 + 5 * 60_000,
+      () => false,
+    );
     expect(action?.kind).toBe("dusunuyor");
   });
 });
@@ -334,14 +347,21 @@ describe("yalnız arka plan komutu: yardımcı sayılmaz (Bolt, 2026-10-23)", ()
     writeFileSync(path, record);
     const summary = new JsonlQueue().oku(path);
     expect(summary?.arkaPlan[0]?.name).toBe("Tam çözünürlük çekim render'ını başlat");
-    expect(memberAction(summary, { open: true, approvalTime: null }, T0 + 60_000, () => true)).toEqual({
+    expect(
+      memberAction(summary, { open: true, approvalTime: null }, T0 + 60_000, () => true),
+    ).toEqual({
       kind: "arkaplan",
       detail: "Tam çözünürlük çekim render'ını başlat",
       time: at(2),
     });
     // Kanca sıfır yardımcı dese de aynı: yardımcı yok.
     expect(
-      memberAction(summary, { open: true, approvalTime: null, helpers: 0 }, T0 + 60_000, () => true),
+      memberAction(
+        summary,
+        { open: true, approvalTime: null, helpers: 0 },
+        T0 + 60_000,
+        () => true,
+      ),
     ).toMatchObject({ kind: "arkaplan" });
   });
 
@@ -350,7 +370,12 @@ describe("yalnız arka plan komutu: yardımcı sayılmaz (Bolt, 2026-10-23)", ()
     writeFileSync(path, record);
     const summary = new JsonlQueue().oku(path);
     expect(
-      memberAction(summary, { open: true, approvalTime: null, helpers: 1 }, T0 + 60_000, () => true),
+      memberAction(
+        summary,
+        { open: true, approvalTime: null, helpers: 1 },
+        T0 + 60_000,
+        () => true,
+      ),
     ).toMatchObject({ kind: "bekliyor", detail: "1 subagent, 1 background job" });
   });
 

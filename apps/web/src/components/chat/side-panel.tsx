@@ -36,10 +36,7 @@ function computeBox(column: HTMLElement | null): Box {
 
 function NumberedCode({ kod: code }: { kod: string }) {
   const line = code.split("\n").length;
-  const numbers = useMemo(
-    () => Array.from({ length: line }, (_, i) => i + 1).join("\n"),
-    [line],
-  );
+  const numbers = useMemo(() => Array.from({ length: line }, (_, i) => i + 1).join("\n"), [line]);
   const colored = useMemo(() => coloredCode(code), [code]);
   return (
     <div className="s-panel-kod">
@@ -82,7 +79,10 @@ export function csvLines(text: string): string[][] {
 type Loading = { durum: "yukleniyor" } | { durum: "hata" } | { durum: "hazir"; metin: string };
 
 function useFileText(url: string | null): Loading {
-  const [d, setD] = useState<{ url: string | null; y: Loading }>({ url, y: { durum: "yukleniyor" } });
+  const [d, setD] = useState<{ url: string | null; y: Loading }>({
+    url,
+    y: { durum: "yukleniyor" },
+  });
   if (d.url !== url) setD({ url, y: { durum: "yukleniyor" } });
   useEffect(() => {
     if (!url) return;
@@ -99,7 +99,19 @@ function useFileText(url: string | null): Loading {
 }
 
 const extension = (name: string) => name.toLowerCase().split(".").pop() ?? "";
-const TEXT_EXTENSIONS = new Set(["md", "txt", "csv", "json", "log", "yml", "yaml", "ts", "tsx", "js", "py"]);
+const TEXT_EXTENSIONS = new Set([
+  "md",
+  "txt",
+  "csv",
+  "json",
+  "log",
+  "yml",
+  "yaml",
+  "ts",
+  "tsx",
+  "js",
+  "py",
+]);
 
 function Status({ children }: { children: ReactNode }) {
   return (
@@ -142,8 +154,7 @@ function Body({
   if (content.dosyaTuru === "pdf")
     return <iframe src={content.url} title={content.baslik} className="size-full border-0" />;
   const u = extension(content.baslik);
-  if (!TEXT_EXTENSIONS.has(u))
-    return <Status>{chatExtraText.noPanelType}</Status>;
+  if (!TEXT_EXTENSIONS.has(u)) return <Status>{chatExtraText.noPanelType}</Status>;
   if (text.durum === "yukleniyor") return <Status>{chatExtraText.loadingPanel}</Status>;
   if (text.durum === "hata") return <Status>{chatExtraText.readFailed}</Status>;
   if (!text.metin.trim()) return <Status>{chatExtraText.fileEmpty}</Status>;
@@ -234,10 +245,20 @@ function Panel({
         </span>
         {tabbed && (
           <span className="s-sekme" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === "onizleme"} onClick={() => setTab("onizleme")}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "onizleme"}
+              onClick={() => setTab("onizleme")}
+            >
               {chatExtraText.onizleme}
             </button>
-            <button type="button" role="tab" aria-selected={tab === "kaynak"} onClick={() => setTab("kaynak")}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === "kaynak"}
+              onClick={() => setTab("kaynak")}
+            >
               {chatExtraText.kaynak}
             </button>
           </span>
@@ -258,15 +279,31 @@ function Panel({
                 .catch(() => {});
             }}
           >
-            {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+            {copied ? (
+              <Check className="size-4" aria-hidden />
+            ) : (
+              <Copy className="size-4" aria-hidden />
+            )}
           </button>
         )}
         {content.tur === "dosya" && (
-          <a className="s-panel-dugme" href={content.downloadUrl} download={content.baslik} aria-label={chatExtraText.indir} title={chatExtraText.indir}>
+          <a
+            className="s-panel-dugme"
+            href={content.downloadUrl}
+            download={content.baslik}
+            aria-label={chatExtraText.indir}
+            title={chatExtraText.indir}
+          >
             <Download className="size-4" aria-hidden />
           </a>
         )}
-        <button type="button" className="s-panel-dugme" onClick={onClose} aria-label={chatExtraText.closePanel} title={chatExtraText.closeEsc}>
+        <button
+          type="button"
+          className="s-panel-dugme"
+          onClick={onClose}
+          aria-label={chatExtraText.closePanel}
+          title={chatExtraText.closeEsc}
+        >
           <X className="size-4" aria-hidden />
         </button>
       </div>
@@ -305,7 +342,8 @@ export function SidePanelProvider({
   const openUp = useCallback(
     (newValue: PanelContent) => {
       window.clearTimeout(time.current);
-      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      opener.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setBox(computeBox(columnRef.current));
       setClosing(false);
       setContent(newValue);
@@ -351,4 +389,3 @@ export function SidePanelProvider({
     </SidePanelContext.Provider>
   );
 }
-

@@ -9,6 +9,10 @@ export function lockDecision(
   input: unknown,
   root: string,
 ): {
-  hookSpecificOutput: { hookEventName: "PreToolUse"; permissionDecision: "deny"; permissionDecisionReason: string };
+  hookSpecificOutput: {
+    hookEventName: "PreToolUse";
+    permissionDecision: "deny";
+    permissionDecisionReason: string;
+  };
 } | null;
 export { setTrackedReadOnly, trackedFiles } from "./core-version.mjs";

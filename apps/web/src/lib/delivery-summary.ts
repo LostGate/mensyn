@@ -171,7 +171,11 @@ async function xlsxSummary(zip: Zip): Promise<DeliverySummary> {
     if (name === undefined) continue;
     const rid = /\br:id="([^"]*)"/.exec(m[0])?.[1];
     let path = rid ? target.get(rid) : undefined;
-    path = path ? (path.startsWith("/") ? path.slice(1) : `xl/${path}`) : `xl/worksheets/sheet${i}.xml`;
+    path = path
+      ? path.startsWith("/")
+        ? path.slice(1)
+        : `xl/${path}`
+      : `xl/worksheets/sheet${i}.xml`;
     const start = await readHead(zip, path).catch(() => null);
     const size = start ? /<dimension\s+ref="([^"]*)"/.exec(start)?.[1] : undefined;
     pages.push({ ad: open(name), ...(size ? { boyut: size } : {}) });

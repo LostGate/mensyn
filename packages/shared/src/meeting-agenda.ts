@@ -24,7 +24,13 @@ export const APPROVAL_PREVIEW_LEGACY_KEYS: KeyTable = {
   files: { keys: { ad: "name", boyut: "size" } },
 };
 
-const TITLE_ITEM: KeyTable = { baslik: "title", proje: "project", durum: "status", ilerleme: "progress", neden: "reason" };
+const TITLE_ITEM: KeyTable = {
+  baslik: "title",
+  proje: "project",
+  durum: "status",
+  ilerleme: "progress",
+  neden: "reason",
+};
 
 export const AGENDA_LEGACY_KEYS: KeyTable = {
   donem: { to: "period", keys: { baslangic: "start", bitis: "end" } },

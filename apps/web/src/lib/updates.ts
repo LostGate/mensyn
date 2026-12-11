@@ -27,7 +27,10 @@ export function requestFilePath(dbPath = process.env.DB_PATH): string | null {
 export function readUpdates(path = updateFilePath()): UpdateFile {
   if (!path) return emptyUpdateFile();
   try {
-    const d = storedRead<Partial<UpdateFile>>(JSON.parse(readFileSync(path, "utf8")), UPDATES_FILE_KEYS);
+    const d = storedRead<Partial<UpdateFile>>(
+      JSON.parse(readFileSync(path, "utf8")),
+      UPDATES_FILE_KEYS,
+    );
     const records = (Array.isArray(d.kayitlar) ? d.kayitlar : [])
       .filter((k) => k && typeof k.baslik === "string" && typeof k.tarih === "string")
       .sort((a, b) => b.tarih.localeCompare(a.tarih) || b.eklendi.localeCompare(a.eklendi));
@@ -41,7 +44,10 @@ export function readUpdates(path = updateFilePath()): UpdateFile {
 export function readRequests(path = requestFilePath()): UpdateRequests {
   if (!path) return {};
   try {
-    const d = storedRead<{ istenen?: unknown }>(JSON.parse(readFileSync(path, "utf8")), UPDATE_REQUESTS_KEYS);
+    const d = storedRead<{ istenen?: unknown }>(
+      JSON.parse(readFileSync(path, "utf8")),
+      UPDATE_REQUESTS_KEYS,
+    );
     const out: UpdateRequests = {};
     if (d.istenen && typeof d.istenen === "object")
       for (const [id, an] of Object.entries(d.istenen)) if (typeof an === "string") out[id] = an;
@@ -56,8 +62,11 @@ export function saveRequest(id: string, an: string, path = requestFilePath()): U
   if (!path) throw new Error("DB_PATH is not set");
   const requested = { ...readRequests(path), [id]: an };
   const temporary = `${path}.${process.pid}.tmp`;
-  writeFileSync(temporary, // alan 12: eski anahtarlar da yazılır (eski süreçler ve geri alma)
-    JSON.stringify(storedWrite({ istenen: requested }, UPDATE_REQUESTS_KEYS), null, 2), "utf8");
+  writeFileSync(
+    temporary, // alan 12: eski anahtarlar da yazılır (eski süreçler ve geri alma)
+    JSON.stringify(storedWrite({ istenen: requested }, UPDATE_REQUESTS_KEYS), null, 2),
+    "utf8",
+  );
   renameSync(temporary, path);
   return requested;
 }

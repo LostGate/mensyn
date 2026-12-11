@@ -134,7 +134,8 @@ const settingsTextTr = {
     runningHintRelease: "Güncellemeler yalnız siz isteyince kurulur.",
     runningHintDeveloper: "Geliştirici kurulumu: ekip birleştirdikçe güncellenir.",
     update: "Güncelleme",
-    updateHint: "Yeni sürüm, çalışan sürüm açıkken hazırlanır; açılmazsa kendiliğinden geri dönülür.",
+    updateHint:
+      "Yeni sürüm, çalışan sürüm açıkken hazırlanır; açılmazsa kendiliğinden geri dönülür.",
     upToDateHint: "Yeni sürüm çıkınca burada ve kenar çubuğunda görünür.",
     upToDate: "Güncel",
     ready: (v: string) => `${v} hazır`,
@@ -147,7 +148,8 @@ const settingsTextTr = {
     previousHint: "Yeni sürümde sorun görürseniz bir önceki sürüme dönebilirsiniz.",
     rollback: "Önceki sürüme dön",
     rollbackConfirm: "Dönmek için tekrar basın",
-    dataSafe: "Güncelleme ve geri dönüşte projeleriniz ve ayarlarınız korunur; her güncellemeden önce yedek alınır.",
+    dataSafe:
+      "Güncelleme ve geri dönüşte projeleriniz ve ayarlarınız korunur; her güncellemeden önce yedek alınır.",
   },
   remote: {
     address: "Bu bilgisayarın adresi",
@@ -213,7 +215,8 @@ const settingsTextTr = {
     perAgent: (ramGb: string, cores: string) =>
       `Çalışan bir ajan ölçümde yaklaşık ${ramGb} GB RAM ve ${cores} çekirdek kullanıyor.`,
     limit: {
-      ram: (otherGb: string) => `Sınırı RAM belirliyor; diğer programlar şu an ${otherGb} GB kullanıyor.`,
+      ram: (otherGb: string) =>
+        `Sınırı RAM belirliyor; diğer programlar şu an ${otherGb} GB kullanıyor.`,
       cpu: "Sınırı işlemci belirliyor.",
       max: "Bu bilgisayar en yüksek sayıyı kaldırır.",
       min: "Bu bilgisayarda en düşük sayı önerilir.",

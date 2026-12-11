@@ -4,11 +4,7 @@
 // saklanır), aç/kapa, eşik ve son sözün benzerliği. Tanıtılmışsa sesli mod yalnızca bu sese tepki verir.
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import {
-  SPEAKER_KEY,
-  DEFAULT_THRESHOLD,
-  type SpeakerRecord,
-} from "@/lib/speaker/verifier";
+import { SPEAKER_KEY, DEFAULT_THRESHOLD, type SpeakerRecord } from "@/lib/speaker/verifier";
 import { voiceText } from "@/lib/strings-extra";
 import { embed, readRecord, writeRecord, speakerModel } from "./speaker";
 import type { SpeechMode } from "./use-speech-mode";
@@ -115,9 +111,14 @@ export function SpeakerSettings({ ses: voice }: { ses: SpeechMode }) {
         return;
       }
       embeddings.current.push(Array.from(e, (x) => Math.round(x * 1e5) / 1e5));
-      if (i + 1 < voiceText.introduction.sentences.length) setStep({ t: "okuma", i: i + 1, kayit: false });
+      if (i + 1 < voiceText.introduction.sentences.length)
+        setStep({ t: "okuma", i: i + 1, kayit: false });
       else {
-        writeRecord({ gommeler: embeddings.current, esik: record?.esik ?? DEFAULT_THRESHOLD, acik: true });
+        writeRecord({
+          gommeler: embeddings.current,
+          esik: record?.esik ?? DEFAULT_THRESHOLD,
+          acik: true,
+        });
         setStep({ t: "bosta" });
       }
     } catch (err) {
@@ -143,7 +144,9 @@ export function SpeakerSettings({ ses: voice }: { ses: SpeechMode }) {
             {i + 1}/{voiceText.introduction.sentences.length}
           </span>
         </span>
-        <p className="bg-muted rounded-lg px-2.5 py-2 leading-snug">“{voiceText.introduction.sentences[i]}”</p>
+        <p className="bg-muted rounded-lg px-2.5 py-2 leading-snug">
+          “{voiceText.introduction.sentences[i]}”
+        </p>
         {step.t === "okuma" && step.not && <p className="text-status-error text-xs">{step.not}</p>}
         {error && <p className="text-status-error text-xs">{error}</p>}
         <div className="flex gap-2">

@@ -23,12 +23,12 @@ export function GET() {
 
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   try {
     return NextResponse.json({ card: todoAdd(getDb(), parsed.data) });
   } catch (e) {
-    if (e instanceof TodoError)
-      return NextResponse.json({ error: e.message }, { status: 400 });
+    if (e instanceof TodoError) return NextResponse.json({ error: e.message }, { status: 400 });
     throw e;
   }
 }

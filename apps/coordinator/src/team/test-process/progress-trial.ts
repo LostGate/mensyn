@@ -37,7 +37,11 @@ const env: NodeJS.ProcessEnv = {
 Object.assign(process.env, env);
 const stateDir = teamFolder(join(root, "veri"));
 mkdirSync(stateDir, { recursive: true });
-const { db } = openDatabase({ path: env.DB_PATH!, migrationsFolder: defaultMigrationsFolder(), skipBreaking: true });
+const { db } = openDatabase({
+  path: env.DB_PATH!,
+  migrationsFolder: defaultMigrationsFolder(),
+  skipBreaking: true,
+});
 const log = createLogger(env.LOG_DIR!, "gidisat-deneme.log");
 
 const git = (cwd: string, args: string[]) =>

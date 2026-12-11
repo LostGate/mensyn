@@ -34,7 +34,12 @@ const SEED_ROOT = join(tmpdir(), "ws-isdeg-tohum-yok");
 
 const log = { info() {}, warn() {}, debug() {}, error() {} } as unknown as Logger;
 // sonTeslim: çalışan önceki işi teslim etti (son iş zaman=1'den sonra)
-const empty = { open: true, busy: false, context: 120_000, lastDelivery: new Date(1_000).toISOString() };
+const empty = {
+  open: true,
+  busy: false,
+  context: 120_000,
+  lastDelivery: new Date(1_000).toISOString(),
+};
 
 describe("isBilgisi / isDegisimiKarari", () => {
   it("İngilizce etiketler: [continue] devam, [take-over] proje sayılmaz, work open konusu (dil geçişi #142)", () => {
@@ -131,7 +136,9 @@ describe("isBilgisi / isDegisimiKarari", () => {
     expect(k("[video-projesi] [devam] bir şey daha", delivered, t0 + 90_000)).toBe("ilet");
     // gerçekten farklı proje ya da aynı projede farklı konu: teslim beklenmez, sıfırla
     expect(k("[sistem] bir iş", undelivered, t0 + 3_000)).toBe("sifirla");
-    expect(k("[video-projesi] calisma ac video-projesi kapak", undelivered, t0 + 3_000)).toBe("sifirla");
+    expect(k("[video-projesi] calisma ac video-projesi kapak", undelivered, t0 + 3_000)).toBe(
+      "sifirla",
+    );
   });
 
   it("teslim: proje koordinatörüne mesaj ve calisma teslim sayılır (oyun-projesi şikâyeti)", () => {
@@ -163,7 +170,12 @@ describe("isBilgisi / isDegisimiKarari", () => {
       ...taskInfo("[oyun-projesi] calisma ac oyun-projesi envanter"),
       time: Date.parse("2026-10-19T01:50:00.000Z"),
     };
-    const member = { open: true, busy: false, context: 90_000, lastDelivery: summary.messages[0]!.time };
+    const member = {
+      open: true,
+      busy: false,
+      context: 90_000,
+      lastDelivery: summary.messages[0]!.time,
+    };
     expect(
       taskChangeDecision(last, taskInfo("[oyun-projesi] mağazaya indirim ekle"), member).kind,
     ).toBe("sifirla");
@@ -318,10 +330,7 @@ describe("iş değişimi (uçtan uca: koordinatör kancası → bekçi → ekip)
     const send = hook(watcher, { slug: "oyun-projesi", ad: "Roblox", renk: null });
 
     // 1) İlk iş: önceki iş bilinmiyor, bağlam 150k → sıfırlanır, sonra mesaj gider.
-    const r1 = await send(
-      "calisan1",
-      "[oyun-projesi] calisma ac oyun-projesi envanter",
-    );
+    const r1 = await send("calisan1", "[oyun-projesi] calisma ac oyun-projesi envanter");
     expect(team.events).toEqual([
       expect.stringMatching(/^submit calisan1: \[Mensyn\] A new task is/),
       "yeniOturum calisan1",

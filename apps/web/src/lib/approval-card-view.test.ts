@@ -11,8 +11,16 @@ describe("parseShortStat", () => {
   });
 
   it("tekil biçimleri ve eksik kısımları okur", () => {
-    expect(parseShortStat(" 1 file changed, 1 insertion(+)")).toEqual({ dosya: 1, ekleme: 1, silme: 0 });
-    expect(parseShortStat(" 2 files changed, 3 deletions(-)")).toEqual({ dosya: 2, ekleme: 0, silme: 3 });
+    expect(parseShortStat(" 1 file changed, 1 insertion(+)")).toEqual({
+      dosya: 1,
+      ekleme: 1,
+      silme: 0,
+    });
+    expect(parseShortStat(" 2 files changed, 3 deletions(-)")).toEqual({
+      dosya: 2,
+      ekleme: 0,
+      silme: 3,
+    });
   });
 
   it("değişiklik yoksa null", () => {

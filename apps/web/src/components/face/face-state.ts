@@ -93,8 +93,16 @@ export const STATUS = Object.fromEntries(
  * Gövdenin de durum rengine büründüğü aileler. Ötekilerde (boşta, üretim, sistem, bitti) karakter
  * kendi turuncusunda kalır; üretim ailesinin rengi zaten turuncu.
  */
-const BODY_COLORED: ReadonlySet<Aile> = new Set(["dusunce", "bilgi", "gorsel", "bekleme", "onay", "hata"]);
-export const bodyColored = (d: FaceStatus): boolean => d !== "uyku" && BODY_COLORED.has(STATUS[d].aile);
+const BODY_COLORED: ReadonlySet<Aile> = new Set([
+  "dusunce",
+  "bilgi",
+  "gorsel",
+  "bekleme",
+  "onay",
+  "hata",
+]);
+export const bodyColored = (d: FaceStatus): boolean =>
+  d !== "uyku" && BODY_COLORED.has(STATUS[d].aile);
 
 /** Üst kenarda ışık gezmeyen (iş sürmeyen) durumlar; onayda sabit çizgi. */
 export const CALM: ReadonlySet<FaceStatus> = new Set([

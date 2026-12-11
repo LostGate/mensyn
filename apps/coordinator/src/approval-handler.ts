@@ -20,13 +20,7 @@ import {
   type ApprovalCard,
 } from "@workspace/db";
 import { envBoth, roleIdentity, teamPaths } from "@workspace/shared";
-import {
-  FAILING_TITLE,
-  FLAKY_PREFIX,
-  outsideMain,
-  unapprovedCommits,
-  movedWorktree,
-} from "./work";
+import { FAILING_TITLE, FLAKY_PREFIX, outsideMain, unapprovedCommits, movedWorktree } from "./work";
 import { stampApproval } from "./draft-cleanup";
 import { repoRoot } from "./env";
 import { address } from "@workspace/shared";
@@ -215,7 +209,11 @@ function forward(d: ApprovalHandlerDependencies, card: ApprovalCard, text: strin
   return "";
 }
 
-async function processCard(db: Db, oldCard: ApprovalCard, d: ApprovalHandlerDependencies): Promise<void> {
+async function processCard(
+  db: Db,
+  oldCard: ApprovalCard,
+  d: ApprovalHandlerDependencies,
+): Promise<void> {
   // Genel çalışanlara geçişten önce açılan kart: eski uzman adı ve taşınmış worktree yolu yeniye çevrilir.
   const card: ApprovalCard = {
     ...oldCard,
@@ -246,7 +244,12 @@ async function processCard(db: Db, oldCard: ApprovalCard, d: ApprovalHandlerDepe
       `[Onay #${n} · düzelt] ${address()}'s note on "${card.title}": ${card.note}. ` +
         `Fix it, do your self-assessment and present the same card again: \`approval open --card ${n} …\` (other fields the same).`,
     );
-    finish("revizede", recipient ? L(`Note forwarded: @${recipient}`, `Not iletildi: @${recipient}`) : L("Note could not be forwarded (team is closed).", "Not iletilemedi (ekip kapalı)."));
+    finish(
+      "revizede",
+      recipient
+        ? L(`Note forwarded: @${recipient}`, `Not iletildi: @${recipient}`)
+        : L("Note could not be forwarded (team is closed).", "Not iletilemedi (ekip kapalı)."),
+    );
     return;
   }
 
@@ -262,7 +265,13 @@ async function processCard(db: Db, oldCard: ApprovalCard, d: ApprovalHandlerDepe
       `[Onay #${n} · reddedildi] "${card.title}" — reason: ${card.note}. Written to the profile; ` +
         `do not present the same approach again; in the next task switch to a new branch with \`work open <repo> <new-topic>\`.`,
     );
-    finish("reddedildi", L(`Written to the profile.${recipient ? ` Notified: @${recipient}` : ""}`, `Profile yazıldı.${recipient ? ` Bildirildi: @${recipient}` : ""}`));
+    finish(
+      "reddedildi",
+      L(
+        `Written to the profile.${recipient ? ` Notified: @${recipient}` : ""}`,
+        `Profile yazıldı.${recipient ? ` Bildirildi: @${recipient}` : ""}`,
+      ),
+    );
     return;
   }
 
@@ -294,7 +303,10 @@ async function processCard(db: Db, oldCard: ApprovalCard, d: ApprovalHandlerDepe
         `[Onay #${n} · yayınlandı] "${card.title}" — ${address()} approved, the publish command succeeded.`,
       );
     } else {
-      finish("hata", `${L("Publish command failed:", "Yayın komutu başarısız:")}\n${short(r.cikti)}`);
+      finish(
+        "hata",
+        `${L("Publish command failed:", "Yayın komutu başarısız:")}\n${short(r.cikti)}`,
+      );
       forward(d, card, `[Onay #${n} · yayın HATA] "${card.title}": ${short(r.cikti)}`);
     }
     return;
@@ -304,7 +316,10 @@ async function processCard(db: Db, oldCard: ApprovalCard, d: ApprovalHandlerDepe
   const handOver = (reason: string, raw: string) => {
     const detail = submitSummary(raw);
     approvalCoordinatorHandOver(db, card.id, `${reason}\n${detail}`.trim(), now);
-    d.log?.({ no: n, sebep: reason, ayrinti: detail }, "approved merge did not happen; with the coordinator");
+    d.log?.(
+      { no: n, sebep: reason, ayrinti: detail },
+      "approved merge did not happen; with the coordinator",
+    );
     const place = [
       card.worktree && `Worktree: ${card.worktree}`,
       card.branch && `Branch: ${card.branch}`,
@@ -342,11 +357,20 @@ async function processCard(db: Db, oldCard: ApprovalCard, d: ApprovalHandlerDepe
   try {
     const fresh = onaysiz();
     if (fresh.length) {
-      handOver(L(`${fresh.length} commit(s) were added to the branch after approval`, `onaydan sonra dala ${fresh.length} commit eklenmiş`), fresh.join("\n"));
+      handOver(
+        L(
+          `${fresh.length} commit(s) were added to the branch after approval`,
+          `onaydan sonra dala ${fresh.length} commit eklenmiş`,
+        ),
+        fresh.join("\n"),
+      );
       return;
     }
   } catch (e) {
-    handOver(L("could not check the approved commit", "onaylı commit denetlenemedi"), String(e instanceof Error ? e.message : e));
+    handOver(
+      L("could not check the approved commit", "onaylı commit denetlenemedi"),
+      String(e instanceof Error ? e.message : e),
+    );
     return;
   }
   const { komut: command, argv } = workCommand(
@@ -374,12 +398,18 @@ async function processCard(db: Db, oldCard: ApprovalCard, d: ApprovalHandlerDepe
       try {
         missing = (d.outsideMain ?? outsideMain)(card.worktree, end);
       } catch (e) {
-        handOver(L("could not verify the merge", "birleşme denetlenemedi"), String(e instanceof Error ? e.message : e));
+        handOver(
+          L("could not verify the merge", "birleşme denetlenemedi"),
+          String(e instanceof Error ? e.message : e),
+        );
         return;
       }
       if (missing.length) {
         handOver(
-          L(`land finished but ${missing.length} approved commit(s) are not in main`, `teslim bitti ama onaylı ${missing.length} commit main'de yok`),
+          L(
+            `land finished but ${missing.length} approved commit(s) are not in main`,
+            `teslim bitti ama onaylı ${missing.length} commit main'de yok`,
+          ),
           `${missing.join("\n")}\n${r.cikti}`,
         );
         return;

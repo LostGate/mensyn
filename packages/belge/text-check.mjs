@@ -166,9 +166,7 @@ const KNOWN_UNCOUNTED = new Set([
 ]);
 
 function say(text, re) {
-  return [...text.matchAll(re)].map((m) =>
-    sample(text, m.index + Math.min(m[0].length, 20), 60),
-  );
+  return [...text.matchAll(re)].map((m) => sample(text, m.index + Math.min(m[0].length, 20), 60));
 }
 
 function sample(text, idx, length = 70) {

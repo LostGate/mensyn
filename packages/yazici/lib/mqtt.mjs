@@ -81,7 +81,10 @@ export function resolvePublish(flag, body) {
  * Bağlanır, konuya abone olur; gelen iletileri onMesaj'a verir.
  * Dönen nesne: yayinla(konu, veri), kapat().
  */
-export function mqttConnect(socket, { clientId, username, password, subscription, onMessage, onError }) {
+export function mqttConnect(
+  socket,
+  { clientId, username, password, subscription, onMessage, onError },
+) {
   return new Promise((resolve, reject) => {
     let ready = false;
     const ping = setInterval(() => socket.write(PINGREQ), 30_000);

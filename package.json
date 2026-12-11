@@ -1,9 +1,9 @@
 {
   "name": "workspace",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.3",
   "private": true,
   "license": "Apache-2.0",
-  "description": "Workspace — kişisel yapay zekâ ekibi sistemi",
+  "description": "Mensyn: your AI team of Claude Code agents, on your Windows desktop",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -26,7 +26,9 @@
     "test": "node scripts/test-slot.mjs",
     "paket": "node scripts/temiz-kurulum/pack.mjs",
     "setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup.ps1",
+    "release": "node scripts/release.mjs cut --yes",
     "installer": "node scripts/installer/build.mjs",
+    "update-kit": "node scripts/installer/update-kit.mjs",
     "db:generate": "npm run generate -w packages/db",
     "db:migrate": "npm run migrate -w packages/db",
     "db:seed": "npm run seed -w packages/db"

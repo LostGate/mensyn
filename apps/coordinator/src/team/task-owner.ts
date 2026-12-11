@@ -13,14 +13,16 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FOLDERS, stateFile } from "@workspace/shared/yerlesim";
-import { withBothKeys, withNewKeys, type KeyTable, envValue, OLD_ROLES, GENERAL_COORDINATOR_PROJECTS, WORKER_COUNT_MAX } from "@workspace/shared";
 import {
-  OPEN_STATES,
-  TASK_LEDGER_FILE,
-  LOCK_STALE_MS,
-  TEXT_MAX,
-  RESULT_LINE,
-} from "./task-ledger";
+  withBothKeys,
+  withNewKeys,
+  type KeyTable,
+  envValue,
+  OLD_ROLES,
+  GENERAL_COORDINATOR_PROJECTS,
+  WORKER_COUNT_MAX,
+} from "@workspace/shared";
+import { OPEN_STATES, TASK_LEDGER_FILE, LOCK_STALE_MS, TEXT_MAX, RESULT_LINE } from "./task-ledger";
 
 export interface TaskOwner {
   /** İşi veren koordinatörün oturum adı (SendMessage adresi; deneme öneki dahil). */
@@ -105,7 +107,10 @@ export function readCoordinators(stateDir: string): Record<string, number> {
 /** Rolün iş sahibini yazar (en yeni iş kazanır) ve işi veren koordinatörün görülme zamanını tazeler. */
 export function saveTaskOwner(stateDir: string, roleId: string, owner: TaskOwner): void {
   const owners = { ...readTaskOwners(stateDir), [roleId]: owner };
-  writeAtomic(taskOwnerFile(stateDir), Object.fromEntries(Object.entries(owners).map(([id, o]) => [id, toStoredOwner(o)])));
+  writeAtomic(
+    taskOwnerFile(stateDir),
+    Object.fromEntries(Object.entries(owners).map(([id, o]) => [id, toStoredOwner(o)])),
+  );
   writeAtomic(stateFile(stateDir, COORDINATORS_FILE), {
     ...readCoordinators(stateDir),
     [owner.coordinator]: owner.time,

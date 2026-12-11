@@ -214,8 +214,21 @@ export class Awareness {
 
   tick(g: TickInput): Event[] {
     const events: Event[] = [];
-    const add = (turn: EventTurn, text: string, urgent: boolean, target: Target[], immediately = false) =>
-      events.push({ tur: turn, metin: text, acil: urgent, target: target, zaman: g.now, ...(immediately ? { hemen: immediately } : {}) });
+    const add = (
+      turn: EventTurn,
+      text: string,
+      urgent: boolean,
+      target: Target[],
+      immediately = false,
+    ) =>
+      events.push({
+        tur: turn,
+        metin: text,
+        acil: urgent,
+        target: target,
+        zaman: g.now,
+        ...(immediately ? { hemen: immediately } : {}),
+      });
     const name = (id: string) => g.uyeler.find((u) => u.id === id)?.label ?? id;
     const memberTarget = (id: string): Target[] => {
       const p = [...new Set(this.s.isler.filter((i) => i.uye === id).map((i) => i.proje))];
@@ -262,8 +275,7 @@ export class Awareness {
       const closing = new Set(full.length ? full : matching);
       this.s.isler = this.s.isler.filter((i) => !closing.has(i));
     }
-    if (this.s.gorulen.length > SEEN_MESSAGE)
-      this.s.gorulen = this.s.gorulen.slice(-SEEN_MESSAGE);
+    if (this.s.gorulen.length > SEEN_MESSAGE) this.s.gorulen = this.s.gorulen.slice(-SEEN_MESSAGE);
     this.s.isler = this.s.isler.filter((i) => g.now - i.verildi < TASK_LIFETIME_MS);
 
     // 2) Üye geçişleri: başladı / boşa düştü / onayda takıldı.
@@ -342,7 +354,9 @@ export class Awareness {
           trace.questionKey = u.question.key;
           const session = coordinatorSession(u.question.routedTo);
           const open = g.ledger
-            ?.filter((k) => k.role === u.id && k.no != null && OPEN_STATES.has(k.status as TaskStatus))
+            ?.filter(
+              (k) => k.role === u.id && k.no != null && OPEN_STATES.has(k.status as TaskStatus),
+            )
             .sort((a, b) => (b.givenAt ?? b.updatedAt) - (a.givenAt ?? a.updatedAt))[0];
           add(
             "calisan_sorusu",
@@ -448,7 +462,8 @@ export class Awareness {
       const age = g.now - deliveredAt;
       if (age < REVIEW_REMINDER_MS || age > TASK_LIFETIME_MS) continue;
       const card = g.cards?.some(
-        (c) => c.role && roleIdentity(c.role) === k.role && c.createdAt >= (k.givenAt ?? deliveredAt),
+        (c) =>
+          c.role && roleIdentity(c.role) === k.role && c.createdAt >= (k.givenAt ?? deliveredAt),
       );
       if (card) continue;
       reminded.add(k.no);
@@ -488,19 +503,20 @@ export class Awareness {
               ? " Investigate the cause and have it fixed (log: veri\\logs\\guncelleme.log)."
               : ""),
           bad,
-          bad ? ["hepsi"] : [null],
+          // Workspace sistem olayı: yalnız Genel oturuma (proje oturumları yalnız kendi olaylarını alır).
+          [null],
         );
       }
     }
 
-    // 5) Sağlık uyarıları: çıkan acil, kalkan bilgi.
+    // 5) Sağlık uyarıları: çıkan acil, kalkan bilgi; Workspace sistem olayı, yalnız Genel oturuma.
     // Aynı anda kapanan birden çok terminal tek uyarıdır (tek tek değil).
     const before = new Set(this.s.uyarilar);
     const now = new Set(g.uyarilar);
     for (const u of warningGroup([...now].filter((u) => !before.has(u))))
-      add("saglik", `Health warning: ${u}`, true, ["hepsi"]);
+      add("saglik", `Health warning: ${u}`, true, [null]);
     for (const u of warningGroup([...before].filter((u) => !now.has(u))))
-      add("saglik_kalkti", `Health warning cleared: ${u}`, false, ["hepsi"]);
+      add("saglik_kalkti", `Health warning cleared: ${u}`, false, [null]);
     this.s.uyarilar = [...now];
 
     // 6) main'e birleştirme (ilk görülen uç bildirilmez).
@@ -520,7 +536,8 @@ export class Awareness {
 
     this.ilk = false;
     for (const o of events) this.s.sonOlaylar.push({ tur: o.tur, metin: o.metin, zaman: o.zaman });
-    if (this.s.sonOlaylar.length > LAST_EVENT) this.s.sonOlaylar = this.s.sonOlaylar.slice(-LAST_EVENT);
+    if (this.s.sonOlaylar.length > LAST_EVENT)
+      this.s.sonOlaylar = this.s.sonOlaylar.slice(-LAST_EVENT);
     return events;
   }
 }

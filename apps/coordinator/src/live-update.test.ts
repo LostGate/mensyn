@@ -62,7 +62,9 @@ describe("planCikar", () => {
 
   it("terminal sunucusunun yüklediği kodu tanır", () => {
     expect(extractPlan(["apps/coordinator/src/team/terminals.ts"]).terminalSunucusu).toBe(true);
-    expect(extractPlan(["apps/coordinator/src/team/claude-version.ts"]).terminalSunucusu).toBe(true);
+    expect(extractPlan(["apps/coordinator/src/team/claude-version.ts"]).terminalSunucusu).toBe(
+      true,
+    );
     expect(extractPlan(["apps/coordinator/src/team/session-cleanup.ts"]).terminalSunucusu).toBe(
       true,
     );
@@ -227,7 +229,11 @@ describe("Güncelle düğmesi (elle istek)", () => {
   }
 
   it("main yeniyse 'hazir'; basınca beklemeden ve ekip çalışırken de uygular", () => {
-    const { c, g, uygulanan: applied } = setupManual(
+    const {
+      c,
+      g,
+      uygulanan: applied,
+    } = setupManual(
       () => "ekipte çalışan üye var",
       () => null,
     );
@@ -260,7 +266,11 @@ describe("Güncelle düğmesi (elle istek)", () => {
 
   it("koordinatör sürecinde süren iş varsa bekler, nedeni gösterir", () => {
     let reason: string | null = "süren görev var";
-    const { c, g, uygulanan: applied } = setupManual(
+    const {
+      c,
+      g,
+      uygulanan: applied,
+    } = setupManual(
       () => "x",
       () => reason,
     );
@@ -275,7 +285,12 @@ describe("Güncelle düğmesi (elle istek)", () => {
 
   it("koordinatör turu sürüyorsa en fazla 2 dk bekler, sonra tur kesilerek uygular", () => {
     let coordinator: string | null = "koordinatör çalışıyor";
-    const { c, g, uygulanan: applied, advance: ilerle } = setupManual(
+    const {
+      c,
+      g,
+      uygulanan: applied,
+      advance: ilerle,
+    } = setupManual(
       () => "x",
       () => null,
       () => coordinator,
@@ -311,7 +326,12 @@ describe("Güncelle düğmesi (elle istek)", () => {
   });
 
   it("otomatik güncelleme koordinatör turunu kesmez (süre sınırı yalnız elle istekte)", () => {
-    const { c, g, uygulanan: applied, advance: ilerle } = setupManual(
+    const {
+      c,
+      g,
+      uygulanan: applied,
+      advance: ilerle,
+    } = setupManual(
       () => "koordinatör çalışıyor",
       undefined,
       () => "koordinatör çalışıyor",
@@ -324,7 +344,14 @@ describe("Güncelle düğmesi (elle istek)", () => {
   });
 
   it("derleme hata verirse zaman aşımı beklenmeden 'basarisiz'; Tekrar dene yeniden uygular", () => {
-    const { c, g, uygulanan: applied, advance: ilerle, zaman: time, kaydet: save } = setupManual(
+    const {
+      c,
+      g,
+      uygulanan: applied,
+      advance: ilerle,
+      zaman: time,
+      kaydet: save,
+    } = setupManual(
       () => null,
       () => null,
     );
@@ -349,7 +376,11 @@ describe("Güncelle düğmesi (elle istek)", () => {
       migrationsFolder: defaultMigrationsFolder(),
     });
     try {
-      const { c, g, uygulanan: applied } = setupManual(
+      const {
+        c,
+        g,
+        uygulanan: applied,
+      } = setupManual(
         () => "ekipte çalışan üye var",
         () => null,
       );
@@ -374,7 +405,10 @@ describe("Güncelle düğmesi (elle istek)", () => {
           value: JSON.stringify({ durum: "basarisiz", zaman: "2026-10-10T10:00:00Z" }),
         })
         .run();
-      expect(lastUpdateRecord(o.db)).toMatchObject({ status: "basarisiz", time: "2026-10-10T10:00:00Z" });
+      expect(lastUpdateRecord(o.db)).toMatchObject({
+        status: "basarisiz",
+        time: "2026-10-10T10:00:00Z",
+      });
     } finally {
       o.sqlite.close();
       rmSync(dir, { recursive: true, force: true });
@@ -396,11 +430,60 @@ describe("terminalSunucusuEskiMi", () => {
   it("taşınmadan önceki depo klasöründen çalışan sunucu, commit aynı olsa da eski", () => {
     const { okuyucu: reader } = fakeGit("b2");
     const root = join(tmpdir(), "Workspace", "system");
-    expect(isTerminalServerOld("b2", reader, join(tmpdir(), "Workspace", "sistem"), root)).toBe(true);
+    expect(isTerminalServerOld("b2", reader, join(tmpdir(), "Workspace", "sistem"), root)).toBe(
+      true,
+    );
     expect(isTerminalServerOld("b2", reader, `${root}/`, root)).toBe(false);
     if (process.platform === "win32")
       expect(isTerminalServerOld("b2", reader, root.toUpperCase(), root)).toBe(false);
     // Eski sunucuların bilgi dosyasında depo yok: yalnız commit'e bakılır.
     expect(isTerminalServerOld("b2", reader, undefined, root)).toBe(false);
+  });
+});
+
+// 2026-12-09: başarısız güncelleme artık ana checkout'ta revert yapmaz; önceki sürüm ayrı klasörden
+// çalışır, main hedefte kalır. Geri dönen koordinatör ana checkout'u izler (rollback-state.ts).
+describe("geri alma klasöründen çalışan koordinatör", () => {
+  function setupRollback() {
+    let now = 1_000_000;
+    // Ana checkout başarısız hedefte (b2); çalışan kod önceki commit (a1).
+    const { g, okuyucu: reader } = fakeGit("b2");
+    const applied: AppRequest[] = [];
+    const c = new LiveUpdate({
+      git: reader,
+      running: "a1",
+      failedTarget: "b2",
+      log,
+      busy: () => null,
+      apply: (i) => applied.push(i),
+      now: () => now,
+    });
+    return { c, g, applied, advance: (ms: number) => (now += ms) };
+  }
+
+  it("başarısız hedefi kendiliğinden yeniden denemez, düğme 'basarisiz' gösterir", () => {
+    const { c, applied, advance } = setupRollback();
+    expect(c.calisan).toBe("a1");
+    expect(c.tick()).toBe("yok");
+    advance(STABLE_MS * 10);
+    expect(c.tick()).toBe("yok");
+    expect(applied).toHaveLength(0);
+    expect(c.ozet()).toMatchObject({ status: "basarisiz", running: "a1", target: "b2" });
+  });
+
+  it("main ilerleyince (düzeltme girdi) çalışan commit'ten yeni hedefe uygular", () => {
+    const { c, g, applied, advance } = setupRollback();
+    g.headValue = "c3";
+    expect(c.tick()).toBe("bekliyor");
+    advance(STABLE_MS);
+    expect(c.tick()).toBe("uygulandi");
+    expect(applied).toEqual([{ onceki: "a1", hedef: "c3", plan: expect.anything() }]);
+  });
+
+  it("Güncelle'ye basılınca aynı hedef yeniden denenir", () => {
+    const { c, applied } = setupRollback();
+    c.request();
+    expect(c.tick()).toBe("uygulandi");
+    expect(applied).toEqual([{ onceki: "a1", hedef: "b2", plan: expect.anything() }]);
   });
 });

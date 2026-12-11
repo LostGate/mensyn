@@ -93,7 +93,8 @@ export function ApprovalGallery({
   const main = items[selected] ?? items[0];
   // Önce görseli yalnız ana önizlemeyle karşılaştırılır.
   const compare = !!before && selected === 0;
-  const fullIndex = (item: "once" | "sonra") => (before ? (item === "once" ? 0 : 1 + selected) : selected);
+  const fullIndex = (item: "once" | "sonra") =>
+    before ? (item === "once" ? 0 : 1 + selected) : selected;
   const box =
     "bg-muted/40 relative flex items-center justify-center overflow-hidden rounded-lg border";
 

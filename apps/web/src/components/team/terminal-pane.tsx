@@ -8,12 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { Play } from "lucide-react";
-import {
-  sendParts,
-  logicalLines,
-  commandsInLine,
-  isDangerous,
-} from "@/lib/command-line";
+import { sendParts, logicalLines, commandsInLine, isDangerous } from "@/lib/command-line";
 import { texts } from "@/lib/strings";
 import { CURVE } from "@/lib/motion";
 import "@xterm/xterm/css/xterm.css";
@@ -231,7 +226,8 @@ export function TerminalPane({
         return flow.px * (1 - p) ** 3;
       };
       const scrollFlow = (sliding: number, limit: number) => {
-        if (reducedMotion.matches || document.hidden || scrolling.hedef || scrolling.visible) return;
+        if (reducedMotion.matches || document.hidden || scrolling.hedef || scrolling.visible)
+          return;
         const g = geometry();
         const lines = el.querySelector(".xterm-rows")?.children;
         if (!g || !lines || limit < 1) return;
@@ -478,7 +474,9 @@ export function TerminalPane({
       const watchTheme = new MutationObserver(() => {
         t.options.theme = terminalTheme();
       });
-      watchTheme.observe(document.documentElement, { attributeFilter: ["data-tema", "data-palet"] });
+      watchTheme.observe(document.documentElement, {
+        attributeFilter: ["data-tema", "data-palet"],
+      });
 
       return () => {
         closed = true;

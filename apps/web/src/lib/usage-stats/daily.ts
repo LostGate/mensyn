@@ -296,7 +296,15 @@ export function periodView(
           models.set(model, (models.get(model) ?? 0) + t);
           let r = roles.get(role);
           if (!r) {
-            r = { id: role, grup: roleGroup(role), toplam: 0, giris: 0, yazma: 0, okuma: 0, cikis: 0 };
+            r = {
+              id: role,
+              grup: roleGroup(role),
+              toplam: 0,
+              giris: 0,
+              yazma: 0,
+              okuma: 0,
+              cikis: 0,
+            };
             roles.set(role, r);
           }
           r.toplam += t;

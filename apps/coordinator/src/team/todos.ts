@@ -46,11 +46,7 @@ export function createdTaskId(result: string): string | null {
  * TaskCreate: yeni madde sona eklenir. Önceki liste tamamen bittiyse yeni iş başlamıştır: eski
  * maddeler atılır.
  */
-export function addTask(
-  list: ChatTodo[],
-  input: Record<string, unknown>,
-  id: string,
-): ChatTodo[] {
+export function addTask(list: ChatTodo[], input: Record<string, unknown>, id: string): ChatTodo[] {
   const text = str(input.subject);
   if (!text) return list;
   const active = str(input.activeForm);
@@ -62,10 +58,7 @@ export function addTask(
 }
 
 /** TaskUpdate: durum, başlık ya da sürerken metni değişir; "deleted" maddeyi kaldırır. */
-export function updateTask(
-  list: ChatTodo[],
-  input: Record<string, unknown>,
-): ChatTodo[] {
+export function updateTask(list: ChatTodo[], input: Record<string, unknown>): ChatTodo[] {
   const id = str(input.taskId) || (typeof input.taskId === "number" ? String(input.taskId) : "");
   if (!id || !list.some((y) => y.id === id)) return list;
   if (input.status === "deleted") return list.filter((y) => y.id !== id);
@@ -79,13 +72,7 @@ export function updateTask(
 }
 
 /** Listeyi değiştiren araçlar (sohbette araç satırı olarak görünmezler). */
-export const TODO_TOOLS = new Set([
-  "TodoWrite",
-  "TaskCreate",
-  "TaskUpdate",
-  "TaskList",
-  "TaskGet",
-]);
+export const TODO_TOOLS = new Set(["TodoWrite", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"]);
 
 /**
  * Sonuçlanan bir araç çağrısını listeye uygular; liste değişmediyse null. Hatalı sonuç uygulanmaz.

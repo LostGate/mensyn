@@ -24,6 +24,8 @@ desktop.ini
 
 # Çalışan servis kayıtları (start.ps1)
 scripts/.calisan.pids
+# Ertelenmiş masaüstü güncellemesi kaydı (deps-install.ps1)
+scripts/.desktop-pending.json
 
 # Python önbelleği
 __pycache__/

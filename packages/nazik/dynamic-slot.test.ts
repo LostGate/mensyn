@@ -3,9 +3,25 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error — düz JS modülü (tip bildirimi yok)
-import { targetSlots, stepSlots, testSlotFor, busyMembers, measure, dynamicSlots, slotLine, loadBetween } from "./dynamic-slot.mjs";
+import {
+  targetSlots,
+  stepSlots,
+  testSlotFor,
+  busyMembers,
+  measure,
+  dynamicSlots,
+  slotLine,
+  loadBetween,
+} from "./dynamic-slot.mjs";
 // @ts-expect-error — düz JS modülü (tip bildirimi yok)
-import { enqueue, slotDecision, entries, currentSlots, configSlots, updateEntry } from "./queue.mjs";
+import {
+  enqueue,
+  slotDecision,
+  entries,
+  currentSlots,
+  configSlots,
+  updateEntry,
+} from "./queue.mjs";
 
 const GB = 2 ** 30;
 const calm = { cores: 16, freeGB: 16, running: 0, cpuLoad: 40, hot: null };
@@ -41,7 +57,14 @@ describe("targetSlots", () => {
 });
 
 describe("stepSlots (histerezis)", () => {
-  const t = (over: object) => ({ target: 4, talep: 4, sinir: null, baski: null, artisDurur: null, ...over });
+  const t = (over: object) => ({
+    target: 4,
+    talep: 4,
+    sinir: null,
+    baski: null,
+    artisDurur: null,
+    ...over,
+  });
 
   it("ilk durum ayardaki sabit slottan (≤ hedef) başlar", () => {
     expect(stepSlots(null, t({}), 0, { slot: 2 }).cpu).toBe(2);
@@ -49,7 +72,7 @@ describe("stepSlots (histerezis)", () => {
   });
 
   it("artış +1 adımla ve hedef 30 sn yüksek kalınca", () => {
-    let s: any = { cpu: 2, changedAt: 0, at: 0 };
+    let s: { cpu: number; [k: string]: unknown } = { cpu: 2, changedAt: 0, at: 0 };
     s = { ...stepSlots(s, t({}), 1000), at: 1000 };
     expect(s.cpu).toBe(2); // yeni yükseldi, bekliyor
     s = { ...stepSlots(s, t({}), 20_000), at: 20_000 };
@@ -65,7 +88,7 @@ describe("stepSlots (histerezis)", () => {
   });
 
   it("hedef bir an düşerse artış sayacı sıfırlanır (zıplama yok)", () => {
-    let s: any = { cpu: 2, changedAt: 0, at: 0 };
+    let s: { cpu: number; [k: string]: unknown } = { cpu: 2, changedAt: 0, at: 0 };
     s = { ...stepSlots(s, t({}), 1000), at: 1000 };
     s = { ...stepSlots(s, t({ target: 2 }), 15_000), at: 15_000 };
     s = { ...stepSlots(s, t({}), 32_000), at: 32_000 };
@@ -74,7 +97,7 @@ describe("stepSlots (histerezis)", () => {
 
   it("sıcakta 10 sn'de bir −1, en az 1; CPU yükünde yalnız 60 sn sürerse ve 2'nin altına inmez", () => {
     const hot = t({ baski: { tur: "sicak", neden: "CPU sıcak (98 °C)" }, artisDurur: "x" });
-    let s: any = { cpu: 4, changedAt: 0, at: 0 };
+    let s: { cpu: number; [k: string]: unknown } = { cpu: 4, changedAt: 0, at: 0 };
     s = { ...stepSlots(s, hot, 10_000), at: 10_000 };
     expect(s.cpu).toBe(3);
     s = { ...stepSlots(s, hot, 15_000), at: 15_000 };
@@ -85,12 +108,13 @@ describe("stepSlots (histerezis)", () => {
     s = { cpu: 4, changedAt: 0, at: 0 };
     s = { ...stepSlots(s, cpu, 30_000), at: 30_000 };
     expect(s.cpu).toBe(4);
-    for (let now = 40_000; now <= 300_000; now += 10_000) s = { ...stepSlots(s, cpu, now), at: now };
+    for (let now = 40_000; now <= 300_000; now += 10_000)
+      s = { ...stepSlots(s, cpu, now), at: now };
     expect(s.cpu).toBe(2);
   });
 
   it("talep düşünce 60 sn sonra adım adım azalır; baskı kalkınca yeniden artar", () => {
-    let s: any = { cpu: 4, changedAt: 0, at: 0 };
+    let s: { cpu: number; [k: string]: unknown } = { cpu: 4, changedAt: 0, at: 0 };
     s = { ...stepSlots(s, t({ target: 2 }), 1000), at: 1000 };
     expect(s.cpu).toBe(4);
     s = { ...stepSlots(s, t({ target: 2 }), 61_000), at: 61_000 };
@@ -147,26 +171,43 @@ describe("ölçüler", () => {
   });
 
   it("slot satırı nedeni gösterir", () => {
-    expect(slotLine({ cpu: 4, slot: 4, gpu: 0, gpuSlot: 1, testSlot: 3, oto: { neden: "6 aktif çalışan" } })).toBe(
-      "ağır iş slotu: CPU 4/4 · GPU 0/1 · test en çok 3 · otomatik: 6 aktif çalışan",
+    expect(
+      slotLine({
+        cpu: 4,
+        slot: 4,
+        gpu: 0,
+        gpuSlot: 1,
+        testSlot: 3,
+        oto: { neden: "6 aktif çalışan" },
+      }),
+    ).toBe("ağır iş slotu: CPU 4/4 · GPU 0/1 · test en çok 3 · otomatik: 6 aktif çalışan");
+    expect(slotLine({ cpu: 1, slot: 2, gpu: 0, gpuSlot: 1, testSlot: 2 })).toMatch(
+      /sabit \(ayar\)$/,
     );
-    expect(slotLine({ cpu: 1, slot: 2, gpu: 0, gpuSlot: 1, testSlot: 2 })).toMatch(/sabit \(ayar\)$/);
   });
 });
 
 describe("sırayla uçtan uca", () => {
-  const metrics = { cores: 16, freeBytes: 16 * GB, awarenessPath: "yok.json", times: { idle: 0, total: 0 } };
+  const metrics = {
+    cores: 16,
+    freeBytes: 16 * GB,
+    awarenessPath: "yok.json",
+    times: { idle: 0, total: 0 },
+  };
 
   it("6 rol iş bekleyince slot adım adım büyür, yeni işler başlar; çalışan iş sıcakta kesilmez", () => {
     const dir = mkdtempSync(join(tmpdir(), "dinamik-sira-"));
     const cfg = { otoSlot: true, slot: 1 };
-    const files = Array.from({ length: 6 }, (_, i) => enqueue({ pid: 100 + i, cmd: `tsc ${i}`, rol: `calisan${i + 1}` }, dir));
+    const files = Array.from({ length: 6 }, (_, i) =>
+      enqueue({ pid: 100 + i, cmd: `tsc ${i}`, rol: `calisan${i + 1}` }, dir),
+    );
     let now = 1_000_000;
     const tick = () => {
       const s = dynamicSlots({ dir, cfg, queue: entries(dir), now, ...metrics });
       for (const f of files) {
         const k = slotDecision(entries(dir), f, s, false, now);
-        if (k.basla && !entries(dir).find((g: any) => g.dosya === f)?.basladi) updateEntry(f, { basladi: new Date(now).toISOString() });
+        if (k.basla && !entries(dir).find((g) => g.dosya === f)?.basladi)
+          updateEntry(f, { basladi: new Date(now).toISOString() });
       }
       return s;
     };
@@ -177,7 +218,7 @@ describe("sırayla uçtan uca", () => {
     // tekdüze büyür, +1 adımla
     for (let i = 1; i < seen.length; i++) expect(seen[i] - seen[i - 1]).toBeGreaterThanOrEqual(0);
     for (let i = 1; i < seen.length; i++) expect(seen[i] - seen[i - 1]).toBeLessThanOrEqual(1);
-    const running = () => entries(dir).filter((g: any) => g.basladi).length;
+    const running = () => entries(dir).filter((g) => g.basladi).length;
     expect(running()).toBe(4);
     // çalışan işlerden biri sıcak: slot iner ama başlamış iş başlamış kalır
     updateEntry(files[0], { sicak: "98 °C" });

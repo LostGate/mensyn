@@ -60,9 +60,7 @@ function Box({ etiket: label, metin: text }: { etiket: string; metin: string }) 
   return (
     <div className="s-kutu">
       <span className="s-kutu-etiket">{label}</span>
-      <pre tabIndex={0}>
-        {cut ? lines.slice(0, OUTPUT_MAX).join("\n") : lines.join("\n")}
-      </pre>
+      <pre tabIndex={0}>{cut ? lines.slice(0, OUTPUT_MAX).join("\n") : lines.join("\n")}</pre>
       {cut && (
         <button
           type="button"
@@ -134,7 +132,15 @@ function Detail({ step }: { step: StepItem }) {
 const hasDetail = (a: StepItem) =>
   a.kind === "dusunme" ? !!a.text.trim() : !!(a.detail ?? a.text).trim();
 
-function Step({ step, suruyor: inProgress, yeni: newValue }: { step: StepItem; suruyor: boolean; yeni?: boolean }) {
+function Step({
+  step,
+  suruyor: inProgress,
+  yeni: newValue,
+}: {
+  step: StepItem;
+  suruyor: boolean;
+  yeni?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const type = stepType(step);
   const { verb, hedef: target } = stepText(step, inProgress);
@@ -143,7 +149,9 @@ function Step({ step, suruyor: inProgress, yeni: newValue }: { step: StepItem; s
   const dropdown = hasDetail(step);
   const title = (
     <>
-      <span className={cn("shrink-0", inProgress ? "s-isilti" : "text-muted-foreground")}>{verb}</span>
+      <span className={cn("shrink-0", inProgress ? "s-isilti" : "text-muted-foreground")}>
+        {verb}
+      </span>
       {target && (
         <span
           className={cn("min-w-0 truncate", error && "text-status-error")}
@@ -238,7 +246,9 @@ export const WorkGroup = memo(
           </Appear>
           {ongoing ? (
             steps.length > 1 && (
-              <span className="shrink-0 tabular-nums">{chatExtraText.stepOrdinal(steps.length)}</span>
+              <span className="shrink-0 tabular-nums">
+                {chatExtraText.stepOrdinal(steps.length)}
+              </span>
             )
           ) : (
             <Numbers add={summary.add} del={summary.del} />

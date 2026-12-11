@@ -16,11 +16,15 @@ const NO_STORE = { "cache-control": "no-store" };
 export function GET(request: Request) {
   const no = Number(new URL(request.url).searchParams.get("no"));
   if (!Number.isInteger(no) || no <= 0) {
-    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400, headers: NO_STORE });
+    return NextResponse.json(
+      { error: apiError.invalidRequest },
+      { status: 400, headers: NO_STORE },
+    );
   }
   const folder = teamFolder();
   const task = folder ? ledgerTasks(folder).find((i) => i.no === no) : undefined;
-  if (!task) return NextResponse.json({ error: apiError.noTask }, { status: 404, headers: NO_STORE });
+  if (!task)
+    return NextResponse.json({ error: apiError.noTask }, { status: 404, headers: NO_STORE });
   const root = workspaceRoot() || join(process.env.DB_PATH ?? "", "..", "..");
   return NextResponse.json({ card: taskResultCard(task, root) }, { headers: NO_STORE });
 }

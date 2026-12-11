@@ -12,7 +12,16 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-const SKIP_DIRS = new Set(["node_modules", ".next", ".next-b", "dist", "build", ".git", "coverage", "teslim"]);
+const SKIP_DIRS = new Set([
+  "node_modules",
+  ".next",
+  ".next-b",
+  "dist",
+  "build",
+  ".git",
+  "coverage",
+  "teslim",
+]);
 const SRC_RE = /\.(?:[cm]?[jt]s|tsx|jsx)$/;
 
 const norm = (p) => p.replace(/\\/g, "/");
@@ -57,7 +66,9 @@ export function translateIdentifier(name, dict) {
       .map((tok) => {
         const hit = dict[tok.toLowerCase()];
         if (hit === undefined) return tok;
-        const parts = String(hit).split(/[\s_-]+/).filter(Boolean);
+        const parts = String(hit)
+          .split(/[\s_-]+/)
+          .filter(Boolean);
         if (!parts.length) return tok;
         changed = true;
         const upper = tok.length > 1 && tok === tok.toUpperCase() && tok !== tok.toLowerCase();
@@ -80,10 +91,11 @@ export function translateIdentifier(name, dict) {
 }
 
 const RESERVED = new Set(
-  ("break case catch class const continue debugger default delete do else enum export extends false finally for " +
+  (
+    "break case catch class const continue debugger default delete do else enum export extends false finally for " +
     "function if import in instanceof new null return super switch this throw true try typeof var void while with " +
-    "yield let static implements interface package private protected public await arguments eval undefined")
-    .split(" "),
+    "yield let static implements interface package private protected public await arguments eval undefined"
+  ).split(" "),
 );
 
 // ---- Proje keşfi -----------------------------------------------------------
@@ -96,7 +108,8 @@ function walkSources(dir, out = []) {
   }
   for (const e of ents) {
     if (e.isDirectory()) {
-      if (!SKIP_DIRS.has(e.name) && !e.name.startsWith(".")) walkSources(path.join(dir, e.name), out);
+      if (!SKIP_DIRS.has(e.name) && !e.name.startsWith("."))
+        walkSources(path.join(dir, e.name), out);
     } else if (SRC_RE.test(e.name)) out.push(path.join(dir, e.name));
   }
   return out;
@@ -125,7 +138,13 @@ function discoverProjects(ts, root, explicit) {
   const addConfig = (file) => {
     const cfg = ts.readConfigFile(file, ts.sys.readFile);
     if (cfg.error) return;
-    const parsed = ts.parseJsonConfigFileContent(cfg.config, ts.sys, path.dirname(file), { allowJs: true }, file);
+    const parsed = ts.parseJsonConfigFileContent(
+      cfg.config,
+      ts.sys,
+      path.dirname(file),
+      { allowJs: true },
+      file,
+    );
     // TS, aynı adlı .d.mts varken .mjs'i programa almaz; uygulama da çevrilsin diye ekle
     const files = [...parsed.fileNames];
     for (const f of parsed.fileNames) {
@@ -164,7 +183,12 @@ function discoverProjects(ts, root, explicit) {
       let files = walkSources(d);
       if (d.endsWith(`${path.sep}scripts`)) files = files.concat(rootFiles);
       files = files.filter((f) => !covered.has(keyOf(f)));
-      if (files.length) projects.push({ name: `(inferred) ${norm(path.relative(root, d))}`, options: fix(baseOpts), files });
+      if (files.length)
+        projects.push({
+          name: `(inferred) ${norm(path.relative(root, d))}`,
+          options: fix(baseOpts),
+          files,
+        });
     }
   }
   return projects;
@@ -219,20 +243,45 @@ function createHost(ts, root) {
         realpath,
         useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
       };
-      return ts.createLanguageService(host, ts.createDocumentRegistry(ts.sys.useCaseSensitiveFileNames, root));
+      return ts.createLanguageService(
+        host,
+        ts.createDocumentRegistry(ts.sys.useCaseSensitiveFileNames, root),
+      );
     },
   };
 }
 
 const DECL_KINDS = [
-  "VariableDeclaration", "Parameter", "BindingElement", "FunctionDeclaration", "FunctionExpression",
-  "ClassDeclaration", "ClassExpression", "InterfaceDeclaration", "TypeAliasDeclaration", "EnumDeclaration",
-  "EnumMember", "PropertySignature", "PropertyDeclaration", "MethodSignature", "MethodDeclaration",
-  "GetAccessor", "SetAccessor", "PropertyAssignment", "TypeParameter", "ModuleDeclaration",
+  "VariableDeclaration",
+  "Parameter",
+  "BindingElement",
+  "FunctionDeclaration",
+  "FunctionExpression",
+  "ClassDeclaration",
+  "ClassExpression",
+  "InterfaceDeclaration",
+  "TypeAliasDeclaration",
+  "EnumDeclaration",
+  "EnumMember",
+  "PropertySignature",
+  "PropertyDeclaration",
+  "MethodSignature",
+  "MethodDeclaration",
+  "GetAccessor",
+  "SetAccessor",
+  "PropertyAssignment",
+  "TypeParameter",
+  "ModuleDeclaration",
 ];
 const MEMBER_KINDS = new Set([
-  "EnumMember", "PropertySignature", "PropertyDeclaration", "MethodSignature", "MethodDeclaration",
-  "GetAccessor", "SetAccessor", "PropertyAssignment",
+  "EnumMember",
+  "PropertySignature",
+  "PropertyDeclaration",
+  "MethodSignature",
+  "MethodDeclaration",
+  "GetAccessor",
+  "SetAccessor",
+  "PropertyAssignment",
 ]);
 
 function applyEdits(text, edits) {
@@ -240,7 +289,8 @@ function applyEdits(text, edits) {
   for (let i = 1; i < sorted.length; i++) {
     const prev = sorted[i - 1];
     const cur = sorted[i];
-    if (cur.start + cur.length > prev.start) throw new Error(`Çakışan düzenlemeler: ${cur.start}/${prev.start}`);
+    if (cur.start + cur.length > prev.start)
+      throw new Error(`Çakışan düzenlemeler: ${cur.start}/${prev.start}`);
   }
   let out = text;
   for (const e of sorted) out = out.slice(0, e.start) + e.newText + out.slice(e.start + e.length);
@@ -266,7 +316,9 @@ export async function renameSymbols(opts) {
   }
   const symbols = opts.map?.symbols ?? {};
   const fileMap = { ...(opts.map?.files ?? {}) };
-  const dict = Object.fromEntries(Object.entries(opts.words ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+  const dict = Object.fromEntries(
+    Object.entries(opts.words ?? {}).map(([k, v]) => [k.toLowerCase(), v]),
+  );
   const hasWords = Object.keys(dict).length > 0;
   // keepMembers: kablo adları (API JSON alanı, olay, veri dosyası alanı, DB sütunu). Bu adlı üye bildirimleri
   // atlanır; aynı adlı yerel değişken ve parametreler çevrilir ({ ad } kısaltması { ad: name } olur).
@@ -279,7 +331,14 @@ export async function renameSymbols(opts) {
   };
   const isRepoFile = (f) => keyOf(f).startsWith(rootKey) && !keyOf(f).includes("/node_modules/");
 
-  const result = { symbolsRenamed: 0, referencesChanged: 0, filesRenamed: [], warnings: [], errors: [], changes: new Map() };
+  const result = {
+    symbolsRenamed: 0,
+    referencesChanged: 0,
+    filesRenamed: [],
+    warnings: [],
+    errors: [],
+    changes: new Map(),
+  };
   const warn = (m) => result.warnings.push(m);
 
   const projects = discoverProjects(ts, root, opts.projects);
@@ -295,7 +354,8 @@ export async function renameSymbols(opts) {
   const originalText = new Map(); // keyOf -> {path,text}
   const remember = (f) => {
     const k = keyOf(f);
-    if (!originalText.has(k)) originalText.set(k, { path: real(f), text: fs.readFileSync(f, "utf8") });
+    if (!originalText.has(k))
+      originalText.set(k, { path: real(f), text: fs.readFileSync(f, "utf8") });
   };
   const noteChange = (file, text, e, oldName, newName) => {
     const rec = result.changes.get(keyOf(file)) ?? { path: real(file), items: new Map() };
@@ -310,10 +370,12 @@ export async function renameSymbols(opts) {
   const jsdocNameCache = new Map();
   const jsdocNameRanges = (sf) => {
     const k = keyOf(sf.fileName);
-    if (jsdocNameCache.has(k) && jsdocNameCache.get(k).v === sf.version) return jsdocNameCache.get(k).r;
+    if (jsdocNameCache.has(k) && jsdocNameCache.get(k).v === sf.version)
+      return jsdocNameCache.get(k).r;
     const r = [];
     const visit = (n) => {
-      if ((ts.isJSDocParameterTag(n) || ts.isJSDocPropertyTag(n)) && n.name) r.push([n.name.getStart(sf), n.name.end]);
+      if ((ts.isJSDocParameterTag(n) || ts.isJSDocPropertyTag(n)) && n.name)
+        r.push([n.name.getStart(sf), n.name.end]);
       for (const c of n.getChildren(sf)) visit(c);
     };
     if (/\.[cm]?jsx?$/.test(sf.fileName) || /\/\*\*/.test(sf.text)) visit(sf);
@@ -337,10 +399,18 @@ export async function renameSymbols(opts) {
     const scopeOf = (n) => {
       for (let c = n.parent; c; c = c.parent) {
         if (
-          ts.isSourceFile(c) || ts.isBlock(c) || ts.isModuleBlock(c) || ts.isCaseBlock(c) || ts.isClassLike(c) ||
-          ts.isInterfaceDeclaration(c) || ts.isTypeLiteralNode(c) || ts.isEnumDeclaration(c) ||
-          ts.isObjectLiteralExpression(c) || ts.isFunctionLike(c)
-        ) return c;
+          ts.isSourceFile(c) ||
+          ts.isBlock(c) ||
+          ts.isModuleBlock(c) ||
+          ts.isCaseBlock(c) ||
+          ts.isClassLike(c) ||
+          ts.isInterfaceDeclaration(c) ||
+          ts.isTypeLiteralNode(c) ||
+          ts.isEnumDeclaration(c) ||
+          ts.isObjectLiteralExpression(c) ||
+          ts.isFunctionLike(c)
+        )
+          return c;
       }
       return undefined;
     };
@@ -355,7 +425,11 @@ export async function renameSymbols(opts) {
         scanned.add(k);
         const inS = inScope(sf.fileName);
         const visit = (n) => {
-          if (ts.isImportSpecifier(n) || ts.isNamespaceImport(n) || (ts.isImportClause(n) && n.name)) {
+          if (
+            ts.isImportSpecifier(n) ||
+            ts.isNamespaceImport(n) ||
+            (ts.isImportClause(n) && n.name)
+          ) {
             const id = ts.isImportSpecifier(n) || ts.isNamespaceImport(n) ? n.name : n.name;
             if (id && inS) addName(sf, id.text);
           }
@@ -366,9 +440,18 @@ export async function renameSymbols(opts) {
               if (c) addName(c, n.text);
               if (inS && !(MEMBER_KINDS.has(kindName) && keepMembers.has(n.text))) {
                 const nn = newNameFor(n.text);
-                if (nn !== n.text && (pendingPos === null || pendingPos.get(k)?.has(n.getStart(sf)))) {
+                if (
+                  nn !== n.text &&
+                  (pendingPos === null || pendingPos.get(k)?.has(n.getStart(sf)))
+                ) {
                   tasks.push({
-                    file: sf.fileName, sf, pos: n.getStart(sf), old: n.text, nw: nn, kind: kindName, container: c,
+                    file: sf.fileName,
+                    sf,
+                    pos: n.getStart(sf),
+                    old: n.text,
+                    nw: nn,
+                    kind: kindName,
+                    container: c,
                   });
                 }
               }
@@ -390,13 +473,17 @@ export async function renameSymbols(opts) {
       }
       const existing = containers.get(t.container);
       if (existing?.has(t.nw)) {
-        result.errors.push(`${rel(t.file)}:${lineOf(t.sf.text, t.pos)} çakışma: ${t.old} → ${t.nw} (aynı kapsamda ${t.nw} zaten bildirilmiş)`);
+        result.errors.push(
+          `${rel(t.file)}:${lineOf(t.sf.text, t.pos)} çakışma: ${t.old} → ${t.nw} (aynı kapsamda ${t.nw} zaten bildirilmiş)`,
+        );
       }
       let pset = pending.get(t.container);
       if (!pset) pending.set(t.container, (pset = new Map()));
       const prev = pset.get(t.nw);
       if (prev !== undefined && prev !== t.old) {
-        result.errors.push(`${rel(t.file)}:${lineOf(t.sf.text, t.pos)} çakışma: ${t.old} ve ${prev} aynı kapsamda → ${t.nw}`);
+        result.errors.push(
+          `${rel(t.file)}:${lineOf(t.sf.text, t.pos)} çakışma: ${t.old} ve ${prev} aynı kapsamda → ${t.nw}`,
+        );
       }
       pset.set(t.nw, t.old);
     }
@@ -434,7 +521,11 @@ export async function renameSymbols(opts) {
             break;
           }
           const sf = ls.getProgram().getSourceFile(lf);
-          if (sf && jsdocNameRanges(sf).some(([a, b]) => loc.textSpan.start >= a && loc.textSpan.start < b)) continue;
+          if (
+            sf &&
+            jsdocNameRanges(sf).some(([a, b]) => loc.textSpan.start >= a && loc.textSpan.start < b)
+          )
+            continue;
           const e = {
             start: loc.textSpan.start,
             length: loc.textSpan.length,
@@ -496,7 +587,8 @@ export async function renameSymbols(opts) {
         const k = keyOf(t.file);
         const rec = accepted.get(k);
         let p = t.pos;
-        if (rec) for (const e of rec.edits.values()) if (e.start < t.pos) p += e.newText.length - e.length;
+        if (rec)
+          for (const e of rec.edits.values()) if (e.start < t.pos) p += e.newText.length - e.length;
         if (!next.has(k)) next.set(k, new Set());
         next.get(k).add(p);
       }
@@ -509,7 +601,8 @@ export async function renameSymbols(opts) {
 
   // ---- Dosya yeniden adlandırma ------------------------------------------
   const pairs = new Map(); // old abs -> new abs
-  for (const [o, n] of Object.entries(fileMap)) pairs.set(path.resolve(root, o), path.resolve(root, n));
+  for (const [o, n] of Object.entries(fileMap))
+    pairs.set(path.resolve(root, o), path.resolve(root, n));
   for (const [o, n] of [...pairs]) {
     const oe = /(\.(?:[cm]?[jt]s|tsx|jsx))$/.exec(o)?.[1];
     const ne = /(\.(?:[cm]?[jt]s|tsx|jsx))$/.exec(n)?.[1];
@@ -518,14 +611,20 @@ export async function renameSymbols(opts) {
     const nb = n.slice(0, -ne.length);
     if (/\.test$/.test(ob)) continue;
     const sibs = [];
-    if (oe === ".mjs" || oe === ".cjs") sibs.push([`${ob}.d${oe === ".mjs" ? ".mts" : ".cts"}`, `${nb}.d${ne === ".mjs" ? ".mts" : ".cts"}`]);
-    for (const ext of [".ts", ".tsx", ".mts", ".mjs", ".cjs", ".js"]) sibs.push([`${ob}.test${ext}`, `${nb}.test${ext}`]);
-    for (const [so, seconds] of sibs) if (fs.existsSync(so) && !pairs.has(so)) pairs.set(so, seconds);
+    if (oe === ".mjs" || oe === ".cjs")
+      sibs.push([
+        `${ob}.d${oe === ".mjs" ? ".mts" : ".cts"}`,
+        `${nb}.d${ne === ".mjs" ? ".mts" : ".cts"}`,
+      ]);
+    for (const ext of [".ts", ".tsx", ".mts", ".mjs", ".cjs", ".js"])
+      sibs.push([`${ob}.test${ext}`, `${nb}.test${ext}`]);
+    for (const [so, seconds] of sibs)
+      if (fs.existsSync(so) && !pairs.has(so)) pairs.set(so, seconds);
   }
   const fileEditsAcc = new Map();
   const movedTo = new Map(); // keyOf(eski) -> yeni mutlak yol
   for (const [o, n] of pairs) if (fs.existsSync(o)) movedTo.set(keyOf(o), path.resolve(n));
-  const fmt =ts.getDefaultFormatCodeSettings?.() ?? {};
+  const fmt = ts.getDefaultFormatCodeSettings?.() ?? {};
   for (const [o, n] of pairs) {
     if (!fs.existsSync(o)) {
       result.errors.push(`dosya yok: ${rel(o)}`);
@@ -536,7 +635,9 @@ export async function renameSymbols(opts) {
     for (const { ls } of services) {
       let ch;
       try {
-        ch = ls.getEditsForFileRename(real(o), norm(path.resolve(n)), fmt, { allowRenameOfImportPath: true });
+        ch = ls.getEditsForFileRename(real(o), norm(path.resolve(n)), fmt, {
+          allowRenameOfImportPath: true,
+        });
       } catch {
         continue;
       }
@@ -555,7 +656,11 @@ export async function renameSymbols(opts) {
             if (!spec.startsWith(".")) spec = "./" + spec;
             newText = spec;
           }
-          edits.set(id, { file: fc.fileName, own, e: { start: tc.span.start, length: tc.span.length, newText } });
+          edits.set(id, {
+            file: fc.fileName,
+            own,
+            e: { start: tc.span.start, length: tc.span.length, newText },
+          });
         }
       }
     }
@@ -575,7 +680,14 @@ export async function renameSymbols(opts) {
   for (const rec of byFile.values()) {
     remember(rec.path);
     const text = H.readText(rec.path);
-    for (const e of rec.edits) noteChange(rec.path, text, e, text.slice(e.start, e.start + e.length).replace(/\s+/g, " "), e.newText.replace(/\s+/g, " "));
+    for (const e of rec.edits)
+      noteChange(
+        rec.path,
+        text,
+        e,
+        text.slice(e.start, e.start + e.length).replace(/\s+/g, " "),
+        e.newText.replace(/\s+/g, " "),
+      );
     try {
       H.setText(rec.path, applyEdits(text, rec.edits));
     } catch (err) {
@@ -590,7 +702,13 @@ export async function renameSymbols(opts) {
       const names = [...propertyOldNames].filter((n) => /^[\w$]+$/.test(n));
       if (names.length) {
         const re = new RegExp(`(["'\`])(${names.join("|")})\\1`, "g");
-        const list = execFileSync("git", ["ls-files", "-z"], { cwd: root, maxBuffer: 1 << 28, windowsHide: true }).toString().split("\0");
+        const list = execFileSync("git", ["ls-files", "-z"], {
+          cwd: root,
+          maxBuffer: 1 << 28,
+          windowsHide: true,
+        })
+          .toString()
+          .split("\0");
         const hits = new Map();
         for (const f of list) {
           if (!/\.(?:[cm]?[jt]sx?|json|sql)$/.test(f) || /lock|\.min\./.test(f)) continue;
@@ -607,8 +725,13 @@ export async function renameSymbols(opts) {
           }
         }
         for (const [n, h] of hits) {
-          const fl = [...h].slice(0, 5).map(([f, c]) => `${f}(${c})`).join(", ");
-          warn(`özellik adı "${n}" dize olarak da geçiyor (${h.size} dosya; olası tel/DB anahtarı): ${fl}${h.size > 5 ? ", ..." : ""}`);
+          const fl = [...h]
+            .slice(0, 5)
+            .map(([f, c]) => `${f}(${c})`)
+            .join(", ");
+          warn(
+            `özellik adı "${n}" dize olarak da geçiyor (${h.size} dosya; olası tel/DB anahtarı): ${fl}${h.size > 5 ? ", ..." : ""}`,
+          );
         }
       }
     } catch (err) {
@@ -618,8 +741,16 @@ export async function renameSymbols(opts) {
   // Dosya adı değişince kalan metinsel başvurular
   if (pairs.size) {
     try {
-      const list = execFileSync("git", ["ls-files", "-z"], { cwd: root, maxBuffer: 1 << 28, windowsHide: true }).toString().split("\0");
-      const stems = [...pairs.keys()].map((o) => path.basename(o).replace(/\.(?:d\.)?[cm]?[jt]sx?$/, "")).filter((s) => /^[\w.-]+$/.test(s));
+      const list = execFileSync("git", ["ls-files", "-z"], {
+        cwd: root,
+        maxBuffer: 1 << 28,
+        windowsHide: true,
+      })
+        .toString()
+        .split("\0");
+      const stems = [...pairs.keys()]
+        .map((o) => path.basename(o).replace(/\.(?:d\.)?[cm]?[jt]sx?$/, ""))
+        .filter((s) => /^[\w.-]+$/.test(s));
       const uniq = [...new Set(stems)].map((s) => s.replace(/[.]/g, "\\."));
       if (uniq.length) {
         const re = new RegExp(`[/"'\`](${uniq.join("|")})(?:\\.[cm]?[jt]sx?)?["'\`]`);
@@ -636,7 +767,10 @@ export async function renameSymbols(opts) {
           const m = re.exec(txt);
           if (m) found.push(`${f}:${lineOf(txt, m.index)} ${m[0]}`);
         }
-        if (found.length) warn(`eski dosya adına metinsel başvuru kalmış olabilir (elle bakın):\n    ${found.slice(0, 25).join("\n    ")}${found.length > 25 ? `\n    ... +${found.length - 25}` : ""}`);
+        if (found.length)
+          warn(
+            `eski dosya adına metinsel başvuru kalmış olabilir (elle bakın):\n    ${found.slice(0, 25).join("\n    ")}${found.length > 25 ? `\n    ... +${found.length - 25}` : ""}`,
+          );
       }
     } catch (err) {
       warn(`dosya adı taraması yapılamadı: ${err.message}`);
@@ -654,7 +788,9 @@ export async function renameSymbols(opts) {
       try {
         execFileSync("git", ["mv", o, n], { cwd: root, stdio: "pipe", windowsHide: true });
       } catch (err) {
-        result.errors.push(`git mv ${rel(o)} ${rel(n)} başarısız: ${err.stderr?.toString() ?? err.message}`);
+        result.errors.push(
+          `git mv ${rel(o)} ${rel(n)} başarısız: ${err.stderr?.toString() ?? err.message}`,
+        );
       }
     }
   }
@@ -684,8 +820,14 @@ function parseArgs(argv) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  if (!args.map || (!args.scope.length && !Object.keys(JSON.parse(fs.readFileSync(args.map, "utf8")).files ?? {}).length)) {
-    console.error("Kullanım: node scripts/rename-symbols.mjs --map <map.json> --scope <dizin> [--words <w.json>] [--project <tsconfig>] [--dry-run]");
+  if (
+    !args.map ||
+    (!args.scope.length &&
+      !Object.keys(JSON.parse(fs.readFileSync(args.map, "utf8")).files ?? {}).length)
+  ) {
+    console.error(
+      "Kullanım: node scripts/rename-symbols.mjs --map <map.json> --scope <dizin> [--words <w.json>] [--project <tsconfig>] [--dry-run]",
+    );
     process.exit(2);
   }
   const t0 = Date.now();
@@ -706,7 +848,9 @@ async function main() {
   const rootAbs = path.resolve(args.root ?? process.cwd());
   if (args.dryRun) {
     for (const rec of res.changes.values()) {
-      const items = [...rec.items].map(([id, it]) => `${id} x${it.count} (ilk satır ${it.line})`).join("; ");
+      const items = [...rec.items]
+        .map(([id, it]) => `${id} x${it.count} (ilk satır ${it.line})`)
+        .join("; ");
       console.log(`${norm(path.relative(rootAbs, rec.path))}: ${items}`);
     }
   }

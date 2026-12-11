@@ -70,7 +70,12 @@ import { applyTool } from "./todos";
 import { RESULT_TOOL, resultServer } from "./result-tool";
 import { oldPage, lastWindow } from "./chat-archive";
 import { FileFinder } from "./file-search";
-import { address, resolveReplyLanguage, replyLanguageLine, type ReplyLanguage } from "@workspace/shared";
+import {
+  address,
+  resolveReplyLanguage,
+  replyLanguageLine,
+  type ReplyLanguage,
+} from "@workspace/shared";
 import { uiLanguage } from "../ui-language";
 import { teamPermissionMode } from "@workspace/shared/safe-defaults";
 import { parsePendingCoordinator, type PendingCoordinator } from "./pending-coordinator";
@@ -436,7 +441,10 @@ export class CoordinatorSession {
     const { log, role } = this.d;
     // Güncelleme/kapanışta süreçleri biz kapatırız: beklenen kapanış uyarı değil bilgidir.
     if (claudeExitExpected(this.now))
-      log.info({ role: role.id, proje: this.project, beklenen: true }, "coordinator session closed");
+      log.info(
+        { role: role.id, proje: this.project, beklenen: true },
+        "coordinator session closed",
+      );
     else log.warn({ role: role.id, proje: this.project, err: error }, "coordinator session closed");
     if (this.durdu) return;
     const quick = this.now - startedAt < QUICK_EXIT_MS;
@@ -685,7 +693,11 @@ export class CoordinatorSession {
    * cevap veriyordu. Dil mesajdan; belirsizse önceki mesajdan, o da yoksa arayüz dilinden.
    */
   private languageLine(text: string): string {
-    const { language, source } = resolveReplyLanguage(text, this.lastLanguage, uiLanguage(this.d.db));
+    const { language, source } = resolveReplyLanguage(
+      text,
+      this.lastLanguage,
+      uiLanguage(this.d.db),
+    );
     this.lastLanguage = language;
     return replyLanguageLine(language, source, address());
   }

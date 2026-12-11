@@ -38,7 +38,10 @@ const COLUMN_NAME: Record<TodoColumn, string> = {
 
 const VALUABLE = new Set(["proje", "not", "tarih", "sutun", "sira", "baslik"]);
 
-export function separateArgument(argv: string[]): { location: string[]; bayrak: Map<string, string> } {
+export function separateArgument(argv: string[]): {
+  location: string[];
+  bayrak: Map<string, string>;
+} {
   const location: string[] = [];
   const flag = new Map<string, string>();
   for (let i = 0; i < argv.length; i++) {
@@ -64,8 +67,7 @@ function line(k: Todo, names: Map<string, string>): string {
 
 function columnRequired(text: string | undefined): TodoColumn {
   const s = text ? columnResolve(text) : null;
-  if (!s)
-    throw new TodoError(`column must be one of: ${TODO_COLUMNS.join(", ")}`);
+  if (!s) throw new TodoError(`column must be one of: ${TODO_COLUMNS.join(", ")}`);
   return s;
 }
 

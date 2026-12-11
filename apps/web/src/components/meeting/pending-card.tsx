@@ -53,7 +53,11 @@ function useSubmission() {
       setStatus({ kind: "hata", mesaj: e instanceof Error ? e.message : t.hata });
     }
   };
-  return { status: status, gonder: send, busy: status.kind === "gidiyor" || status.kind === "gitti" };
+  return {
+    status: status,
+    gonder: send,
+    busy: status.kind === "gidiyor" || status.kind === "gitti",
+  };
 }
 
 const button =
@@ -286,7 +290,9 @@ function SurveyBody({
         kind: "anket",
         role: b.role,
         time: b.time,
-        answers: answers ? b.questions.map((s) => selectionFromAnswer(s, answers[s.question] ?? "")) : null,
+        answers: answers
+          ? b.questions.map((s) => selectionFromAnswer(s, answers[s.question] ?? ""))
+          : null,
       });
   };
   return (
@@ -320,7 +326,13 @@ function ScreenSurveyBody({ b }: { b: Extract<MeetingPending, { kind: "ekran-ank
   const card = b.kart;
   const s = card.question;
   const submit = (answer: object) =>
-    void send({ kind: "ekran-anket", role: b.role, time: b.time, question: s?.text ?? null, answer });
+    void send({
+      kind: "ekran-anket",
+      role: b.role,
+      time: b.time,
+      question: s?.text ?? null,
+      answer,
+    });
   const tabs = card.tabs.length > 1 && (
     <ol className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[13px]">
       {card.tabs.map((k, i) => (
@@ -396,7 +408,8 @@ function ScreenSurveyBody({ b }: { b: Extract<MeetingPending, { kind: "ekran-ank
     if (!answers) return submit({ action: "atla" });
     const c = selectionFromAnswer(
       { question: s.text, title: s.title, multi: s.multi, options: s.options },
-      answers[s.text] ?? "");
+      answers[s.text] ?? "",
+    );
     submit({
       action: "sec",
       secim: c.selected.map((i) => s.options[i]!.no),
@@ -421,10 +434,19 @@ function ScreenSurveyBody({ b }: { b: Extract<MeetingPending, { kind: "ekran-ank
   );
 }
 
-function CoordinatorPermission({ b }: { b: Extract<MeetingPending, { kind: "koordinator-izin" }> }) {
+function CoordinatorPermission({
+  b,
+}: {
+  b: Extract<MeetingPending, { kind: "koordinator-izin" }>;
+}) {
   const { status: status, gonder: send, busy } = useSubmission();
   const decision = (permission: boolean) =>
-    void send({ kind: "koordinator-izin", project: b.project, permissionId: b.izinId, allow: permission });
+    void send({
+      kind: "koordinator-izin",
+      project: b.project,
+      permissionId: b.izinId,
+      allow: permission,
+    });
   return (
     <Shell icon={ShieldQuestion} title={b.summary}>
       {b.detail && (
@@ -449,7 +471,9 @@ function ApprovalCardBody({ b }: { b: Extract<MeetingPending, { kind: "onay-kart
   return (
     <Shell icon={ListChecks} title={`#${b.no} ${b.summary}`}>
       {b.description && (
-        <p className="text-foreground-soft text-[14px] leading-[1.55] text-pretty">{b.description}</p>
+        <p className="text-foreground-soft text-[14px] leading-[1.55] text-pretty">
+          {b.description}
+        </p>
       )}
       <ApprovalDecision id={b.kartId} eylem={b.action} />
       <div className="flex justify-end">
@@ -511,7 +535,11 @@ export function PendingCard({
         <span className="text-foreground font-medium">{b.sender.name}</span>
         <span>{t.tur[b.kind]}</span>
         {project && (
-          <ProjectChip name={project.name} color={project.color ?? "blue"} className="max-w-[40%]" />
+          <ProjectChip
+            name={project.name}
+            color={project.color ?? "blue"}
+            className="max-w-[40%]"
+          />
         )}
         <time
           dateTime={b.time}

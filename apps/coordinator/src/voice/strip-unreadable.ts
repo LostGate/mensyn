@@ -29,7 +29,12 @@ const EXTENSION =
 const FILE_NAME = new RegExp(`^[\\p{L}\\p{N}_.@+-]*\\.(${EXTENSION})$`, "iu");
 
 /** Harf/rakam öbek sayısı (ayırıcılar yok sayılır): KF3600C18D4 → KF·3600·C·18·D·4 = 6. */
-function clusterCount(s: string): { cluster: number; length: number; letter: boolean; digit: boolean } {
+function clusterCount(s: string): {
+  cluster: number;
+  length: number;
+  letter: boolean;
+  digit: boolean;
+} {
   const an = s.replace(/[^\p{L}\p{N}]/gu, "");
   const clusters = an.match(/\p{L}+|\p{N}+/gu) ?? [];
   return {

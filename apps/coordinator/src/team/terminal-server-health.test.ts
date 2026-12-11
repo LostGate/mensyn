@@ -91,8 +91,14 @@ describe("eski kodlu terminal sunucusu", () => {
 describe("sağlık uyarısı", () => {
   it("açılış hatası bir kez bildirilir; hata sürdükçe tekrarlanmaz, yeni arızada yeniden", () => {
     const clock = { now: 10 * IDLE_MS };
-    const error = { zaman: "2026-12-04T15:13:00.000Z", mesaj: "ENOENT: ...\\prompts\\ekip\\ortak.md" };
-    const { state, team } = fakeTeam([idle("calisan3", { open: false, acilisHatasi: error })], false);
+    const error = {
+      zaman: "2026-12-04T15:13:00.000Z",
+      mesaj: "ENOENT: ...\\prompts\\ekip\\ortak.md",
+    };
+    const { state, team } = fakeTeam(
+      [idle("calisan3", { open: false, acilisHatasi: error })],
+      false,
+    );
     const { h, notes } = health(team, clock);
     h.tick();
     clock.now += CLOSED_ALERT_MS + 1000;
@@ -104,7 +110,10 @@ describe("sağlık uyarısı", () => {
     state.members = [idle("calisan3")];
     h.tick();
     state.members = [
-      idle("calisan3", { open: false, acilisHatasi: { ...error, zaman: "2026-12-04T16:00:00.000Z" } }),
+      idle("calisan3", {
+        open: false,
+        acilisHatasi: { ...error, zaman: "2026-12-04T16:00:00.000Z" },
+      }),
     ];
     h.tick();
     expect(notes).toHaveLength(2);
@@ -159,7 +168,12 @@ describe("eski depo klasöründen çalışan sunucu", () => {
       t: "durum",
       commit: "h1",
       pid: process.pid,
-      members: terminalRoleList().map((r) => ({ id: r.id, open: true, lastOutputAt: 0, busy: false })),
+      members: terminalRoleList().map((r) => ({
+        id: r.id,
+        open: true,
+        lastOutputAt: 0,
+        busy: false,
+      })),
       messages: [],
       adresler: [],
     };
@@ -181,10 +195,22 @@ describe("eski depo klasöründen çalışan sunucu", () => {
     const newRepo = join(tmp, "system");
     writeFileSync(
       infoFile(stateDir),
-      JSON.stringify({ pid: process.pid, port, anahtar: "k", commit: "h1", baslangic: "", depo: oldRepo }),
+      JSON.stringify({
+        pid: process.pid,
+        port,
+        anahtar: "k",
+        commit: "h1",
+        baslangic: "",
+        depo: oldRepo,
+      }),
     );
     // Commit aynı: kod farkı yok, yalnız depo klasörü taşındı.
-    const git: GitReader = { head: () => "h1", dal: () => "main", clean: () => true, changed: () => [] };
+    const git: GitReader = {
+      head: () => "h1",
+      dal: () => "main",
+      clean: () => true,
+      changed: () => [],
+    };
     const starts: { yeni: boolean }[] = [];
     const team = new RemoteTeam({
       stateDir,

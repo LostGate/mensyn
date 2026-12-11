@@ -293,7 +293,10 @@ function BranchSection({ branch, now }: { branch: WorkerBranch; now: number }) {
         </span>
         {branch.commit && (
           <span className="flex min-w-0 items-center gap-2" title={branch.commit.subject}>
-            <GitCommitHorizontal className="size-4 shrink-0 text-terminal-muted" strokeWidth={1.75} />
+            <GitCommitHorizontal
+              className="size-4 shrink-0 text-terminal-muted"
+              strokeWidth={1.75}
+            />
             <span className="shrink-0 font-(family-name:--font-geist-mono) text-terminal-muted">
               {branch.commit.hash}
             </span>
@@ -396,10 +399,14 @@ export function WorkerPanel(p: WorkerPanelProps & { className?: string }) {
             {fig.window ? ` / ${shortToken(fig.window)}` : ""}
           </span>
         )}
-        {prog.baslik && <span className="min-w-0 flex-1 truncate text-terminal-fg">{prog.baslik}</span>}
+        {prog.baslik && (
+          <span className="min-w-0 flex-1 truncate text-terminal-fg">{prog.baslik}</span>
+        )}
         {!prog.baslik && <span className="flex-1" />}
         {prog.toplam ? (
-          <span className="shrink-0 tabular-nums">{t.windowSteps(prog.tamam ?? 0, prog.toplam)}</span>
+          <span className="shrink-0 tabular-nums">
+            {t.windowSteps(prog.tamam ?? 0, prog.toplam)}
+          </span>
         ) : null}
         <span className="flex shrink-0 items-center gap-1 text-terminal-soft">
           {open ? t.windowHideDetails : t.windowDetails}

@@ -5,13 +5,14 @@
 #   Kullanıcı kurulumu (Mensyn-Setup.exe ile aynı sonuç: core\vX, imzalı etiket, Programlar'dan kaldırılır).
 #   Exe'yi Akıllı Uygulama Denetimi engellerse yedek yol; Microsoft imzalı powershell.exe ile çalışır:
 #     $env:MENSYN_KIND = "user"; irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex
+#   Depo: https://github.com/LostGate/mensyn (sürümler: Releases). Adrese ulaşılamazsa betik nedenini söyleyip durur.
 #
 # Yerel depodan deneme:
 #   $env:MENSYN_REPO = "C:\yol\system"; Get-Content C:\yol\system\scripts\get-mensyn.ps1 -Raw -Encoding UTF8 | iex
 #
 # iex parametre almadığı için ayarlar ortam değişkeninden:
 #   MENSYN_KIND  "user" = kullanıcı kurulumu (varsayılan: geliştirici kurulumu)
-#   MENSYN_REPO  git adresi, yerel depo ya da mensyn.bundle dosyası (varsayılan: ana depo, https://github.com/LostGate/mensyn).
+#   MENSYN_REPO  git adresi, yerel depo ya da mensyn.bundle dosyası (varsayılan: https://github.com/LostGate/mensyn.git).
 #                Bundle (çevrimdışı paket): yanında scripts\setup.ps1 olmalı; yalnız MENSYN_KIND=user ile.
 #   MENSYN_RAW   ana deponun ham dosya adresi (setup.ps1 klondan önce buradan alınır; yerel depoda gerekmez)
 #   MENSYN_ROOT  kök klasör (varsayılan C:\Mensyn; sorulur)
@@ -25,8 +26,12 @@
 & {
     $ErrorActionPreference = "Stop"
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $repo = if ($env:MENSYN_REPO) { $env:MENSYN_REPO } else { "https://github.com/LostGate/mensyn.git" }
+    $site = "https://github.com/LostGate/mensyn"
+    $repo = if ($env:MENSYN_REPO) { $env:MENSYN_REPO } else { "$site.git" }
     $raw = if ($env:MENSYN_RAW) { $env:MENSYN_RAW.TrimEnd("/") } else { "https://raw.githubusercontent.com/LostGate/mensyn/main" }
+    # Yayımlanmamış ya da yanlış adreste git kullanıcı adı/parola sormasın, hemen hata versin.
+    $promptEnv = @{ GIT_TERMINAL_PROMPT = $env:GIT_TERMINAL_PROMPT; GCM_INTERACTIVE = $env:GCM_INTERACTIVE }
+    $env:GIT_TERMINAL_PROMPT = "0"; $env:GCM_INTERACTIVE = "never"
     $local = ($repo -notmatch '^[a-z][a-z0-9+.-]+://|^git@') -and (Test-Path -LiteralPath "$repo\scripts\setup.ps1")
     $bundleFile = (-not $local) -and ($repo -match '\.bundle$') -and (Test-Path -LiteralPath $repo -PathType Leaf)
     if ($local -or $bundleFile) { $repo = (Resolve-Path -LiteralPath $repo).Path }
@@ -44,10 +49,16 @@
             }) -join " "
         return (Start-Process powershell.exe -ArgumentList $line -NoNewWindow -Wait -PassThru).ExitCode
     }
+    # Uzak depoya ulaşılamadığında anlaşılır neden (yayımlanmamış depo, yanlış adres ya da internet yok).
+    function Get-Unreachable([string]$what) {
+        "Mensyn deposuna ulaşılamadı: $what`n" +
+        "  Depo henüz yayımlanmamış, adres yanlış ya da internet bağlantısı yok olabilir. Depo: $site`n" +
+        "  Kurulum paketiniz (Kur.cmd) varsa onu kullanın; yerel depodan denemek için: `$env:MENSYN_REPO = 'C:\yol\system'"
+    }
     # En yeni sürüm etiketi (vX.Y.Z ya da vX.Y.Z-beta.N; aynı sürümde kararlı olan betadan yenidir).
     function Get-LatestTag([string]$source) {
         $tags = git ls-remote --tags --refs $source "v*" | ForEach-Object { ($_ -split "refs/tags/")[1] }
-        if ($LASTEXITCODE -ne 0) { throw "Sürüm etiketleri okunamadı: $source" }
+        if ($LASTEXITCODE -ne 0) { throw (Get-Unreachable $source) }
         $tags | Where-Object { $_ -match '^v(\d+)\.(\d+)\.(\d+)(-beta\.(\d+))?$' } |
             Sort-Object { [int]($_ -replace '^v(\d+).*', '$1') }, { [int]($_ -replace '^v\d+\.(\d+).*', '$1') },
                 { [int]($_ -replace '^v\d+\.\d+\.(\d+).*', '$1') }, { [int](-not ($_ -match '-beta')) },
@@ -85,7 +96,10 @@
         $setup = Join-Path $work "scripts\setup.ps1"
         if ($local) { Copy-Item -LiteralPath (Join-Path $repo "scripts\setup.ps1") -Destination $setup }
         elseif ($bundleFile) { Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $repo) "scripts\setup.ps1") -Destination $setup }
-        else { Invoke-WebRequest -UseBasicParsing "$raw/scripts/setup.ps1" -OutFile $setup }
+        else {
+            try { Invoke-WebRequest -UseBasicParsing "$raw/scripts/setup.ps1" -OutFile $setup }
+            catch { throw (Get-Unreachable "$raw/scripts/setup.ps1 ($($_.Exception.Message))") }
+        }
 
         # 2) Kök klasör
         $root = $env:MENSYN_ROOT
@@ -113,7 +127,7 @@
             Write-Host "Sürüm: $tag"
             $src = Join-Path $work "src"
             git -c advice.detachedHead=false clone --quiet $(if ($bundleFile) { "--no-tags" } else { "--depth=1" }) --branch $tag $(if ($local) { "file:///$($repo -replace '\\', '/')" } else { $repo }) $src
-            if ($LASTEXITCODE -ne 0) { throw "Sürüm $tag indirilemedi." }
+            if ($LASTEXITCODE -ne 0) { throw "Sürüm $tag indirilemedi: $repo (etiket yok ya da depoya ulaşılamadı)." }
             $code = Invoke-Setup (Join-Path $src "scripts\setup.ps1") (@("-Root", $root, "-Bundle", $repo, "-Tag", $tag) + $extra)
             if ($code -ne 0) { throw "Kurulum tamamlanamadı (kod $code). Günlük: $root\data\logs" }
             Register-Uninstall $root $src $tag
@@ -125,7 +139,7 @@
             else {
                 New-Item -ItemType Directory -Force -Path $root | Out-Null
                 git clone $repo $system
-                if ($LASTEXITCODE -ne 0) { throw "git clone başarısız." }
+                if ($LASTEXITCODE -ne 0) { throw (Get-Unreachable "git clone $repo") }
             }
 
             # 5) Kurulum (geliştirici: depo yerinde kurulur)
@@ -138,6 +152,7 @@
         Write-Host "Mensyn kurulamadı: $($_.Exception.Message)" -ForegroundColor Red
     }
     finally {
+        foreach ($k in $promptEnv.Keys) { [Environment]::SetEnvironmentVariable($k, $promptEnv[$k]) }
         if ($work -and (Test-Path -LiteralPath $work)) {
             & cmd.exe /d /c "attrib -r `"$work\*`" /s /d >nul 2>&1 & rmdir /s /q `"$work`" >nul 2>&1"
         }

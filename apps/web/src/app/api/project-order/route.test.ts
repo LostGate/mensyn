@@ -51,7 +51,11 @@ describe("PUT /api/project-order", () => {
 
   it("bilinmeyenleri atar, eksik projeleri sona ekler", async () => {
     await request({ slugs: ["yok", "cargo"] });
-    expect(projectOrderRead(globalThis.__workspaceDb!)).toEqual(["cargo", "robot-projesi", "workspace"]);
+    expect(projectOrderRead(globalThis.__workspaceDb!)).toEqual([
+      "cargo",
+      "robot-projesi",
+      "workspace",
+    ]);
   });
 
   it("geçersiz gövdeyi reddeder", async () => {

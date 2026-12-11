@@ -21,7 +21,11 @@ import WebSocket from "ws";
 import { terminalRoleList } from "@workspace/shared";
 import { heavyTaskStatus, heavyTaskText } from "../team/heavy-job-status";
 import { progressText, readProgress } from "../team/progress-text";
-import { readStatus as claudeSurumDurumu, versionFolder, versionText } from "../team/claude-version";
+import {
+  readStatus as claudeSurumDurumu,
+  versionFolder,
+  versionText,
+} from "../team/claude-version";
 import { readStatus, awarenessPath, type StatusView } from "../team/awareness-run";
 import {
   SHUTDOWN_WAIT_MS,
@@ -338,9 +342,7 @@ export async function reset(
       if (ok) delete handovers[id];
       write(
         ok ? { id, sonuc: "sifirlandi" } : { id, sonuc: "atlandi", neden: "no terminal server" },
-        ok
-          ? `${id}: session reset (new session)`
-          : `${id}: could not reset (no terminal server)`,
+        ok ? `${id}: session reset (new session)` : `${id}: could not reset (no terminal server)`,
       );
       if (!ok) error++;
     }
@@ -376,16 +378,20 @@ export async function closing(
   const started = running?.pid === 0 ? running.basladi : Date.now();
   const waitMs = opts.bekleMs ?? SHUTDOWN_WAIT_MS;
   const write = (members: ShutdownResult[], stage: ShutdownStage, error?: string) =>
-    writeAtomic(progressPath, {
-      surum: 1,
-      pid: process.pid,
-      basladi: started,
-      guncellendi: Date.now(),
-      asama: stage,
-      bekleMs: waitMs,
-      uyeler: members,
-      ...(error ? { hata: error } : {}),
-    } satisfies ShutdownProgress, SHUTDOWN_PROGRESS_KEYS);
+    writeAtomic(
+      progressPath,
+      {
+        surum: 1,
+        pid: process.pid,
+        basladi: started,
+        guncellendi: Date.now(),
+        asama: stage,
+        bekleMs: waitMs,
+        uyeler: members,
+        ...(error ? { hata: error } : {}),
+      } satisfies ShutdownProgress,
+      SHUTDOWN_PROGRESS_KEYS,
+    );
   write([], "suruyor");
   try {
     const c = await shutDown({

@@ -14,7 +14,8 @@ import {
 import { scan } from "./cache";
 import { dayKey, processLine, newState, type FileState, type Bucket } from "./scan";
 
-const name = (agentName: string) => JSON.stringify({ type: "agent-name", agentName, sessionId: "s" });
+const name = (agentName: string) =>
+  JSON.stringify({ type: "agent-name", agentName, sessionId: "s" });
 function assistant(id: string, time: number, exit: number, model = "claude-opus-5-5"): string {
   return JSON.stringify({
     message: { id, model, usage: { input_tokens: 1, output_tokens: exit } },
@@ -59,7 +60,9 @@ describe("arşiv", () => {
     const paths = [...files.keys()];
     addToArchive(archive, paths, files);
     addToArchive(archive, paths, files);
-    expect(archive.gunler["2026-10-01"]).toEqual({ calisan1: { m: [1, 2, 3, 4], s: [0, 0, 0, 10] } });
+    expect(archive.gunler["2026-10-01"]).toEqual({
+      calisan1: { m: [1, 2, 3, 4], s: [0, 0, 0, 10] },
+    });
     // önbellekte kalmış olsa da birleşik görünümde bir kez
     expect(combinedLog(archive, files)["2026-10-01"]!.calisan1).toEqual({
       m: [1, 2, 3, 4],

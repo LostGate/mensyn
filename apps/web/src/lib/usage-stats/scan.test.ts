@@ -28,7 +28,8 @@ function assistant(
     timestamp: iso(minutesAgo),
   });
 }
-const name = (agentName: string) => JSON.stringify({ type: "agent-name", agentName, sessionId: "s" });
+const name = (agentName: string) =>
+  JSON.stringify({ type: "agent-name", agentName, sessionId: "s" });
 const user = (text: string) =>
   JSON.stringify({
     type: "user",
@@ -93,10 +94,16 @@ describe("pencere özeti", () => {
   it("pencere dışını atar, yardımcı ajanı sahibine yazar, modeli rolün kendi oturumundan alır", () => {
     const main = newState();
     processLine(main, name("calisan6"));
-    processLine(main, assistant("a1", 30, { input_tokens: 10, output_tokens: 90 }, "claude-fable-5-2"));
+    processLine(
+      main,
+      assistant("a1", 30, { input_tokens: 10, output_tokens: 90 }, "claude-fable-5-2"),
+    );
     processLine(main, assistant("a2", 400, { input_tokens: 1000 }, "claude-fable-5-2"));
     const sub: FileState = newState("ana");
-    processLine(sub, assistant("b1", 20, { input_tokens: 5, output_tokens: 15 }, "claude-sonnet-5"));
+    processLine(
+      sub,
+      assistant("b1", 20, { input_tokens: 5, output_tokens: 15 }, "claude-sonnet-5"),
+    );
     const o = windowSummary(
       new Map([
         ["ana", main],

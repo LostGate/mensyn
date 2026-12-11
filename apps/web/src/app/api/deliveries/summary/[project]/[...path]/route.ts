@@ -20,7 +20,12 @@ export async function GET(
       return p;
     }
   };
-  const file = submitOrArchive(getDeliveryRoots(), currentData(), decode(project), path.map(decode));
+  const file = submitOrArchive(
+    getDeliveryRoots(),
+    currentData(),
+    decode(project),
+    path.map(decode),
+  );
   if (!file) return new Response(apiError.noFile, { status: 404 });
   const summary = await deliverySummary(file);
   if (!summary) return new Response(null, { status: 204 });

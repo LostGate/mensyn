@@ -64,13 +64,16 @@ export interface StreamDeps extends OpenDeps {
 export function withSdkNames(m: CliMessage): CliMessage {
   if (!isAssistant(m)) return m;
   const content = m.message.content;
-  if (!content.some((b) => b.type === "tool_use" && String(b.name).startsWith(CLI_PREFIX))) return m;
+  if (!content.some((b) => b.type === "tool_use" && String(b.name).startsWith(CLI_PREFIX)))
+    return m;
   return {
     ...m,
     message: {
       ...m.message,
       content: content.map((b) =>
-        b.type === "tool_use" ? ({ ...b, name: fromCliToolName(String(b.name)) } as CliContentBlock) : b,
+        b.type === "tool_use"
+          ? ({ ...b, name: fromCliToolName(String(b.name)) } as CliContentBlock)
+          : b,
       ),
     },
   };
@@ -181,7 +184,9 @@ export function rememberLocalTools<T extends object>(server: T, tools: readonly 
 }
 
 /** SDK `mcpServers` kaydını CLI için araç listelerine çevirir; listesi bilinmeyen sunucu hatadır. */
-export function localServersOf(servers: Record<string, unknown> | undefined): Record<string, LocalTool[]> {
+export function localServersOf(
+  servers: Record<string, unknown> | undefined,
+): Record<string, LocalTool[]> {
   const out: Record<string, LocalTool[]> = {};
   for (const [name, server] of Object.entries(servers ?? {})) {
     const tools = server && typeof server === "object" ? remembered.get(server) : undefined;

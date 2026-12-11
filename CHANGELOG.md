@@ -4,10 +4,13 @@ All notable changes to Mensyn are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.2.0-beta.1] - Unreleased
+## [0.2.0-beta.3] - 2026-12-09
 
 The first public release, as a beta for Windows 10 and 11. The project was called Workspace until this
-release. See the [release notes](docs/release-notes-v0.2.0-beta.1.md) for a short tour.
+release. See the [release notes](docs/release-notes-v0.2.0-beta.3.md) for a short tour.
+
+0.2.0-beta.1 and 0.2.0-beta.2 were internal test builds of the installer and the update path. They were
+never published, so this list covers everything since 0.1.0.
 
 ### Added
 
@@ -17,6 +20,10 @@ release. See the [release notes](docs/release-notes-v0.2.0-beta.1.md) for a shor
   The team size and each agent's model can be changed in Settings.
 - Agent cards with steps, status, context use and a waiting state, in three layouts: Detailed, Terminal and
   summary, or Terminal only.
+- Click an agent card to open it as a larger window: its context use, task, steps and branch on the left,
+  its terminal on the right. Cards keep their shape while the team panel is resized.
+- Agent terminals can use MCP servers from your own Claude Code setup: list the ones to share in
+  `data\config\team-mcp.json`.
 - `work open` and `work land`: every task on its own branch and worktree, rebased, tested and merged in one
   step, with a lock so lands run one at a time.
 - Approval cards for work judged by taste, with a preview, before-and-after images, the rationale and the
@@ -37,7 +44,12 @@ release. See the [release notes](docs/release-notes-v0.2.0-beta.1.md) for a shor
   and a signed release as a user install, with an entry in **Installed apps** for uninstalling.
 - One-line installs in PowerShell: a developer install (`git clone`) and a user install for PCs where Smart
   App Control blocks the exe. An offline fallback kit can be built next to the installer.
+- An offline update kit (`npm run update-kit`) that moves an installer-based install to a newer signed
+  release without GitHub. A failed update rolls back to the previous version by itself.
 - `npm run setup`: a one-command setup that asks before installing anything and is safe to run again.
+- A setup checklist on the home screen of a new install: Claude sign-in, folder trust, the coordinator and
+  the agent terminals, each with its live status. A stuck step gets one sentence and one button; the card
+  closes once everything is ready and can be shown again from Settings > Team.
 - User installs run from a read-only version folder, update only from releases signed by a key in
   `allowed_signers`, keep the previous version for rollback and offer to restore the signed files if the
   core was modified. Bugs found in the core are drafted as reports for you to review and send.
@@ -48,8 +60,13 @@ release. See the [release notes](docs/release-notes-v0.2.0-beta.1.md) for a shor
 
 ### Security
 
-- New installs start with remote access off and with agent terminals asking for permission before each tool
-  call. The mode that skips all permission checks cannot be selected.
+- New installs start with remote access off. Agent terminals may read and edit files inside the Mensyn
+  folder, run tests and make local git commits without asking; pushing, deleting, installing packages,
+  network access and every other tool call ask first. The mode that skips all permission checks cannot be
+  selected.
+- The installer asks once whether Claude Code may trust the Mensyn folder, so agent terminals do not each
+  ask "Do you trust the files in this folder?". It writes only that folder to Claude Code's settings and
+  keeps a backup of the file.
 - The web interface and its WebSockets bind only to `127.0.0.1`; the API rejects cross-site requests and
   unexpected `Host` headers.
 - File routes refuse to serve keys and other secrets from the data folder.
@@ -67,4 +84,4 @@ release. See the [release notes](docs/release-notes-v0.2.0-beta.1.md) for a shor
 
 Internal milestone under the name Workspace. It was never published.
 
-[0.2.0-beta.1]: https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.1
+[0.2.0-beta.3]: https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.3

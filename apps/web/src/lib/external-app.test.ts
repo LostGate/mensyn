@@ -2,8 +2,19 @@ import { describe, expect, it } from "vitest";
 import { externalApps, shortcutPath } from "./external-app";
 
 const texts = { en: "Sketch Pad", tr: "Sketch Pad" };
-const app = { name: "sketch-pad", shortcut: "Sketch Pad.lnk", label: texts, title: texts, missing: texts };
-const raw = JSON.stringify([app, { ...app, name: "kotu", shortcut: "../../evil.lnk" }, { ...app, name: "kotu2", shortcut: "..\\..\\evil.lnk" }, { name: "eksik" }]);
+const app = {
+  name: "sketch-pad",
+  shortcut: "Sketch Pad.lnk",
+  label: texts,
+  title: texts,
+  missing: texts,
+};
+const raw = JSON.stringify([
+  app,
+  { ...app, name: "kotu", shortcut: "../../evil.lnk" },
+  { ...app, name: "kotu2", shortcut: "..\\..\\evil.lnk" },
+  { name: "eksik" },
+]);
 
 describe("dış uygulama kısayolu", () => {
   it("listedeki uygulama Başlat menüsü kısayoluna gider; bilinmeyen ad reddedilir", () => {

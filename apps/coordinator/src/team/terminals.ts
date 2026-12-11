@@ -1,10 +1,18 @@
 // Rol terminalleri: her rol için bir etkileşimli `claude` süreci (node-pty). Ekran sunucuda başsız bir
 // xterm ile izlenir; arayüz bağlandığında ekranın temiz görüntüsü gönderilir, sonra canlı akar. Oturum kimliği saklanır, koordinatör
 // yeniden başlasa da konuşma `--resume` ile sürer.
-import { keyedResolve, dataPlaceResolve, layeredRuleFile, logicalSystemDir, stateFile } from "@workspace/shared/yerlesim";
+import {
+  keyedResolve,
+  dataPlaceResolve,
+  layeredRuleFile,
+  logicalSystemDir,
+  stateFile,
+} from "@workspace/shared/yerlesim";
 import { isCoreLayout } from "@workspace/shared/core-version";
 import { lockDenyRules } from "@workspace/shared/core-lock";
 import { teamPermissionMode } from "@workspace/shared/safe-defaults";
+import { claudeConfigFile, grantTrust, trustConsent } from "@workspace/shared/claude-trust";
+import { teamAllowRules } from "@workspace/shared/team-permissions";
 import { writeHookFile } from "./hook-files";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
@@ -41,7 +49,12 @@ import {
 import { inputDraft } from "./input-draft";
 import { keyedMemo, memoFor, readJsonCached } from "./file-cache";
 import { HelperModelFinder } from "./helper-model";
-import { TASK_OWNER_HOOK, TASK_OWNER_HOOK_FILE, OLD_TASK_OWNER_HOOK_FILE, taskOwnerHookCommand } from "./task-owner";
+import {
+  TASK_OWNER_HOOK,
+  TASK_OWNER_HOOK_FILE,
+  OLD_TASK_OWNER_HOOK_FILE,
+  taskOwnerHookCommand,
+} from "./task-owner";
 // Paketler CommonJS: ESM (tsx) altında adlı içe aktarma yok, varsayılan dışa aktarımdan alınır.
 import serializePkg from "@xterm/addon-serialize";
 import headlessPkg from "@xterm/headless";
@@ -263,7 +276,7 @@ export function workerEnv(
  * Claude Code klasör güvenini yolun yazımına göre tutar (`<kök>` ≠ `<kök>`).
  * Aynı klasörün daha önce güvenilen yazımı varsa onu kullan; yoksa ilk açılışta terminal sorar.
  */
-export function trustedSpelling(dir: string, configPath = join(homedir(), ".claude.json")): string {
+export function trustedSpelling(dir: string, configPath = claudeConfigFile()): string {
   const norm = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
   try {
     const config = JSON.parse(readFileSync(configPath, "utf8")) as {
@@ -297,7 +310,10 @@ export function teamFolder(dataDir: string): string {
  */
 export const ROLE_MODELS_FILE = "roller.json";
 
-export function writeRoleModels(stateDir: string, roles: readonly TeamRole[] = teamRoleList()): void {
+export function writeRoleModels(
+  stateDir: string,
+  roles: readonly TeamRole[] = teamRoleList(),
+): void {
   const models = Object.fromEntries(roles.map((r) => [r.id, r.model]));
   const file = stateFile(stateDir, ROLE_MODELS_FILE);
   writeFileSync(`${file}.tmp`, JSON.stringify(models, null, 2));
@@ -399,7 +415,9 @@ export function heavyTaskHookCommand(root: string = repoRoot): string {
  * de çekirdeğe yazılmaz. Kanca yolu mantıksal `<kök>\system` üzerinden: güncellemede bağlantı çevrilse
  * de açık terminallerin kancası çalışır. Geliştirici kurulumunda boş.
  */
-export function coreLockSettings(root: string = process.env.WORKSPACE_ROOT || dirname(logicalSystemDir(repoRoot))): {
+export function coreLockSettings(
+  root: string = process.env.WORKSPACE_ROOT || dirname(logicalSystemDir(repoRoot)),
+): {
   hook: { matcher: string; hooks: { type: "command"; command: string }[] } | null;
   deny: string[];
 } {
@@ -409,7 +427,9 @@ export function coreLockSettings(root: string = process.env.WORKSPACE_ROOT || di
   return {
     hook: {
       matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
-      hooks: [{ type: "command", command: [path(process.execPath), path(script), path(root)].join(" ") }],
+      hooks: [
+        { type: "command", command: [path(process.execPath), path(script), path(root)].join(" ") },
+      ],
     },
     deny: lockDenyRules(root),
   };
@@ -437,13 +457,16 @@ export function teamMcpServers(
       return null;
     }
   };
-  const list = readJson(join(dataDir, "config", TEAM_MCP_FILE)) as { servers?: unknown } | unknown[] | null;
+  const list = readJson(join(dataDir, "config", TEAM_MCP_FILE)) as
+    { servers?: unknown } | unknown[] | null;
   const raw = Array.isArray(list) ? list : list?.servers;
   const names = Array.isArray(raw) ? raw.filter((n): n is string => typeof n === "string") : [];
   if (!names.length) return {};
-  const user = (readJson(userConfigPath) as { mcpServers?: Record<string, unknown> } | null)?.mcpServers ?? {};
+  const user =
+    (readJson(userConfigPath) as { mcpServers?: Record<string, unknown> } | null)?.mcpServers ?? {};
   const out: Record<string, unknown> = {};
-  for (const name of names) if (user[name] && typeof user[name] === "object") out[name] = user[name];
+  for (const name of names)
+    if (user[name] && typeof user[name] === "object") out[name] = user[name];
   return out;
 }
 
@@ -461,7 +484,11 @@ export function writeRoleFiles(
   const setting: Record<string, unknown> = { crossSessionInbound: "accept" };
   let settings = stateFile(stateDir, "ayarlar.json");
   const lock = coreLockSettings();
-  if (lock.deny.length) setting.permissions = { deny: lock.deny };
+  // Hazır izinler (team-permissions.mjs): güvenli işler sorulmaz; kilidin deny kuralları her zaman önce gelir.
+  setting.permissions = {
+    allow: teamAllowRules(workspaceRoot()),
+    ...(lock.deny.length ? { deny: lock.deny } : {}),
+  };
   if (lock.hook) setting.hooks = { PreToolUse: [lock.hook] };
   if (opts.sessionHook) {
     writeHookFile(stateDir, SESSION_HOOK_FILE, OLD_SESSION_HOOK_FILE, SESSION_HOOK);
@@ -493,7 +520,11 @@ export function writeRoleFiles(
     };
     // Canlı bağlam: statusline girdisi rol dosyasına (statusline.ts); ekrana bir şey yazmaz.
     writeFileSync(join(stateDir, STATUSLINE_HOOK_FILE), STATUSLINE_HOOK);
-    setting.statusLine = { type: "command", command: statuslineCommand(stateDir, role.id), padding: 0 };
+    setting.statusLine = {
+      type: "command",
+      command: statuslineCommand(stateDir, role.id),
+      padding: 0,
+    };
     settings = stateFile(stateDir, `${role.id}.ayarlar.json`);
   }
   writeFileSync(settings, JSON.stringify(setting, null, 2));
@@ -514,7 +545,9 @@ export function workspaceRoot(): string {
  */
 export function ruleFolder(root: string = workspaceRoot()): string {
   const brain = keyedResolve(teamPaths(root).brain, "veri/beyin", "kurallar");
-  return existsSync(teamRuleFile(brain, "ortak.md")) ? brain : resolve(repoRoot, "packages", "prompts");
+  return existsSync(teamRuleFile(brain, "ortak.md"))
+    ? brain
+    : resolve(repoRoot, "packages", "prompts");
 }
 
 /** Ekip kural dosyası (eski adlarla: `ekip`, `ortak.md`, `calisan.md`, `koordinator.md`); bilgi deposu ve tohum iki adla da okunur. */
@@ -527,7 +560,10 @@ export const teamRuleFile = (rules: string, file: string): string =>
  * Kullanıcıda olmayan dosya çekirdek varsayılanından gelir; hiçbir katmanda yoksa eski yol (hata verir).
  */
 export function layeredTeamRuleFile(root: string, file: string): string {
-  return layeredRuleFile(root, "ekip", file, { systemDir: repoRoot })?.path ?? teamRuleFile(ruleFolder(root), file);
+  return (
+    layeredRuleFile(root, "ekip", file, { systemDir: repoRoot })?.path ??
+    teamRuleFile(ruleFolder(root), file)
+  );
 }
 
 /** İş türü dosyaları (kod, tasarım, elektronik, araştırma, belge): çalışan işe göre okur. */
@@ -728,8 +764,10 @@ class RoleTerminal {
   private tickKey(now: number): string {
     return `${now}|${this.lastOutputAt}|${this.lastInputAt}|${this.procSeq}|${this.lastRefresh?.time ?? 0}`;
   }
-  private activityMemo: { key: string; value: ReturnType<RoleTerminal["computeActivity"]> } | null = null;
-  private contextMemo: { key: string; value: ReturnType<RoleTerminal["computeContext"]> } | null = null;
+  private activityMemo: { key: string; value: ReturnType<RoleTerminal["computeActivity"]> } | null =
+    null;
+  private contextMemo: { key: string; value: ReturnType<RoleTerminal["computeContext"]> } | null =
+    null;
 
   contextMeasurement(now: number): ReturnType<RoleTerminal["computeContext"]> {
     const key = this.tickKey(now);
@@ -740,7 +778,8 @@ class RoleTerminal {
   /** Anlık iş (eylem), son teslim ve bu üyenin gönderdiği mesajlar. */
   etkinlik(now: number): ReturnType<RoleTerminal["computeActivity"]> {
     const key = this.tickKey(now);
-    if (this.activityMemo?.key !== key) this.activityMemo = { key, value: this.computeActivity(now) };
+    if (this.activityMemo?.key !== key)
+      this.activityMemo = { key, value: this.computeActivity(now) };
     return this.activityMemo.value;
   }
 
@@ -824,7 +863,8 @@ class RoleTerminal {
       .filter((m) => isCoordinator(this.team.getName(m.recipient)))
       .map((m) => m.time);
     if (summary?.lastWorkSubmit) submissions.push(summary.lastWorkSubmit);
-    for (const z of submissions) if (!this.lastDelivery || z > this.lastDelivery) this.lastDelivery = z;
+    for (const z of submissions)
+      if (!this.lastDelivery || z > this.lastDelivery) this.lastDelivery = z;
     const hook = hookStatus(
       this.events.oku(),
       this.team.sessionOf(this.role.id),
@@ -838,7 +878,9 @@ class RoleTerminal {
       { open: this.open, approvalTime: this.approvalTime, ...hook },
       now,
     );
-    let action = rawAction?.recipient ? { ...rawAction, recipient: this.team.getName(rawAction.recipient) } : rawAction;
+    let action = rawAction?.recipient
+      ? { ...rawAction, recipient: this.team.getName(rawAction.recipient) }
+      : rawAction;
     // Takılı izin istemi: ne istendiği ekrandan (Toplantı sayfası terminale girmeden gösterir).
     if (action?.kind === "onay" && prompt) {
       action = { ...action, pending: prompt };
@@ -847,7 +889,12 @@ class RoleTerminal {
       const sk = this.questionCard.oku(this.lastOutputAt, () => this.visibleScreen(), now);
       if (sk) {
         const route = questionRoute(summary);
-        action = { kind: "cevap", time: sk.time, pending: sk.kart, ...(route ? { routedTo: route } : {}) };
+        action = {
+          kind: "cevap",
+          time: sk.time,
+          pending: sk.kart,
+          ...(route ? { routedTo: route } : {}),
+        };
       }
     } else this.questionCard.sifirla();
     const headTurn = turnStart(summary, rawAction);
@@ -900,7 +947,10 @@ class RoleTerminal {
       this.team.log.error({ role: this.role.id, err }, "terminal could not start");
       if (this.proc) return; // süreç açıldı; sonraki adımdaki hata açılışı bozmaz
       // Hata sürdükçe ilk an korunur: koordinatör aynı arızayı her denemede yeniden bildirmesin.
-      this.acilisHatasi = { zaman: this.acilisHatasi?.zaman ?? new Date().toISOString(), mesaj: message };
+      this.acilisHatasi = {
+        zaman: this.acilisHatasi?.zaman ?? new Date().toISOString(),
+        mesaj: message,
+      };
       const retry = this.team.startRetryMs;
       this.output(
         `\r\n\x1b[2m[Terminal could not start: ${message}; retrying in ${Math.round(retry / 1000)} s…]\x1b[0m\r\n`,
@@ -1056,7 +1106,12 @@ class RoleTerminal {
       return true;
     }
     this.team.log.warn(
-      { role: this.role.id, sdk: version.sdk, exitCode, bitis: new Date(result.bitis).toISOString() },
+      {
+        role: this.role.id,
+        sdk: version.sdk,
+        exitCode,
+        bitis: new Date(result.bitis).toISOString(),
+      },
       "claude version failed at startup; rolling back to the previous version",
     );
     if (safeVersion(false).yol === version.yol) return false;
@@ -1197,7 +1252,9 @@ class RoleTerminal {
       { role: this.role.id, from: this.launchModel, to: wanted },
       "terminal reopening with the new model",
     );
-    this.output("\r\n\x1b[2m[Model changed in Settings; reopening with the same session…]\x1b[0m\r\n");
+    this.output(
+      "\r\n\x1b[2m[Model changed in Settings; reopening with the same session…]\x1b[0m\r\n",
+    );
     this.stop();
     this.start();
     return true;
@@ -1405,7 +1462,9 @@ class RoleTerminal {
 
   /** Rol ekipten çıktı: bağlı pencerelere kapalı durumu bildirilir. */
   kapandiBildir(): void {
-    this.output("\r\n\x1b[2m[This agent left the team (Settings); the terminal is closed.]\x1b[0m\r\n");
+    this.output(
+      "\r\n\x1b[2m[This agent left the team (Settings); the terminal is closed.]\x1b[0m\r\n",
+    );
     this.emit(statusFrame(false));
   }
 
@@ -1461,6 +1520,16 @@ export class TeamTerminals {
     /** Claude Code oturum kayıtlarının klasörü (test için; varsayılan ~/.claude/projects). */
     readonly projectsFolder?: string,
   ) {
+    // Kurulumda onay verildiyse (WORKSPACE_CLAUDE_TRUST) kökün Claude Code güveni eksikse yeniden yazılır:
+    // terminaller (cwd = kök) ve kökün altındaki klasörler güven sorusu sormaz (claude-trust.mjs).
+    if (trustConsent()) {
+      try {
+        if (grantTrust(workspaceRoot).changed)
+          log.info({ root: workspaceRoot }, "Claude Code folder trust written");
+      } catch (err) {
+        log.warn({ err }, "could not write Claude Code folder trust");
+      }
+    }
     this.workspaceRoot = trustedSpelling(workspaceRoot);
     this.stateDir = teamFolder(dataDir);
     this.dataDir = dataDir;
@@ -1564,8 +1633,16 @@ export class TeamTerminals {
     leaving?: boolean;
   }[] {
     return [...this.terminals.values()].map((t) => {
-      const { action: action, lastDelivery: lastSubmit, steps: steps, turnStartedAt: headTurn, helpers: helper, fableHelpers: fableHelpers, todo: todo, backgroundCommands: backgroundCommands } =
-        t.etkinlik(now);
+      const {
+        action: action,
+        lastDelivery: lastSubmit,
+        steps: steps,
+        turnStartedAt: headTurn,
+        helpers: helper,
+        fableHelpers: fableHelpers,
+        todo: todo,
+        backgroundCommands: backgroundCommands,
+      } = t.etkinlik(now);
       return {
         id: t.role.id,
         open: t.open,

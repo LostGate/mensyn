@@ -40,7 +40,9 @@ export function ErrorScreen({
         </span>
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[20px] font-semibold tracking-tight text-balance">{title}</h1>
-          <p className="text-muted-foreground text-[14px] leading-[1.5] text-pretty">{description}</p>
+          <p className="text-muted-foreground text-[14px] leading-[1.5] text-pretty">
+            {description}
+          </p>
         </div>
         {connection ? (
           <Link

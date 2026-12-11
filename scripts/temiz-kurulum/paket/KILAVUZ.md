@@ -59,14 +59,14 @@ Not: Ekibin sizin bilgisayarınızda sistem koduna yaptığı değişiklikler g�
 
 ## Sorun giderme
 
-| Durum | Ne yapın |
-|---|---|
-| "Node.js/Git/Claude kuruldu ama bulunamadı" | Bilgisayarı yeniden başlatıp `KUR.cmd`'yi tekrar çalıştırın. |
-| "zaten kurulu" | Sistem kurulu; güncelleme için `GUNCELLE.cmd` kullanın. |
-| Giriş penceresi kapandı, giriş yapılmadı | PowerShell'de `cd C:\Workspace; claude` yazın, girişi tamamlayın. |
-| Arayüz açılmıyor | `C:\Workspace\sistem\scripts\start.ps1`'e sağ tıklayıp **PowerShell ile çalıştır**; günlükler `C:\Workspace\veri\logs`. |
-| Kapatmak | `C:\Workspace\sistem\scripts\stop.ps1` (sağ tık → PowerShell ile çalıştır). |
-| "ANTHROPIC_API_KEY tanımlı" uyarısı | Mensyn abonelik girişiyle çalışır; bu ortam değişkenini kaldırın. |
+| Durum                                       | Ne yapın                                                                                                                |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| "Node.js/Git/Claude kuruldu ama bulunamadı" | Bilgisayarı yeniden başlatıp `KUR.cmd`'yi tekrar çalıştırın.                                                            |
+| "zaten kurulu"                              | Sistem kurulu; güncelleme için `GUNCELLE.cmd` kullanın.                                                                 |
+| Giriş penceresi kapandı, giriş yapılmadı    | PowerShell'de `cd C:\Workspace; claude` yazın, girişi tamamlayın.                                                       |
+| Arayüz açılmıyor                            | `C:\Workspace\sistem\scripts\start.ps1`'e sağ tıklayıp **PowerShell ile çalıştır**; günlükler `C:\Workspace\veri\logs`. |
+| Kapatmak                                    | `C:\Workspace\sistem\scripts\stop.ps1` (sağ tık → PowerShell ile çalıştır).                                             |
+| "ANTHROPIC_API_KEY tanımlı" uyarısı         | Mensyn abonelik girişiyle çalışır; bu ortam değişkenini kaldırın.                                                       |
 
 ## Kaldırma
 

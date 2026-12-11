@@ -82,7 +82,9 @@ describe("özetleme sınırı ve bekleyen oturum", () => {
     const summarized = { warned: false, waitingEnd: WAITING_MS, cleanedContext: 400_000 };
     expect(cleanupWaiting(summarized, measure({}), setting, 1000)).toBe(false);
     expect(cleanupWaiting(summarized, measure({ context: 300_000 }), setting, 1000)).toBe(false);
-    expect(cleanupWaiting(summarized, measure({ context: 300_000 }), setting, WAITING_MS)).toBe(true);
+    expect(cleanupWaiting(summarized, measure({ context: 300_000 }), setting, WAITING_MS)).toBe(
+      true,
+    );
   });
 });
 

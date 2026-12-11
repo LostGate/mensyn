@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   type UpdateStatus,
+  desktopDeferred,
   updateCheckMs,
   updateKey,
   updatePillStatus,
@@ -73,6 +74,23 @@ describe("güncelleme hapı yoklaması", () => {
     expect(visibleUpdate(undone, at("23:00"))).toEqual(undone);
   });
 
+  // 2026-12-09: servisler ayaktayken "güncelleme ve geri alma başarısız" kartı saatlerce asılı kaldı.
+  it("çalışan sürüm sağlıklıysa hata kartı 10 dk sonra kendiliğinden kalkar, sayfa tazelenir", () => {
+    for (const status of ["basarisiz", "geri_alindi"] as const) {
+      const failed = record(status, "17:30");
+      expect(visibleUpdate(failed, at("17:35"), true)).toEqual(failed);
+      expect(visibleUpdate(failed, at("17:41"), true)).toBeNull();
+      // Sağlık bilinmiyorsa (koordinatör yazmıyor) kart 24 saat kalır.
+      expect(visibleUpdate(failed, at("23:00"), false)).toEqual(failed);
+      const shown = updatePollStep("", null, failed, at("17:35"), true);
+      expect(shown.refresh).toBe(true);
+      expect(updatePollStep(shown.key, failed, failed, at("17:39"), true).refresh).toBe(false);
+      const gone = updatePollStep(shown.key, failed, failed, at("17:41"), true);
+      expect(gone.refresh).toBe(true);
+      expect(updatePollStep(gone.key, failed, failed, at("17:50"), true).refresh).toBe(false);
+    }
+  });
+
   it("yeni güncelleme başlayınca seyrek yoklamada da yakalanır", () => {
     expect(updateCheckMs(null, at("12:00"))).toBe(30_000);
     const step = updatePollStep("", null, record("planlandi", "12:00"), at("12:00"));
@@ -82,6 +100,23 @@ describe("güncelleme hapı yoklaması", () => {
   });
 
   it("timeı okunamayan kayıt gösterilmez", () => {
-    expect(updatePillStatus({ ...record("suruyor", "12:00"), time: "bozuk" }, at("12:00"))).toBeNull();
+    expect(
+      updatePillStatus({ ...record("suruyor", "12:00"), time: "bozuk" }, at("12:00")),
+    ).toBeNull();
+  });
+});
+
+describe("ertelenmiş masaüstü güncellemesi", () => {
+  it("başarılı kayıtta betiğin işareti varsa hap bunu söyler", () => {
+    const ok = record("basarili", "17:20");
+    expect(desktopDeferred(ok)).toBe(false);
+    const deferred = {
+      ...ok,
+      message:
+        "Yeni sürüm canlıda; terminaller açık kaldı. Masaüstü uygulaması kapatılıp açılınca güncellenecek (masaustu-ertelendi).",
+    };
+    expect(desktopDeferred(deferred)).toBe(true);
+    expect(desktopDeferred({ ...deferred, status: "geri_alindi" })).toBe(false);
+    expect(desktopDeferred(null)).toBe(false);
   });
 });

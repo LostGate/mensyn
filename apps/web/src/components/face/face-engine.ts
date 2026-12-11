@@ -845,7 +845,8 @@ export function startFace(canvas: HTMLCanvasElement, first: FaceStatus, seed: nu
       if (icon) {
         g.globalAlpha = main * u;
         // Bitti: tik bir kez çizilir ve kalır (döngüde solmaz); diğer hâllerde ortak ritim.
-        const st = status === "bitti" ? (reducedMotion ? BEAT : Math.min(t - statusT, BEAT * 1.5)) : t;
+        const st =
+          status === "bitti" ? (reducedMotion ? BEAT : Math.min(t - statusT, BEAT * 1.5)) : t;
         drawIcon(g, icon, st, 1 + 0.25 * small);
       }
       g.restore();

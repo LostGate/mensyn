@@ -77,7 +77,12 @@ export function releasedEntries(queue: SiraGirisi[]): SiraGirisi[];
 export function readEntry(file: string): Omit<SiraGirisi, "dosya"> | null;
 export function configSlot(path?: string): number;
 /** Ayar dosyasındaki havuz slotları (her çağrıda okunur); dosya bozuksa hata. */
-export function configSlots(path?: string): { cpu: number; gpu: number; test: number; oto?: OtoSlot };
+export function configSlots(path?: string): {
+  cpu: number;
+  gpu: number;
+  test: number;
+  oto?: OtoSlot;
+};
 /** Dinamik slotun açıklaması (ayarda otoSlot: true). */
 export type OtoSlot = { aktif: number; hedef: number; neden: string };
 /** Ayardan havuz slotları; otoSlot: true ise CPU/test dinamik. */

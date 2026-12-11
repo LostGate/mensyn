@@ -78,7 +78,8 @@ export function parseIndex(text: string): IndexLine[] {
             .map((e) => e.replace(/^#/, ""))
         : [];
     const ne = remaining.join(" · ");
-    if (ne) result.push({ alan: field, konu: topic, ne, etiketler: labels, tarih: date, bolum: section });
+    if (ne)
+      result.push({ alan: field, konu: topic, ne, etiketler: labels, tarih: date, bolum: section });
   }
   return result.filter((s) => !deletable.has(`${s.alan}/${s.konu}`));
 }
@@ -92,7 +93,7 @@ const SYNONYM: Record<string, string[]> = {
   kol: ["ornek-proje"],
   cobot: ["ornek-proje"],
   reduktor: ["ornek-proje"],
-  "ornek-proje": ["ornek-proje"],
+  ornek-proje: ["ornek-proje"],
   workspace: ["workspace"],
   ekip: ["workspace"],
   ajan: ["workspace"],
@@ -108,7 +109,7 @@ const SYNONYM: Record<string, string[]> = {
   oyun: ["uzay-oyunu"],
   piksel: ["pixel"],
   pixel: ["pixel"],
-  "yeni-proje": ["yeni-proje"],
+  yeni-proje: ["yeni-proje"],
   logo: ["kimlik", "gorsel"],
   marka: ["kimlik"],
   maket: ["kimlik"],
@@ -231,7 +232,11 @@ export function findReference(
   { limit = 3, oran: ratio = 0.6, esik: threshold = 4 }: FindOption = {},
 ): ReferenceResult[] {
   const scored = lines
-    .map((s) => ({ ...s, puan: puanla(s, query), yol: keyedResolve(root, "veri/referanslar", s.alan, s.konu) }))
+    .map((s) => ({
+      ...s,
+      puan: puanla(s, query),
+      yol: keyedResolve(root, "veri/referanslar", s.alan, s.konu),
+    }))
     .filter((s) => s.puan >= threshold)
     .sort((a, b) => b.puan - a.puan || (b.tarih ?? "").localeCompare(a.tarih ?? ""));
   const best = scored[0]?.puan ?? 0;
@@ -295,7 +300,9 @@ export function parseBar(field: string, text: string, path: string, root: string
       .map((s) => s.trim())
       .filter(Boolean),
     maddeSayisi: entryCount,
-    ornekler: examples.map((o) => join(keyedResolve(root, "veri/referanslar", "cita"), ...o.split("/"))),
+    ornekler: examples.map((o) =>
+      join(keyedResolve(root, "veri/referanslar", "cita"), ...o.split("/")),
+    ),
   };
 }
 

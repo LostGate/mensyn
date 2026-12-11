@@ -33,7 +33,10 @@ export function parseTerms(json) {
   const t = typeof json === "string" ? JSON.parse(json) : json;
   return {
     changes: (t.degisimler ?? []).map(([p, f, to]) => [new RegExp(p, f), to]),
-    rules: (t.tarama ?? []).map(([rule, p, f]) => [rule, new RegExp(p, (f ?? "").replace("g", ""))]),
+    rules: (t.tarama ?? []).map(([rule, p, f]) => [
+      rule,
+      new RegExp(p, (f ?? "").replace("g", "")),
+    ]),
   };
 }
 
@@ -72,7 +75,9 @@ export const OPEN_EXCLUDED = [
  */
 export function stripSeedInserts(sql) {
   const kept = sql.split("--> statement-breakpoint").filter((part) => !/^\s*INSERT\s/i.test(part));
-  return kept.join("--> statement-breakpoint").replace(/(?:\s*--> statement-breakpoint)*\s*$/, "\n");
+  return kept
+    .join("--> statement-breakpoint")
+    .replace(/(?:\s*--> statement-breakpoint)*\s*$/, "\n");
 }
 
 /** Kurulum zip'i için (pack.mjs): kişisel dosyalar ve paketleme aracı. */
@@ -120,14 +125,20 @@ const PERMITTED_EMAIL =
 /** Genel kurallar (kimseye özel değil); kişiye özel olanlar terim dosyasından eklenir. */
 const RULES = [
   ["eposta", /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g],
-  ["kullanici-yolu", /C:[\\/]+Users[\\/]+(?!kullanici\b|user\b|[a-z]\b|<|\$|%|Public\b)[A-Za-z0-9._-]+/i],
+  [
+    "kullanici-yolu",
+    /C:[\\/]+Users[\\/]+(?!kullanici\b|user\b|[a-z]\b|<|\$|%|Public\b)[A-Za-z0-9._-]+/i,
+  ],
   [
     "anahtar",
     /sk-ant-[A-Za-z0-9_-]{8,}|ghp_[A-Za-z0-9]{20,}|github_pat[_]|AKIA[0-9A-Z]{16}|xox[bp]-|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY/,
   ],
   // Tailscale ağ adı (tail + 6 onaltılık; örnek tail0000 geçer) ve adresleri (100.64.0.0/10; örnek 100.64.0.x geçer).
   ["makine", /\btail[0-9a-f]{6}\b(?<!tail0000)/i],
-  ["tailnet-ip", /\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b(?<!100\.64\.0\.\d{1,3})/],
+  [
+    "tailnet-ip",
+    /\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b(?<!100\.64\.0\.\d{1,3})/,
+  ],
   ["telefon", /\+90[\s-]?5\d{2}|\b05\d{2}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b/],
 ];
 

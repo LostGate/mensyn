@@ -66,10 +66,16 @@ function setup(
 describe("ekip kapanis", () => {
   it("yalnız çalışan üyeye mesaj; boşa düşen hazır, düşmeyen süre dolunca hazır değil; işaret yazılır", async () => {
     const head = 1_000_000;
-    const { p, gelen: incoming, yol: path } = setup((t) => [
+    const {
+      p,
+      gelen: incoming,
+      yol: path,
+    } = setup((t) => [
       member("koordinator", "calisiyor", t),
       // calisan1: 15 sn sonra işi bırakıp boşa düşer
-      t - head < 15_000 ? member("calisan1", "calisiyor", t) : member("calisan1", "bosta", head + 15_000),
+      t - head < 15_000
+        ? member("calisan1", "calisiyor", t)
+        : member("calisan1", "bosta", head + 15_000),
       member("calisan2", "calisiyor", t), // hiç bitmez
       member("calisan3", "bosta", head - 60_000), // boşta: dokunulmaz
       member("calisan4", "onay", head), // izin istemi: yazılmaz
@@ -101,7 +107,9 @@ describe("ekip kapanis", () => {
     expect(c.bekleme).toBeLessThan(125_000);
     const mark = JSON.parse(readFileSync(path, "utf8")) as ClosingMarker;
     expect(mark.sunucu).toBe("100@A");
-    expect(shutdownNotificationText(c)).toMatch(/^Shutdown preparation finished: 1\/3 members ready/);
+    expect(shutdownNotificationText(c)).toMatch(
+      /^Shutdown preparation finished: 1\/3 members ready/,
+    );
     expect(mark.uyeler.map((u) => [u.id, u.hazir])).toEqual([
       ["calisan1", true],
       ["calisan2", false],
@@ -148,7 +156,9 @@ describe("ekip kapanis", () => {
   });
   // Mesajdan 15 sn sonra boşa düşen tek üye.
   const finished = (head: number) => (t: number) => [
-    t - head < 15_000 ? member("calisan1", "calisiyor", t) : member("calisan1", "bosta", head + 15_000),
+    t - head < 15_000
+      ? member("calisan1", "calisiyor", t)
+      : member("calisan1", "bosta", head + 15_000),
   ];
 
   it("devir notu yoksa bir kez hatırlatır; yazınca hazır", async () => {
@@ -186,7 +196,9 @@ describe("ekip kapanis", () => {
         if (!h && outgoing.includes(SHUTDOWN_REMINDER)) h = t;
         // Hatırlatmayı alır, kısa çalışır ama commit'lemeden boşa düşer.
         if (h)
-          return [member("calisan1", t - h < 5_000 ? "calisiyor" : "bosta", Math.min(t, h + 5_000))];
+          return [
+            member("calisan1", t - h < 5_000 ? "calisiyor" : "bosta", Math.min(t, h + 5_000)),
+          ];
         return finished(1_000_000)(t);
       },
       {
@@ -224,7 +236,11 @@ describe("ekip kapanis", () => {
   it("vazgeçilince mesaj alanlar işine döner, işaret yazılmaz, ilerleme vazgecildi", async () => {
     const stages: string[] = [];
     let cancel = false;
-    const { p, gelen: incoming, yol: path } = setup((t) => [member("calisan1", "calisiyor", t)], {
+    const {
+      p,
+      gelen: incoming,
+      yol: path,
+    } = setup((t) => [member("calisan1", "calisiyor", t)], {
       iptal: () => cancel,
       ilerleme: (_u, a) => {
         stages.push(a);

@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { installKind } from "../packages/shared/src/install-kind.mjs";
-import { verifyTagSignature } from "../packages/shared/src/core-version.mjs";
 import { propose, remoteBranchName, status, sync } from "./contrib.mjs";
 import { bump, cut, keygen, status as releaseStatus } from "./release.mjs";
 
@@ -219,19 +218,9 @@ describe("Sürüm çıkar (ana depo)", () => {
       suggest: { patch: "v0.0.1", minor: "v0.1.0" },
     });
     expect(() => cut({ root, version: "v0.1.0" })).toThrow(/approval/);
-    const r = cut({ root, version: "v0.1.0", yes: true });
-    expect(r).toMatchObject({
-      result: "tagged",
-      tag: "v0.1.0",
-      principal: "release@mensyn",
-      pushed: false,
-    });
-    expect(verifyTagSignature(sys, "v0.1.0", join(sys, "allowed_signers")).ok).toBe(true);
-    expect(git(sys, "for-each-ref", "--format=%(contents:subject)", "refs/tags/v0.1.0")).toBe(
-      "Mensyn v0.1.0",
-    );
-    expect(() => cut({ root, version: "v0.1.0", yes: true })).toThrow(/already exists/);
-    expect(() => cut({ root, version: "v0.0.9", yes: true })).toThrow(/not newer/);
+    // Tam akış (dışa aktarım + yayın deposu + imzalı etiket) release.test.mjs'te; yayın deposu yoksa durur.
+    expect(() => cut({ root, version: "v0.1.0", yes: true })).toThrow(/no publish repo/);
+    expect(git(sys, "tag", "--list", "v*")).toBe("");
     // Ana depoya hiçbir şey gönderilmedi.
     expect(git(upstream, "tag", "--list")).toBe("");
     expect(bump("v1.2.3-beta.1", "patch")).toBe("v1.2.3");

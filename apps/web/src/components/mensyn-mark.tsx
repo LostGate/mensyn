@@ -1,71 +1,52 @@
-// Mensyn işareti (sohbet): m'yi çizen iki ajan omuz omuza, koordinatör tepede, öteki ajanlar çevresinde.
-// m, SF Rounded tipi yuvarlak harf (v3, 2026-12-08): sol sap tam boy, kemerler saptan çapraz ayrılır.
-// Ajanlar boşta da sakin süzülür: her nokta x/y'de ayrı süreyle gidip gelir ve hafif büyüyüp küçülür
-// (ileri-geri hissi), fazlar farklı. `intro`: ilk görünüşte çizgiler kendini çizer, ajanlar sırayla belirir.
-// `animate`: yanıt beklenirken koordinatörden dışa doğru sakin bir dalga geçer (2,4 sn döngü). Hepsi
-// globals.css'te (mensyn-suz-*, mensyn-ciz, mensyn-belir, mensyn-dalga) ve azaltılmış harekette durur.
-// Geometri apps/desktop/ikon/mensyn-ikon-32.svg'deki kalın küçük boy çizimi (1000'lik ızgara, çizgi 150).
-// `px={16|24}`: o boylarda vektör yerine simgedeki piksel ızgarası (apps/desktop/ikon/ikon_uret.py
-// PIXEL16/PIXEL24) çizilir; süzülme yok, dalga yalnız saydamlıkla oynar (2 px nokta ölçeklenip bulanmasın).
+// Mensyn işareti (sohbet, karşılama): koordinatörün çevresinde altı çalışan. Ortada kil turuncusu daire,
+// çevresinde sivri tepeli altıgen düzende altı nokta (eski Workspace işareti, 2026-12-10'da geri döndü).
+// Geometri ve renkler apps/desktop/ikon/ikon_uret.py ile aynı (1024'lük ızgara: merkez r=108, nokta r=66,
+// halka R=284). Renk temaya göre: koyu zeminde krem nokta + #da7250, açık zeminde mürekkep + #c35834.
+// Çalışan noktaları boşta da sakin süzülür (x/y ayrı sürelerle, hafif büyüyüp küçülerek; altıgen okunur kalır).
+// `intro`: ilk görünüşte önce koordinatör, sonra çalışanlar belirir. `animate`: yanıt beklenirken koordinatörden
+// dışa doğru sakin bir dalga (2,4 sn döngü). Hepsi globals.css'te (mensyn-*), azaltılmış harekette durur.
+// `px={16|24}`: o boylarda piksel ızgarası çizilir (16: ikon_uret.py PIXEL16); süzülme yok, dalga yalnız saydamlıkla.
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
-// m'nin merkez çizgileri: sol sap, sol kemer + orta sap, sağ kemer + sağ sap (çizim sırası).
-const BODY = [
-  "M140 880V358",
-  "M140 550C152 430 214.88 350 327.2 350C434.34 350 500 415.66 500 522.8V880",
-  "M500 550C512 430 574.88 350 687.2 350C794.34 350 860 415.66 860 522.8V880",
-];
+const CENTER = { cx: 512, cy: 512, r: 108 };
 
-// [cx, cy, r, dalga sırası, süzülme: x genliği, y genliği (ızgara birimi), x/y/ölçek süresi (sn)]
-// Koordinatör 0, iki baş 1, üst yan ajanlar 2, alt yan ajanlar 3. Başların y genliği gövdeye
-// çarpmayacak kadar küçük (en kötü durumda ~45 birim boşluk kalır).
-const AGENTS = [
-  [500, -130, 90, 0, 44, 44, 5.2, 4.1, 6.0],
-  [320, 123.5, 92, 1, 34, 18, 4.6, 3.7, 5.4],
-  [680, 123.5, 92, 1, 30, 18, 5.0, 4.3, 5.8],
-  [-88.9, 210, 74, 2, 56, 58, 5.8, 4.7, 6.6],
-  [1088.9, 210, 74, 2, 52, 60, 6.2, 4.4, 6.2],
-  [-165.1, 691.4, 74, 3, 58, 54, 6.6, 5.1, 7.0],
-  [1165.1, 691.4, 74, 3, 54, 58, 6.0, 5.5, 6.8],
+// [cx, cy, süzülme: x genliği, y genliği (ızgara birimi), x/y/ölçek süresi (sn)]; tepeden saat yönünde.
+const WORKERS = [
+  [512, 228, 18, 14, 4.6, 3.7, 5.4],
+  [757.95, 370, 16, 18, 5.0, 4.3, 5.8],
+  [757.95, 654, 18, 16, 5.8, 4.7, 6.6],
+  [512, 796, 16, 14, 6.2, 4.4, 6.2],
+  [266.05, 654, 18, 16, 6.6, 5.1, 7.0],
+  [266.05, 370, 16, 18, 6.0, 5.5, 6.8],
 ] as const;
 
-// Piksel ızgaraları: [x, y, w, h] gövde, [x, y, w, h, dalga sırası] ajanlar (alt yan ajanlar bu boyda yok).
+// Piksel ızgaraları: merkez [x, y, çap], noktalar [x, y] (sol üst piksel), nokta kenarı ve köşe yuvarlaklığı.
 const GRID = {
   16: {
-    body: [
-      [3, 8, 2, 1],
-      [6, 8, 2, 1],
-      [10, 8, 2, 1],
-      [3, 9, 10, 1],
-      [3, 10, 2, 4],
-      [7, 10, 2, 4],
-      [11, 10, 2, 4],
-    ],
+    center: [6, 6, 4],
+    dot: 2,
+    rx: 0.6,
     dots: [
-      [7, 2, 2, 2, 0],
-      [5, 5, 2, 2, 1],
-      [9, 5, 2, 2, 1],
-      [1, 6, 2, 2, 2],
-      [13, 6, 2, 2, 2],
+      [7, 2],
+      [11, 5],
+      [11, 9],
+      [7, 12],
+      [3, 9],
+      [3, 5],
     ],
   },
   24: {
-    body: [
-      [5, 10, 2, 1],
-      [8, 10, 3, 1],
-      [14, 10, 3, 1],
-      [5, 11, 13, 1],
-      [5, 12, 2, 8],
-      [11, 12, 2, 8],
-      [17, 12, 2, 8],
-    ],
+    center: [9, 9, 6],
+    dot: 4,
+    rx: 1.6,
     dots: [
-      [11, 4, 2, 2, 0],
-      [8, 7, 2, 2, 1],
-      [14, 7, 2, 2, 1],
-      [2, 9, 2, 2, 2],
-      [20, 9, 2, 2, 2],
+      [10, 2],
+      [17, 6],
+      [17, 14],
+      [10, 18],
+      [3, 14],
+      [3, 6],
     ],
   },
 } as const;
@@ -83,60 +64,49 @@ export function MensynMark({
 }) {
   if (px) {
     const g = GRID[px];
+    const [x, y, d] = g.center;
     return (
       <svg
         viewBox={`0 0 ${px} ${px}`}
-        className={cn(
-          "mensyn-mark shrink-0 text-[#EF6535]",
-          px === 16 ? "size-4" : "size-6",
-          className,
-        )}
-        shapeRendering="crispEdges"
+        className={cn("mensyn-mark shrink-0", px === 16 ? "size-4" : "size-6", className)}
         data-px
         data-animate={animate || undefined}
         data-intro={intro || undefined}
         aria-hidden
       >
-        <g fill="currentColor">
-          {g.body.map(([x, y, w, h]) => (
-            <rect key={`${x}-${y}`} className="mm-taban" x={x} y={y} width={w} height={h} />
-          ))}
-          {g.dots.map(([x, y, w, h, i]) => (
-            <rect
-              key={`${x}-${y}`}
-              className="mm-dot"
-              x={x}
-              y={y}
-              width={w}
-              height={h}
-              style={{ "--i": i } as CSSProperties}
-            />
-          ))}
-        </g>
+        <circle
+          className="mm-dot mm-merkez"
+          cx={x + d / 2}
+          cy={y + d / 2}
+          r={d / 2}
+          style={{ "--i": 0 } as CSSProperties}
+        />
+        {g.dots.map(([dx, dy]) => (
+          <rect
+            key={`${dx}-${dy}`}
+            className="mm-dot mm-nokta"
+            x={dx}
+            y={dy}
+            width={g.dot}
+            height={g.dot}
+            rx={g.rx}
+            style={{ "--i": 1 } as CSSProperties}
+          />
+        ))}
       </svg>
     );
   }
   return (
     <svg
-      viewBox="-250 -380 1500 1500"
+      viewBox="96 96 832 832"
       overflow="visible"
-      className={cn("mensyn-mark size-6 shrink-0 text-[#EF6535]", className)}
+      className={cn("mensyn-mark size-6 shrink-0", className)}
       data-animate={animate || undefined}
       data-intro={intro || undefined}
       aria-hidden
     >
-      <g fill="none" stroke="currentColor" strokeWidth="150" strokeLinecap="round">
-        {BODY.map((d, j) => (
-          <path
-            key={d}
-            className="mm-govde"
-            pathLength={1}
-            d={d}
-            style={{ "--j": j } as CSSProperties}
-          />
-        ))}
-      </g>
-      {AGENTS.map(([cx, cy, r, i, ax, ay, tx, ty, ts], n) => (
+      <circle className="mm-dot mm-merkez" {...CENTER} style={{ "--i": 0 } as CSSProperties} />
+      {WORKERS.map(([cx, cy, ax, ay, tx, ty, ts], n) => (
         <g
           key={`${cx}-${cy}`}
           className="mm-suz-x"
@@ -155,12 +125,11 @@ export function MensynMark({
             }
           >
             <circle
-              className="mm-dot"
+              className="mm-dot mm-nokta"
               cx={cx}
               cy={cy}
-              r={r}
-              fill="currentColor"
-              style={{ "--i": i } as CSSProperties}
+              r={66}
+              style={{ "--i": 1 } as CSSProperties}
             />
           </g>
         </g>

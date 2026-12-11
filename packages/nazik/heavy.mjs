@@ -113,16 +113,7 @@ const RUN_NAME = new Set(["calistir", "run"]);
 const EXITS_FLAGS = new Set(["--kapanir", "--exits"]);
 /** Yanlış alarm işareti (eski · yeni ad). */
 const LIGHT = /#\s*(?:nazik-hafif|throttle-light)\b/i;
-const SCRIPT_RUNNER = new Set([
-  "node",
-  "tsx",
-  "python",
-  "python3",
-  "py",
-  "deno",
-  "bun",
-  "ts-node",
-]);
+const SCRIPT_RUNNER = new Set(["node", "tsx", "python", "python3", "py", "deno", "bun", "ts-node"]);
 
 const HEAVY_SCRIPT =
   /^(yuk|load|loadtest|bench|benchmark|stress|tarama|crawl|scrape|toplu)([-_.][\w.-]*)?\.(m?[jt]sx?|cjs|py)$|[-_.](yuk|load|bench|benchmark|stress|tarama|crawl)\.(m?[jt]sx?|cjs|py)$/i;
@@ -315,12 +306,11 @@ export function serverCommand(command) {
     let t = w.slice(b0.k).map((x) => x.t);
     let throttled = false;
     // Eski ve yeni ad: nazik calistir · throttle run (komut-adlari.mjs)
-    const isThrottleJob =
-      THROTTLE_NAME.has(name(t[0]))
-        ? RUN_NAME.has(t[1])
-        : SCRIPT_RUNNER.has(name(t[0])) &&
-          /nazik[\\/](bin[\\/]\.\.[\\/])?cli\.mjs["']?$/i.test(t[1] ?? "") &&
-          RUN_NAME.has(t[2]);
+    const isThrottleJob = THROTTLE_NAME.has(name(t[0]))
+      ? RUN_NAME.has(t[1])
+      : SCRIPT_RUNNER.has(name(t[0])) &&
+        /nazik[\\/](bin[\\/]\.\.[\\/])?cli\.mjs["']?$/i.test(t[1] ?? "") &&
+        RUN_NAME.has(t[2]);
     if (isThrottleJob) {
       const separator = t.indexOf("--");
       if (separator < 0 || t.slice(0, separator).some((x) => EXITS_FLAGS.has(x))) continue;

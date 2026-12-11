@@ -73,7 +73,11 @@ const OLD_FIELD = new Map(
 );
 
 export function fieldName(field: string): string {
-  return referenceLibText.alan[field] ?? referenceLibText.alan[OLD_FIELD.get(field) ?? ""] ?? field.charAt(0).toLocaleUpperCase("tr-TR") + field.slice(1);
+  return (
+    referenceLibText.alan[field] ??
+    referenceLibText.alan[OLD_FIELD.get(field) ?? ""] ??
+    field.charAt(0).toLocaleUpperCase("tr-TR") + field.slice(1)
+  );
 }
 
 /** Referans kökü: `<veri>\referanslar` (DB klasörünün yanı; yoksa WORKSPACE_ROOT\veri). */
@@ -247,7 +251,8 @@ function readReference(
   if (reason === null && recipe === null) return null;
   const media = scanMedia(dir);
   // INDEX.md satırları eski alan adıyla durabilir (arayuz); klasör taşınınca yeni ada (ui) düşer.
-  const line = index.get(`${field}/${topic}`) ?? index.get(`${OLD_FIELD.get(field) ?? field}/${topic}`);
+  const line =
+    index.get(`${field}/${topic}`) ?? index.get(`${OLD_FIELD.get(field) ?? field}/${topic}`);
   return {
     alan: field,
     konu: topic,

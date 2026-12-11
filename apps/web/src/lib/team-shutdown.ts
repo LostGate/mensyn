@@ -51,10 +51,7 @@ function readJson<T>(path: string): T | null {
 }
 
 /** Son hazırlığın hâli; hiç yoksa null. Yazmayı bırakmış "sürüyor" kaydı hata sayılır. */
-export function shutdownProgress(
-  folder = teamFolder(),
-  now = Date.now(),
-): ShutdownProgress | null {
+export function shutdownProgress(folder = teamFolder(), now = Date.now()): ShutdownProgress | null {
   if (!folder) return null;
   const k = readJson<ShutdownProgress>(join(folder, SHUTDOWN_PROGRESS_FILE));
   if (!k) return null;
@@ -92,15 +89,20 @@ export function startShutdown(
     writeFileSync(
       join(folder, SHUTDOWN_PROGRESS_FILE),
       // alan 12: eski anahtarlar da yazılır (eski süreçler ve geri alma)
-      JSON.stringify(storedWrite({
-        surum: 1,
-        pid: 0,
-        basladi: now,
-        guncellendi: now,
-        asama: "suruyor",
-        bekleMs: 0,
-        uyeler: [],
-      } satisfies ShutdownProgress, SHUTDOWN_PROGRESS_KEYS)),
+      JSON.stringify(
+        storedWrite(
+          {
+            surum: 1,
+            pid: 0,
+            basladi: now,
+            guncellendi: now,
+            asama: "suruyor",
+            bekleMs: 0,
+            uyeler: [],
+          } satisfies ShutdownProgress,
+          SHUTDOWN_PROGRESS_KEYS,
+        ),
+      ),
     );
     return { ok: true };
   } catch (error) {
@@ -116,7 +118,9 @@ export function cancelShutdown(folder = teamFolder()): StartResult {
   if (!folder) return { ok: false, hata: teamLibText.noDbPath };
   if (shutdownProgress(folder)?.asama !== "suruyor")
     return { ok: false, hata: teamLibText.noOngoingPreparation };
-  writeFileSync(join(folder, SHUTDOWN_CANCEL_FILE), // alan 12: eski anahtarlar da yazılır (eski süreçler ve geri alma)
-    JSON.stringify({ zaman: Date.now(), time: Date.now() }));
+  writeFileSync(
+    join(folder, SHUTDOWN_CANCEL_FILE), // alan 12: eski anahtarlar da yazılır (eski süreçler ve geri alma)
+    JSON.stringify({ zaman: Date.now(), time: Date.now() }),
+  );
   return { ok: true };
 }

@@ -38,7 +38,7 @@ Out of scope:
 
 ## Design and known limits
 
-Workspace is a single-user desktop program, and some behavior that looks like a weakness is part of that
+Mensyn is a single-user desktop program, and some behavior that looks like a weakness is part of that
 design.
 
 - The web interface and its WebSockets listen only on `127.0.0.1`. The API rejects cross-site requests and
@@ -48,8 +48,11 @@ design.
   another user account, is in scope.
 - Remote access over Tailscale is off in a new install. When you turn it on, only devices on your own tailnet
   can connect.
-- In a new install, agent terminals ask for permission before each tool call. The mode that skips all
-  permission checks cannot be selected.
+- In a new install, agent terminals may read and edit files inside the Mensyn folder, run tests and make
+  local git commits without asking; every other tool call, such as pushing, deleting files, installing
+  packages or network access, asks first. The mode that skips all permission checks cannot be selected.
+- Folder trust for Claude Code is written only for the Mensyn folder, and only when you agree to it in the
+  installer or the setup.
 - Agents work in git worktrees, and pushing, publishing, spending money and deleting files require your
   approval. These rules guide the agents; they are not a sandbox. An agent runs with your Windows
   permissions, so treat the permission mode as the real boundary.

@@ -25,6 +25,7 @@ import {
 } from "../team/task-ledger";
 import { coordinatorProject } from "../team/task-owner";
 import { loadEnv } from "../env";
+import { scanDeliverables, taskDeliverablesDir, warningText } from "../team/deliverables-check";
 
 export const HELP = `task submit [--id <n>] [--file <path>] [--json] [<delivery block>]  (stdin if no block)
 task progress "<what is done, what is next>" [--step <n>] [--id <n>] [--json]  (ledger only; no message)
@@ -121,6 +122,22 @@ export interface Environment {
   stdin: () => string;
   out: (s: string) => void;
   err: (s: string) => void;
+  /** Workspace kökü; varsa teslimde işin teslim klasörü denetlenir. */
+  root?: string | null;
+}
+
+/** İş verildiğinden beri teslim klasörüne düşen ara malzeme için uyarı (yoksa null; hata uyarı vermez). */
+export function deliverablesWarning(
+  root: string | null | undefined,
+  is: TaskRecord,
+): string | null {
+  if (!root) return null;
+  try {
+    const dir = taskDeliverablesDir(root, is.project, is.repo);
+    return dir ? warningText(scanDeliverables(dir, is.givenAt), dir) : null;
+  } catch {
+    return null;
+  }
 }
 
 interface Options {
@@ -193,7 +210,9 @@ export function run(argv: string[], o: Environment): number {
       if (command === "teslim") {
         const missing = auditSubmitBlock(text);
         if (missing.length) {
-          o.err(`Delivery block incomplete: ${missing.join(", ")}. Format: the delivery block in the role prompt.`);
+          o.err(
+            `Delivery block incomplete: ${missing.join(", ")}. Format: the delivery block in the role prompt.`,
+          );
           return 1;
         }
         const long = lengthError(text, "teslim");
@@ -201,7 +220,16 @@ export function run(argv: string[], o: Environment): number {
           o.err(long);
           return 1;
         }
-        const is = writeStatus(o.stateDir, { role: role, no: s.no, status: "teslim", text: text, time: o.now() });
+        const is = writeStatus(o.stateDir, {
+          role: role,
+          no: s.no,
+          status: "teslim",
+          text: text,
+          time: o.now(),
+        });
+        // Teslim klasörüne ara malzeme düştüyse uyar (teslimi durdurmaz; ortak kural "Files").
+        const warning = deliverablesWarning(o.root, is);
+        if (warning) o.err(warning);
         writeSubmission(
           o,
           s.json,
@@ -262,7 +290,8 @@ export function run(argv: string[], o: Environment): number {
         .filter((i) => !role || !s.rol || i.role === role)
         .sort((a, b) => b.no - a.no);
       if (s.json) o.out(JSON.stringify({ lastNo: d.lastNo, tasks: tasks }, null, 2));
-      else if (!tasks.length) o.out(s.hepsi ? "Ledger is empty." : "No open tasks or tasks awaiting approval.");
+      else if (!tasks.length)
+        o.out(s.hepsi ? "Ledger is empty." : "No open tasks or tasks awaiting approval.");
       else for (const i of tasks) o.out(taskLine(i));
       return 0;
     }
@@ -282,6 +311,7 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("cli/task.ts")) {
   process.exitCode = run(commandArgv("is", process.argv.slice(2)), {
     stateDir: dataPlaceResolve(dirname(env.DB_PATH), "ekip"),
     rol: envValue("WORKSPACE_ROLE", "WORKSPACE_ROL") ?? null,
+    root: envValue("WORKSPACE_ROOT", "WORKSPACE_KOK") ?? null,
     now: Date.now,
     stdin: () => (process.stdin.isTTY ? "" : readFileSync(0, "utf8")),
     out: (m) => console.log(m),

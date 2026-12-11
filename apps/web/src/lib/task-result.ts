@@ -61,7 +61,9 @@ export function absolutePaths(text: string): string[] {
 
 /** Metnin herhangi bir yerindeki göreli çıktı yolları (deliverables\…, data\temp\…). */
 export function relativeOutputPaths(text: string): string[] {
-  const found = text.matchAll(/(?:^|[\s(])((?:deliverables|teslim|data[\\/]temp)[\\/][^\s,;|"'`()<>*?]+)/gi);
+  const found = text.matchAll(
+    /(?:^|[\s(])((?:deliverables|teslim|data[\\/]temp)[\\/][^\s,;|"'`()<>*?]+)/gi,
+  );
   return [...new Set([...found].map((m) => m[1]!.replace(/[.:]+$/, "")))];
 }
 
@@ -105,7 +107,10 @@ export function nodeResultFs(root: string): ResultFs {
 }
 
 /** Yolları kartın dosya öğelerine çevirir; klasörün (bir düzey) dosyaları açılır, tekrarlar atılır. */
-export function resultFiles(paths: readonly string[], fs: ResultFs): Extract<ResultItem, { kind: "dosya" }>[] {
+export function resultFiles(
+  paths: readonly string[],
+  fs: ResultFs,
+): Extract<ResultItem, { kind: "dosya" }>[] {
   const out: Extract<ResultItem, { kind: "dosya" }>[] = [];
   const seen = new Set<string>();
   const add = (p: string) => {
@@ -114,7 +119,13 @@ export function resultFiles(paths: readonly string[], fs: ResultFs): Extract<Res
     if (!real || seen.has(real.toLowerCase())) return;
     seen.add(real.toLowerCase());
     const name = basename(real);
-    out.push({ kind: "dosya", path: real, name, size: fs.size(real), fileType: resultFileType(name) });
+    out.push({
+      kind: "dosya",
+      path: real,
+      name,
+      size: fs.size(real),
+      fileType: resultFileType(name),
+    });
   };
   for (const p of paths) {
     if (fs.isDir(p)) {
@@ -127,7 +138,11 @@ export function resultFiles(paths: readonly string[], fs: ResultFs): Extract<Res
 }
 
 /** Biten işin sonuç kartı. `root`: Workspace kökü. */
-export function taskResultCard(task: CourseTask, root: string, fs: ResultFs = nodeResultFs(root)): TaskResultCard {
+export function taskResultCard(
+  task: CourseTask,
+  root: string,
+  fs: ResultFs = nodeResultFs(root),
+): TaskResultCard {
   const text = task.result ?? "";
   const parts = parseDelivery(text);
   const repo = repoFolder(root, task.repo);
@@ -163,7 +178,13 @@ export function taskResultCard(task: CourseTask, root: string, fs: ResultFs = no
     at: new Date(at).toISOString(),
     kind: "sonuc",
     title: task.title?.trim() || task.topic || `#${task.no}`,
-    text: parts.summary ?? text.split(/\r?\n/).find((s) => s.trim())?.trim() ?? "",
+    text:
+      parts.summary ??
+      text
+        .split(/\r?\n/)
+        .find((s) => s.trim())
+        ?.trim() ??
+      "",
     items,
   };
 }

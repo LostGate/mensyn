@@ -1,7 +1,8 @@
 // 3B ajan karakteri (three.js, React'ten bağımsız): yumuşak silikon gövdeli isteğe bağlı model.
 // Altı kart tek bir WebGL çizicisini paylaşır: her yüz kendi pozunu ve durum ışığını verir, sahne
 // çizilir ve sonuç o yüzün 2B tuvaline aktarılır (tek GPU bağlamı). Model, pişirilmiş ışık haritaları
-// ve ayrıntı dokuları public/yuz3b altında; nasıl üretildikleri tools/yuz3b/build.py'de.
+// ve ayrıntı dokuları public/yuz3b altında; nasıl üretildikleri tools/yuz3b/build.py'de (ikisi de açık kaynak
+// paketinde yok).
 // Pozlar face-pose.ts'te (saf); burada yaylar hedefi kovalar, hâl değişimi her an kesilebilir.
 // WebGL açılamazsa, model pakette yoksa (açık kaynak paketi: WORKSPACE_FACE_3D=0) ya da dosyalar
 // yüklenemezse 2B yüz (face-engine.ts) devralır.
@@ -116,7 +117,13 @@ function setupEnvironment(THREE: typeof T, r: T.WebGLRenderer): T.Texture {
     new THREE.MeshBasicMaterial({ color: 0x0b0a09, side: THREE.BackSide }),
   );
   s.add(box);
-  const panel = (w: number, h: number, place: [number, number, number], color: number, k: number) => {
+  const panel = (
+    w: number,
+    h: number,
+    place: [number, number, number],
+    color: number,
+    k: number,
+  ) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
       new THREE.MeshBasicMaterial({
@@ -371,7 +378,11 @@ async function setupScene(): Promise<Scene | null> {
       armRight.scale.x = 1 + kS * 0.4;
       armLeft.scale.x = 1 + kL * 0.4;
       for (const g of eyes) {
-        g.grup.position.set(g.direction * EYE_X + p.bakisX * GLANCE_X, EYE_Y + p.bakisY * GLANCE_PATH, EYE_Z);
+        g.grup.position.set(
+          g.direction * EYE_X + p.bakisX * GLANCE_X,
+          EYE_Y + p.bakisY * GLANCE_PATH,
+          EYE_Z,
+        );
         g.grup.rotation.set(-0.1, 0, g.direction * p.gozEgim);
         g.grup.scale.set(p.gozEn, Math.max(0.07, p.gozBoy * c.openEye), 1);
         for (let i = 0; i < g.shapes.length; i++) g.shapes[i]!.visible = i === c.shape;
@@ -431,7 +442,11 @@ const rgba = (c: Rgb, a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${
 const readGround = (el: Element) =>
   getComputedStyle(el).getPropertyValue("--terminal-bg").trim() || "#1b1a19";
 
-export function startFace3B(canvas: HTMLCanvasElement, first: FaceStatus, seed: number): FaceEngine {
+export function startFace3B(
+  canvas: HTMLCanvasElement,
+  first: FaceStatus,
+  seed: number,
+): FaceEngine {
   const g = canvas.getContext("2d");
   if (!g) return { durum() {}, wait() {}, stop() {} };
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -521,7 +536,8 @@ export function startFace3B(canvas: HTMLCanvasElement, first: FaceStatus, seed: 
       openEye.step(h.eyeShape === shape ? 1 : 0, dt);
     }
     blinking = k;
-    for (let i = 0; i < 4; i++) instant.foot[i] = reducedMotion ? h.foot[i]! : foot[i]!.step(h.foot[i]!, dt);
+    for (let i = 0; i < 4; i++)
+      instant.foot[i] = reducedMotion ? h.foot[i]! : foot[i]!.step(h.foot[i]!, dt);
     transition = reducedMotion ? 1 : Math.min(1, transition + dt / BODY_SECONDS);
     const targetColor = colorOf(status);
     const u = reducedMotion ? 1 : 1 - Math.exp(-dt * 10);
@@ -558,7 +574,8 @@ export function startFace3B(canvas: HTMLCanvasElement, first: FaceStatus, seed: 
       canvas.height = H;
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
-    if (!scene.draw(W, H, {
+    if (
+      !scene.draw(W, H, {
         pose: instant,
         shape,
         openEye: Math.max(0, openEye.x) * (1 - blinking * 0.92),
@@ -568,7 +585,9 @@ export function startFace3B(canvas: HTMLCanvasElement, first: FaceStatus, seed: 
         bodyB,
         transition: transition * transition * (3 - 2 * transition),
         upper: topInset,
-      })) return;
+      })
+    )
+      return;
     g.clearRect(0, 0, W, H);
     const scale = scene.scale();
     // Yerde durum renginde ışık havuzu: karakter kartın zeminine bu ışıkla oturur.
@@ -601,7 +620,9 @@ export function startFace3B(canvas: HTMLCanvasElement, first: FaceStatus, seed: 
         [-0.3, 1.1, 0.05, 0.68],
       ];
       for (const [x, y, r, phase] of places) {
-        const par = reducedMotion ? 0.9 : 0.8 + 0.2 * Math.sin((t / SPARK_SECONDS + phase) * Math.PI * 2);
+        const par = reducedMotion
+          ? 0.9
+          : 0.8 + 0.2 * Math.sin((t / SPARK_SECONDS + phase) * Math.PI * 2);
         const [sx, sy] = scene.projection(x, bodyY + y, 0.3);
         g.globalAlpha = Math.min(1, instant.kivilcim) * (0.25 + 0.75 * par);
         star(sx, sy, scale * r * (0.7 + 0.3 * par));
@@ -744,5 +765,4 @@ export function startFace3B(canvas: HTMLCanvasElement, first: FaceStatus, seed: 
       card.removeEventListener("pointerleave", over);
     },
   };
-
 }

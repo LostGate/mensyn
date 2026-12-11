@@ -243,15 +243,13 @@ describe("Koordinatör soru kartı ve yapılacaklar", () => {
 
   it("ws: soru_cevap çerçevesi ayrıştırılır (cevaplar ya da atla)", () => {
     expect(
-      parseChatMessage(
-        JSON.stringify({ t: "soru_cevap", id: "a", answers: { "S?": "X", n: 1 } }),
-      ),
+      parseChatMessage(JSON.stringify({ t: "soru_cevap", id: "a", answers: { "S?": "X", n: 1 } })),
     ).toEqual({ t: "soru_cevap", id: "a", answers: { "S?": "X" } });
-    expect(
-      parseChatMessage(JSON.stringify({ t: "soru_cevap", id: "a", answers: null })),
-    ).toEqual({ t: "soru_cevap", id: "a", answers: null });
-    expect(
-      parseChatMessage(JSON.stringify({ t: "soru_cevap", id: "a", answers: [] })),
-    ).toBeNull();
+    expect(parseChatMessage(JSON.stringify({ t: "soru_cevap", id: "a", answers: null }))).toEqual({
+      t: "soru_cevap",
+      id: "a",
+      answers: null,
+    });
+    expect(parseChatMessage(JSON.stringify({ t: "soru_cevap", id: "a", answers: [] }))).toBeNull();
   });
 });

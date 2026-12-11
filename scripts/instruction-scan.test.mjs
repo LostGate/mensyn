@@ -21,23 +21,34 @@ describe("talimat taraması", () => {
 
   it("eski komutları yakalar: komut, alt komut, bayrak ve işaret", () => {
     expect(types("Run `calisma ac sistem x` first.")).toEqual(
-      expect.arrayContaining(["komut:komut calisma", expect.stringMatching(/^komut:alt komut calisma /)]),
+      expect.arrayContaining([
+        "komut:komut calisma",
+        expect.stringMatching(/^komut:alt komut calisma /),
+      ]),
     );
-    expect(types("then is teslim with the block")).toEqual([expect.stringMatching(/^komut:alt komut is /)]);
+    expect(types("then is teslim with the block")).toEqual([
+      expect.stringMatching(/^komut:alt komut is /),
+    ]);
     expect(types("Heavy: `nazik calistir -- npm test`")).toEqual(
       expect.arrayContaining(["komut:komut nazik"]),
     );
     expect(types("work open <repo> <topic> [--alan <folder>]")).toEqual(["komut:bayrak --alan"]);
     expect(types("add `# nazik-hafif` at the end")).toEqual(["komut:işaret # nazik-hafif"]);
-    expect(types("`eda uretim <board>` makes Gerbers")).toEqual([expect.stringMatching(/^komut:alt komut eda /)]);
+    expect(types("`eda uretim <board>` makes Gerbers")).toEqual([
+      expect.stringMatching(/^komut:alt komut eda /),
+    ]);
   });
 
   it("eski klasör ve iş türü dosyası adlarını yakalar", () => {
     expect(types("drafts go to `C:\\Workspace\\veri\\gecici\\<topic>\\`")).toEqual(
       expect.arrayContaining(["klasör:klasör veri", "klasör:klasör veri/gecici"]),
     );
-    expect(types("put it in the project's `teslim\\` folder")).toEqual(["klasör:klasör <depo>/teslim"]);
-    expect(types("bar `data\\references\\cita\\render.md`")).toEqual(["klasör:klasör veri/referanslar/cita"]);
+    expect(types("put it in the project's `teslim\\` folder")).toEqual([
+      "klasör:klasör <depo>/teslim",
+    ]);
+    expect(types("bar `data\\references\\cita\\render.md`")).toEqual([
+      "klasör:klasör veri/referanslar/cita",
+    ]);
     expect(types("read `onay-karti.md` first")).toEqual(["klasör:iş türü onay-karti.md"]);
     expect(types("if the coordinator wrote `görsel-kalite`")).toEqual(
       expect.arrayContaining(["klasör:anahtar görsel-kalite"]),
@@ -63,15 +74,19 @@ describe("talimat taraması", () => {
   it("Türkçe metni yakalar; dil kuralı örneği ve koddan gelen işaretler izinli", () => {
     expect(types("İşi bitirince teslim et.")).toEqual(["türkçe:çevrilmemiş metin"]);
     expect(types("Kod ve testler birlikte gelir")).toEqual(["türkçe:çevrilmemiş metin"]);
-    expect(scanText('Turkish when they write in Turkish (e.g. "şunu düzelt" → Turkish reply)')).toEqual([]);
+    expect(
+      scanText('Turkish when they write in Turkish (e.g. "şunu düzelt" → Turkish reply)'),
+    ).toEqual([]);
     expect(scanText("If a `[Sistem bildirimi · {{hitap}} yazmadı]` arrives, act.")).toEqual([]);
     expect(scanText("Strength is the first tag: `#çıta` or `#örnek`.")).toEqual([]);
   });
 
   it("kayıt bölümü (Retler) talimat sayılmaz", () => {
-    expect(scanText("# Profile\n\nShort rule.\n\n## Retler (Onaylar sayfası)\n- 2026-10-10 · Ret: gerek yok")).toEqual(
-      [],
-    );
+    expect(
+      scanText(
+        "# Profile\n\nShort rule.\n\n## Retler (Onaylar sayfası)\n- 2026-10-10 · Ret: gerek yok",
+      ),
+    ).toEqual([]);
   });
 
   it("bilgi tabanı hedefleri iki düzende bulunur; günlük ve profil geçmişi taranmaz", () => {

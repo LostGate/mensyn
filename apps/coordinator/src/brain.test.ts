@@ -51,9 +51,7 @@ describe("beyin kur", () => {
 
     // Kimlik: aynı dosya — sistemin eski yola eklediği satır beyinde görünür.
     appendFileSync(join(root, "veri", "owner-profile.md"), "- yeni ret\n");
-    expect(readFileSync(join(y.beyin, "kimlik", "owner-profile.md"), "utf8")).toContain(
-      "yeni ret",
-    );
+    expect(readFileSync(join(y.beyin, "kimlik", "owner-profile.md"), "utf8")).toContain("yeni ret");
 
     // Dersler: Claude hafıza yolu junction, içerik beyinde; orijinal yedekte durur.
     expect(lstatSync(y.claudeMemory).isSymbolicLink()).toBe(true);
@@ -77,10 +75,7 @@ describe("beyin kur", () => {
     // İstem yükleyici beyni okur.
     expect(ruleFolder(root)).toBe(join(y.beyin, "kurallar"));
     const commonFile = teamRuleFile(join(y.beyin, "kurallar"), "ortak.md");
-    writeFileSync(
-      commonFile,
-      `${readFileSync(commonFile, "utf8")}\n- BEYIN-ISARETI\n`,
-    );
+    writeFileSync(commonFile, `${readFileSync(commonFile, "utf8")}\n- BEYIN-ISARETI\n`);
     expect(rolePrompt(terminalRoleList()[0]!, root)).toContain("BEYIN-ISARETI");
 
     // İkinci kurulum bir şey bozmaz, beyindeki kural değişikliğini ezmez.
@@ -111,7 +106,9 @@ describe("beyin kur", () => {
     const backups = readdirSync(join(root, "veri", "yedek"));
     expect(backups).toHaveLength(1);
     const backup = join(root, "veri", "yedek", backups[0]!);
-    expect(readFileSync(join(backup, "projects", "robot", "durum.md"), "utf8")).toBe("eski durum\n");
+    expect(readFileSync(join(backup, "projects", "robot", "durum.md"), "utf8")).toBe(
+      "eski durum\n",
+    );
     expect(existsSync(join(backup, "projects", "kaldirilan"))).toBe(true);
     expect(readFileSync(join(backup, "references", "eski.md"), "utf8")).toBe("eski");
     expect(lstatSync(join(y.beyin, "referanslar")).isSymbolicLink()).toBe(true);
@@ -135,7 +132,9 @@ describe("beyin kur", () => {
     writeFileSync(profile, content);
     expect(brainHealth(y).join("\n")).toContain("hard link broken");
     expect(setupBrain(y).join("\n")).toContain("relinked");
-    expect(statSync(profile, { bigint: true }).ino).toBe(statSync(brainProfile, { bigint: true }).ino);
+    expect(statSync(profile, { bigint: true }).ino).toBe(
+      statSync(brainProfile, { bigint: true }).ino,
+    );
     expect(brainHealth(y)).toEqual([]);
 
     rmSync(profile);
@@ -175,8 +174,6 @@ describe("beyin sağlık", () => {
     expect(brainHealth(y)).toEqual([]);
     const old = new Date(Date.now() - 5 * 86_400_000);
     utimesSync(lesson, old, old);
-    expect(brainHealth(y)).toEqual([
-      "unsaved changes for 5 days in 1 file(s); run beyin kaydet",
-    ]);
+    expect(brainHealth(y)).toEqual(["unsaved changes for 5 days in 1 file(s); run beyin kaydet"]);
   });
 });

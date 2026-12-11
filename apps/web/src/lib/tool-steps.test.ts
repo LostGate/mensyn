@@ -71,8 +71,13 @@ describe("araç adımları", () => {
   });
 
   it("reddedilen ya da hata veren araç özetten düşer, ayrı sayılır", () => {
-    const denied = { ...tool("Write", "b.txt", { file_path: "b.txt", content: "b" }, "denied"), error: true };
-    expect(groupSummary([tool("Write", "a.txt", { file_path: "a.txt", content: "a" }), denied])).toEqual({
+    const denied = {
+      ...tool("Write", "b.txt", { file_path: "b.txt", content: "b" }, "denied"),
+      error: true,
+    };
+    expect(
+      groupSummary([tool("Write", "a.txt", { file_path: "a.txt", content: "a" }), denied]),
+    ).toEqual({
       metin: "1 dosya düzenlendi, 1 başarısız",
       add: 1,
       del: 0,

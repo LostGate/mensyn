@@ -218,9 +218,9 @@ describe("SohbetCevirici", () => {
     expect(c.convert(m({ type: "system", subtype: "init", session_id: "s1" }))).toEqual([
       { k: "oturum", id: "s1" },
     ]);
-    expect(c.convert(m({ type: "system", subtype: "session_state_changed", state: "idle" }))).toEqual(
-      [{ k: "durum", calisiyor: false }],
-    );
+    expect(
+      c.convert(m({ type: "system", subtype: "session_state_changed", state: "idle" })),
+    ).toEqual([{ k: "durum", calisiyor: false }]);
     expect(c.convert(m({ type: "result", subtype: "error_during_execution" }))).toMatchObject([
       { k: "durum", calisiyor: false },
       { k: "oge", oge: { kind: "sistem" } },

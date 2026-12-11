@@ -36,7 +36,10 @@ describe("/api/daily-summary/settings", () => {
     const hour13 = new Date("2026-11-16T13:00:00+03:00");
     expect(isSummaryTime(db, hour13)).toBe(true);
 
-    expect(await (await request({ time: "14:00" })).json()).toEqual({ enabled: true, time: "14:00" });
+    expect(await (await request({ time: "14:00" })).json()).toEqual({
+      enabled: true,
+      time: "14:00",
+    });
     expect(isSummaryTime(db, hour13)).toBe(false);
 
     await request({ enabled: false });

@@ -81,8 +81,12 @@ try {
   await wait(() => terminalRoleList().every((r) => pids.get(r.id) !== first.get(r.id)), 45_000);
   result = {
     roles: terminalRoleList().map((r) => r.id),
-    acik: terminalRoleList().filter((r) => team.get(r.id)!.open).map((r) => r.id),
-    eskiYasayan: terminalRoleList().filter((r) => processAlive(first.get(r.id)!)).map((r) => r.id),
+    acik: terminalRoleList()
+      .filter((r) => team.get(r.id)!.open)
+      .map((r) => r.id),
+    eskiYasayan: terminalRoleList()
+      .filter((r) => processAlive(first.get(r.id)!))
+      .map((r) => r.id),
     surdurulen: infos
       .filter((b) => b.msg === "terminal opened" && b.resume === true)
       .map((b) => b.role),

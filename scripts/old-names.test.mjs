@@ -54,23 +54,44 @@ describe("eski betik adları", () => {
       expect(s, old).toMatch(/exit \$\(if \(\$LASTEXITCODE\)/);
     }
     // nokta-kaynaklı yardımcı: işlevler çağıranın kapsamına girer
-    expect(readFileSync(join(dir, "web-derleme.ps1"), "utf8")).toMatch(/^\. \(Join-Path \$PSScriptRoot "web-build\.ps1"\)/m);
+    expect(readFileSync(join(dir, "web-derleme.ps1"), "utf8")).toMatch(
+      /^\. \(Join-Path \$PSScriptRoot "web-build\.ps1"\)/m,
+    );
   });
 
-  it.skipIf(process.platform !== "win32")("eski parametre adları yeni betikte [Alias] ile çözülür", () => {
-    const cases = [
-      ["live-update.ps1", { Onceki: "Previous", Hedef: "Target", Bagimlilik: "Dependencies", Ayrik: "Detached", Web: "Web" }],
-      ["start.ps1", { Sessiz: "Quiet", Derle: "Build", Gelistirme: "Dev" }],
-      ["stop.ps1", { Yalniz: "Only", TerminallerKalsin: "KeepTerminals" }],
-      ["update.ps1", { Onceki: "Previous", SaglikHatasiBenzet: "SimulateHealthError" }],
-      ["autostart.ps1", { Kaldir: "Remove", Durum: "Status" }],
-    ];
-    for (const [script, map] of cases) {
-      const names = Object.keys(map).map((n) => `'${n}'`).join(",");
-      const cmd = `$c = Get-Command '${join(dir, script)}'; @(${names}) | ForEach-Object { $n = $_; @($c.Parameters.Values | Where-Object { $_.Name -eq $n -or $_.Aliases -contains $n })[0].Name }`;
-      const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8", windowsHide: true });
-      expect(r.status, `${script}: ${r.stderr}`).toBe(0);
-      expect(r.stdout.trim().split(/\r?\n/), script).toEqual(Object.values(map));
-    }
-  }, 60_000);
+  it.skipIf(process.platform !== "win32")(
+    "eski parametre adları yeni betikte [Alias] ile çözülür",
+    () => {
+      const cases = [
+        [
+          "live-update.ps1",
+          {
+            Onceki: "Previous",
+            Hedef: "Target",
+            Bagimlilik: "Dependencies",
+            Ayrik: "Detached",
+            Web: "Web",
+          },
+        ],
+        ["start.ps1", { Sessiz: "Quiet", Derle: "Build", Gelistirme: "Dev" }],
+        ["stop.ps1", { Yalniz: "Only", TerminallerKalsin: "KeepTerminals" }],
+        ["update.ps1", { Onceki: "Previous", SaglikHatasiBenzet: "SimulateHealthError" }],
+        ["autostart.ps1", { Kaldir: "Remove", Durum: "Status" }],
+      ];
+      for (const [script, map] of cases) {
+        const names = Object.keys(map)
+          .map((n) => `'${n}'`)
+          .join(",");
+        const cmd = `$c = Get-Command '${join(dir, script)}'; @(${names}) | ForEach-Object { $n = $_; @($c.Parameters.Values | Where-Object { $_.Name -eq $n -or $_.Aliases -contains $n })[0].Name }`;
+        const r = spawnSync(
+          "powershell.exe",
+          ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd],
+          { encoding: "utf8", windowsHide: true },
+        );
+        expect(r.status, `${script}: ${r.stderr}`).toBe(0);
+        expect(r.stdout.trim().split(/\r?\n/), script).toEqual(Object.values(map));
+      }
+    },
+    60_000,
+  );
 });

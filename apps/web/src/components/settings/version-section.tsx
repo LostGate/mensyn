@@ -93,7 +93,9 @@ export function VersionSection() {
   return (
     <>
       <SectionHeader title={s.title} lead={s.lead} />
-      {failed && !data && <p className="text-muted-foreground text-[14px]">{settingsText.loadFailed}</p>}
+      {failed && !data && (
+        <p className="text-muted-foreground text-[14px]">{settingsText.loadFailed}</p>
+      )}
       {loading && <RowsSkeleton rows={2} />}
       {(data || health) && (
         <Group note={release ? t.dataSafe : undefined}>
@@ -110,11 +112,17 @@ export function VersionSection() {
           {release && (
             <Row
               label={t.update}
-              hint={status === "basarisiz" ? t.failed : release.target ? t.updateHint : t.upToDateHint}
+              hint={
+                status === "basarisiz" ? t.failed : release.target ? t.updateHint : t.upToDateHint
+              }
               leading={<IconTile icon={RefreshCw} />}
             >
               {busy ? (
-                <StatusText>{sent === "rollback" || (summary?.target && summary.target === release.previous) ? t.rollingBack : t.updating}</StatusText>
+                <StatusText>
+                  {sent === "rollback" || (summary?.target && summary.target === release.previous)
+                    ? t.rollingBack
+                    : t.updating}
+                </StatusText>
               ) : release.target ? (
                 <>
                   <StatusText tone="on">{t.ready(versionLabel(release.target))}</StatusText>

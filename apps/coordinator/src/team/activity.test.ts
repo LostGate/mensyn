@@ -53,9 +53,9 @@ describe("webAraciMi / araştırma eylemi", () => {
     expect(
       isWebTool("Bash", { command: "cd /tmp && curl -sL https://example.com -o a.html" }),
     ).toBe(true);
-    expect(
-      isWebTool("PowerShell", { command: "Invoke-WebRequest https://x.com -OutFile a" }),
-    ).toBe(true);
+    expect(isWebTool("PowerShell", { command: "Invoke-WebRequest https://x.com -OutFile a" })).toBe(
+      true,
+    );
   });
   it("kod araması, yerel istek ve başka MCP araştırma sayılmaz", () => {
     expect(toolAction("Grep", { pattern: "foo" }, T).kind).toBe("arama");
@@ -204,14 +204,18 @@ describe("oturumOzeti + uyeEylemi", () => {
       },
     });
     const status = { open: true, approvalTime: null };
-    expect(memberAction(sessionSummary([finished, newMessage]), status, now)?.kind).toBe("dusunuyor");
+    expect(memberAction(sessionSummary([finished, newMessage]), status, now)?.kind).toBe(
+      "dusunuyor",
+    );
 
     const interruption = JSON.stringify({
       type: "user",
       timestamp: at(-500),
       message: { content: [{ type: "text", text: "[Request interrupted by user]" }] },
     });
-    expect(memberAction(sessionSummary([finished, newMessage, interruption]), status, now)).toBeUndefined();
+    expect(
+      memberAction(sessionSummary([finished, newMessage, interruption]), status, now),
+    ).toBeUndefined();
 
     const meta = JSON.stringify({
       type: "user",
@@ -238,7 +242,9 @@ describe("oturumOzeti + uyeEylemi", () => {
       origin: { kind: "task-notification" },
       message: { content: "<task-notification><status>stopped</status></task-notification>" },
     });
-    expect(memberAction(sessionSummary([finished, synthetic, notification]), status, now)).toBeUndefined();
+    expect(
+      memberAction(sessionSummary([finished, synthetic, notification]), status, now),
+    ).toBeUndefined();
 
     expect(memberAction(sessionSummary([newMessage]), status, now + TURN_STALE_MS)).toBeUndefined();
   });
@@ -300,10 +306,7 @@ describe("compact sonrası durum", () => {
   it("compact sonrası gelen gerçek mesaj turu başlatır", () => {
     const summary = sessionSummary([
       ...manual,
-      user(
-        at(-500),
-        '<cross-session-message from-name="koordinator">iş</cross-session-message>',
-      ),
+      user(at(-500), '<cross-session-message from-name="koordinator">iş</cross-session-message>'),
     ]);
     expect(memberAction(summary, status, now)?.kind).toBe("dusunuyor");
   });
@@ -382,7 +385,12 @@ describe("adres çözümü", () => {
         },
       }),
       assistant(at(-1000), [
-        { type: "tool_use", id: "c1", name: "SendMessage", input: { to: address, message: "bitti" } },
+        {
+          type: "tool_use",
+          id: "c1",
+          name: "SendMessage",
+          input: { to: address, message: "bitti" },
+        },
       ]),
     ]);
     expect(summary.adresler.get(address)).toBe("koordinator");

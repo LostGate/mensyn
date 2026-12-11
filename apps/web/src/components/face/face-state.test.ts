@@ -43,7 +43,17 @@ describe("ajan yüzü durumu", () => {
 
 describe("gövde rengi", () => {
   it("renkli ailelerde gövde durum rengine döner, nötr ve turuncu hâllerde kendi renginde kalır", () => {
-    for (const d of ["dusunuyor", "okuyor", "web", "render", "gorsel", "yardimci", "onay", "cevap", "hata"] as const)
+    for (const d of [
+      "dusunuyor",
+      "okuyor",
+      "web",
+      "render",
+      "gorsel",
+      "yardimci",
+      "onay",
+      "cevap",
+      "hata",
+    ] as const)
       expect(bodyColored(d), d).toBe(true);
     for (const d of ["bosta", "bitti", "uyku", "duzenliyor", "komut", "test"] as const)
       expect(bodyColored(d), d).toBe(false);

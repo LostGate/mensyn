@@ -121,7 +121,8 @@ export function chatReducer(state: ChatState, m: ChatServerMessage): ChatState {
 }
 
 /** Seçili projenin sohbet ws yolu: proje yoksa genel oturum (`/sohbet`). */
-export const chatPath = (project: string | null | undefined) => withProjectPath(CHAT_WS_PATH, project);
+export const chatPath = (project: string | null | undefined) =>
+  withProjectPath(CHAT_WS_PATH, project);
 
 /**
  * Gösterilecek bağlam: sunucunun bildirdiği (o oturumun gerçeği) yoksa sayfadaki seçim. Genel için
@@ -135,7 +136,11 @@ export function contextView(
   if (server && server.project === selection.project)
     return server.project ? server : { ...server, name: texts.sohbet.genel };
   return selection.project
-    ? { project: selection.project, name: selection.name ?? selection.project, color: selection.color ?? null }
+    ? {
+        project: selection.project,
+        name: selection.name ?? selection.project,
+        color: selection.color ?? null,
+      }
     : { project: null, name: texts.sohbet.genel, color: null };
 }
 

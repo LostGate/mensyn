@@ -126,7 +126,9 @@ describe("sürüm karşılaştırma ve seçim", () => {
     expect(pickVersion(d, new Set(["0.3.340"]), paket).sdk).toBe("0.3.330");
     expect(pickVersion(d, new Set(["0.3.340", "0.3.330"]), paket).sdk).toBe("0.3.325");
     // dosyası silinmiş sürüm seçilmez
-    expect(pickVersion(d, new Set(), paket, { isExists: (p) => p !== path("a") }).sdk).toBe("0.3.330");
+    expect(pickVersion(d, new Set(), paket, { isExists: (p) => p !== path("a") }).sdk).toBe(
+      "0.3.330",
+    );
     // package-lock elle daha yeniye çekildiyse o kazanır
     expect(pickVersion(d, new Set(), { ...paket, sdk: "0.3.400" }).sdk).toBe("0.3.400");
   });
@@ -157,7 +159,10 @@ describe("erken uyarı: sürüm hatası", () => {
     expect(extractVersionError(REAL, "2.1.283")).toEqual({ mevcut: "2.1.283", gereken: "2.1.290" });
     const colored =
       "\x1b[31m⎿ API Error: 400 Claude Code 2.1.283 does not support\r\n  this model; version 2.1.290 or\x1b[0m newer is required.";
-    expect(extractVersionError(colored, "2.1.283")).toEqual({ mevcut: "2.1.283", gereken: "2.1.290" });
+    expect(extractVersionError(colored, "2.1.283")).toEqual({
+      mevcut: "2.1.283",
+      gereken: "2.1.290",
+    });
   });
 
   it("başka sürüm numaralı metin (dosya/test çıktısı) yanlış alarm vermez", () => {
@@ -239,7 +244,10 @@ describe("ClaudeGuncelleyici", () => {
     t.npm.newestVersion = "0.3.335";
     t.advance(CHECK_INTERVAL_MS);
     await t.g.tick(); // 335 etkin, 330 yedek
-    expect(readStatus(t.kok)).toMatchObject({ aktif: { sdk: "0.3.335" }, yedek: { sdk: "0.3.330" } });
+    expect(readStatus(t.kok)).toMatchObject({
+      aktif: { sdk: "0.3.335" },
+      yedek: { sdk: "0.3.330" },
+    });
 
     // terminal sunucusu işaretler; koordinatör turu beklenmeden seçim yedeğe döner
     markBad(t.kok, "0.3.335", "calisan1 açılışında çıkış kodu 1");

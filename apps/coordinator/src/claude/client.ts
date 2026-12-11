@@ -1,5 +1,6 @@
 // Claude Agent SDK sarmalayıcısı: yapılandırılmış çıktı, araç/izin köprüsü, kullanım ve kota bilgisi.
 // PLAN 9.5 / 9.6 / 9.7. Kimlik: Claude Code'un oturum açılmış abonelik bilgileri; API anahtarı kullanılmaz.
+import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import {
   query,
@@ -78,6 +79,18 @@ export interface CallResult<T> {
   numTurns: number;
 }
 
+/** SDK'ya kendini tanıtma etiketi: `mensyn/<kök package.json sürümü>`; okunamazsa yalnız `mensyn`. */
+export function clientAppLabel(
+  packageFile: URL | string = new URL("../../../../package.json", import.meta.url),
+): string {
+  try {
+    const { version } = JSON.parse(readFileSync(packageFile, "utf8")) as { version?: unknown };
+    return typeof version === "string" && version ? `mensyn/${version}` : "mensyn";
+  } catch {
+    return "mensyn";
+  }
+}
+
 /** SDK alt sürecine geçecek ortam: iç içe Claude Code korumasını ve API anahtarını temizler. */
 export function sdkEnvironment(
   claudeAuth: "subscription" | "apikey",
@@ -91,7 +104,7 @@ export function sdkEnvironment(
   if (claudeAuth === "subscription") {
     delete env.ANTHROPIC_API_KEY;
   }
-  env.CLAUDE_AGENT_SDK_CLIENT_APP = "workspace/0.1.0";
+  env.CLAUDE_AGENT_SDK_CLIENT_APP = clientAppLabel();
   return env;
 }
 

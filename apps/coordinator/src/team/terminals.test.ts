@@ -1,15 +1,19 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { teamRoleList, terminalRoleList } from "@workspace/shared";
-import {
-  allowedOrigin,
-  parseClientMessage,
-  parseChatMessage,
-  terminalRoleFromUrl,
-} from "./server";
+import { allowedOrigin, parseClientMessage, parseChatMessage, terminalRoleFromUrl } from "./server";
 import {
   agentEnv,
   workerEnv,
@@ -41,16 +45,15 @@ describe("beyin klasörü", () => {
     try {
       const worker = terminalRoleList()[0]!;
       expect(ruleFolder(root)).toBe(resolve(import.meta.dirname, "../../../../packages/prompts"));
-      expect(rolePrompt(worker, root)).toContain("A task stays with one agent from start to finish");
+      expect(rolePrompt(worker, root)).toContain(
+        "A task stays with one agent from start to finish",
+      );
 
       const rules = join(root, "veri", "beyin", "kurallar");
       mkdirSync(join(rules, "ekip"), { recursive: true });
       mkdirSync(join(rules, "is-turleri"), { recursive: true });
       writeFileSync(join(rules, "ekip", "ortak.md"), "BEYIN-ORTAK profil: {{profil}}");
-      writeFileSync(
-        join(rules, "ekip", `${worker.prompt}.md`),
-        "BEYIN-ROL türler: {{isTurleri}}",
-      );
+      writeFileSync(join(rules, "ekip", `${worker.prompt}.md`), "BEYIN-ROL türler: {{isTurleri}}");
       expect(ruleFolder(root)).toBe(rules);
       const text = rolePrompt(worker, root);
       expect(text).toContain("BEYIN-ORTAK");
@@ -161,7 +164,10 @@ describe("rol terminali", () => {
       mkdirSync(join(data, "config"), { recursive: true });
       const user = join(dir, ".claude.json");
       const higgs = { type: "http", url: "https://mcp.higgsfield.ai/mcp" };
-      writeFileSync(user, JSON.stringify({ mcpServers: { higgsfield: higgs, recraft: { type: "http", url: "x" } } }));
+      writeFileSync(
+        user,
+        JSON.stringify({ mcpServers: { higgsfield: higgs, recraft: { type: "http", url: "x" } } }),
+      );
       // liste yok → sunucu yok
       expect(teamMcpServers(data, user)).toEqual({});
       // BOM'lu liste, bilinmeyen ad atlanır, listede olmayan (recraft) gelmez
@@ -178,7 +184,9 @@ describe("rol terminali", () => {
       expect(plain.mcp).toBeUndefined();
       expect(claudeArgs(role, plain, { id: "abc", resume: false })).not.toContain("--mcp-config");
       const withMcp = writeRoleFiles(state, role, { mcpServers: servers });
-      expect(JSON.parse(readFileSync(withMcp.mcp!, "utf8"))).toEqual({ mcpServers: { higgsfield: higgs } });
+      expect(JSON.parse(readFileSync(withMcp.mcp!, "utf8"))).toEqual({
+        mcpServers: { higgsfield: higgs },
+      });
       const args = claudeArgs(role, withMcp, { id: "abc", resume: true });
       expect(args[args.indexOf("--mcp-config") + 1]).toBe(withMcp.mcp);
       expect(args).toContain("--strict-mcp-config");
@@ -193,13 +201,61 @@ describe("rol terminali", () => {
       mkdirSync(join(dir, "config"), { recursive: true });
       writeFileSync(join(dir, "config", "team-mcp.json"), '{"servers":["higgsfield"]}');
       const user = join(dir, "user.json");
-      writeFileSync(user, JSON.stringify({ mcpServers: { higgsfield: { type: "http", url: "u" } } }));
+      writeFileSync(
+        user,
+        JSON.stringify({ mcpServers: { higgsfield: { type: "http", url: "u" } } }),
+      );
       const silent = { info() {}, warn() {}, error() {}, debug() {} } as never;
       const team = new TeamTerminals(dir, dir, silent);
       team.mcpUserConfig = user;
       const files = team.writeRoleFiles(terminalRoleList()[0]!);
-      expect(Object.keys(JSON.parse(readFileSync(files.mcp!, "utf8")).mcpServers)).toEqual(["higgsfield"]);
+      expect(Object.keys(JSON.parse(readFileSync(files.mcp!, "utf8")).mcpServers)).toEqual([
+        "higgsfield",
+      ]);
     } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("rol ayarı hazır izinleri taşır: kök içinde düzenleme, yerel git; push ve silme sorulur", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ws-izin-"));
+    try {
+      vi.stubEnv("WORKSPACE_ROOT", "C:\\Mensyn");
+      for (const sessionHook of [false, true]) {
+        const files = writeRoleFiles(dir, terminalRoleList()[0]!, { sessionHook });
+        const allow: string[] = JSON.parse(readFileSync(files.settings, "utf8")).permissions.allow;
+        expect(allow).toContain("Edit(//c/Mensyn/**)");
+        expect(allow).toContain("Bash(git commit:*)");
+        expect(allow.join(" ")).not.toMatch(/git push|rm\b|Remove-Item/);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("kurulumda güven onayı verildiyse açılışta kökün Claude Code güvenini yazar, yoksa dokunmaz", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ws-guven-"));
+    const silent = { info() {}, warn() {}, error() {}, debug() {} } as never;
+    try {
+      const config = join(dir, ".claude.json");
+      writeFileSync(config, JSON.stringify({ numStartups: 3, projects: {} }));
+      vi.stubEnv("CLAUDE_CONFIG_DIR", dir);
+      vi.stubEnv("WORKSPACE_CLAUDE_TRUST", "");
+      new TeamTerminals(dir, dir, silent);
+      expect(JSON.parse(readFileSync(config, "utf8")).projects).toEqual({});
+
+      vi.stubEnv("WORKSPACE_CLAUDE_TRUST", "1");
+      const team = new TeamTerminals(dir, dir, silent);
+      const key = dir.replace(/\\/g, "/");
+      expect(JSON.parse(readFileSync(config, "utf8"))).toEqual({
+        numStartups: 3,
+        projects: { [key]: { hasTrustDialogAccepted: true } },
+      });
+      // terminallerin cwd'si güvenilen yazım
+      expect(team.workspaceRoot.replace(/\\/g, "/")).toBe(key);
+    } finally {
+      vi.unstubAllEnvs();
       rmSync(dir, { recursive: true, force: true });
     }
   });
@@ -243,8 +299,12 @@ describe("rol terminali", () => {
 
   it("çalışan terminali otomatik hafızayı yüklemez; koordinatör yükler", () => {
     expect(workerEnv("calisan3", { PATH: "C:/bin" }).CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe("1");
-    expect(workerEnv("koordinator", { PATH: "C:/bin" }).CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBeUndefined();
-    expect(agentEnv("calisan3", { PATH: "C:/bin" }).CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBeUndefined();
+    expect(
+      workerEnv("koordinator", { PATH: "C:/bin" }).CLAUDE_CODE_DISABLE_AUTO_MEMORY,
+    ).toBeUndefined();
+    expect(
+      agentEnv("calisan3", { PATH: "C:/bin" }).CLAUDE_CODE_DISABLE_AUTO_MEMORY,
+    ).toBeUndefined();
   });
 
   it("her rolün istemi ortak kuralları ve sahiplik kuralını içerir", () => {
@@ -386,7 +446,10 @@ describe("parseSohbetMessage", () => {
         JSON.stringify({
           t: "gonder",
           text: "selam",
-          attachments: [{ name: "a.png", path: "x/a.png", size: 3, mime: "image/png" }, { name: 1 }],
+          attachments: [
+            { name: "a.png", path: "x/a.png", size: 3, mime: "image/png" },
+            { name: 1 },
+          ],
         }),
       ),
     ).toEqual({
@@ -413,11 +476,16 @@ describe.skipIf(process.platform !== "win32")("çekirdek kilidi (kullanıcı kur
       mkdirSync(join(root, "core"), { recursive: true });
       // Sürüm klasörüne shared paketinin .mjs dosyaları kopyalanır: kanca betiği gerçekten çalışsın.
       const v = join(root, "core", "v0.1.0");
-      cpSync(shared, join(v, "packages", "shared", "src"), { recursive: true, filter: (f) => !/\.(ts|mts)$/.test(f) });
+      cpSync(shared, join(v, "packages", "shared", "src"), {
+        recursive: true,
+        filter: (f) => !/\.(ts|mts)$/.test(f),
+      });
       symlinkSync(v, join(root, "system"), "junction");
       const lock = coreLockSettings(root);
       expect(lock.hook?.matcher).toBe("Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell");
-      expect(lock.hook?.hooks[0]!.command).toContain("/system/packages/shared/src/core-lock-hook.mjs");
+      expect(lock.hook?.hooks[0]!.command).toContain(
+        "/system/packages/shared/src/core-lock-hook.mjs",
+      );
       expect(lock.deny.some((r) => r.startsWith("Edit(") && r.endsWith("/core/**)"))).toBe(true);
 
       vi.stubEnv("WORKSPACE_ROOT", root);
@@ -434,14 +502,26 @@ describe.skipIf(process.platform !== "win32")("çekirdek kilidi (kullanıcı kur
 
       // Kancanın kendisi: Claude Code girdisiyle çalıştırılır.
       const run = (input: unknown) =>
-        spawnSync(process.execPath, [join(root, "system", "packages", "shared", "src", "core-lock-hook.mjs"), root], {
-          input: JSON.stringify(input),
-          encoding: "utf8",
-          windowsHide: true,
-        });
-      const denied = run({ tool_name: "Edit", tool_input: { file_path: join(root, "system", "x.ts") }, cwd: root });
+        spawnSync(
+          process.execPath,
+          [join(root, "system", "packages", "shared", "src", "core-lock-hook.mjs"), root],
+          {
+            input: JSON.stringify(input),
+            encoding: "utf8",
+            windowsHide: true,
+          },
+        );
+      const denied = run({
+        tool_name: "Edit",
+        tool_input: { file_path: join(root, "system", "x.ts") },
+        cwd: root,
+      });
       expect(JSON.parse(denied.stdout).hookSpecificOutput.permissionDecision).toBe("deny");
-      const ok = run({ tool_name: "Write", tool_input: { file_path: join(root, "extensions", "overrides", "x.md") }, cwd: root });
+      const ok = run({
+        tool_name: "Write",
+        tool_input: { file_path: join(root, "extensions", "overrides", "x.md") },
+        cwd: root,
+      });
       expect(ok.stdout).toBe("");
       expect(ok.status).toBe(0);
     } finally {

@@ -160,8 +160,13 @@ export function normalize(v: Float32Array): Float32Array {
  * doğrulanmışsa biraz daha gevşer. Ölçüm (docs/speaker-verification.md): müzik 0,4–0,8 sn
  * kesitlerde en fazla 0,26; kullanıcının medyanı 0,40–0,57.
  */
-export function activeThreshold(threshold: number, exampleCount: number, nearVerified = false): number {
-  if (exampleCount < SHORTEST) return Math.min(threshold, nearVerified ? SHORT_THRESHOLD_NEAR : SHORT_THRESHOLD);
+export function activeThreshold(
+  threshold: number,
+  exampleCount: number,
+  nearVerified = false,
+): number {
+  if (exampleCount < SHORTEST)
+    return Math.min(threshold, nearVerified ? SHORT_THRESHOLD_NEAR : SHORT_THRESHOLD);
   return exampleCount < SHORT_WORD ? threshold - SHORT_WORD_SHARE : threshold;
 }
 
@@ -216,7 +221,8 @@ export function readSpeaker(raw: string | null): SpeakerRecord | null {
   try {
     const k = JSON.parse(raw ?? "") as Partial<SpeakerRecord>;
     if (!Array.isArray(k.gommeler) || !k.gommeler.length) return null;
-    const threshold = typeof k.esik === "number" && k.esik > 0 && k.esik < 1 ? k.esik : DEFAULT_THRESHOLD;
+    const threshold =
+      typeof k.esik === "number" && k.esik > 0 && k.esik < 1 ? k.esik : DEFAULT_THRESHOLD;
     return { gommeler: k.gommeler, esik: threshold, acik: k.acik !== false };
   } catch {
     return null;

@@ -52,7 +52,10 @@ export function splitBullets(text: string): { intro: string; items: string[] } {
 
 export function RichText({ text, dropPrefix }: { text: string; dropPrefix?: string }) {
   let body = text.trim();
-  if (dropPrefix && body.toLocaleLowerCase(local()).startsWith(dropPrefix.toLocaleLowerCase(local()))) {
+  if (
+    dropPrefix &&
+    body.toLocaleLowerCase(local()).startsWith(dropPrefix.toLocaleLowerCase(local()))
+  ) {
     body = body.slice(dropPrefix.length).replace(/^[:\s-]+/, "");
   }
   const { intro, items } = splitBullets(body);

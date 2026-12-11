@@ -1,7 +1,11 @@
 // Takılı izin istemi ayrıştırma: Claude Code 2.1.283'ün gerçek ekranları (deneme oturumundan, 2026-10-30).
 import { describe, expect, it } from "vitest";
 import { surveyQuestions, memberAction } from "./activity";
-import { extractPermissionPrompt, permissionPromptExists, extractQuestionCard } from "./permission-screen";
+import {
+  extractPermissionPrompt,
+  permissionPromptExists,
+  extractQuestionCard,
+} from "./permission-screen";
 import {
   PERMISSION_PROMPT_334,
   FAKE_PROMPT_TEXT_334,
@@ -43,8 +47,7 @@ describe("izin istemi ekrandan", () => {
         { no: 1, text: "Yes" },
         {
           no: 2,
-          text:
-            "Yes, and always allow access to C:\\Workspace\\veri\\gecici\\toplanti from this project",
+          text: "Yes, and always allow access to C:\\Workspace\\veri\\gecici\\toplanti from this project",
         },
         { no: 3, text: "No" },
       ],
@@ -57,7 +60,9 @@ describe("izin istemi ekrandan", () => {
   });
 
   it("istem yoksa null (boştaki ekran, soru kartı)", () => {
-    expect(extractPermissionPrompt("❯ \n" + LINE + "\n  ⏸ manual mode on · ? for shortcuts")).toBeNull();
+    expect(
+      extractPermissionPrompt("❯ \n" + LINE + "\n  ⏸ manual mode on · ? for shortcuts"),
+    ).toBeNull();
     const questionCard = [LINE, " ☐ Renk ", "Hangi renk?", "❯ 1. Kırmızı", "  2. Mavi"].join("\n");
     // Soru kartı izin istemi değildir (ayrı okunur: soruKartiAyikla).
     expect(extractPermissionPrompt(questionCard)).toBeNull();
@@ -89,8 +94,7 @@ describe("yalnız gerçek istem çerçevesi istemdir (2.1.334 gerçek ekranlar)"
         { no: 1, text: "Yes" },
         {
           no: 2,
-          text:
-            "Yes, and always allow access to C:\\Workspace\\veri\\gecici\\hayalet-izin from this project",
+          text: "Yes, and always allow access to C:\\Workspace\\veri\\gecici\\hayalet-izin from this project",
         },
         {
           no: 3,
@@ -149,7 +153,9 @@ describe("yalnız gerçek istem çerçevesi istemdir (2.1.334 gerçek ekranlar)"
   });
 
   it("gerçek istemin altına giriş kutusu çizilmişse (istem kapandı, ekran eski) istem sayılmaz", () => {
-    const screen = [PERMISSION_PROMPT_334, "❯ ", LINE, "  ⏸ manual mode on · ? for shortcuts"].join("\n");
+    const screen = [PERMISSION_PROMPT_334, "❯ ", LINE, "  ⏸ manual mode on · ? for shortcuts"].join(
+      "\n",
+    );
     expect(permissionPromptExists(screen)).toBe(false);
   });
 
@@ -159,7 +165,9 @@ describe("yalnız gerçek istem çerçevesi istemdir (2.1.334 gerçek ekranlar)"
       " ❯ 4. No",
     );
     expect(extractPermissionPrompt(browsed)?.options).toHaveLength(4);
-    expect(permissionPromptExists(PERMISSION_PROMPT_334.replace(" ❯ 1. Yes", "   1. Yes"))).toBe(false);
+    expect(permissionPromptExists(PERMISSION_PROMPT_334.replace(" ❯ 1. Yes", "   1. Yes"))).toBe(
+      false,
+    );
   });
 });
 

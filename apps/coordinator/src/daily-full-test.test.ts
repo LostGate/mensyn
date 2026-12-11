@@ -28,7 +28,10 @@ describe("günlük tam test koşusu", () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "ws-tam-test-"));
-    const opened = openDatabase({ path: join(dir, "t.db"), migrationsFolder: defaultMigrationsFolder() });
+    const opened = openDatabase({
+      path: join(dir, "t.db"),
+      migrationsFolder: defaultMigrationsFolder(),
+    });
     db = opened.db;
     close = () => opened.sqlite.close();
     runs = 0;

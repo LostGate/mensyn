@@ -30,7 +30,17 @@ export interface WaitingMember {
 
 export type WaitingTask = Pick<
   TaskRecord,
-  "no" | "role" | "status" | "givenAt" | "updatedAt" | "topic" | "title" | "steps" | "deliveredAt" | "followUpAt" | "questionAnsweredAt"
+  | "no"
+  | "role"
+  | "status"
+  | "givenAt"
+  | "updatedAt"
+  | "topic"
+  | "title"
+  | "steps"
+  | "deliveredAt"
+  | "followUpAt"
+  | "questionAnsweredAt"
 >;
 
 export interface WaitingInput {
@@ -47,7 +57,11 @@ export function jobKind(text: string, tur?: string, havuz?: string): TeamWaiting
   if (tur === "test") return "test";
   if (tur === "render" || havuz === "gpu") return "render";
   const s = text.toLowerCase();
-  if (/\b(?:test|tests|vitest|jest|playwright|typecheck|tsc|work\s+land|calisma\s+teslim|pytest|lint)\b/.test(s))
+  if (
+    /\b(?:test|tests|vitest|jest|playwright|typecheck|tsc|work\s+land|calisma\s+teslim|pytest|lint)\b/.test(
+      s,
+    )
+  )
     return "test";
   if (/\b(?:render|blender|remotion|cad\s+run|ffmpeg|comfy)/.test(s)) return "render";
   if (/\b(?:build|compile|package|make|electron-builder|next\s+build)\b/.test(s)) return "build";
@@ -70,7 +84,9 @@ export function memberWaiting(g: WaitingInput): TeamWaiting | undefined {
   const job = own.find((j) => j.calisiyor) ?? own[0];
   if (job) {
     const label = job.etiket || readableLabel(job.cmd);
-    const head = Date.parse(job.calisiyor ? (job.basladi ?? job.sirayaGiris ?? "") : (job.sirayaGiris ?? ""));
+    const head = Date.parse(
+      job.calisiyor ? (job.basladi ?? job.sirayaGiris ?? "") : (job.sirayaGiris ?? ""),
+    );
     return {
       kind: "heavy",
       job: jobKind(`${label} ${job.cmd ?? ""}`, job.tur, job.havuz),
@@ -103,7 +119,11 @@ export function memberWaiting(g: WaitingInput): TeamWaiting | undefined {
   const title = last.title || last.topic || "";
   const steps = last.steps ?? [];
   const done = steps.filter((s) => s.status === "bitti").length;
-  const detail = [`#${last.no}`, title, steps.length && state === "open" ? `${done}/${steps.length}` : ""]
+  const detail = [
+    `#${last.no}`,
+    title,
+    steps.length && state === "open" ? `${done}/${steps.length}` : "",
+  ]
     .filter(Boolean)
     .join(" · ");
   return { kind: "task", job: "other", detail, task: state, since: iso(last.updatedAt) };
@@ -119,12 +139,16 @@ export interface OpenCard {
 /** Rolün son görevi (yarıda kalan hariç; en büyük numara). */
 function lastTask(tasks: readonly WaitingTask[], role: string): WaitingTask | undefined {
   let last: WaitingTask | undefined;
-  for (const t of tasks) if (t.role === role && t.status !== "yarida" && (!last || t.no > last.no)) last = t;
+  for (const t of tasks)
+    if (t.role === role && t.status !== "yarida" && (!last || t.no > last.no)) last = t;
   return last;
 }
 
 /** Görev için açık onay kartı var mı: aynı rolün, görev verildikten sonra açılmış kartı. */
-export function hasOpenCard(task: Pick<WaitingTask, "role" | "givenAt">, cards: readonly OpenCard[]): boolean {
+export function hasOpenCard(
+  task: Pick<WaitingTask, "role" | "givenAt">,
+  cards: readonly OpenCard[],
+): boolean {
   return cards.some((c) => c.role === task.role && c.createdAt >= task.givenAt);
 }
 
@@ -152,8 +176,12 @@ export function memberDelivered(
 
 /** Kaynak okuyucu: sıra klasörü + iş defteri, WAITING_READ_MS önbellekli. Okunamayan kaynak boş sayılır. */
 export class WaitingReader {
-  private cache: { at: number; heavy: SiraDurumGirisi[]; tasks: WaitingTask[]; cards: OpenCard[] } | null =
-    null;
+  private cache: {
+    at: number;
+    heavy: SiraDurumGirisi[];
+    tasks: WaitingTask[];
+    cards: OpenCard[];
+  } | null = null;
 
   constructor(
     private readonly o: {
@@ -166,7 +194,11 @@ export class WaitingReader {
     },
   ) {}
 
-  private sources(now: number): { heavy: SiraDurumGirisi[]; tasks: WaitingTask[]; cards: OpenCard[] } {
+  private sources(now: number): {
+    heavy: SiraDurumGirisi[];
+    tasks: WaitingTask[];
+    cards: OpenCard[];
+  } {
     if (this.cache && now - this.cache.at < WAITING_READ_MS) return this.cache;
     let heavy: SiraDurumGirisi[] = [];
     let tasks: WaitingTask[] = [];

@@ -19,18 +19,18 @@
 [1mMCP tools[22m[38;2;153;153;153m · /mcp (loaded on-demand)[39m
 
 [38;2;153;153;153mLoaded[39m
-[38;2;153;153;153m├[39m mcp__claude_ai_Claude_Docs__batch: [38;2;153;153;153m160 tokens[39m
-[38;2;153;153;153m├[39m mcp__claude_ai_Claude_Docs__guide: [38;2;153;153;153m230 tokens[39m
-[38;2;153;153;153m├[39m mcp__claude_ai_Claude_Docs__update: [38;2;153;153;153m343 tokens[39m
-[38;2;153;153;153m├[39m mcp__claude-artifacts__edit_version: [38;2;153;153;153m1.4k tokens[39m
-[38;2;153;153;153m└[39m mcp__claude-artifacts__read_artifact: [38;2;153;153;153m810 tokens[39m
+[38;2;153;153;153m├[39m mcp__docs__batch: [38;2;153;153;153m160 tokens[39m
+[38;2;153;153;153m├[39m mcp__docs__guide: [38;2;153;153;153m230 tokens[39m
+[38;2;153;153;153m├[39m mcp__docs__update: [38;2;153;153;153m343 tokens[39m
+[38;2;153;153;153m├[39m mcp__notes__edit_version: [38;2;153;153;153m1.4k tokens[39m
+[38;2;153;153;153m└[39m mcp__notes__read_artifact: [38;2;153;153;153m810 tokens[39m
 
 [38;2;153;153;153mAvailable[39m
-[38;2;153;153;153m├[39m [38;2;153;153;153mmcp__claude_ai_Claude_Docs__create[39m
-[38;2;153;153;153m├[39m [38;2;153;153;153mmcp__claude_ai_Claude_Docs__delete[39m
-[38;2;153;153;153m├[39m [38;2;153;153;153mmcp__claude_ai_Claude_Docs__export[39m
-[38;2;153;153;153m├[39m [38;2;153;153;153mmcp__claude_ai_Claude_Docs__query[39m
-[38;2;153;153;153m└[39m [38;2;153;153;153mmcp__recraft__complete_authentication[39m
+[38;2;153;153;153m├[39m [38;2;153;153;153mmcp__docs__create[39m
+[38;2;153;153;153m├[39m [38;2;153;153;153mmcp__docs__delete[39m
+[38;2;153;153;153m├[39m [38;2;153;153;153mmcp__docs__export[39m
+[38;2;153;153;153m├[39m [38;2;153;153;153mmcp__docs__query[39m
+[38;2;153;153;153m└[39m [38;2;153;153;153mmcp__images__authenticate[39m
 
 [1mMemory files[22m[38;2;153;153;153m · /memory[39m
 [38;2;153;153;153m└[39m CLAUDE.md: [38;2;153;153;153m33 tokens[39m
@@ -38,17 +38,17 @@
 [1mSkills[22m[38;2;153;153;153m · /skills[39m
 
 [38;2;153;153;153mUser[39m
-[38;2;153;153;153m├[39m anatomy: [38;2;153;153;153m~330 tokens[39m
-[38;2;153;153;153m├[39m animation-performance: [38;2;153;153;153m~280 tokens[39m
-[38;2;153;153;153m├[39m mobile-native: [38;2;153;153;153m~250 tokens[39m
-[38;2;153;153;153m├[39m animate-expo: [38;2;153;153;153m~180 tokens[39m
+[38;2;153;153;153m├[39m diagram: [38;2;153;153;153m~330 tokens[39m
+[38;2;153;153;153m├[39m perf-check: [38;2;153;153;153m~280 tokens[39m
+[38;2;153;153;153m├[39m mobile-ui: [38;2;153;153;153m~250 tokens[39m
+[38;2;153;153;153m├[39m motion: [38;2;153;153;153m~180 tokens[39m
 [38;2;153;153;153m└[39m watch: [38;2;153;153;153m< 20 tokens[39m
 
 [38;2;153;153;153mclaude.ai sync[39m
-[38;2;153;153;153m├[39m computer-use: [38;2;153;153;153m~320 tokens[39m
-[38;2;153;153;153m├[39m artifact-emulator: [38;2;153;153;153m< 20 tokens[39m
-[38;2;153;153;153m├[39m built-in-browser: [38;2;153;153;153m< 20 tokens[39m
-[38;2;153;153;153m├[39m google-workspace: [38;2;153;153;153m< 20 tokens[39m
+[38;2;153;153;153m├[39m desktop: [38;2;153;153;153m~320 tokens[39m
+[38;2;153;153;153m├[39m preview: [38;2;153;153;153m< 20 tokens[39m
+[38;2;153;153;153m├[39m browser: [38;2;153;153;153m< 20 tokens[39m
+[38;2;153;153;153m├[39m calendar: [38;2;153;153;153m< 20 tokens[39m
 [38;2;153;153;153m└[39m pdf: [38;2;153;153;153m< 20 tokens[39m
 
 [38;2;153;153;153mBuilt-in[39m

@@ -11,7 +11,9 @@ export function readSetting(db: Db, key: string): string | undefined {
   const row = db.select().from(settings).where(eq(settings.key, key)).get();
   if (row) return row.value;
   const old = legacySettingKey(key);
-  return old === undefined ? undefined : db.select().from(settings).where(eq(settings.key, old)).get()?.value;
+  return old === undefined
+    ? undefined
+    : db.select().from(settings).where(eq(settings.key, old)).get()?.value;
 }
 
 /** Yeni anahtara yazar (eski anahtar satırına dokunmaz). */
@@ -26,6 +28,7 @@ export function writeSetting(db: Db, key: string, value: string): void {
 export function deleteSetting(db: Db, key: string): boolean {
   let removed = db.delete(settings).where(eq(settings.key, key)).run().changes > 0;
   const old = legacySettingKey(key);
-  if (old !== undefined) removed = db.delete(settings).where(eq(settings.key, old)).run().changes > 0 || removed;
+  if (old !== undefined)
+    removed = db.delete(settings).where(eq(settings.key, old)).run().changes > 0 || removed;
   return removed;
 }

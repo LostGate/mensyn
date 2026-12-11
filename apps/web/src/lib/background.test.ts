@@ -34,7 +34,9 @@ describe("iş adı ve kısa komut", () => {
   });
 
   it("kısa komut: nazik öneki, yönlendirme ve uzun yollar atılır", () => {
-    expect(shortCommand("nazik calistir --etiket x -- npm test > C:/w/log.txt 2>&1")).toBe("npm test");
+    expect(shortCommand("nazik calistir --etiket x -- npm test > C:/w/log.txt 2>&1")).toBe(
+      "npm test",
+    );
     expect(shortCommand("node C:\\workspace\\sistem\\scripts\\test-slot.mjs")).toBe(
       "node test-slot.mjs",
     );
@@ -219,7 +221,9 @@ describe("arka plan komutunun süreci", () => {
   ];
 
   it("rolün Claude sürecinin çocuğu, komut sözcükleri tutan, başlangıcı kayda en yakın", () => {
-    expect(findCommandProcess(processes, "calisan4", "npx vitest run apps/web", NOW - 4000)).toEqual({
+    expect(
+      findCommandProcess(processes, "calisan4", "npx vitest run apps/web", NOW - 4000),
+    ).toEqual({
       pid: 101,
       baslangic: NOW - 5000,
     });

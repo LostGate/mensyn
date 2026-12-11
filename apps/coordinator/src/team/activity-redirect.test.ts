@@ -185,7 +185,9 @@ describe("çıktısı log dosyasına giden arka plan komutu", () => {
     const task = summary!.arkaPlan[0]!;
     adjust(output, head + 1_000);
     adjust(log, head + 10_000); // açılışta bir kez yazdı, sonra sustu
-    expect(memberAction(summary, { open: true, approvalTime: null }, head + 12 * min)).toBeUndefined();
+    expect(
+      memberAction(summary, { open: true, approvalTime: null }, head + 12 * min),
+    ).toBeUndefined();
     // Başka bir işin kalıntısı: log, bu iş başlamadan çok önce yazılmış.
     adjust(log, head - 10 * min);
     expect(isCommandLive(task, head + 6 * min, () => [])).toBe(false);

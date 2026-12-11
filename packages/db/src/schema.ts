@@ -1,7 +1,20 @@
 // Drizzle şeması — PLAN.md bölüm 9.3. Tanımlayıcılar İngilizce, enum değerleri plandaki gibi.
 // Zaman damgaları ISO-8601 metin olarak tutulur. JSON alanları text(json).
-import { customType, index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { APPROVAL_PREVIEW_LEGACY_KEYS, CHAT_ACTION_LEGACY_KEYS, MEETING_AGENDA_LEGACY_KEYS, withNewKeys } from "@workspace/shared";
+import {
+  customType,
+  index,
+  integer,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+import {
+  APPROVAL_PREVIEW_LEGACY_KEYS,
+  CHAT_ACTION_LEGACY_KEYS,
+  MEETING_AGENDA_LEGACY_KEYS,
+  withNewKeys,
+} from "@workspace/shared";
 import type {
   TodoColumn,
   ApprovalKind,

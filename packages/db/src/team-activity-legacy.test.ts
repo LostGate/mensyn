@@ -34,9 +34,17 @@ describe("team.activity eski alan adları (alan 12)", () => {
         sonTeslim: "z",
         baglam: 120000,
         baglamSeviye: "normal",
-        adimlar: [{ id: "1", tur: "dosya", metin: "a.ts", arti: 2, eksi: 1, bitti: true, zaman: "z" }],
+        adimlar: [
+          { id: "1", tur: "dosya", metin: "a.ts", arti: 2, eksi: 1, bitti: true, zaman: "z" },
+        ],
         is: { baslik: "T", proje: "p", zaman: "z" },
-        yapilacak: { suren: "x", zaman: "z", tamam: 1, toplam: 2, maddeler: [{ metin: "m", durum: "bitti" }] },
+        yapilacak: {
+          suren: "x",
+          zaman: "z",
+          tamam: 1,
+          toplam: 2,
+          maddeler: [{ metin: "m", durum: "bitti" }],
+        },
         arkaKomutlar: [{ id: "b", ad: "n", komut: "npm", zaman: "z" }],
       },
     },
@@ -52,7 +60,13 @@ describe("team.activity eski alan adları (alan 12)", () => {
     expect(m.running).toBe(true);
     expect(m.action).toMatchObject({ kind: "yaziyor", detail: "x" });
     expect(m.context).toBe(120000);
-    expect(m.steps![0]).toMatchObject({ kind: "dosya", text: "a.ts", added: 2, removed: 1, done: true });
+    expect(m.steps![0]).toMatchObject({
+      kind: "dosya",
+      text: "a.ts",
+      added: 2,
+      removed: 1,
+      done: true,
+    });
     expect(m.task).toMatchObject({ title: "T", project: "p" });
     expect(m.todo).toMatchObject({ complete: 1, total: 2 });
     expect(m.backgroundCommands![0]).toMatchObject({ name: "n", command: "npm" });

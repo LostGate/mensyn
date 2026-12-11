@@ -15,7 +15,12 @@ describe("Windows kapanış işareti", () => {
     expect(WINDOWS_MARKER).toBe(COORDINATOR_NAME);
     const path = writeShutdownMarker(join(root, "workspace.db"), "session-end", 42);
     expect(path).toBe(join(root, "ekip", COORDINATOR_NAME));
-    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({ time: 42, reason: "session-end", zaman: 42, neden: "session-end" });
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual({
+      time: 42,
+      reason: "session-end",
+      zaman: 42,
+      neden: "session-end",
+    });
   });
   it("pencerenin session-end olayında yazar; yazılamazsa sessiz", () => {
     const window = new EventEmitter();

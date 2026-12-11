@@ -7,7 +7,11 @@ import { readFileSync, statSync } from "node:fs";
 export const PATH_MEMO_MS = 1000;
 
 /** `fn` sonucunu `ttlMs` boyunca saklar. */
-export function memoFor<T>(fn: () => T, ttlMs = PATH_MEMO_MS, now: () => number = Date.now): () => T {
+export function memoFor<T>(
+  fn: () => T,
+  ttlMs = PATH_MEMO_MS,
+  now: () => number = Date.now,
+): () => T {
   let cached: { value: T; at: number } | null = null;
   return () => {
     const t = now();

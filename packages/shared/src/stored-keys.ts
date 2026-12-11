@@ -29,7 +29,14 @@ export const AWARENESS_FILE_KEYS: KeyTable = {
     keys: {
       isler: {
         to: "tasks",
-        keys: { uye: "member", proje: "project", verildi: "givenAt", ozet: "summary", calisti: "worked", bildirildi: "notified" },
+        keys: {
+          uye: "member",
+          proje: "project",
+          verildi: "givenAt",
+          ozet: "summary",
+          calisti: "worked",
+          bildirildi: "notified",
+        },
       },
       sonGuncelleme: "lastUpdate",
       uyarilar: "warnings",
@@ -51,7 +58,10 @@ export const SHUTDOWN_SNAPSHOT_KEYS: KeyTable = {
     keys: {
       calisiyor: "running",
       eylem: "action",
-      is: { to: "task", keys: { proje: "project", konu: "topic", koordinator: "coordinator", depo: "repo" } },
+      is: {
+        to: "task",
+        keys: { proje: "project", konu: "topic", koordinator: "coordinator", depo: "repo" },
+      },
     },
   },
 };
@@ -73,7 +83,13 @@ export const SHUTDOWN_PROGRESS_KEYS: KeyTable = {
   bekleMs: "waitMs",
   uyeler: {
     to: "members",
-    keys: { hazir: "ready", devirNotu: "handoverNote", neden: "reason", durum: "status", kirli: "dirty" },
+    keys: {
+      hazir: "ready",
+      devirNotu: "handoverNote",
+      neden: "reason",
+      durum: "status",
+      kirli: "dirty",
+    },
   },
 };
 
@@ -83,13 +99,23 @@ export const CONTINUE_RECORD_KEYS: KeyTable = {
   hedef: "target",
   uyeler: {
     to: "members",
-    keys: { proje: "project", isli: "hasTask", mesaj: "message", koordinator: "coordinator", isNo: "taskNo" },
+    keys: {
+      proje: "project",
+      isli: "hasTask",
+      mesaj: "message",
+      koordinator: "coordinator",
+      isNo: "taskNo",
+    },
   },
   ayniSurec: "sameProcess",
 };
 
 /** guncelleme-kesildi (update-interrupted) kaydı */
-export const INTERRUPTED_RECORD_KEYS: KeyTable = { zaman: "time", hedef: "target", oturumlar: "sessions" };
+export const INTERRUPTED_RECORD_KEYS: KeyTable = {
+  zaman: "time",
+  hedef: "target",
+  oturumlar: "sessions",
+};
 
 /** limit-pending.json */
 export const LIMIT_FILE_KEYS: KeyTable = {
@@ -145,7 +171,12 @@ export const VERSION_STATUS_KEYS: KeyTable = {
 };
 
 /** claude-versions/trigger.json (eski tetik.json): terminal sunucusu yazar, koordinatör okur. */
-export const VERSION_TRIGGER_KEYS: KeyTable = { zaman: "time", rol: "role", mevcut: "current", gereken: "required" };
+export const VERSION_TRIGGER_KEYS: KeyTable = {
+  zaman: "time",
+  rol: "role",
+  mevcut: "current",
+  gereken: "required",
+};
 
 /** claude-versions/bad-<sdk>.json (eski kotu-<sdk>.json). */
 export const BAD_VERSION_KEYS: KeyTable = {
@@ -180,7 +211,12 @@ export const UPDATES_FILE_KEYS: KeyTable = {
   },
   durum: {
     to: "status",
-    keys: { sonKontrol: "lastCheck", sonBasarili: "lastSuccess", gorulen: "seen", hatalar: "errors" },
+    keys: {
+      sonKontrol: "lastCheck",
+      sonBasarili: "lastSuccess",
+      gorulen: "seen",
+      hatalar: "errors",
+    },
   },
 };
 

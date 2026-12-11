@@ -16,7 +16,17 @@ import {
   writeSetting,
 } from "@workspace/db";
 import { loadPrompt, renderPrompt } from "@workspace/prompts";
-import { hourMinute, modelFor, parseUsageSnapshot, usageView, type ChatAction, MEETING_LAST_DAY_KEY, USAGE_SNAPSHOT_KEY, BACKUP_STATE_KEY, type Agenda } from "@workspace/shared";
+import {
+  hourMinute,
+  modelFor,
+  parseUsageSnapshot,
+  usageView,
+  type ChatAction,
+  MEETING_LAST_DAY_KEY,
+  USAGE_SNAPSHOT_KEY,
+  BACKUP_STATE_KEY,
+  type Agenda,
+} from "@workspace/shared";
 import { runStructured } from "./claude/client";
 import { upcomingRenewals } from "./subscriptions";
 import { readPreferences } from "./prefs";

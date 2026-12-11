@@ -37,8 +37,7 @@ const IDENTITY = ["-c", "user.name=Mensyn", "-c", "user.email=workspace@localhos
 export async function prepareFolder(path: string): Promise<"hazir" | "hazirlandi"> {
   if (existsSync(join(path, ".git"))) return "hazir";
   mkdirSync(path, { recursive: true });
-  const git = (...a: string[]) =>
-    run("git", a, { cwd: path, windowsHide: true, timeout: 120_000 });
+  const git = (...a: string[]) => run("git", a, { cwd: path, windowsHide: true, timeout: 120_000 });
   await git("init", "-b", "main");
   await git("add", "-A");
   await git(...IDENTITY, "commit", "--allow-empty", "-m", "Mensyn: initial commit");

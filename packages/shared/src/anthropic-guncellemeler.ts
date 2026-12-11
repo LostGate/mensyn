@@ -119,9 +119,7 @@ export const UPDATE_REQUEST_FILE = "anthropic-guncellemeler-istekler.json";
 export type UpdateRequests = Record<string, string>;
 
 /** Koordinatöre giden iş isteği metni. */
-export function updateRequestText(
-  k: Pick<UpdateRecord, "baslik" | "oneri" | "baglanti">,
-): string {
+export function updateRequestText(k: Pick<UpdateRecord, "baslik" | "oneri" | "baglanti">): string {
   const lines = ["[workspace] Güncelleme önerisi uygulansın:", k.baslik];
   if (k.oneri) {
     lines.push(

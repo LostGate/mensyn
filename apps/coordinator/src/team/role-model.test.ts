@@ -81,7 +81,9 @@ describe.skipIf(!windows)("oturum yenilemede güncel model (uçtan uca)", () => 
   it("calisan6 oturum yenilendiğinde --model claude-fable-5-2 alır", async () => {
     const args = join(tmp, "argumanlar.jsonl");
     process.env.WORKSPACE_CLAUDE_EXE = process.execPath;
-    process.env.WORKSPACE_CLAUDE_PRE_ARGS = JSON.stringify([join(testProcessDir, "fake-claude.mjs")]);
+    process.env.WORKSPACE_CLAUDE_PRE_ARGS = JSON.stringify([
+      join(testProcessDir, "fake-claude.mjs"),
+    ]);
     process.env.FAKE_CLAUDE_ARGS = args;
     const root = join(tmp, "kok");
     mkdirSync(root, { recursive: true });

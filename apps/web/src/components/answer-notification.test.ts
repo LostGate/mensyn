@@ -6,9 +6,9 @@ describe("notificationText", () => {
     expect(notificationText({ from: "Luna", summary: "Komut: npm install", kind: "izin" })).toBe(
       "Luna izin istiyor: npm install",
     );
-    expect(notificationText({ from: "Luna", summary: "Dosya düzenleme: apps/a.ts", kind: "izin" })).toBe(
-      "Luna izin istiyor: Dosya düzenleme · apps/a.ts",
-    );
+    expect(
+      notificationText({ from: "Luna", summary: "Dosya düzenleme: apps/a.ts", kind: "izin" }),
+    ).toBe("Luna izin istiyor: Dosya düzenleme · apps/a.ts");
     expect(
       notificationText({ from: "Pixel", summary: "Kapak için koyu mu açık mı?", kind: "anket" }),
     ).toBe("Pixel soruyor: Kapak için koyu mu açık mı?");
@@ -19,8 +19,11 @@ describe("notificationText", () => {
 
   it("ham afiş metni ve yedek özet bildirime girmez", () => {
     // 2026-12-03 ekran görüntüsündeki gövde.
-    const poster = "⎿ ▐▛███▜▌ Claude Code v2.1.334: ▝▜█████▛▘ Opus 5.5 with high effort · Claude Max";
-    expect(notificationText({ from: "Luna", summary: poster, kind: "izin" })).toBe("Luna izin bekliyor");
+    const poster =
+      "⎿ ▐▛███▜▌ Claude Code v2.1.334: ▝▜█████▛▘ Opus 5.5 with high effort · Claude Max";
+    expect(notificationText({ from: "Luna", summary: poster, kind: "izin" })).toBe(
+      "Luna izin bekliyor",
+    );
     expect(notificationText({ from: "Luna", summary: poster, kind: "soru" })).toBe(
       "Luna cevabınızı bekliyor",
     );

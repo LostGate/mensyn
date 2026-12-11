@@ -28,11 +28,16 @@ function setupVoiceShortcut({ globalShortcut, window, log = console }) {
     try {
       ok = globalShortcut.register(accelerator, send);
     } catch (e) {
-      log.warn(`[sesli-kisayol] ${accelerator} kaydedilemedi: ${e instanceof Error ? e.message : e}`);
+      log.warn(
+        `[sesli-kisayol] ${accelerator} kaydedilemedi: ${e instanceof Error ? e.message : e}`,
+      );
       continue;
     }
     if (ok) registered.push(accelerator);
-    else log.warn(`[sesli-kisayol] ${accelerator} kaydedilemedi (başka bir uygulama tutuyor olabilir)`);
+    else
+      log.warn(
+        `[sesli-kisayol] ${accelerator} kaydedilemedi (başka bir uygulama tutuyor olabilir)`,
+      );
   }
   return () => {
     for (const accelerator of registered.splice(0)) {

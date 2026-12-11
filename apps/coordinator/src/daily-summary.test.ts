@@ -112,10 +112,7 @@ describe("durum notu", () => {
     const s = userLines(
       "- Sıradaki: Ali planet setini basıp elle döndürsün\n- F3 bitti\n- Ali onayı bekleniyor",
     );
-    expect(s).toEqual([
-      "Sıradaki: Ali planet setini basıp elle döndürsün",
-      "Ali onayı bekleniyor",
-    ]);
+    expect(s).toEqual(["Sıradaki: Ali planet setini basıp elle döndürsün", "Ali onayı bekleniyor"]);
   });
 });
 
@@ -410,10 +407,7 @@ describe("GunlukOzetci", () => {
         "- Ali tamamlanınca dönüp yorum yazacak",
       ].join("\n"),
     );
-    expect(m).toEqual([
-      "Ali motor testini basıp denesin",
-      "Ali tamamlanınca dönüp yorum yazacak",
-    ]);
+    expect(m).toEqual(["Ali motor testini basıp denesin", "Ali tamamlanınca dönüp yorum yazacak"]);
   });
 
   it("ayar kapalıysa yazmaz; saat ayarına uyar", () => {

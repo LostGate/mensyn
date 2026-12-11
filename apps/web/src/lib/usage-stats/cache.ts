@@ -57,7 +57,9 @@ interface Status {
 
 // Durum süreç genelinde tek: instrumentation (arka plan taraması) ve sayfalar ayrı paketlerde
 // derlense de aynı arşivi kullanır; iki kopya birbirinin kaydının üstüne yazamaz.
-const common = globalThis as { __tokenRecord?: { durum: Status | null; suren: Promise<void> | null } };
+const common = globalThis as {
+  __tokenRecord?: { durum: Status | null; suren: Promise<void> | null };
+};
 const g = (common.__tokenRecord ??= { durum: null, suren: null });
 
 export function projectsFolder(): string {
@@ -66,7 +68,13 @@ export function projectsFolder(): string {
 
 function recordPath(): string | null {
   const db = process.env.DB_PATH;
-  return db ? keyedResolve(dataPlaceResolve(dirname(db), "onbellek"), "veri/onbellek", "token-kullanimi.json") : null;
+  return db
+    ? keyedResolve(
+        dataPlaceResolve(dirname(db), "onbellek"),
+        "veri/onbellek",
+        "token-kullanimi.json",
+      )
+    : null;
 }
 
 /** Kalıcı günlük arşiv: önbellek klasöründe değil (önbellek silinebilir, arşiv silinmemeli). */

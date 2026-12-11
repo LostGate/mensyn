@@ -66,13 +66,19 @@ export function openingDecision(g: OpeningInput): OpeningDecision {
   if (envCode(g.exitCode)) {
     const attempt = g.onceki.ortam + 1;
     if (attempt < ENV_ATTEMPT)
-      return { tur: "ortam", deneme: attempt, delayMs: (g.intervalMs ?? ENV_INTERVAL_MS) * attempt };
+      return {
+        tur: "ortam",
+        deneme: attempt,
+        delayMs: (g.intervalMs ?? ENV_INTERVAL_MS) * attempt,
+      };
     return g.otomatik ? { tur: "isaretle", ortam: true } : { tur: "olagan" };
   }
   if (g.resume) return { tur: "oturumsuz" };
   if (!g.otomatik) return { tur: "olagan" };
   const attempt = g.onceki.diger + 1;
-  return attempt < OTHER_ATTEMPT ? { tur: "yinele", deneme: attempt } : { tur: "isaretle", ortam: false };
+  return attempt < OTHER_ATTEMPT
+    ? { tur: "yinele", deneme: attempt }
+    : { tur: "isaretle", ortam: false };
 }
 
 /** Ekip düzeyinde toplu konsol kapanması (Windows oturumu kapanıyor olabilir). */
@@ -85,9 +91,7 @@ export class ShutdownWatcher {
   /** Her terminal kapanışında çağrılır; toplu kapanış başladıysa true (ilk kez). */
   kaydet(role: string, exitCode: number | undefined, now = Date.now()): boolean {
     if (exitCode !== CONSOLE_CLOSED) return false;
-    this.closings = this.closings.filter(
-      (k) => now - k.zaman < BULK_WINDOW_MS && k.rol !== role,
-    );
+    this.closings = this.closings.filter((k) => now - k.zaman < BULK_WINDOW_MS && k.rol !== role);
     this.closings.push({ rol: role, zaman: now });
     if (this.closings.length < BULK_MIN) return false;
     const fresh = now >= this.bitis;

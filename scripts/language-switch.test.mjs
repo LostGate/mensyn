@@ -2,7 +2,15 @@
 // kimlik dosyaları bağlanır, bekçi konur; geri alma kökü birebir geçiş öncesine döndürür.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -10,12 +18,16 @@ import { teamPaths, transitionPlan, revert, lastCheck, apply } from "./language-
 
 const BRANCH = "calisan4/talimat-ceviri";
 const git = (cwd, ...a) =>
-  execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...a], {
-    cwd,
-    encoding: "utf8",
-    windowsHide: true,
-    stdio: ["ignore", "pipe", "pipe"],
-  }).trim();
+  execFileSync(
+    "git",
+    ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...a],
+    {
+      cwd,
+      encoding: "utf8",
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  ).trim();
 const write = (p, s) => {
   mkdirSync(dirname(p), { recursive: true });
   writeFileSync(p, s);
@@ -39,7 +51,10 @@ function setupRoot(root) {
   write(join(sw, "b.txt"), "b\n");
   git(sw, "add", "-A");
   git(sw, "commit", "-qm", "Add b");
-  write(join(system, ".env"), `DB_PATH=${join(root, "veri", "workspace.db")}\nGEMINI_API_KEY=gizli-anahtar\n`);
+  write(
+    join(system, ".env"),
+    `DB_PATH=${join(root, "veri", "workspace.db")}\nGEMINI_API_KEY=gizli-anahtar\n`,
+  );
   writeFileSync(join(system, ".git", "info", "exclude"), ".env\n");
 
   const brain = join(root, "veri", "beyin");
@@ -83,8 +98,16 @@ function setupRoot(root) {
 }
 
 const IDENTITY_TEST = [
-  { beyin: ["veri", "beyin", "kimlik", "yonetici-profili.md"], veri: ["veri", "yonetici-profili.md"], kaynak: summary(PROFILE_TR) },
-  { beyin: ["veri", "beyin", "kimlik", "tasarim-kurallari.md"], veri: ["veri", "tasarim-kurallari.md"], kaynak: summary(RULE_TR) },
+  {
+    beyin: ["veri", "beyin", "kimlik", "yonetici-profili.md"],
+    veri: ["veri", "yonetici-profili.md"],
+    kaynak: summary(PROFILE_TR),
+  },
+  {
+    beyin: ["veri", "beyin", "kimlik", "tasarim-kurallari.md"],
+    veri: ["veri", "tasarim-kurallari.md"],
+    kaynak: summary(RULE_TR),
+  },
 ];
 
 /** Kökün durumu: dosyalar ve içerikleri (git iç klasörü, worktree'ler, günlükler hariç) + HEAD ve durum. */
@@ -94,14 +117,22 @@ function status(root) {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
       const r = relative(root, p).split("\\").join("/");
-      if (e.name === ".git" || r === ".calisma" || r === "ev" || /^dil-gecisi-|^klasor-tasima-/.test(r)) continue;
+      if (
+        e.name === ".git" ||
+        r === ".calisma" ||
+        r === "ev" ||
+        /^dil-gecisi-|^klasor-tasima-/.test(r)
+      )
+        continue;
       if (e.isDirectory()) gez(p);
       else out.push(`${r} ${summary(readFileSync(p))}`);
     }
   };
   gez(root);
   for (const r of ["sistem", "veri/beyin"])
-    out.push(`HEAD ${r} ${git(join(root, r), "rev-parse", "HEAD")} ${git(join(root, r), "status", "--porcelain")}`);
+    out.push(
+      `HEAD ${r} ${git(join(root, r), "rev-parse", "HEAD")} ${git(join(root, r), "status", "--porcelain")}`,
+    );
   return out.sort();
 }
 
@@ -115,7 +146,10 @@ describe("dil geçişi", () => {
   it("uygular ve geri alır: yeni düzen, bağlı kimlik, bekçi; geri alma birebir", () => {
     setupRoot(root);
     const before = status(root);
-    const branches = () => ["sistem", "beyin"].map((d) => git(join(root, ".calisma", "calisan4", d), "rev-parse", "HEAD"));
+    const branches = () =>
+      ["sistem", "beyin"].map((d) =>
+        git(join(root, ".calisma", "calisan4", d), "rev-parse", "HEAD"),
+      );
     const branchesBefore = branches();
     const o = { kok: root, ev: join(root, "ev"), kimlik: IDENTITY_TEST };
     const p = transitionPlan(o);
@@ -128,13 +162,17 @@ describe("dil geçişi", () => {
     const kb = join(root, "data", "knowledge");
     expect(readFileSync(join(kb, "rules", "ekip", "ortak.md"), "utf8")).toContain("work land");
     expect(readFileSync(join(kb, "rules", "playbooks", "code.md"), "utf8")).toBe("Code rule.\n");
-    expect(readFileSync(join(root, "data", "owner-profile.md"), "utf8")).toContain("Short and clear");
+    expect(readFileSync(join(root, "data", "owner-profile.md"), "utf8")).toContain(
+      "Short and clear",
+    );
     const a = statSync(join(root, "data", "owner-profile.md"), { bigint: true });
     const b = statSync(join(kb, "identity", "owner-profile.md"), { bigint: true });
     expect(a.ino).toBe(b.ino);
     expect(statSync(join(root, "veri")).isFile()).toBe(true);
     expect(() => write(join(root, "veri", "gecici", "y.txt"), "x")).toThrow();
-    expect(readFileSync(join(root, "sistem", ".env"), "utf8")).toContain(join(root, "data", "workspace.db"));
+    expect(readFileSync(join(root, "sistem", ".env"), "utf8")).toContain(
+      join(root, "data", "workspace.db"),
+    );
     expect(git(kb, "log", "-1", "--format=%s")).toBe("Rename knowledge folders to English");
     // Taşınan yeni adlar commit'te; yeni ders (izlenmeyen) ders klasörüyle taşındı.
     expect(git(kb, "status", "--porcelain")).toBe("");

@@ -49,7 +49,10 @@ for (let i = 0; i < argv.length; i++) {
 const o: Environment = {
   // Kök: sistem ana checkout'unun üstü (komut bir worktree kopyasından çalışsa da <kök>).
   kok: process.env.WORKSPACE_ROOT ?? process.env.WORKSPACE_KOK ?? dirname(mainCheckout(repoRoot)),
-  rol: (flags.get("rol") as string | undefined) ?? process.env.WORKSPACE_ROLE ?? process.env.WORKSPACE_ROL,
+  rol:
+    (flags.get("rol") as string | undefined) ??
+    process.env.WORKSPACE_ROLE ??
+    process.env.WORKSPACE_ROL,
   log: (s) => console.log(s),
 };
 

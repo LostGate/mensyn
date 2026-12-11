@@ -12,23 +12,48 @@
 // Kapsam dışı: bilgi deposu (`veri/beyin/**`, git ile taşınır), proje içi (`proje:`) girdiler, kanca
 // dosyaları (`*-kancasi.mjs`: eski adlar yönlendirme olarak kalır, FOLDERS'ta yoktur).
 import { isMainModule } from "../packages/shared/src/main-module.mjs";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { DATA_MIGRATED_MARKER, NAME_PATTERNS, dataPlaceResolve, movingMappings, patternMatch } from "../packages/shared/src/yerlesim.mjs";
+import {
+  DATA_MIGRATED_MARKER,
+  NAME_PATTERNS,
+  dataPlaceResolve,
+  movingMappings,
+  patternMatch,
+} from "../packages/shared/src/yerlesim.mjs";
 
 /** Göç bitti işareti: bundan sonra ikisi de yokken yeni ad yaratılır (yerlesim.mjs dataMigrated). */
 export const markerPath = (data) => join(data, ...DATA_MIGRATED_MARKER);
 function writeMarker(data, now) {
   mkdirSync(dirname(markerPath(data)), { recursive: true });
-  writeFileSync(markerPath(data), `${now.toISOString()}
-`);
+  writeFileSync(
+    markerPath(data),
+    `${now.toISOString()}
+`,
+  );
 }
 
 const MANIFEST_PREFIX = "data-migrate-";
 
 /** Bu dalganın taşınacak girdileri: wave 3, bilgi deposu ve proje içi hariç. */
 function entries() {
-  return movingMappings().filter((e) => e.wave === 3 && !e.proje && !e.anahtar.startsWith("veri/beyin/") && e.anahtar !== "veri/beyin");
+  return movingMappings().filter(
+    (e) =>
+      e.wave === 3 &&
+      !e.proje &&
+      !e.anahtar.startsWith("veri/beyin/") &&
+      e.anahtar !== "veri/beyin",
+  );
 }
 
 /** Anahtar parçalarının (veri/ekip/...) üst klasörünün diskteki yolu. */
@@ -46,7 +71,13 @@ export function plan(data) {
     const exists = existsSync(old);
     let status = "missing";
     if (exists) status = existsSync(next) ? "conflict" : "move";
-    out.push({ key, old, new: next, status, kind: exists ? (statSync(old).isDirectory() ? "dir" : "file") : null });
+    out.push({
+      key,
+      old,
+      new: next,
+      status,
+      kind: exists ? (statSync(old).isDirectory() ? "dir" : "file") : null,
+    });
   };
   for (const e of entries()) add(parentFolder(data, e.eski), e.eski.at(-1), e.yeni, e.anahtar);
   for (const k of NAME_PATTERNS.filter((x) => x.wave === 3 && !x.parent.startsWith("veri/beyin"))) {
@@ -55,7 +86,12 @@ export function plan(data) {
     for (const name of readdirSync(parent)) {
       const m = patternMatch(k.parent, name);
       // Aynı kalıp yalnız kendi eşleşmesi için (başka kalıbın adı bu kalıba uymayabilir)
-      if (m && m.yeni !== name && name.startsWith(k.oldPrefix ?? "") && name.endsWith(k.oldSuffix ?? ""))
+      if (
+        m &&
+        m.yeni !== name &&
+        name.startsWith(k.oldPrefix ?? "") &&
+        name.endsWith(k.oldSuffix ?? "")
+      )
         add(parent, name, m.yeni, `${k.parent}/${name}`);
     }
   }
@@ -72,9 +108,15 @@ export function migrateUp(data, { dryRun = false, now = new Date(), log = () => 
   const all = plan(data);
   const todo = all.filter((p) => p.status === "move");
   const skipped = all.filter((p) => p.status === "conflict");
-  for (const s of skipped) log(`SKIP (both names exist, nothing overwritten): ${relative(data, s.old)} / ${relative(data, s.new)}`);
+  for (const s of skipped)
+    log(
+      `SKIP (both names exist, nothing overwritten): ${relative(data, s.old)} / ${relative(data, s.new)}`,
+    );
   if (dryRun || !todo.length) {
-    for (const t of todo) log(`${dryRun ? "WOULD MOVE" : "MOVE"} ${t.kind}: ${relative(data, t.old)} -> ${relative(data, t.new)}`);
+    for (const t of todo)
+      log(
+        `${dryRun ? "WOULD MOVE" : "MOVE"} ${t.kind}: ${relative(data, t.old)} -> ${relative(data, t.new)}`,
+      );
     if (!dryRun && !existsSync(markerPath(data))) writeMarker(data, now);
     return { moves: todo, skipped, manifest: null };
   }
@@ -84,7 +126,20 @@ export function migrateUp(data, { dryRun = false, now = new Date(), log = () => 
   mkdirSync(dirname(manifestPath), { recursive: true });
   const done = [];
   const save = () =>
-    writeFileSync(manifestPath, JSON.stringify({ version: 1, created: now.toISOString(), data, moves: done, skipped: skipped.map((s) => relative(data, s.old)) }, null, 2));
+    writeFileSync(
+      manifestPath,
+      JSON.stringify(
+        {
+          version: 1,
+          created: now.toISOString(),
+          data,
+          moves: done,
+          skipped: skipped.map((s) => relative(data, s.old)),
+        },
+        null,
+        2,
+      ),
+    );
   try {
     for (const t of todo) {
       const rel = relative(data, t.old);
@@ -154,7 +209,9 @@ async function main(argv) {
   const dryRun = argv.includes("--dry-run");
   const r = migrateUp(data, { dryRun, log });
   const word = dryRun ? "would move" : "moved";
-  console.log(`${dryRun ? "Dry run (nothing written): " : ""}${word} ${r.moves.length}, skipped ${r.skipped.length}${r.manifest ? `, manifest ${r.manifest}` : ""}.`);
+  console.log(
+    `${dryRun ? "Dry run (nothing written): " : ""}${word} ${r.moves.length}, skipped ${r.skipped.length}${r.manifest ? `, manifest ${r.manifest}` : ""}.`,
+  );
   return 0;
 }
 

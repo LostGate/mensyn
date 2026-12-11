@@ -22,5 +22,7 @@ const wait = setInterval(() => {
   const memberEntries = team.snapshot();
   if (!team.bagli || !memberEntries.every((u) => u.open)) return;
   clearInterval(wait);
-  process.stdout.write(`HAZIR ${JSON.stringify({ sunucuPid: team.sunucu?.pid, uyeler: memberEntries })}\n`);
+  process.stdout.write(
+    `HAZIR ${JSON.stringify({ sunucuPid: team.sunucu?.pid, uyeler: memberEntries })}\n`,
+  );
 }, 200);

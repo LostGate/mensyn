@@ -23,6 +23,8 @@
     "./install-kind": "./src/install-kind.mjs",
     "./edition": "./src/edition.mjs",
     "./safe-defaults": "./src/safe-defaults.mjs",
+    "./claude-trust": "./src/claude-trust.mjs",
+    "./team-permissions": "./src/team-permissions.mjs",
     "./makine": "./src/makine.mjs",
     "./brain-files": "./src/brain-files.ts"
   },

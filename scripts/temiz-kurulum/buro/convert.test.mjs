@@ -30,8 +30,12 @@ const FORBIDDEN = /\b(git|worktree|commit|calisma (ac|teslim)|onay ac|rebase|dep
 describe("büro sürümü dönüşümü", () => {
   it("ekip iki asistan; eski uzman adları yok", () => {
     const team = read("packages/shared/src/team.ts");
-    expect(read("packages/shared/src/kurulum.ts")).toContain("export const DEFAULT_WORKER_COUNT = 2;");
-    expect(read("packages/shared/src/kurulum.ts")).toContain('return lang === "en" ? `Assistant ${n}` : `Asistan ${n}`;');
+    expect(read("packages/shared/src/kurulum.ts")).toContain(
+      "export const DEFAULT_WORKER_COUNT = 2;",
+    );
+    expect(read("packages/shared/src/kurulum.ts")).toContain(
+      'return lang === "en" ? `Assistant ${n}` : `Asistan ${n}`;',
+    );
     expect(team).toMatch(/OLD_ROLES: Readonly<Record<string, string>> = \{\};/);
   });
 
@@ -71,7 +75,8 @@ describe("büro sürümü dönüşümü", () => {
     const common = read("packages/prompts/team/common.md");
     expect(common).toMatch(/kişisel işleri/);
     expect(common).toMatch(/Önce sor, sonra yap/);
-    for (const k of [/silme/i, /para harcama/i, /dışarıya gönderim/i, /kurma/i]) expect(common).toMatch(k);
+    for (const k of [/silme/i, /para harcama/i, /dışarıya gönderim/i, /kurma/i])
+      expect(common).toMatch(k);
     expect(read("packages/prompts/team/worker.md")).not.toMatch(/Başka skill yok/);
   });
 });

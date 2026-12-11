@@ -78,7 +78,9 @@ export function NavIndicator({
         className,
       )}
       style={{
-        transform: scroll ? `translateY(${place * NAV_STEP + scroll}px)` : navIndicatorLocation(place),
+        transform: scroll
+          ? `translateY(${place * NAV_STEP + scroll}px)`
+          : navIndicatorLocation(place),
         opacity: visible ? 1 : 0,
       }}
     />

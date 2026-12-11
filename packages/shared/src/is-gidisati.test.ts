@@ -155,7 +155,9 @@ describe("gidisatHesapla", () => {
   it("boştaki işte commit'lenmemiş değişiklik dikkat; açılınca kendiliğinden sürmez", () => {
     const o = courseCompute(
       input({
-        tasks: [task({ no: 1, role: "calisan1", status: "bekliyor", interimStatus: "Hangi renk?" })],
+        tasks: [
+          task({ no: 1, role: "calisan1", status: "bekliyor", interimStatus: "Hangi renk?" }),
+        ],
         members: { calisan1: { open: true, running: false } },
         calisma: () => ({ degisik: 2, ileride: 1 }),
       }),

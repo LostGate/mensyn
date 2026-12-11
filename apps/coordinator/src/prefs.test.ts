@@ -42,9 +42,35 @@ describe("Direktör tercihleri", () => {
 
   it("eski (Türkçe) alan adlı kayıt yeni adlarla okunur", () => {
     const p = parsePreferences(
-      JSON.stringify({ notlar: ["a"], sessiz_saatler: "01:00-02:00", toplanti_saati: "07:15", haftalik_gun: 3, gunluk_toplanti: false, uslup: "normal", mizah: 10, durustluk: 20, guven: 30, gunluk_ozet: false, gunluk_ozet_saati: "13:00", kapali_bildirimler: ["onay"] }),
+      JSON.stringify({
+        notlar: ["a"],
+        sessiz_saatler: "01:00-02:00",
+        toplanti_saati: "07:15",
+        haftalik_gun: 3,
+        gunluk_toplanti: false,
+        uslup: "normal",
+        mizah: 10,
+        durustluk: 20,
+        guven: 30,
+        gunluk_ozet: false,
+        gunluk_ozet_saati: "13:00",
+        kapali_bildirimler: ["onay"],
+      }),
     );
-    expect(p).toEqual({ notes: ["a"], quietHours: "01:00-02:00", meetingTime: "07:15", weeklyDay: 3, dailyMeeting: false, style: "normal", humor: 10, honesty: 20, trust: 30, dailySummary: false, dailySummaryTime: "13:00", mutedNotifications: ["onay"] });
+    expect(p).toEqual({
+      notes: ["a"],
+      quietHours: "01:00-02:00",
+      meetingTime: "07:15",
+      weeklyDay: 3,
+      dailyMeeting: false,
+      style: "normal",
+      humor: 10,
+      honesty: 20,
+      trust: 30,
+      dailySummary: false,
+      dailySummaryTime: "13:00",
+      mutedNotifications: ["onay"],
+    });
   });
 
   it("sohbetten not eklenir/silinir, ayarlar değişir; geçersiz değer reddedilir", async () => {

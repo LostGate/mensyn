@@ -7,7 +7,18 @@
 // Geliştirici modunda (`system` gerçek checkout) bu dosya hiçbir şey yapmaz: isCoreLayout yanlış döner.
 // Yalnız Node (git ve dosya sistemi); web paketine girmez.
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { dataFolder } from "./yerlesim.mjs";
 
@@ -51,7 +62,8 @@ export function compareVersions(a, b) {
   const x = parseVersion(a);
   const y = parseVersion(b);
   if (!x || !y) return x ? 1 : y ? -1 : 0;
-  for (const k of /** @type {const} */ (["major", "minor", "patch"])) if (x[k] !== y[k]) return x[k] - y[k];
+  for (const k of /** @type {const} */ (["major", "minor", "patch"]))
+    if (x[k] !== y[k]) return x[k] - y[k];
   if (x.beta === y.beta) return 0;
   if (x.beta === null) return 1;
   if (y.beta === null) return -1;
@@ -69,13 +81,17 @@ export function linkTarget(p) {
 }
 
 const samePath = (/** @type {string} */ a, /** @type {string} */ b) =>
-  process.platform === "win32" ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b);
+  process.platform === "win32"
+    ? resolve(a).toLowerCase() === resolve(b).toLowerCase()
+    : resolve(a) === resolve(b);
 
 /** `system` bir bağlantı ve `core\<sürüm>` klasörünü gösteriyor. @param {string} root */
 export function isCoreLayout(root) {
   const p = corePaths(root);
   const target = linkTarget(p.system);
-  return target !== null && samePath(dirname(target), p.core) && parseVersion(basename(target)) !== null;
+  return (
+    target !== null && samePath(dirname(target), p.core) && parseVersion(basename(target)) !== null
+  );
 }
 
 /** Bağlantının gösterdiği sürüm (düzen yoksa null). @param {string} root */
@@ -96,7 +112,12 @@ export function installedVersions(root) {
 
 /** @param {string[]} args @param {string} cwd */
 export function git(args, cwd) {
-  return execFileSync("git", args, { cwd, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
 }
 
 /** Ana depodan etiketleri indirir (dışarı veri göndermez). @param {string} root */
@@ -105,11 +126,21 @@ export function fetchTags(root) {
 }
 
 /**
- * Yalın klondaki sürüm etiketleri, eskiden yeniye. Kanal "stable" ise beta etiketleri atlanır.
+ * Kurulu sürümün kanalı: beta kurulum beta sürümleri de görür (yoksa beta.3 kullanıcısına beta.4 hiç
+ * önerilmez), kararlı kurulum yalnız kararlıları. @param {string | null} current
+ * @returns {"stable" | "beta"}
+ */
+export function channelFor(current) {
+  return parseVersion(current ?? "")?.beta != null ? "beta" : "stable";
+}
+
+/**
+ * Yalın klondaki sürüm etiketleri, eskiden yeniye. Kanal "stable" ise beta etiketleri atlanır; verilmezse
+ * etkin sürümün kanalı (channelFor).
  * @param {string} root
  * @param {"stable" | "beta"} [channel]
  */
-export function availableVersions(root, channel = "stable") {
+export function availableVersions(root, channel = channelFor(currentVersion(root))) {
   const out = git(["tag", "--list", "v*"], corePaths(root).repo);
   return out
     .split(/\r?\n/)
@@ -197,7 +228,10 @@ export const trustedSignersPath = (root) => join(corePaths(root).core, TRUSTED_S
 export function signersAt(root, ref) {
   try {
     return execFileSync("git", ["show", `${ref}:${SIGNERS_FILE}`], {
-      cwd: corePaths(root).repo, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"],
+      cwd: corePaths(root).repo,
+      encoding: "utf8",
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "ignore"],
     });
   } catch {
     return null;
@@ -239,26 +273,55 @@ export function pinSigners(root, text) {
  * SSH imzalı etiketi doğrular: imza iyi VE imzalayan güvenilen listede (principal eşleşmesi). İmzasız,
  * başka anahtarla imzalı ya da etiket değil (hafif etiket) → ok: false.
  * @param {string} gitDir etiketin bulunduğu depo @param {string} tag @param {string | null} signersFile
- * @returns {{ ok: boolean, reason?: string, principal?: string }}
+ * Etiket önce nesne kimliğine (SHA) sabitlenir, imza o nesnede denetlenir ve doğrulanan commit döner:
+ * çağıran checkout'u etiket adıyla değil bu commit'le yapar (arada `fetch --tags --force` etiketi başka
+ * yere taşısa da doğrulanmamış kod açılmaz).
+ * @returns {{ ok: boolean, reason?: string, principal?: string, commit?: string }}
  */
 export function verifyTagSignature(gitDir, tag, signersFile) {
   if (!signersFile || !existsSync(signersFile)) return { ok: false, reason: "no trusted signers" };
+  let object;
   try {
-    if (git(["cat-file", "-t", tag], gitDir) !== "tag") return { ok: false, reason: "not an annotated tag" };
+    object = tagObject(gitDir, tag);
+    if (git(["cat-file", "-t", object], gitDir) !== "tag")
+      return { ok: false, reason: "not an annotated tag" };
   } catch {
     return { ok: false, reason: "tag not found" };
   }
   const r = spawnSync(
     "git",
-    ["-c", "gpg.format=ssh", "-c", `gpg.ssh.allowedSignersFile=${signersFile.replace(/\\/g, "/")}`, "-c", "gpg.minTrustLevel=fully", "verify-tag", tag],
+    [
+      "-c",
+      "gpg.format=ssh",
+      "-c",
+      `gpg.ssh.allowedSignersFile=${signersFile.replace(/\\/g, "/")}`,
+      "-c",
+      "gpg.minTrustLevel=fully",
+      "verify-tag",
+      object,
+    ],
     { cwd: gitDir, encoding: "utf8", windowsHide: true },
   );
   const out = `${r.stdout ?? ""}${r.stderr ?? ""}`;
   const good = /Good "git" signature for (\S+) with/.exec(out);
-  if (r.status === 0 && good) return { ok: true, principal: good[1] };
+  if (r.status === 0 && good)
+    return {
+      ok: true,
+      principal: good[1],
+      commit: git(["rev-parse", `${object}^{commit}`], gitDir),
+    };
   if (/no signature found/i.test(out)) return { ok: false, reason: "unsigned" };
   if (/No principal matched/i.test(out)) return { ok: false, reason: "signed by an untrusted key" };
   return { ok: false, reason: out.trim().split(/\r?\n/).at(-1) || `verify-tag exit ${r.status}` };
+}
+
+/** Etiket adının nesne kimliği (önce refs/tags; yoksa verilen değer nesne adı sayılır). */
+function tagObject(gitDir, tag) {
+  try {
+    return git(["rev-parse", "--verify", "--quiet", `refs/tags/${tag}`], gitDir);
+  } catch {
+    return git(["rev-parse", "--verify", "--quiet", tag], gitDir);
+  }
 }
 
 /** Kullanıcı kurulumunda etiket imzası (güvenilen imzacılarla). @param {string} root @param {string} tag */
@@ -271,17 +334,18 @@ export function verifyTag(root, tag) {
 /**
  * Sürüm klasörü etiketle aynı mı: HEAD etiketin commit'i, git'li dosya değişmemiş, yeni (yok sayılmayan)
  * dosya yok, "assume-unchanged/skip-worktree" ile gizlenmiş dosya yok.
- * @param {string} root @param {string} tag
+ * @param {string} root @param {string} tag @param {string | null} [commit] beklenen commit (yoksa etiketin şimdiki commit'i)
  * @returns {{ clean: boolean, changed: string[], head: string | null }}
  */
-export function folderChanges(root, tag) {
+export function folderChanges(root, tag, commit = null) {
   const dir = join(corePaths(root).core, tag);
-  if (!existsSync(join(dir, ".git"))) return { clean: false, changed: ["(version folder missing)"], head: null };
+  if (!existsSync(join(dir, ".git")))
+    return { clean: false, changed: ["(version folder missing)"], head: null };
   const changed = [];
   let head = null;
   try {
     head = git(["rev-parse", "HEAD"], dir);
-    if (head !== tagCommit(root, tag)) changed.push(`(HEAD is not ${tag})`);
+    if (head !== (commit ?? tagCommit(root, tag))) changed.push(`(HEAD is not ${tag})`);
   } catch {
     changed.push("(HEAD unreadable)");
   }
@@ -291,7 +355,10 @@ export function folderChanges(root, tag) {
     }
     // git() kırpar; porcelain satırı boşlukla başlayabilir (" M dosya").
     const st = execFileSync("git", ["status", "--porcelain", "-z", "--untracked-files=all"], {
-      cwd: dir, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
+      cwd: dir,
+      encoding: "utf8",
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
     });
     for (const e of st.split("\0").filter(Boolean)) {
       const f = e.slice(3);
@@ -314,8 +381,9 @@ export function checkIntegrity(root, o = {}) {
   const checkedAt = new Date().toISOString();
   const version = currentVersion(root);
   if (!version) return { state: "none", version: null, changed: [], signature: null, checkedAt };
-  const f = folderChanges(root, version);
   const signature = o.signature === false ? null : verifyTag(root, version);
+  // İmza doğrulandıysa karşılaştırma doğrulanan commit'le (etiket adının şimdiki yeriyle değil).
+  const f = folderChanges(root, version, signature?.ok ? (signature.commit ?? null) : null);
   const state = !f.clean ? "modified" : signature && !signature.ok ? "unsigned" : "clean";
   return { state, version, changed: f.changed.slice(0, 50), signature, checkedAt };
 }
@@ -325,15 +393,16 @@ export function checkIntegrity(root, o = {}) {
  * dosyalar etiketten, yeni dosyalar silinir (yok sayılanlar — node_modules, .next — kalır).
  * @param {string} root @param {string} tag
  */
-export function resetFolder(root, tag) {
+export function resetFolder(root, tag, commit = tagCommit(root, tag)) {
   const dir = join(corePaths(root).core, tag);
   setTrackedReadOnly(dir, false);
   const flagged = git(["ls-files", "-v"], dir)
     .split(/\r?\n/)
     .filter((l) => /^([a-z]|S) /.test(l))
     .map((l) => l.slice(2));
-  if (flagged.length) git(["update-index", "--no-assume-unchanged", "--no-skip-worktree", "--", ...flagged], dir);
-  git(["reset", "--hard", tagCommit(root, tag)], dir);
+  if (flagged.length)
+    git(["update-index", "--no-assume-unchanged", "--no-skip-worktree", "--", ...flagged], dir);
+  git(["reset", "--hard", commit], dir);
   git(["clean", "-fd"], dir);
 }
 
@@ -410,9 +479,7 @@ export function isAbandoned(journal, alive = processAlive) {
 
 /** Sürüm klasöründeki git'li dosyalar. @param {string} dir */
 export function trackedFiles(dir) {
-  return git(["ls-files", "-z"], dir)
-    .split("\0")
-    .filter(Boolean);
+  return git(["ls-files", "-z"], dir).split("\0").filter(Boolean);
 }
 
 /**
@@ -434,14 +501,17 @@ export function setTrackedReadOnly(dir, readOnly) {
   return n;
 }
 
-/** Etiketten sürüm klasörü açar (varsa dokunmaz). @param {string} root @param {string} tag */
-export function addVersionFolder(root, tag) {
+/**
+ * Etiketten sürüm klasörü açar (varsa dokunmaz). İçerik `commit`ten: doğrulanan commit verilmeli
+ * (verilmezse etiket adı kullanılır). @param {string} root @param {string} tag @param {string} [commit]
+ */
+export function addVersionFolder(root, tag, commit = tag) {
   const p = corePaths(root);
   const dir = join(p.core, tag);
   if (existsSync(join(dir, ".git"))) return dir;
   if (existsSync(dir)) rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); // yarım kalmış önceki deneme
   git(["worktree", "prune"], p.repo);
-  git(["worktree", "add", "--detach", "--force", dir, tag], p.repo);
+  git(["worktree", "add", "--detach", "--force", dir, commit], p.repo);
   return dir;
 }
 

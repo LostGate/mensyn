@@ -43,7 +43,8 @@ export const backgroundLibText: Loosen<TurkishLibTexts["backgroundLibText"]> = {
   sirada: (place?: number) => (place ? `#${place} in queue` : "queued"),
   remained: (duration: string) => `~${duration} left`,
   estimateExceeded: (duration: string) => `over estimate (${duration})`,
-  fromRun: (n: number, dropped: boolean) => `from ${n} ${dropped ? "failed " : ""}${plural(n, "run")}`,
+  fromRun: (n: number, dropped: boolean) =>
+    `from ${n} ${dropped ? "failed " : ""}${plural(n, "run")}`,
 };
 
 export const workshopText: Loosen<TurkishLibTexts["workshopText"]> = {
@@ -94,10 +95,12 @@ export const workshopText: Loosen<TurkishLibTexts["workshopText"]> = {
 export const teamLibText: Loosen<TurkishLibTexts["teamLibText"]> = {
   forward: "Allow",
   alwaysForward: "Always allow",
-  pendingOne: (name: string, permission: boolean) => (permission ? `${name} wants permission` : `${name} is waiting`),
+  pendingOne: (name: string, permission: boolean) =>
+    permission ? `${name} wants permission` : `${name} is waiting`,
   pendingTwo: (a: string, b: string) => `${a} and ${b} are waiting`,
   pendingMany: (a: string, b: string, n: number) => `${a}, ${b} +${n} waiting`,
-  pendingOther: (n: number, approval: boolean) => `${n} ${approval ? (n === 1 ? "approval" : "approvals") : "pending"}`,
+  pendingOther: (n: number, approval: boolean) =>
+    `${n} ${approval ? (n === 1 ? "approval" : "approvals") : "pending"}`,
   pendingOtherOnly: (other: string) => `${other} waiting`,
   reddet: "Reject",
   sendAnswers: "Submit answers",

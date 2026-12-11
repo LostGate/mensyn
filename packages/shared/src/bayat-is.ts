@@ -67,7 +67,13 @@ export function staleTasks(
     const lastProgress = Math.max(task.updatedAt, u.sonEtkinlik ?? 0, list);
     const idleMs = now - lastProgress;
     if (idleMs >= thresholdMs)
-      result.push({ no: task.no, role: task.role, lastProgress: lastProgress, updatedAt: task.updatedAt, idleMs: idleMs });
+      result.push({
+        no: task.no,
+        role: task.role,
+        lastProgress: lastProgress,
+        updatedAt: task.updatedAt,
+        idleMs: idleMs,
+      });
   }
   return result;
 }

@@ -4,21 +4,15 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import {
-  WorkGate,
-  GATE_STATUS,
-  GATE_DELAY,
-  writeGateRequest,
-  type GateStatus,
-} from "./work-gate";
+import { WorkGate, GATE_STATUS, GATE_DELAY, writeGateRequest, type GateStatus } from "./work-gate";
 import type { TaskRecord } from "./team/task-ledger";
-import { CONTINUE_IDLE_MS, CONTINUE_FILE, CONTINUE_LIFETIME_MS, UpdateContinue } from "./update-resume";
 import {
-  CLOSING_CONTINUE_FILE,
-  ClosingWatcher,
-  isClosingBusy,
-  serverIdentity,
-} from "./shutdown";
+  CONTINUE_IDLE_MS,
+  CONTINUE_FILE,
+  CONTINUE_LIFETIME_MS,
+  UpdateContinue,
+} from "./update-resume";
+import { CLOSING_CONTINUE_FILE, ClosingWatcher, isClosingBusy, serverIdentity } from "./shutdown";
 import type { Logger } from "./logger";
 
 const log = { info() {}, warn() {}, error() {} } as unknown as Logger;
@@ -50,7 +44,12 @@ const empty = (id: string, t = 0) => ({ id, busy: false, open: true, lastOutputA
 const busy = (id: string, t = 0) => ({ id, busy: true, open: true, lastOutputAt: t });
 
 /** Bir koordinatör süreci: index.ts'teki bağlantının aynısı (kapı + kapanış bekçisi + iki devam). */
-function coordinatorProcess(dir: string, pid: number, hour: { t: number }, server: { pid: number; baslangic: string }) {
+function coordinatorProcess(
+  dir: string,
+  pid: number,
+  hour: { t: number },
+  server: { pid: number; baslangic: string },
+) {
   const teamLike = {
     bagli: true,
     sunucu: server as { pid: number; baslangic: string } | null,
@@ -150,7 +149,11 @@ describe("CalismaKapisi", () => {
     // Önceki günün damgası da durum dosyası da diskte durur.
     hour.t += 8 * 3_600_000;
     const today = coordinatorProcess(dir, 2, hour, { pid: 200, baslangic: "B" });
-    today.ekip.uyeler = [empty("calisan3", hour.t), empty("calisan6", hour.t), empty("calisan1", hour.t)];
+    today.ekip.uyeler = [
+      empty("calisan3", hour.t),
+      empty("calisan6", hour.t),
+      empty("calisan1", hour.t),
+    ];
     // Ali iki saat Workspace'i açmıyor: hiçbir mesaj, hiçbir kuyruk işi.
     today.sur(2 * 3_600_000);
     expect(today.ekip.gelen).toEqual([]);

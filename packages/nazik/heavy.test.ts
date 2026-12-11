@@ -177,7 +177,9 @@ describe("ağır komut tanıma", () => {
     expect(serverCommand("nazik calistir --kapanir -- npm start")).toEqual([]);
     expect(serverCommand("nazik calistir -- npm test")).toEqual([]);
     // yeni ad (takma ad): aynı kural
-    expect(serverCommand("throttle run -- npm run dev")).toEqual([{ reason: "npm run dev", throttled: true }]);
+    expect(serverCommand("throttle run -- npm run dev")).toEqual([
+      { reason: "npm run dev", throttled: true },
+    ]);
     expect(serverCommand("throttle run --exits -- npm start")).toEqual([]);
   });
 
@@ -195,24 +197,27 @@ describe("ağır komut tanıma", () => {
     expect(hookDecision({ tool_name: "Bash", tool_input: { command: "npm run dev" } })).toBeNull();
   });
 
-  it.each(["hook.mjs", "kanca.mjs"])("%s süreci: stdin'den kanca JSON'u okur, ağırsa ret JSON'u yazar; bozuk girdide sessiz", (file) => {
-    const hook = fileURLToPath(new URL(`./${file}`, import.meta.url));
-    const run = (input: string) =>
-      spawnSync(process.execPath, [hook], { input: input, encoding: "utf8", windowsHide: true });
-    const r = run(
-      JSON.stringify({
-        hook_event_name: "PreToolUse",
-        tool_name: "Bash",
-        tool_input: { command: "npm test" },
-      }),
-    );
-    expect(r.status).toBe(0);
-    expect(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision).toBe("deny");
-    const h = run(JSON.stringify({ tool_name: "Bash", tool_input: { command: "git status" } }));
-    expect(h.status).toBe(0);
-    expect(h.stdout).toBe("");
-    const b = run("bozuk");
-    expect(b.status).toBe(0);
-    expect(b.stdout).toBe("");
-  });
+  it.each(["hook.mjs", "kanca.mjs"])(
+    "%s süreci: stdin'den kanca JSON'u okur, ağırsa ret JSON'u yazar; bozuk girdide sessiz",
+    (file) => {
+      const hook = fileURLToPath(new URL(`./${file}`, import.meta.url));
+      const run = (input: string) =>
+        spawnSync(process.execPath, [hook], { input: input, encoding: "utf8", windowsHide: true });
+      const r = run(
+        JSON.stringify({
+          hook_event_name: "PreToolUse",
+          tool_name: "Bash",
+          tool_input: { command: "npm test" },
+        }),
+      );
+      expect(r.status).toBe(0);
+      expect(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision).toBe("deny");
+      const h = run(JSON.stringify({ tool_name: "Bash", tool_input: { command: "git status" } }));
+      expect(h.status).toBe(0);
+      expect(h.stdout).toBe("");
+      const b = run("bozuk");
+      expect(b.status).toBe(0);
+      expect(b.stdout).toBe("");
+    },
+  );
 });

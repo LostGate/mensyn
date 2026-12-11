@@ -68,10 +68,16 @@ describe("bağlam ölçümü (transcript)", () => {
 
 describe("temizlik kararı", () => {
   it("eşik altında ya da boşta değilken bir şey yapmaz", () => {
-    expect(cleanupDecision(emptyCleanup(), measure({ context: 100_000 }), setting, 0).action).toBeNull();
-    expect(cleanupDecision(emptyCleanup(), measure({ bostaMs: 10 * MIN }), setting, 0).action).toBeNull();
+    expect(
+      cleanupDecision(emptyCleanup(), measure({ context: 100_000 }), setting, 0).action,
+    ).toBeNull();
+    expect(
+      cleanupDecision(emptyCleanup(), measure({ bostaMs: 10 * MIN }), setting, 0).action,
+    ).toBeNull();
     expect(cleanupDecision(emptyCleanup(), measure({ open: false }), setting, 0).action).toBeNull();
-    expect(cleanupDecision(emptyCleanup(), measure({}), { ...setting, open: false }, 0).action).toBeNull();
+    expect(
+      cleanupDecision(emptyCleanup(), measure({}), { ...setting, open: false }, 0).action,
+    ).toBeNull();
   });
 
   it("boşta + eşik üstü → özetle; eski ölçümle yeniden özetlemez, yeni büyük ölçümde bekleme sonrası yine özetler", () => {
@@ -85,7 +91,9 @@ describe("temizlik kararı", () => {
     // yeni kayıt geldi (küçük), sonra yine büyüdü
     r = cleanupDecision(r.status, measure({ context: 30_000 }), setting, WAITING_MS + 2);
     expect(r.status.cleanedContext).toBeNull();
-    expect(cleanupDecision(r.status, measure({ context: 260_000 }), setting, WAITING_MS + 3).action).toEqual({
+    expect(
+      cleanupDecision(r.status, measure({ context: 260_000 }), setting, WAITING_MS + 3).action,
+    ).toEqual({
       kind: "temizle",
     });
   });
@@ -162,8 +170,8 @@ describe("oturum temizliği uçtan uca (sahte jsonl + sahte kanca girdisi)", () 
     const silent = { info() {}, warn() {}, error() {} } as unknown as Logger;
     const team = new TeamTerminals("C:\\workspace", data, silent);
     const { settings } = team.writeRoleFiles(role);
-    const command: string = JSON.parse(readFileSync(settings, "utf8")).hooks.SessionStart[0].hooks[0]
-      .command;
+    const command: string = JSON.parse(readFileSync(settings, "utf8")).hooks.SessionStart[0]
+      .hooks[0].command;
     const hook = (source: string, sid: string) =>
       execSync(command, {
         windowsHide: true,

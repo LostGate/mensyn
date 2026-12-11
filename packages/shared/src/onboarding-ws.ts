@@ -40,8 +40,7 @@ export type OnboardingClientMessage = {
 
 /** Sunucu → istemci */
 export type OnboardingServerMessage =
-  | { t: "reply"; text: string; profile: string | null }
-  | { t: "error"; message: string };
+  { t: "reply"; text: string; profile: string | null } | { t: "error"; message: string };
 
 const MAX_TEXT = 4000;
 const MAX_PROFILE = 40_000;

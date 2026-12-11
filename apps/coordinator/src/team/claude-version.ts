@@ -13,7 +13,8 @@
 import { dataPlaceResolve, keyedResolve } from "@workspace/shared/yerlesim";
 
 /** Sürüm klasöründeki dosya (eski adla; çözümleyici diskteki adı seçer). */
-const versionFile = (root: string, oldName: string): string => keyedResolve(root, "veri/claude-surumleri", oldName);
+const versionFile = (root: string, oldName: string): string =>
+  keyedResolve(root, "veri/claude-surumleri", oldName);
 import { execFile } from "node:child_process";
 import {
   existsSync,
@@ -131,7 +132,8 @@ function writeJson(path: string, data: unknown, table?: KeyTable): void {
 }
 
 export function readStatus(root: string): VersionStatus {
-  const d = readJson<Partial<VersionStatus>>(versionFile(root, "durum.json"), VERSION_STATUS_KEYS) ?? {};
+  const d =
+    readJson<Partial<VersionStatus>>(versionFile(root, "durum.json"), VERSION_STATUS_KEYS) ?? {};
   return { ...d, kotu: d.kotu ?? [], silinecek: d.silinecek ?? [] };
 }
 
@@ -295,7 +297,9 @@ export function writeTerminalVersion(root: string, role: string, record: Version
   // alan 12: eski anahtarlar da yazılır (eski süreçler ve geri alma)
   writeJson(
     path,
-    Object.fromEntries(Object.entries(all).map(([k, v]) => [k, storedWrite(v, TERMINAL_VERSION_KEYS)])),
+    Object.fromEntries(
+      Object.entries(all).map(([k, v]) => [k, storedWrite(v, TERMINAL_VERSION_KEYS)]),
+    ),
   );
 }
 
@@ -350,11 +354,16 @@ export function pickVersion(
 }
 
 /** Klasör ayarlıysa durum dosyasına göre, değilse package-lock exe'si. */
-export function activeVersion(s: { compatible?: boolean; env?: NodeJS.ProcessEnv } = {}): VersionRecord {
+export function activeVersion(
+  s: { compatible?: boolean; env?: NodeJS.ProcessEnv } = {},
+): VersionRecord {
   const p = paketExe();
   const root = versionFolder(s.env);
   const d = root ? readStatus(root) : { kotu: [], silinecek: [] };
-  const paket: VersionRecord = { ...p, cli: d.paket?.sdk === p.sdk ? d.paket.cli : cliEstimated(p.sdk) };
+  const paket: VersionRecord = {
+    ...p,
+    cli: d.paket?.sdk === p.sdk ? d.paket.cli : cliEstimated(p.sdk),
+  };
   if (!root) return paket;
   return pickVersion(d, badVersions(root), paket, s.compatible ? { compatible: p.sdk } : {});
 }

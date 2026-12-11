@@ -1,6 +1,13 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { describeToolUse, isQuotaMessage, parseResetTime, sdkEnvironment } from "./client";
+import { readFileSync } from "node:fs";
+import {
+  clientAppLabel,
+  describeToolUse,
+  isQuotaMessage,
+  parseResetTime,
+  sdkEnvironment,
+} from "./client";
 
 describe("kota algılama", () => {
   it("SDK'nın fırlattığı limit hatalarını tanır", () => {
@@ -52,5 +59,18 @@ describe("describeToolUse", () => {
     );
     expect(describeToolUse("Bash", { command: "npm test" }, cwd)).toBe("Command: npm test");
     expect(describeToolUse("mcp__workspace__adim_bildir", {}, cwd)).toBeNull();
+  });
+});
+
+describe("clientAppLabel", () => {
+  it("SDK'ya kök package.json sürümüyle mensyn olarak tanıtır; CLI'ya etiket geçmez", () => {
+    const root = JSON.parse(
+      readFileSync(new URL("../../../../package.json", import.meta.url), "utf8"),
+    ) as { version: string };
+    expect(clientAppLabel()).toBe(`mensyn/${root.version}`);
+    expect(sdkEnvironment("subscription").CLAUDE_AGENT_SDK_CLIENT_APP).toBe(
+      `mensyn/${root.version}`,
+    );
+    expect(clientAppLabel("C:/yok/package.json")).toBe("mensyn");
   });
 });

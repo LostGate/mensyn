@@ -163,7 +163,9 @@ export function computeProgress(list, started, total, now, paused = false) {
   if (session.length) {
     // ilk kare açılış (sahne kurma) süresini de taşır: 2+ karede kareler arası ortalama alınır
     const frameMs =
-      session.length >= 2 ? (session.at(-1) - session[0]) / (session.length - 1) : session[0] - started;
+      session.length >= 2
+        ? (session.at(-1) - session[0]) / (session.length - 1)
+        : session[0] - started;
     if (frameMs > 0) out.kareMs = Math.round(frameMs);
     if (out.kareMs && out.toplamKare && !paused) {
       const end = Math.max(now, session.at(-1) + out.kareMs * (out.toplamKare - finished));

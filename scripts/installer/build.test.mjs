@@ -7,7 +7,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { bmp24 } from "./art.mjs";
-import { innoVersion, issDefines, KIT_CMD, latestTag, parseArgs, TREE_PATHS } from "./build.mjs";
+import {
+  innoVersion,
+  issDefines,
+  KIT_CMD,
+  latestTag,
+  parseArgs,
+  TREE_PATHS,
+  UPSTREAM,
+} from "./build.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = join(HERE, "..");
@@ -108,6 +116,15 @@ describe("mensyn.iss ↔ setup.ps1 contract", () => {
       expect(iss).toContain(a);
     expect(iss).toContain("-CheckRoot -Root");
   });
+  it("asks once for Claude Code folder trust and passes it to setup.ps1", () => {
+    expect(iss).toMatch(/^Name: "trustfolder"; Description: "\{cm:TaskTrust\}"$/m);
+    expect(iss).toContain(
+      "if WizardIsTaskSelected('trustfolder') then Params := Params + ' -TrustFolder';",
+    );
+    expect(setup).toMatch(/\[switch\]\$TrustFolder/);
+    for (const n of ["WizardSelectTasks", "SelectTasksDesc", "SelectTasksLabel2"])
+      for (const l of ["tr", "en"]) expect(iss).toMatch(new RegExp(`^${l}\\.${n}=`, "m"));
+  });
   it("has every custom message in Turkish and English", () => {
     const used = [
       ...new Set([...iss.matchAll(/(?:CustomMessage\('|\{cm:)(\w+)/g)].map((m) => m[1])),
@@ -169,6 +186,20 @@ describe("get-mensyn.ps1 contract", () => {
     expect(KIT_CMD).toContain("$env:MENSYN_REPO='%~dp0mensyn.bundle'");
     expect(KIT_CMD).toContain("'%~dp0get-mensyn.ps1' | Invoke-Expression");
     expect(text).toContain('(Split-Path -Parent $repo) "scripts\\setup.ps1"');
+  });
+  it("points at the Mensyn repository, the same one the installer updates from", () => {
+    expect(UPSTREAM).toBe("https://github.com/LostGate/mensyn.git");
+    expect(text).toContain(`$site = "${UPSTREAM.replace(/\.git$/, "")}"`);
+    expect(text).toContain('"https://raw.githubusercontent.com/LostGate/mensyn/main"');
+    expect(text).toContain(
+      "irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex",
+    );
+    expect(text).not.toMatch(/MENSYN_OWNER|MENSYN_URL/);
+  });
+  it("never waits on a git credential prompt and explains an unreachable repository", () => {
+    expect(text).toContain('$env:GIT_TERMINAL_PROMPT = "0"; $env:GCM_INTERACTIVE = "never"');
+    expect(text).toContain("throw (Get-Unreachable $source)");
+    expect(text).toContain('throw (Get-Unreachable "git clone $repo")');
   });
 });
 
@@ -251,8 +282,40 @@ describe.runIf(win)("uninstall.ps1", () => {
 describe("get-mensyn.ps1 default source", () => {
   const text = readFileSync(join(SCRIPTS, "get-mensyn.ps1"), "utf8");
   it("points at the published repository, with no placeholder left", () => {
-    expect(text).toContain('"https://github.com/LostGate/mensyn.git"');
+    expect(text).toContain('$site = "https://github.com/LostGate/mensyn"');
+    expect(text).toContain('"$site.git"');
     expect(text).toContain('"https://raw.githubusercontent.com/LostGate/mensyn/main"');
     expect(text).not.toMatch(/MENSYN_OWNER|MENSYN_URL/);
+  });
+});
+
+describe.runIf(win)("get-mensyn.ps1", () => {
+  it("stops with a clear reason when the repository address does not answer", () => {
+    const missing = temp("mensyn-get-missing-");
+    const r = spawnSync(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        `[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Content -Raw -Encoding UTF8 '${join(SCRIPTS, "get-mensyn.ps1")}' | Invoke-Expression`,
+      ],
+      {
+        encoding: "utf8",
+        windowsHide: true,
+        env: {
+          ...process.env,
+          MENSYN_REPO: "",
+          MENSYN_ROOT: "",
+          // Ağsız deneme: yayımlanmamış depo gibi yanıt vermeyen ham adres.
+          MENSYN_RAW: `file:///${missing.replaceAll("\\", "/")}`,
+        },
+      },
+    );
+    expect(r.stdout).toMatch(/Mensyn deposuna ulaşılamadı: file:\/\/\/.*\/scripts\/setup\.ps1/);
+    expect(r.stdout).toMatch(/henüz yayımlanmamış, adres yanlış ya da internet bağlantısı yok/);
+    expect(r.stdout).toContain("Depo: https://github.com/LostGate/mensyn");
+    expect(r.stdout).toMatch(/MENSYN_REPO/);
   });
 });

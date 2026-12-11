@@ -67,7 +67,9 @@ export function parseChatMessage(raw: string): ChatClientMessage | null {
   try {
     const m = JSON.parse(raw) as Record<string, unknown>;
     if (m.t === "gonder" && typeof m.text === "string" && m.text.length <= TEXT_MAX) {
-      const additions = Array.isArray(m.attachments) ? m.attachments.filter(isExtra).slice(0, EXTRA_MAX) : [];
+      const additions = Array.isArray(m.attachments)
+        ? m.attachments.filter(isExtra).slice(0, EXTRA_MAX)
+        : [];
       return { t: "gonder", text: m.text, ...(additions.length ? { attachments: additions } : {}) };
     }
     if (m.t === "izin_cevap" && typeof m.id === "string" && typeof m.permission === "boolean") {

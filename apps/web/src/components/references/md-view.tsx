@@ -65,8 +65,7 @@ export function separateToBlocks(md: string): Block[] {
     if (s.trim().startsWith("```")) {
       const code: string[] = [];
       i++;
-      while (i < lines.length && !lines[i]!.trim().startsWith("```"))
-        code.push(lines[i++]!);
+      while (i < lines.length && !lines[i]!.trim().startsWith("```")) code.push(lines[i++]!);
       i++;
       blocks.push({ tur: "kod", metin: code.join("\n") });
       continue;
@@ -129,8 +128,7 @@ export function ShowMd({
   className?: string;
 }) {
   let blocks = separateToBlocks(text);
-  if (skipTitle && blocks[0]?.tur === "baslik" && blocks[0].seviye === 1)
-    blocks = blocks.slice(1);
+  if (skipTitle && blocks[0]?.tur === "baslik" && blocks[0].seviye === 1) blocks = blocks.slice(1);
   return (
     <div
       className={cn(

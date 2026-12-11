@@ -222,6 +222,7 @@ describe("arayüz dili: İngilizce sözlükler", () => {
       await import("./strings-lib"),
       await import("./strings-extra"),
       await import("./strings-settings"),
+      await import("./strings-checklist"),
     ];
     const collected: { yol: string; metin: string }[] = [];
     for (const m of modules)

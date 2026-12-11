@@ -100,7 +100,12 @@ export interface CliControlRequest {
 
 export interface CliControlResponse {
   type: "control_response";
-  response: { subtype: "success" | "error"; request_id: string; response?: unknown; error?: string };
+  response: {
+    subtype: "success" | "error";
+    request_id: string;
+    response?: unknown;
+    error?: string;
+  };
 }
 
 export interface CliOtherMessage {

@@ -71,7 +71,12 @@ export function measureContrast() {
     const r = ratio(blend(color, ground), ground);
     const token = el instanceof SVGElement ? tokenColor[colorStr] : tokenColor[st.color];
     const role = roleName[token] ?? "diger";
-    const g = (groups[role] ??= { rol: role, esik: role === "govde" ? 7 : 4.5, min: Infinity, adet: 0 });
+    const g = (groups[role] ??= {
+      rol: role,
+      esik: role === "govde" ? 7 : 4.5,
+      min: Infinity,
+      adet: 0,
+    });
     g.adet++;
     if (r < g.min) {
       g.min = r;

@@ -35,7 +35,8 @@ const EN_WORDS = new Set(
 );
 
 /** Türkçe ek kalıpları (bitişik yazılmış soru eki dahil: "geçtimi", "oldumu"). */
-const TR_SUFFIX = /(iyor|ıyor|uyor|üyor|yor)(um|sun|uz|lar|du|muş|mus)?$|(mış|miş|muş|müş)$|(dı|di|du|dü|tı|ti|tu|tü)(m|n|k|mı|mi|mu|mü)$|(ları|leri|lar|ler)(ı|i|da|de|dan|den)?$|(sın|sin|sun|sün|alım|elim|alim)$/;
+const TR_SUFFIX =
+  /(iyor|ıyor|uyor|üyor|yor)(um|sun|uz|lar|du|muş|mus)?$|(mış|miş|muş|müş)$|(dı|di|du|dü|tı|ti|tu|tü)(m|n|k|mı|mi|mu|mü)$|(ları|leri|lar|ler)(ı|i|da|de|dan|den)?$|(sın|sin|sun|sün|alım|elim|alim)$/;
 
 /** Kod, yol, adres ve komut gibi dilden bağımsız parçaları atar. */
 function proseOnly(text: string): string {
@@ -89,7 +90,11 @@ export function resolveReplyLanguage(
 }
 
 /** Modele eklenen gizli satır (sohbette görünmez). `name`: kullanıcının hitabı. */
-export function replyLanguageLine(language: ReplyLanguage, source: LanguageSource, name: string): string {
+export function replyLanguageLine(
+  language: ReplyLanguage,
+  source: LanguageSource,
+  name: string,
+): string {
   if (language === "tr") {
     const why = source === "message" ? `${name} Türkçe yazdı` : `${name} Türkçe konuşuyor`;
     return `[Sistem · cevap dili: Türkçe — ${why}; cevabın tamamı Türkçe, yalnız kod/komut/yol olduğu gibi]`;

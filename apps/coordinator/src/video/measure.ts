@@ -1,7 +1,15 @@
 // `video kontrol` ölçüm adımı: ffprobe/ffmpeg çağırır, `check.ts`'teki saf hesaplarla madde listesi
 // kurar. Analiz 320 px genişliğe küçültülmüş kopyada yapılır (hızlı; render değildir).
 import { spawnSync } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  readSync,
+  statSync,
+} from "node:fs";
 import { join } from "node:path";
 import {
   parseSubtitle,
@@ -26,7 +34,11 @@ const FFMPEG = process.env.FFMPEG || "ffmpeg";
 const FFPROBE = process.env.FFPROBE || "ffprobe";
 
 function run(command: string, args: string[]): { kod: number; cikti: string; hata: string } {
-  const r = spawnSync(command, args, { encoding: "utf8", maxBuffer: 512 * 1024 * 1024, windowsHide: true });
+  const r = spawnSync(command, args, {
+    encoding: "utf8",
+    maxBuffer: 512 * 1024 * 1024,
+    windowsHide: true,
+  });
   if (r.error) throw r.error;
   return { kod: r.status ?? 1, cikti: r.stdout ?? "", hata: r.stderr ?? "" };
 }
@@ -59,7 +71,15 @@ interface Probe {
 }
 
 export function probe(file: string): Probe {
-  const r = run(FFPROBE, ["-v", "error", "-print_format", "json", "-show_streams", "-show_format", file]);
+  const r = run(FFPROBE, [
+    "-v",
+    "error",
+    "-print_format",
+    "json",
+    "-show_streams",
+    "-show_format",
+    file,
+  ]);
   if (r.kod !== 0) throw new Error(`ffprobe could not read: ${r.hata.trim().slice(0, 300)}`);
   return JSON.parse(r.cikti) as Probe;
 }
@@ -146,7 +166,12 @@ export function videoCheck(g: CheckInput): Entry[] {
     no: "video.md",
     ad: "faststart (moov first)",
     sonuc: fs === null ? "ölçülemedi" : fs ? "geçti" : "kaldı",
-    deger: fs === null ? "top-level boxes could not be read" : fs ? "moov before mdat" : "moov at the end",
+    deger:
+      fs === null
+        ? "top-level boxes could not be read"
+        : fs
+          ? "moov before mdat"
+          : "moov at the end",
     yer: "MP4 box order",
   });
 
@@ -154,9 +179,16 @@ export function videoCheck(g: CheckInput): Entry[] {
   let momentary: ReturnType<typeof parseMetadata> = [];
   if (a) {
     const r = run(FFMPEG, [
-      "-hide_banner", "-nostats", "-i", g.dosya, "-vn",
-      "-af", "ebur128=peak=true:metadata=1,ametadata=print:key=lavfi.r128.M",
-      "-f", "null", "-",
+      "-hide_banner",
+      "-nostats",
+      "-i",
+      g.dosya,
+      "-vn",
+      "-af",
+      "ebur128=peak=true:metadata=1,ametadata=print:key=lavfi.r128.M",
+      "-f",
+      "null",
+      "-",
     ]);
     const oz = ebur128Summary(r.hata);
     momentary = parseMetadata(r.hata);
@@ -183,22 +215,57 @@ export function videoCheck(g: CheckInput): Entry[] {
       yer: "ffprobe",
     });
   } else {
-    m.push({ no: "video.md", ad: "Audio", sonuc: "kaldı", deger: "no audio stream", yer: "ffprobe" });
+    m.push({
+      no: "video.md",
+      ad: "Audio",
+      sonuc: "kaldı",
+      deger: "no audio stream",
+      yer: "ffprobe",
+    });
   }
 
   // --- görüntü analizleri ---
   const bright = parseMetadata(
-    run(FFMPEG, ["-hide_banner", "-nostats", "-i", g.dosya, "-an", "-vf", `${ANALYSIS},signalstats,metadata=print`, "-f", "null", "-"]).hata,
+    run(FFMPEG, [
+      "-hide_banner",
+      "-nostats",
+      "-i",
+      g.dosya,
+      "-an",
+      "-vf",
+      `${ANALYSIS},signalstats,metadata=print`,
+      "-f",
+      "null",
+      "-",
+    ]).hata,
   );
   const difference = parseMetadata(
     run(FFMPEG, [
-      "-hide_banner", "-nostats", "-i", g.dosya, "-an",
-      "-vf", `${ANALYSIS},tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG`,
-      "-f", "null", "-",
+      "-hide_banner",
+      "-nostats",
+      "-i",
+      g.dosya,
+      "-an",
+      "-vf",
+      `${ANALYSIS},tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG`,
+      "-f",
+      "null",
+      "-",
     ]).hata,
   );
   const cuts = sceneCuts(
-    run(FFMPEG, ["-hide_banner", "-nostats", "-i", g.dosya, "-an", "-vf", "scale=320:-2,scdet=threshold=10", "-f", "null", "-"]).hata,
+    run(FFMPEG, [
+      "-hide_banner",
+      "-nostats",
+      "-i",
+      g.dosya,
+      "-an",
+      "-vf",
+      "scale=320:-2,scdet=threshold=10",
+      "-f",
+      "null",
+      "-",
+    ]).hata,
   );
 
   // md. 6: ilk kare ve ilk 2 sn
@@ -206,7 +273,9 @@ export function videoCheck(g: CheckInput): Entry[] {
   const interval = first ? (first.YMAX ?? 0) - (first.YMIN ?? 0) : 0;
   const firstPlain = !first || interval < 24;
   const firstTwo = difference.filter((k) => k.t <= 2);
-  const firstTwoFrozen = firstTwo.length > 0 && firstTwo.filter((k) => (k.YAVG ?? 99) < 0.35).length / firstTwo.length > 0.9;
+  const firstTwoFrozen =
+    firstTwo.length > 0 &&
+    firstTwo.filter((k) => (k.YAVG ?? 99) < 0.35).length / firstTwo.length > 0.9;
   m.push({
     no: "6",
     ad: "First frame is not flat/black, there is motion in the first 2 s",
@@ -233,7 +302,9 @@ export function videoCheck(g: CheckInput): Entry[] {
     no: "9",
     ad: "No sudden brightness jump at transitions (Δ ≤ 50/255)",
     sonuc: spike.length ? "kaldı" : "geçti",
-    deger: spike.length ? spike.map((s) => `${zk(s.t)} Δ${s.difference}`).join(", ") : `largest Δ ${Math.max(0, ...bright.slice(1).map((k, i) => Math.abs((k.YAVG ?? 0) - (bright[i]!.YAVG ?? 0)))).toFixed(1)}`,
+    deger: spike.length
+      ? spike.map((s) => `${zk(s.t)} Δ${s.difference}`).join(", ")
+      : `largest Δ ${Math.max(0, ...bright.slice(1).map((k, i) => Math.abs((k.YAVG ?? 0) - (bright[i]!.YAVG ?? 0)))).toFixed(1)}`,
     yer: "signalstats YAVG @10 fps",
   });
 
@@ -244,7 +315,9 @@ export function videoCheck(g: CheckInput): Entry[] {
       no: "8",
       ad: "Cut/major motion within ±2 frames of the sound",
       sonuc: "ölçülemedi",
-      deger: moments.length ? `listen: ${moments.map((x) => `${zk(x.t)} ${x.neden}`).join("; ")}` : `no risky moment (${cuts.length} cuts)`,
+      deger: moments.length
+        ? `listen: ${moments.map((x) => `${zk(x.t)} ${x.neden}`).join("; ")}`
+        : `no risky moment (${cuts.length} cuts)`,
       yer: "scdet cuts + ebur128 momentary; verify by ear",
     });
   }
@@ -266,18 +339,29 @@ export function videoCheck(g: CheckInput): Entry[] {
     args.push(
       "-filter_complex",
       `${times.map((_, i) => `[${i}:v]${box},scale=-2:960[k${i}]`).join(";")};${times.map((_, i) => `[k${i}]`).join("")}hstack=inputs=3`,
-      "-frames:v", "1", png,
+      "-frames:v",
+      "1",
+      png,
     );
     const r = run(FFMPEG, args);
     m.push({
       no: "5",
       ad: "No important content in the platform UI area",
       sonuc: "ölçülemedi",
-      deger: r.kod === 0 ? "visual check: no text/faces in the red areas" : `template could not be produced: ${r.hata.trim().slice(0, 120)}`,
+      deger:
+        r.kod === 0
+          ? "visual check: no text/faces in the red areas"
+          : `template could not be produced: ${r.hata.trim().slice(0, 120)}`,
       yer: r.kod === 0 ? png : "ffmpeg drawbox",
     });
   } else {
-    m.push({ no: "5", ad: "Vertical safe area", sonuc: "uygulanmaz", deger: "horizontal video", yer: "-" });
+    m.push({
+      no: "5",
+      ad: "Vertical safe area",
+      sonuc: "uygulanmaz",
+      deger: "horizontal video",
+      yer: "-",
+    });
   }
 
   // md. 4 ve doğruluk: altyazı
@@ -289,12 +373,18 @@ export function videoCheck(g: CheckInput): Entry[] {
       ad: "Reading speed ≤ 17 chars/s, line ≤ 42, ≤ 2 lines",
       sonuc: problem.length ? "kaldı" : "geçti",
       deger: problem.length
-        ? problem.slice(0, 5).map((s) => `${zk(s.bas)} ${s.neden}`).join(", ") + (problem.length > 5 ? ` (+${problem.length - 5})` : "")
+        ? problem
+            .slice(0, 5)
+            .map((s) => `${zk(s.bas)} ${s.neden}`)
+            .join(", ") + (problem.length > 5 ? ` (+${problem.length - 5})` : "")
         : `${lines.length} lines clean`,
       yer: g.altyazi,
     });
     if (g.kaynak && existsSync(g.kaynak)) {
-      const none = sourcelessNumbers(lines.map((s) => s.metin).join(" "), readFileSync(g.kaynak, "utf8"));
+      const none = sourcelessNumbers(
+        lines.map((s) => s.metin).join(" "),
+        readFileSync(g.kaynak, "utf8"),
+      );
       m.push({
         no: "video.md",
         ad: "On-screen numbers are in the source list",
@@ -303,10 +393,22 @@ export function videoCheck(g: CheckInput): Entry[] {
         yer: g.kaynak,
       });
     } else {
-      m.push({ no: "video.md", ad: "On-screen numbers are in the source", sonuc: "ölçülemedi", deger: "no source file given (--kaynak)", yer: "-" });
+      m.push({
+        no: "video.md",
+        ad: "On-screen numbers are in the source",
+        sonuc: "ölçülemedi",
+        deger: "no source file given (--kaynak)",
+        yer: "-",
+      });
     }
   } else {
-    m.push({ no: "4", ad: "Reading speed", sonuc: "ölçülemedi", deger: "no subtitle file given (--altyazi SRT/JSON)", yer: "-" });
+    m.push({
+      no: "4",
+      ad: "Reading speed",
+      sonuc: "ölçülemedi",
+      deger: "no subtitle file given (--altyazi SRT/JSON)",
+      yer: "-",
+    });
   }
 
   // md. 2: geçiş tekrarı
@@ -316,11 +418,19 @@ export function videoCheck(g: CheckInput): Entry[] {
       no: "2",
       ad: "The same transition is not repeated back to back",
       sonuc: repeat.length ? "kaldı" : "geçti",
-      deger: repeat.length ? repeat.map((t) => `scene ${t.sira}: ${t.gecis}`).join(", ") : "no repeat",
+      deger: repeat.length
+        ? repeat.map((t) => `scene ${t.sira}: ${t.gecis}`).join(", ")
+        : "no repeat",
       yer: g.plan,
     });
   } else {
-    m.push({ no: "2", ad: "Transition repeat", sonuc: "ölçülemedi", deger: "no plan given (--plan JSON)", yer: "-" });
+    m.push({
+      no: "2",
+      ad: "Transition repeat",
+      sonuc: "ölçülemedi",
+      deger: "no plan given (--plan JSON)",
+      yer: "-",
+    });
   }
 
   for (const [no, name] of [
@@ -328,7 +438,13 @@ export function videoCheck(g: CheckInput): Entry[] {
     ["3", "No stutter/jumping objects"],
     ["10", "Text is sharp and aligned when its motion ends"],
   ] as const)
-    m.push({ no, ad: name, sonuc: "ölçülemedi", deger: "visual check: contact sheet + critic round", yer: "inceleme/elestirmen.md" });
+    m.push({
+      no,
+      ad: name,
+      sonuc: "ölçülemedi",
+      deger: "visual check: contact sheet + critic round",
+      yer: "inceleme/elestirmen.md",
+    });
 
   return m;
 }

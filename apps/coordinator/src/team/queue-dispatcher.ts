@@ -132,8 +132,17 @@ export function writeTeamActivity(db: Db, team: TeamLike, now = Date.now()): boo
   const messages = team.messages ? lastMessages(team.messages(now), now) : undefined;
   const coordinatorPermissions = team.izinler?.() ?? [];
   const coordinatorModels = team.coordinatorModels?.();
-  const content = JSON.stringify({ members: memberEntries, messages: messages, coordinatorPermissions: coordinatorPermissions, coordinatorModels: coordinatorModels });
-  if (lastActivity && lastActivity.content === content && now - lastActivity.time < ACTIVITY_LIVE_MS)
+  const content = JSON.stringify({
+    members: memberEntries,
+    messages: messages,
+    coordinatorPermissions: coordinatorPermissions,
+    coordinatorModels: coordinatorModels,
+  });
+  if (
+    lastActivity &&
+    lastActivity.content === content &&
+    now - lastActivity.time < ACTIVITY_LIVE_MS
+  )
     return false;
   setTeamActivity(db, {
     updated: new Date(now).toISOString(),

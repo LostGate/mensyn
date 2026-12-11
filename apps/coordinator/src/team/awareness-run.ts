@@ -130,7 +130,10 @@ export function storedAwareness(view: Omit<StatusView, never>): Record<string, u
 
 export function readStatus(file: string): StatusView | null {
   try {
-    const view = storedRead<StatusView>(JSON.parse(readFileSync(file, "utf8")), AWARENESS_FILE_KEYS);
+    const view = storedRead<StatusView>(
+      JSON.parse(readFileSync(file, "utf8")),
+      AWARENESS_FILE_KEYS,
+    );
     // Güncelleme kaydı bellekte yeni adlıdır (db ayarıyla aynı); eski dosyadaki eski adlar çevrilir.
     view.sonGuncelleme = withNewKeys(view.sonGuncelleme, UPDATE_RECORD_KEYS);
     return view;
@@ -194,7 +197,8 @@ export class AwarenessLoop {
     } catch {
       // uyarı kaynağı okunamadı
     }
-    for (const k of [...this.warningFirst.keys()]) if (!conditions.includes(k)) this.warningFirst.delete(k);
+    for (const k of [...this.warningFirst.keys()])
+      if (!conditions.includes(k)) this.warningFirst.delete(k);
     for (const k of conditions) if (!this.warningFirst.has(k)) this.warningFirst.set(k, now);
     return conditions.filter((k) => now - this.warningFirst.get(k)! >= WARNING_DELAY_MS);
   }

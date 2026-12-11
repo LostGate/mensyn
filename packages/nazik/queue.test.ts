@@ -28,7 +28,12 @@ import {
 // @ts-expect-error — düz JS modülü (tip bildirimi yok)
 import { openFocus } from "./focus.mjs";
 
-const g = (file: string, patch: Record<string, unknown> = {}) => ({ dosya: file, pid: 1, v: 2, ...patch });
+const g = (file: string, patch: Record<string, unknown> = {}) => ({
+  dosya: file,
+  pid: 1,
+  v: 2,
+  ...patch,
+});
 
 describe("ağır iş sırası (öncelik ve başlama damgası)", () => {
   it("başlamış giriş çalışıyor sayılır; boş slotu öncelikli bekleyen alır, eşitse ilk gelen", () => {
@@ -50,7 +55,11 @@ describe("ağır iş sırası (öncelik ve başlama damgası)", () => {
       g("tamtest", { tur: "test" }),
       g("derleme"),
     ];
-    expect(slotDecision(queue, "teslim2", 2)).toMatchObject({ basla: false, yer: 2, singleTest: true });
+    expect(slotDecision(queue, "teslim2", 2)).toMatchObject({
+      basla: false,
+      yer: 2,
+      singleTest: true,
+    });
     expect(slotDecision(queue, "tamtest", 2)).toMatchObject({ basla: false, singleTest: true });
     // test olmayan iş ikinci yeri alır (öndeki iki test beklese de)
     expect(slotDecision(queue, "derleme", 2)).toEqual({ basla: true });
@@ -68,9 +77,17 @@ describe("ağır iş sırası (öncelik ve başlama damgası)", () => {
     ];
     // ikinci test başlar
     expect(slotDecision(queue, "teslim2", s)).toEqual({ basla: true });
-    const two = [g("teslim1", { tur: "test", basladi: "t" }), g("teslim2", { tur: "test", basladi: "t" }), ...queue.slice(2)];
+    const two = [
+      g("teslim1", { tur: "test", basladi: "t" }),
+      g("teslim2", { tur: "test", basladi: "t" }),
+      ...queue.slice(2),
+    ];
     // iki test koşarken üçüncü (slot 3 olsa da) bekler ve sınırı söyler
-    expect(slotDecision(two, "tamtest", { cpu: 3, test: 2 })).toMatchObject({ basla: false, singleTest: true, testSlot: 2 });
+    expect(slotDecision(two, "tamtest", { cpu: 3, test: 2 })).toMatchObject({
+      basla: false,
+      singleTest: true,
+      testSlot: 2,
+    });
     // test olmayan iş üçüncü yeri alır (öndeki test beklese de)
     expect(slotDecision(two, "derleme", { cpu: 3, test: 2 })).toEqual({ basla: true });
     // slot dolu: testSlot 2 olsa da slot sınırı geçerli
@@ -100,14 +117,23 @@ describe("ağır iş sırası (öncelik ve başlama damgası)", () => {
 
   it("tek başına iş (--yalniz, günlük tam test) CPU havuzunu kendine alır; GPU ve kullanıcının işi takılmaz", () => {
     const s = { cpu: 2, gpu: 1, test: 2 };
-    const daily = (patch: Record<string, unknown> = {}) => g("tamtest", { tur: "test", yalniz: true, ...patch });
+    const daily = (patch: Record<string, unknown> = {}) =>
+      g("tamtest", { tur: "test", yalniz: true, ...patch });
     // çalışırken: render, derleme ve teslim kontrolü boş slot olsa da başlamaz
-    const running = [daily({ basladi: "t" }), g("render", { tur: "render" }), g("teslim", { tur: "test", oncelik: 1 })];
+    const running = [
+      daily({ basladi: "t" }),
+      g("render", { tur: "render" }),
+      g("teslim", { tur: "test", oncelik: 1 }),
+    ];
     expect(slotDecision(running, "render", s)).toMatchObject({ basla: false, yalniz: true });
     expect(slotDecision(running, "teslim", s)).toMatchObject({ basla: false, yalniz: true });
     // GPU işi ve kullanıcının işi başlar
-    expect(slotDecision([...running, g("blender", { havuz: "gpu" })], "blender", s)).toEqual({ basla: true });
-    expect(slotDecision([...running, g("ali", { sahip: "kullanici", oncelik: 2 })], "ali", s)).toEqual({ basla: true });
+    expect(slotDecision([...running, g("blender", { havuz: "gpu" })], "blender", s)).toEqual({
+      basla: true,
+    });
+    expect(
+      slotDecision([...running, g("ali", { sahip: "kullanici", oncelik: 2 })], "ali", s),
+    ).toEqual({ basla: true });
     // beklerken: havuzda çalışan iş varsa bekler, arkasındaki iş boş slotu alamaz (geçemez)
     const waiting = [g("render", { tur: "render", basladi: "t" }), daily(), g("derleme")];
     expect(slotDecision(waiting, "tamtest", s)).toMatchObject({ basla: false, yalniz: true });
@@ -118,8 +144,16 @@ describe("ağır iş sırası (öncelik ve başlama damgası)", () => {
     expect(slotDecision(land, "tamtest", s)).toMatchObject({ basla: false, yalniz: true });
     expect(slotDecision(land, "teslim", s)).toEqual({ basla: true });
     // duraklatılmış render havuzu meşgul saymaz; slotu bırakmış tek başına iş kimseyi tutmaz
-    expect(slotDecision([g("render", { tur: "render", basladi: "t", duraklatildi: "t" }), daily()], "tamtest", s)).toEqual({ basla: true });
-    expect(slotDecision([daily({ basladi: "t", birakti: "t" }), g("derleme")], "derleme", s)).toEqual({ basla: true });
+    expect(
+      slotDecision(
+        [g("render", { tur: "render", basladi: "t", duraklatildi: "t" }), daily()],
+        "tamtest",
+        s,
+      ),
+    ).toEqual({ basla: true });
+    expect(
+      slotDecision([daily({ basladi: "t", birakti: "t" }), g("derleme")], "derleme", s),
+    ).toEqual({ basla: true });
   });
 
   it("öncelikli giriş çalışan işi durdurmaz (aynı anda tek ağır iş)", () => {
@@ -339,7 +373,11 @@ describe("öne alma: test render'ı duraklatır", () => {
   it("boş slot varsa (slot 2) test render'ı durdurmadan başlar; dolu iki render'dan son başlayan durur", () => {
     expect(toPause([render("r"), delivery("t")], 2).size).toBe(0);
     expect(slotDecision([render("r"), delivery("t")], "t", 2).basla).toBe(true);
-    const two = [render("eski", { basladi: "2026-10-30T09:00:00Z" }), render("yeni"), delivery("t")];
+    const two = [
+      render("eski", { basladi: "2026-10-30T09:00:00Z" }),
+      render("yeni"),
+      delivery("t"),
+    ];
     expect(places(toPause(two, 2))).toEqual(["yeni"]);
   });
 
@@ -416,11 +454,7 @@ describe("odak modu ve Ali'nin işi", () => {
     // render duraklattı: Ali başlar, teslim onun arkasında bekler
     const later = [render("r", { duraklatildi: "t" }), delivery("t"), ali("m")];
     expect(slotDecision(later, "m", 1).basla).toBe(true);
-    const started = [
-      render("r", { duraklatildi: "t" }),
-      delivery("t"),
-      ali("m", { basladi: "t" }),
-    ];
+    const started = [render("r", { duraklatildi: "t" }), delivery("t"), ali("m", { basladi: "t" })];
     expect(slotDecision(started, "t", 1)).toMatchObject({ basla: false });
     // Ali'nin render'ı (askıya uygun olsa da) duraklatılmaz
     expect(canSuspend(render("x", { sahip: "kullanici" }))).toBe(false);
@@ -612,8 +646,7 @@ describe("son an koruması (render'ı test en çok ~5 dk duraklatır)", () => {
   const render = (file: string, patch: Record<string, unknown> = {}) =>
     g(file, { tur: "render", askiya: true, basladi: "2026-11-05T04:00:00Z", ...patch });
   const delivery = (file: string) => g(file, { cmd: "calisma teslim: sistem x", oncelik: 1 });
-  const ali = (file: string) =>
-    g(file, { cmd: "npm run build", sahip: "kullanici", oncelik: 2 });
+  const ali = (file: string) => g(file, { cmd: "npm run build", sahip: "kullanici", oncelik: 2 });
   const near = iso(NOW + 4 * 3600_000); // yayın günü 12:00: 4 saat kaldı
   const remote = iso(NOW + 7 * 3600_000);
 

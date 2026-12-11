@@ -46,7 +46,9 @@ export function NavItem({
     >
       <NavPending />
       {icon}
-      <span className={cn("collapsed:hidden min-w-0 flex-1 truncate", highlighted && "font-medium")}>
+      <span
+        className={cn("collapsed:hidden min-w-0 flex-1 truncate", highlighted && "font-medium")}
+      >
         {label}
       </span>
       {extra}

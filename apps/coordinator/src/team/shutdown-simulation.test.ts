@@ -245,9 +245,7 @@ describe.skipIf(!windows)("kapanış benzetimi (uçtan uca)", () => {
     }
     expect(lines.join("\n")).toContain("Shutdown: 1/1 members ready");
     expect(code).toBe(0);
-    const mark = JSON.parse(
-      readFileSync(join(o.stateDir, MARK_FILE), "utf8"),
-    ) as ClosingMarker;
+    const mark = JSON.parse(readFileSync(join(o.stateDir, MARK_FILE), "utf8")) as ClosingMarker;
     expect(mark.uyeler.map((u) => [u.id, u.hazir])).toEqual([["calisan2", true]]);
     expect(o.istemler(a.oturumlar, "[shutdown]")).toEqual({ calisan2: 1 });
 

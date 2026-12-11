@@ -7,14 +7,7 @@
 import { useRef } from "react";
 import { shellExtraText } from "@/lib/strings-extra";
 import { cn } from "@/lib/utils";
-import {
-  EDGE,
-  EDGE_W_KEY,
-  CHAT_MIN,
-  CHAT_W_KEY,
-  TERMINAL_MIN,
-  limit,
-} from "./panel-size";
+import { EDGE, EDGE_W_KEY, CHAT_MIN, CHAT_W_KEY, TERMINAL_MIN, limit } from "./panel-size";
 import { EDGE_DONE } from "./sidebar-controls";
 
 type Target = "kenar" | "sohbet";

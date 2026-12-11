@@ -107,7 +107,8 @@ try {
   kullanimYaz(64, 71);
   t0 = Date.now();
   const icerik = () => page.evaluate(() => document.body.innerText);
-  while (Date.now() - t0 < 8000 && !/%s?64|64s?%/.test(await icerik())) await page.waitForTimeout(150);
+  while (Date.now() - t0 < 8000 && !/%s?64|64s?%/.test(await icerik()))
+    await page.waitForTimeout(150);
   kontrol(
     "Kullanım sayfası: yeni yüzde tıklamadan görünür",
     /%s?64|64s?%/.test(await icerik()),

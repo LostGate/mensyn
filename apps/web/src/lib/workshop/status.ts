@@ -26,7 +26,13 @@ export interface MemberActivity {
   open: boolean;
   running: boolean;
   lastOutput: string | null;
-  action?: { kind: ActionType; detail?: string; recipient?: string; time: string; routedTo?: string };
+  action?: {
+    kind: ActionType;
+    detail?: string;
+    recipient?: string;
+    time: string;
+    routedTo?: string;
+  };
   /** Üyenin koordinatöre son "bitti" bildirimi (ISO). */
   lastDelivery?: string;
   /** Son adımlar (en eski önce): ekip kartındaki canlı akış. */
@@ -163,7 +169,9 @@ export function currentActivity(
   if (e.kind === "cevap" && e.routedTo) return workshopText.coordinatorAnswer;
   const base = workshopText.eylem[e.kind];
   if (e.kind === "mesaj" && e.recipient)
-    return workshopText.messageTyping(names[e.recipient] ?? defaultRoleName(e.recipient, activeLanguage()));
+    return workshopText.messageTyping(
+      names[e.recipient] ?? defaultRoleName(e.recipient, activeLanguage()),
+    );
   return e.detail ? `${base}: ${e.detail}` : base;
 }
 

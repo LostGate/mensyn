@@ -155,7 +155,9 @@ try {
       if (action === "birlestir" && !wt)
         fail("open a merge card in the branch's worktree (this is not a git repository).");
       if (action === "birlestir" && wt && wt.yol === resolve(mainCheckout(wt.yol))) {
-        fail("cards cannot be opened from the main checkout; run it in the worktree you opened with `work open`.");
+        fail(
+          "cards cannot be opened from the main checkout; run it in the worktree you opened with `work open`.",
+        );
       }
       // Ön kontrol (2026-10-30): dal güncel main üzerine kurulur, kontroller şimdi koşar; onay gelince
       // main ve dal değişmemişse birleşme kontrolsüz olur (calisma.ts kontrolleriKos kaydı).
@@ -277,7 +279,11 @@ try {
         lines.push(...r.commits);
       } catch (e) {
         const m = e instanceof Error ? e.message : String(e);
-        approvalCoordinatorHandOver(db, k.id, `the coordinator attempt failed too\n${m.slice(-1500)}`);
+        approvalCoordinatorHandOver(
+          db,
+          k.id,
+          `the coordinator attempt failed too\n${m.slice(-1500)}`,
+        );
         fail(`#${k.no} did not merge; the card stays with the coordinator:\n${m}`);
       }
       approvalCoordinatorMerged(db, k.id, corrections, lines.join("\n"));

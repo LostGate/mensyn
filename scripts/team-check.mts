@@ -8,7 +8,13 @@
 // güncellemeden saatler önce kapanmıştı, güncelleme bu yüzden geri alındı).
 import { readFileSync, writeFileSync } from "node:fs";
 import WebSocket from "ws";
-import { VOICE_WS_PATH, CHAT_WS_PATH, DEFAULT_WORKER_COUNT, WORKER_COUNT_MAX, terminalPort } from "@workspace/shared";
+import {
+  VOICE_WS_PATH,
+  CHAT_WS_PATH,
+  DEFAULT_WORKER_COUNT,
+  WORKER_COUNT_MAX,
+  terminalPort,
+} from "@workspace/shared";
 
 const args = process.argv.slice(2);
 function option(name: string): string | null {
@@ -37,7 +43,8 @@ async function terminalRoles(): Promise<string[]> {
     try {
       const res = await fetch(`${origin}/api/setup-view`, { signal: AbortSignal.timeout(5_000) });
       const n = ((await res.json()) as { ekip?: { calisanSayisi?: unknown } }).ekip?.calisanSayisi;
-      if (typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= WORKER_COUNT_MAX) count = n;
+      if (typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= WORKER_COUNT_MAX)
+        count = n;
       // Yanıt geldi (sayı yoksa eski biçim): beklemeden varsayılanla sürer.
       if (res.ok) break;
     } catch {
@@ -49,6 +56,13 @@ async function terminalRoles(): Promise<string[]> {
 }
 const roles = await terminalRoles();
 
+/**
+ * Tek bağlantının yanıt için beklediği süre. Terminal, durum çerçevesini ekran dökümünden sonra yollar;
+ * yük altında (teslim testleri, npm install) bu 10 sn'yi aşar. 2026-12-09: 10 sn'lik denemeler hep baştan
+ * başladığı için 90 sn boyunca on terminalin hiçbiri yetişmedi ve sağlam güncelleme geri alındı.
+ */
+const ATTEMPT_MS = 60_000;
+
 /** Yolun ilk çerçevesi `ok` koşulunu sağlayana kadar (süre dolana dek) yeniden dener. */
 async function check(path: string, ok: (m: Record<string, unknown>) => boolean): Promise<void> {
   const deadline = Date.now() + timeoutMs;
@@ -56,10 +70,13 @@ async function check(path: string, ok: (m: Record<string, unknown>) => boolean):
   while (Date.now() < deadline) {
     const result = await new Promise<string | null>((resolve) => {
       const ws = new WebSocket(base + path, { origin });
-      const timer = setTimeout(() => {
-        ws.terminate();
-        resolve("zaman aşımı");
-      }, 10_000);
+      const timer = setTimeout(
+        () => {
+          ws.terminate();
+          resolve("zaman aşımı");
+        },
+        Math.max(1000, Math.min(ATTEMPT_MS, deadline - Date.now())),
+      );
       ws.on("message", (data) => {
         try {
           if (ok(JSON.parse(String(data)) as Record<string, unknown>)) {

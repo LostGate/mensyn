@@ -52,7 +52,9 @@ export function chatRowsBefore(
     .select({ seq: chatItems.seq, veri: chatItems.data })
     .from(chatItems)
     .where(
-      before === null ? projectCondition(project) : and(projectCondition(project), lt(chatItems.seq, before)),
+      before === null
+        ? projectCondition(project)
+        : and(projectCondition(project), lt(chatItems.seq, before)),
     )
     .orderBy(desc(chatItems.seq))
     .limit(limit)
@@ -128,7 +130,9 @@ export function chatItemsLater(
   return db
     .select({ veri: chatItems.data })
     .from(chatItems)
-    .where(later ? and(projectCondition(project), gt(chatItems.at, later)) : projectCondition(project))
+    .where(
+      later ? and(projectCondition(project), gt(chatItems.at, later)) : projectCondition(project),
+    )
     .orderBy(desc(chatItems.seq))
     .limit(limit)
     .all()
@@ -173,7 +177,9 @@ export function activeChatProjects(db: Db, later: string): string[] {
 }
 
 /** En son sonuç kartı (masaüstü bildirimi için): kimlik, başlık ve oturumun projesi. */
-export function lastResultItem(db: Db): { id: string; title: string; project: string | null } | null {
+export function lastResultItem(
+  db: Db,
+): { id: string; title: string; project: string | null } | null {
   const r = db
     .select({ veri: chatItems.data, proje: chatItems.project })
     .from(chatItems)

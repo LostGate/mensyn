@@ -2,13 +2,7 @@ import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  blenderTotal,
-  computeProgress,
-  progressText,
-  split,
-  renderProgress,
-} from "./progress.mjs";
+import { blenderTotal, computeProgress, progressText, split, renderProgress } from "./progress.mjs";
 import { durationText } from "./focus.mjs";
 
 const BASE_TIME = Date.parse("2026-11-25T12:00:00Z");
@@ -57,7 +51,11 @@ describe("render ilerlemesi", () => {
     const output = mkdtempSync(join(tmpdir(), "ilerleme-"));
     writeFrame(output, 4, (i) => BASE_TIME + 5_000 + i * 2_000);
     const r = renderProgress(
-      { tur: "render", basladi: iso(BASE_TIME), cmd: `blender.exe -b sahne.blend -o ${output}/k_#### -a` },
+      {
+        tur: "render",
+        basladi: iso(BASE_TIME),
+        cmd: `blender.exe -b sahne.blend -o ${output}/k_#### -a`,
+      },
       NOW,
     );
     expect(r).toMatchObject({ bitenKare: 4, oturumKare: 4, kareMs: 2_000 });
@@ -70,13 +68,18 @@ describe("render ilerlemesi", () => {
   it("render olmayan ağır iş (test, derleme) ve karesiz render: ilerleme yok", () => {
     const d = mkdtempSync(join(tmpdir(), "ilerleme-"));
     writeFrame(d, 3, (i) => BASE_TIME + i * 1000);
-    expect(renderProgress({ tur: "test", basladi: iso(BASE_TIME), cmd: `npm test ${d}` }, NOW)).toBe(
+    expect(
+      renderProgress({ tur: "test", basladi: iso(BASE_TIME), cmd: `npm test ${d}` }, NOW),
+    ).toBe(undefined);
+    expect(renderProgress({ basladi: iso(BASE_TIME), cmd: `npm run build ${d}` }, NOW)).toBe(
       undefined,
     );
-    expect(renderProgress({ basladi: iso(BASE_TIME), cmd: `npm run build ${d}` }, NOW)).toBe(undefined);
     const idle = mkdtempSync(join(tmpdir(), "ilerleme-"));
     expect(
-      renderProgress({ tur: "render", basladi: iso(BASE_TIME), cmd: `ffmpeg -i x.mp4 ${idle}` }, NOW),
+      renderProgress(
+        { tur: "render", basladi: iso(BASE_TIME), cmd: `ffmpeg -i x.mp4 ${idle}` },
+        NOW,
+      ),
     ).toBe(undefined);
   });
 

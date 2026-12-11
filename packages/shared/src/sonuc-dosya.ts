@@ -37,14 +37,17 @@ function real(p: string): string | null {
  * `workspaceRoot` <kök>.
  */
 export function resultFileResolve(path: unknown, workspaceRoot: string): string | null {
-  if (typeof path !== "string" || !path.trim() || path.length > 1000 || !isAbsolute(path)) return null;
+  if (typeof path !== "string" || !path.trim() || path.length > 1000 || !isAbsolute(path))
+    return null;
   let full = resolve(path);
   // Arşive taşınmış teslimin eski yolu: arşivdeki karşılığına yönlenir.
   if (!existsSync(full)) {
     // Taşımadan önce kaydedilmiş yol (veri\…, teslim\…): yeni düzendeki yeri
     const moved = registeredPathResolve(full, workspaceRoot);
     const archive =
-      moved !== full ? moved : fromArchiveResolveAbsolute(placeResolve(workspaceRoot, "veri"), full);
+      moved !== full
+        ? moved
+        : fromArchiveResolveAbsolute(placeResolve(workspaceRoot, "veri"), full);
     if (!archive) return null;
     full = archive;
   }

@@ -20,9 +20,7 @@ const p = (slug: string, name: string) =>
 const projects = [p("robot", "Robot"), p("oyun", "Oyun"), p("site", "Site")];
 
 const edge = () =>
-  renderToStaticMarkup(
-    createElement(ProjectList, { projects, showProjects: true, base: "/" }),
-  );
+  renderToStaticMarkup(createElement(ProjectList, { projects, showProjects: true, base: "/" }));
 
 /** `href`li bağlantının içindeki nokta türü (yoksa null). */
 const dot = (html: string, href: string) => {

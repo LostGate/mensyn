@@ -8,7 +8,8 @@ import { join, resolve } from "node:path";
 import { workerThreadLimit } from "../packages/shared/src/makine.mjs";
 
 // TYPECHECK_ROOT: testlerde başka bir depo kökü.
-const root = (process.env.TYPECHECK_ROOT ?? process.env.TYPECHECK_KOK) || resolve(import.meta.dirname, "..");
+const root =
+  (process.env.TYPECHECK_ROOT ?? process.env.TYPECHECK_KOK) || resolve(import.meta.dirname, "..");
 const readJson = (d) => JSON.parse(readFileSync(join(d, "package.json"), "utf8"));
 
 /** Kök package.json'daki "apps/*" gibi kalıplardan typecheck betiği olan paket klasörleri. */
@@ -41,7 +42,11 @@ export function typecheckCommand(paket, directory = root) {
   const tsc = join(directory, "node_modules", "typescript", "bin", "tsc");
   const m = /^tsc(\s+[\w\s./=-]*)?$/.exec(script);
   if (m && existsSync(tsc))
-    return { cmd: process.execPath, args: [tsc, ...(m[1] ?? "").trim().split(/\s+/).filter(Boolean)], shell: false };
+    return {
+      cmd: process.execPath,
+      args: [tsc, ...(m[1] ?? "").trim().split(/\s+/).filter(Boolean)],
+      shell: false,
+    };
   return { cmd: "npm run typecheck", args: [], shell: true };
 }
 

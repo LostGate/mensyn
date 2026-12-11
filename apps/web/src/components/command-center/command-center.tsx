@@ -55,7 +55,11 @@ function IntervalSelector({ gun: day, onSelect }: { gun: number; onSelect: (g: n
         direction="asagi"
         width={176}
         etiket={t.intervalLabel}
-        ogeler={INTERVALS.map((g) => ({ id: String(g), etiket: t.interval[g]!, selected: g === day }))}
+        ogeler={INTERVALS.map((g) => ({
+          id: String(g),
+          etiket: t.interval[g]!,
+          selected: g === day,
+        }))}
         onSelect={(id) => onSelect(Number(id))}
       />
     </>
@@ -150,7 +154,12 @@ export function CommandCenter({ first }: { first: CommandCenterData }) {
               <IntervalSelector gun={day} onSelect={setDay} />
             </div>
             <Chart grafik={data.grafik} gun={day} selected={selected} />
-            <Table projeler={data.projeler} selected={selected} onSelect={setSelectedProject} now={now} />
+            <Table
+              projeler={data.projeler}
+              selected={selected}
+              onSelect={setSelectedProject}
+              now={now}
+            />
           </section>
           <TeamColumn uyeler={team} cizelge={data.cizelge} plan={data.plan} />
         </div>

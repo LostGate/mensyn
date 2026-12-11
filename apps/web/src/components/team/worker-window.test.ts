@@ -24,9 +24,9 @@ describe("çalışan penceresi: bilinmeyen değer uydurulmaz", () => {
   it("bağlam: canlı toplam ve pencere, yoksa son ölçüm; hiçbiri yoksa null", () => {
     expect(contextFigures(null, undefined)).toBeNull();
     expect(contextFigures(84_000, undefined)).toEqual({ total: 84_000, window: null });
-    expect(
-      contextFigures(84_000, { live: { total: 90_000, window: 200_000, time: "x" } }),
-    ).toEqual({ total: 90_000, window: 200_000 });
+    expect(contextFigures(84_000, { live: { total: 90_000, window: 200_000, time: "x" } })).toEqual(
+      { total: 90_000, window: 200_000 },
+    );
   });
   it("son etkinlik en yeni an; veri yoksa null", () => {
     expect(lastActivity(undefined)).toBeNull();

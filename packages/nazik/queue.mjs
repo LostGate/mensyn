@@ -41,7 +41,8 @@ import { writeAtomic, sleepSync } from "./write-json.mjs";
 import { salutation, dataPath } from "./root.mjs";
 import { dynamicSlots } from "./dynamic-slot.mjs";
 
-export const QUEUE_DIR = () => (process.env.THROTTLE_QUEUE ?? process.env.NAZIK_SIRA) || dataPath("nazik-sira");
+export const QUEUE_DIR = () =>
+  (process.env.THROTTLE_QUEUE ?? process.env.NAZIK_SIRA) || dataPath("nazik-sira");
 
 /** Tek girişi okur (yoksa ya da yarımsa null). */
 export const readEntry = (f) => read(f);
@@ -90,7 +91,8 @@ export function liveQueueSync(isAlive, dir = QUEUE_DIR()) {
 /** Öne alan iş: test/teslim kontrolü. Türü yazılmamış eski girişte öncelik ya da `calisma teslim`. */
 export const isTest = (g) =>
   g.tur === "test" ||
-  (!g.tur && ((g.oncelik ?? 0) > 0 || /\b(?:calisma\s+teslim|work\s+land)\b/i.test(String(g.cmd ?? ""))));
+  (!g.tur &&
+    ((g.oncelik ?? 0) > 0 || /\b(?:calisma\s+teslim|work\s+land)\b/i.test(String(g.cmd ?? ""))));
 
 /** Kullanıcının elle başlattığı iş (en üst öncelik; odak modunda da başlar). */
 export const isUser = (g) => g.sahip === "kullanici";
@@ -173,9 +175,7 @@ function pausePool(all, h, slot, focus, now) {
   const queue = all.filter((g) => poolOf(g) === h);
   const runs = isRunning(queue, slot);
   if (focus) return queue.filter((g) => runs(g) && canSuspend(g)).map((g) => g.dosya);
-  const tests = all.filter(
-    (g) => !g.birakti && (poolOf(g) === h ? isPreempting(g) : isUser(g)),
-  );
+  const tests = all.filter((g) => !g.birakti && (poolOf(g) === h ? isPreempting(g) : isUser(g)));
   if (!tests.length) return [];
   const hasUser = tests.some(isUser);
   const worker = queue.filter((g) => runs(g) && !isPreempting(g));
@@ -385,7 +385,9 @@ function slotReader(slot) {
 }
 
 /** Ayar dosyasındaki havuz slotları; her çağrıda dosyadan okunur (slotuBekle'ye işlev olarak verilir). */
-export function configSlots(path = (process.env.THROTTLE_CONFIG ?? process.env.NAZIK_AYAR) || dataPath("nazik.json")) {
+export function configSlots(
+  path = (process.env.THROTTLE_CONFIG ?? process.env.NAZIK_AYAR) || dataPath("nazik.json"),
+) {
   const a = read(path);
   if (a === null && existsSync(path)) throw new Error(`nazik ayarı okunamadı: ${path}`);
   return currentSlots(a);
@@ -405,7 +407,8 @@ export function currentSlots(cfg, { dir = QUEUE_DIR(), write = true, now = Date.
     return Number.isFinite(x) && x >= 1 ? x : 1;
   };
   const gpu = n(cfg?.gpuSlot);
-  if (cfg?.otoSlot === true) return dynamicSlots({ dir, cfg, queue: entries(dir), gpu, write, now });
+  if (cfg?.otoSlot === true)
+    return dynamicSlots({ dir, cfg, queue: entries(dir), gpu, write, now });
   return { cpu: n(cfg?.slot), gpu, test: n(cfg?.testSlot) };
 }
 
@@ -481,7 +484,9 @@ export function waitForSlotSync(
 export const dequeue = (file) => rmSync(file, { force: true });
 
 /** Ayar dosyasındaki CPU slot sayısı (panel; dinamikse kayıtlı durumdan, ilerletmeden okunur). */
-export function configSlot(path = (process.env.THROTTLE_CONFIG ?? process.env.NAZIK_AYAR) || dataPath("nazik.json")) {
+export function configSlot(
+  path = (process.env.THROTTLE_CONFIG ?? process.env.NAZIK_AYAR) || dataPath("nazik.json"),
+) {
   return currentSlots(read(path), { write: false }).cpu;
 }
 
@@ -517,9 +522,8 @@ export function readableLabel(cmd) {
       .replace(/\s+/g, " ")
       .trim(),
   );
-  const wrap = /^(?:sh|bash|cmd(?:\.exe)?|powershell(?:\.exe)?)\s+(?:-c|\/c|-command)\s+(.*)$/i.exec(
-    s,
-  );
+  const wrap =
+    /^(?:sh|bash|cmd(?:\.exe)?|powershell(?:\.exe)?)\s+(?:-c|\/c|-command)\s+(.*)$/i.exec(s);
   if (wrap) s = first(wrap[1].replace(/^["']|["']$/g, ""));
   const words = [];
   for (const t of s.split(" ")) {

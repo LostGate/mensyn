@@ -52,9 +52,7 @@ describe("yapilacak komutu", () => {
     run("ekle", "C", "--sutun", "bekliyor");
     run("tasi", "3", "yapilacak", "--sira", "3");
     expect(run("liste")).toContain("To do (3)\n  #2 B\n  #1 A\n  #3 C");
-    expect(run("duzelt", "1", "--baslik", "A2", "--tarih", "2026-11-18")).toBe(
-      "Edited: #1 A2",
-    );
+    expect(run("duzelt", "1", "--baslik", "A2", "--tarih", "2026-11-18")).toBe("Edited: #1 A2");
     expect(run("duzelt", "1", "--tarih", "-")).toBe("Edited: #1 A2");
     expect(todoFind(db, "1")?.date).toBeNull();
     expect(run("sil", "2")).toBe("Deleted: #2 B");

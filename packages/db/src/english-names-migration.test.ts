@@ -11,23 +11,45 @@ import { exampleMigrationsFolder } from "./migrations";
 import * as schema from "./schema";
 import { approvalCards, chatItems, pathRecords, stageItems, stages, todos } from "./schema";
 
-const OLD = ["sohbet_ogeleri", "onay_kartlari", "yapilacaklar", "yol_hedefleri", "asamalar", "asama_maddeleri", "yol_kayitlari"];
-const NEW = ["chat_items", "approval_cards", "todos", "roadmap_goals", "roadmap_stages", "roadmap_stage_items", "roadmap_records"];
+const OLD = [
+  "sohbet_ogeleri",
+  "onay_kartlari",
+  "yapilacaklar",
+  "yol_hedefleri",
+  "asamalar",
+  "asama_maddeleri",
+  "yol_kayitlari",
+];
+const NEW = [
+  "chat_items",
+  "approval_cards",
+  "todos",
+  "roadmap_goals",
+  "roadmap_stages",
+  "roadmap_stage_items",
+  "roadmap_records",
+];
 
 function migrationsUpTo(dir: string, lastTag: string): string {
   const folder = join(dir, `drizzle-${lastTag}`);
   cpSync(exampleMigrationsFolder(), folder, { recursive: true });
   const journalPath = join(folder, "meta", "_journal.json");
   const journal = JSON.parse(readFileSync(journalPath, "utf8")) as { entries: { tag: string }[] };
-  journal.entries = journal.entries.slice(0, journal.entries.findIndex((e) => e.tag === lastTag) + 1);
+  journal.entries = journal.entries.slice(
+    0,
+    journal.entries.findIndex((e) => e.tag === lastTag) + 1,
+  );
   writeFileSync(journalPath, JSON.stringify(journal));
   return folder;
 }
 
 type Sqlite = ReturnType<typeof openDatabase>["sqlite"];
 const tables = (s: Sqlite) =>
-  (s.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((r) => r.name);
-const count = (s: Sqlite, t: string) => (s.prepare(`SELECT count(*) AS n FROM \`${t}\``).get() as { n: number }).n;
+  (
+    s.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]
+  ).map((r) => r.name);
+const count = (s: Sqlite, t: string) =>
+  (s.prepare(`SELECT count(*) AS n FROM \`${t}\``).get() as { n: number }).n;
 
 /** Eski (0020) şemaya gerçekçi satırlar. */
 function seedOld(s: Sqlite) {
@@ -66,28 +88,72 @@ describe("migrasyon 0021_english_names", () => {
       OLD.forEach((t) => before.set(t, count(o.sqlite, t)));
       o.sqlite.close();
     }
-    const { db, sqlite } = openDatabase({ path: dbPath, migrationsFolder: exampleMigrationsFolder() });
+    const { db, sqlite } = openDatabase({
+      path: dbPath,
+      migrationsFolder: exampleMigrationsFolder(),
+    });
     const names = tables(sqlite);
     for (const t of OLD) expect(names).not.toContain(t);
     OLD.forEach((t, i) => expect(count(sqlite, NEW[i]!)).toBe(before.get(t)));
 
     // Veri yeni alan adlarıyla okunuyor
     expect(db.select().from(approvalCards).get()).toMatchObject({
-      no: 907, title: "Başlık", summary: "Özet", before: "once.png", images: '["a.png"]', alternatives: '["B"]',
-      action: "birlestir", role: "calisan4", branch: "calisan4/x", status: "onaylandi", decision: "onayla",
-      note: "not", result: "sonuç", createdAt: "2026-12-01T09:00:00Z", decidedAt: "2026-12-01T09:30:00Z",
+      no: 907,
+      title: "Başlık",
+      summary: "Özet",
+      before: "once.png",
+      images: '["a.png"]',
+      alternatives: '["B"]',
+      action: "birlestir",
+      role: "calisan4",
+      branch: "calisan4/x",
+      status: "onaylandi",
+      decision: "onayla",
+      note: "not",
+      result: "sonuç",
+      createdAt: "2026-12-01T09:00:00Z",
+      decidedAt: "2026-12-01T09:30:00Z",
       processedAt: "2026-12-01T09:31:00Z",
     });
-    expect(db.select().from(todos).all().find((t) => t.id === "y1")).toMatchObject({
-      title: "Fatura", note: "n", project: "kisisel", date: "2026-12-05", column: "yapildi", position: 1000,
+    expect(
+      db
+        .select()
+        .from(todos)
+        .all()
+        .find((t) => t.id === "y1"),
+    ).toMatchObject({
+      title: "Fatura",
+      note: "n",
+      project: "kisisel",
+      date: "2026-12-05",
+      column: "yapildi",
+      position: 1000,
       doneAt: "2026-12-02T00:00:00Z",
     });
-    expect(db.select().from(chatItems).all().map((r) => [r.itemId, r.kind, r.project])).toEqual([
+    expect(
+      db
+        .select()
+        .from(chatItems)
+        .all()
+        .map((r) => [r.itemId, r.kind, r.project]),
+    ).toEqual([
       ["o1", "kullanici", "workspace"],
       ["o2", "soru", null],
     ]);
-    expect(db.select().from(stageItems).all().find((m) => m.id === "workspace:4.1")?.taskNo).toBe(42);
-    expect(db.select().from(pathRecords).all().find((r) => r.id === "workspace:k9")?.stagePosition).toBe(4);
+    expect(
+      db
+        .select()
+        .from(stageItems)
+        .all()
+        .find((m) => m.id === "workspace:4.1")?.taskNo,
+    ).toBe(42);
+    expect(
+      db
+        .select()
+        .from(pathRecords)
+        .all()
+        .find((r) => r.id === "workspace:k9")?.stagePosition,
+    ).toBe(4);
     expect(db.select().from(stages).all().length).toBeGreaterThan(0);
 
     const backups = readdirSync(join(dir, "backups"));
@@ -108,7 +174,11 @@ describe("migrasyon 0021_english_names", () => {
   });
 
   it("skipBreaking (ekip CLI'ları) ad değiştiren göçte durur, eski çalışan sürüm kırılmaz", () => {
-    const o = openDatabase({ path: dbPath, migrationsFolder: exampleMigrationsFolder(), skipBreaking: true });
+    const o = openDatabase({
+      path: dbPath,
+      migrationsFolder: exampleMigrationsFolder(),
+      skipBreaking: true,
+    });
     expect(tables(o.sqlite)).toContain("onay_kartlari");
     expect(tables(o.sqlite)).not.toContain("approval_cards");
     o.sqlite.close();
@@ -134,7 +204,14 @@ describe("migrasyon 0021_english_names", () => {
     expect(count(o.sqlite, "__drizzle_migrations")).toBe(21);
     o.sqlite.close();
     // ikinci kez: yapacak bir şey yok
-    expect(downgrade({ db: dbPath, journal: join(old, "meta", "_journal.json"), down: join(exampleMigrationsFolder(), "down"), log: () => {} }).undone).toEqual([]);
+    expect(
+      downgrade({
+        db: dbPath,
+        journal: join(old, "meta", "_journal.json"),
+        down: join(exampleMigrationsFolder(), "down"),
+        log: () => {},
+      }).undone,
+    ).toEqual([]);
     // yeniden ileri
     const n = openDatabase({ path: dbPath, migrationsFolder: exampleMigrationsFolder() });
     expect(count(n.sqlite, "approval_cards")).toBe(1);
@@ -151,7 +228,9 @@ describe("migrasyon 0021_english_names", () => {
       } catch {
         continue;
       }
-      const cols = (sqlite.prepare(`PRAGMA table_info(\`${cfg.name}\`)`).all() as { name: string }[]).map((c) => c.name);
+      const cols = (
+        sqlite.prepare(`PRAGMA table_info(\`${cfg.name}\`)`).all() as { name: string }[]
+      ).map((c) => c.name);
       expect(cols.sort(), cfg.name).toEqual(cfg.columns.map((c) => c.name).sort());
     }
     sqlite.close();

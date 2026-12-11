@@ -14,6 +14,7 @@
     Self-score: <n/5> · Gaps: <… | none>
     ```
     For large visual work also add the Reference and Bar lines from `visual-quality.md`. If the self-score is below 4, do not submit; fix it first. If a blocker or error comes up, write one line to the coordinator.
+  - If `task submit` warns about intermediate items in `deliverables\`, move them out (common rule **Files**) before sending.
   - Pass the `to` and `message` from the output of `task ask` and `task submit` to SendMessage unchanged. If the tool fails, send the text to the `from-name` of the incoming message with the `[<project>]` tag.
 - For Level 0 work, merge with `work land`, then submit. For Level 1, finish the work on the branch and submit it with the preview; open the card when the coordinator says "open card". After opening the card do not send a separate message; the card notifies {{hitap}} by itself.
 - If feedback comes from the coordinator, apply it.

@@ -1,5 +1,13 @@
 // Koordinatör servisi. Açılış: ortam, kimlik denetimi, veritabanı (migrasyon + seed), 2 sn'lik döngü.
-import { MEMORY_FILES, keyedResolve, logFile, memoryPath, dataPlaceResolve, placeResolve, stateFile } from "@workspace/shared/yerlesim";
+import {
+  MEMORY_FILES,
+  keyedResolve,
+  logFile,
+  memoryPath,
+  dataPlaceResolve,
+  placeResolve,
+  stateFile,
+} from "@workspace/shared/yerlesim";
 import { TaskChangeWatcher } from "./team/task-change";
 import {
   otherCoordinatorOfTask,
@@ -15,9 +23,22 @@ import { hideWindows } from "./hide-windows";
 import { SessionFileFinder, sessionName } from "./team/activity";
 import { teamLimitSessions, LIMIT_FILE, LimitWatcher } from "./team/limit-resume";
 import { defaultMigrationsFolder } from "@workspace/db/migrations";
-import { approvalList, deleteSetting, openDatabase, projects, runningQueueItem, seed, settings } from "@workspace/db";
+import {
+  approvalList,
+  deleteSetting,
+  openDatabase,
+  projects,
+  runningQueueItem,
+  seed,
+  settings,
+} from "@workspace/db";
 import { CORE_RESTORE_REQUEST_KEY, CORE_ROLLBACK_REQUEST_KEY } from "@workspace/shared";
-import { checkIntegrity, fetchTags, isCoreLayout, releaseBodies } from "@workspace/shared/core-version";
+import {
+  checkIntegrity,
+  fetchTags,
+  isCoreLayout,
+  releaseBodies,
+} from "@workspace/shared/core-version";
 import { installKind } from "@workspace/shared/install-kind";
 import { logicalSystemDir } from "@workspace/shared/yerlesim";
 import { CoreUpdate, coreView, startCoreScript } from "./core-update";
@@ -53,7 +74,13 @@ import { readPreferences } from "./prefs";
 import { dirname, join } from "node:path";
 import { startTerminalServer } from "./team/server";
 import { TeamSettingWatcher } from "./team/team-setting-watch";
-import { teamFolder, readSessions, writeRoleModels, trustedSpelling, teamRuleFile } from "./team/terminals";
+import {
+  teamFolder,
+  readSessions,
+  writeRoleModels,
+  trustedSpelling,
+  teamRuleFile,
+} from "./team/terminals";
 import { RemoteTeam, terminalServerStarter } from "./team/remote-team";
 import { WaitingReader } from "./team/member-waiting";
 import { TerminalServerHealth } from "./team/terminal-server-health";
@@ -70,6 +97,12 @@ import {
 } from "./live-update";
 import { recordUpdate } from "./pipeline/deploy";
 import { dropStuckUpdate } from "./update-stall";
+import {
+  markRollbackNotified,
+  readRollback,
+  rollbackNotice,
+  rollbackNotified,
+} from "./rollback-state";
 import {
   COORDINATOR_ID,
   writeTeamActivity,
@@ -113,11 +146,7 @@ import {
 } from "./shutdown";
 import { WorkGate, GATE_DELAY } from "./work-gate";
 import { CoordinatorManager } from "./team/coordinator-manager";
-import {
-  AWARENESS_TICK_MS,
-  AwarenessLoop,
-  awarenessPath,
-} from "./team/awareness-run";
+import { AWARENESS_TICK_MS, AwarenessLoop, awarenessPath } from "./team/awareness-run";
 import { liveTeamLineBody } from "./team/team-line";
 import { VoiceCreditCache } from "./voice/connection";
 import { EarlyResponder } from "./voice/early-reply";
@@ -226,7 +255,10 @@ async function main(): Promise<void> {
       try {
         const r = seedSync(resolve(repoRoot, "packages", "prompts"), rulesDir);
         if (r.copied.length || r.updated.length || r.kept.length)
-          log.info({ copied: r.copied, updated: r.updated, keptUserChanges: r.kept }, "core rules synced");
+          log.info(
+            { copied: r.copied, updated: r.updated, keptUserChanges: r.kept },
+            "core rules synced",
+          );
       } catch (err) {
         log.warn({ err }, "core rule sync failed");
       }
@@ -238,12 +270,16 @@ async function main(): Promise<void> {
     log.info(recovery, "restart: resuming where it left off");
   }
   const interruptedReplies = recoverChat(db);
-  if (interruptedReplies)
-    log.info({ interruptedReplies }, "unfinished chat replies were closed");
+  if (interruptedReplies) log.info({ interruptedReplies }, "unfinished chat replies were closed");
   // Terminal ekibi: her rol canlı bir Claude Code oturumu. Oturumlar ayrı süreçte (terminal sunucusu)
   // durur; koordinatör yeniden başlasa da kapanmaz. Arayüz WEB_PORT+1 üzerinden (buradan aktarılarak)
   // bağlanır.
   const git = gitReader();
+  // Geri alma klasöründen çalışırken (başarısız canlı güncelleme) canlı güncelleme ana checkout'u izler.
+  const rollback = readRollback();
+  const liveRoot = rollback?.main ?? repoRoot;
+  const liveGit = rollback ? gitReader(liveRoot) : git;
+  if (rollback) log.warn({ rollback }, "running the previous version from the rollback folder");
   // Terminal sunucusu canlı güncellemede yeniden başlamaz: rol modelleri her oturum açılışında bu
   // dosyadan okunur (terminals.ts guncelRol).
   writeRoleModels(teamFolder(dirname(env.DB_PATH)));
@@ -265,7 +301,8 @@ async function main(): Promise<void> {
     workspaceRoot: trustedSpelling(env.WORKSPACE_ROOT),
     log,
     startServer: terminalServerStarter(),
-    isServerOld: (commit, depo) => isTerminalServerOld(commit, git, depo),
+    // Geri almada terminal sunucusu bu (eski) kodla yeniden açılmaz; sonraki güncelleme karar verir.
+    isServerOld: (commit, depo) => !rollback && isTerminalServerOld(commit, git, depo),
     titleQuery: haikuQuery(log),
   });
   team.start();
@@ -312,8 +349,10 @@ async function main(): Promise<void> {
     isHandoverNoteExists: (role, since) => isHandoverNoteWritten(env.WORKSPACE_ROOT, role, since),
   });
   const coordinator = new CoordinatorManager({
-    taskChange: (to, message, sender) => taskChange.before(team.getName(sessionName(to)), message, sender),
-    taskBlocker: (to, message, sender) => taskChange.engel(team.getName(sessionName(to)), message, sender),
+    taskChange: (to, message, sender) =>
+      taskChange.before(team.getName(sessionName(to)), message, sender),
+    taskBlocker: (to, message, sender) =>
+      taskChange.engel(team.getName(sessionName(to)), message, sender),
     role: COORDINATOR_ROLE,
     extraContext: (project) => awareness?.teslim.extraContext(project) ?? null,
     teamLine: () => liveTeamLineBody(awareness, log),
@@ -479,7 +518,10 @@ async function main(): Promise<void> {
     }
     try {
       for (const g of throttleNotifier.tick())
-        log.info({ pid: g.pid, rol: g.rol, proje: g.proje }, "throttle: idle job released its slot");
+        log.info(
+          { pid: g.pid, rol: g.rol, proje: g.proje },
+          "throttle: idle job released its slot",
+        );
     } catch (error) {
       log.warn({ err: error }, "could not report the throttle release");
     }
@@ -633,7 +675,9 @@ async function main(): Promise<void> {
           .filter((k) => k.status !== "onaylandi" && k.status !== "reddedildi")
           .map((k) => k.preview)
           .filter((y): y is string => !!y);
-        const t = await clearDrafts(teamPaths(env.WORKSPACE_ROOT).scratch, { korunan: protectedValue });
+        const t = await clearDrafts(teamPaths(env.WORKSPACE_ROOT).scratch, {
+          korunan: protectedValue,
+        });
         if (t.deleted.length || t.remaining.length)
           log.info({ deleted: t.deleted.length, remaining: t.remaining.length }, "drafts cleaned");
         // Teslim arşivi: 14 günü dolan teslim arşive, arşivde 1 yılı dolan Geri Dönüşüm Kutusu'na.
@@ -953,7 +997,8 @@ async function main(): Promise<void> {
       const n = notifyInterrupted(join(teamStatusFolder, INTERRUPTED_FILE), (project, text) =>
         coordinator.session(project).notify(text),
       );
-      if (n) log.info({ oturum: n }, "coordinator turns interrupted by the live update were reported");
+      if (n)
+        log.info({ oturum: n }, "coordinator turns interrupted by the live update were reported");
     } catch (error) {
       log.error({ err: error }, "could not read the interrupted-turn record");
     }
@@ -961,25 +1006,28 @@ async function main(): Promise<void> {
   // Canlı güncelleme: main ilerleyince uygun anda koordinatör (gerekirse web) yeni kodla açılır.
   const L = (en: string, tr: string) => pickText(uiLanguage(db), { en, tr });
   const busyAuto = (): string | null => {
-      if (openVoiceConnections() > 0) return L("a voice conversation is open", "sesli konuşma açık");
-      const k = coordinator.snapshot();
-      if (k.busy) return L("the coordinator is working", "koordinatör çalışıyor");
-      if (k.lastOutputAt && Date.now() - k.lastOutputAt < LIVE_SILENCE_MS)
-        return L("the coordinator just worked", "koordinatör az önce çalıştı");
-      // Çalışan üye birazdan koordinatöre yazabilir; yeniden başlarken mesaj kaybolmasın.
-      if (team.snapshot().some((u) => u.busy)) return L("a team member is working", "ekipte çalışan üye var");
-      if (runningQueueItem(db)) return L("a task is running in the queue", "kuyrukta süren iş var");
-      if (hasActiveWork(db)) return L("a task is in progress", "süren görev var");
-      if (approvalProcessing()) return L("an approved merge is in progress", "onaylı birleştirme sürüyor");
-      return null;
+    if (openVoiceConnections() > 0) return L("a voice conversation is open", "sesli konuşma açık");
+    const k = coordinator.snapshot();
+    if (k.busy) return L("the coordinator is working", "koordinatör çalışıyor");
+    if (k.lastOutputAt && Date.now() - k.lastOutputAt < LIVE_SILENCE_MS)
+      return L("the coordinator just worked", "koordinatör az önce çalıştı");
+    // Çalışan üye birazdan koordinatöre yazabilir; yeniden başlarken mesaj kaybolmasın.
+    if (team.snapshot().some((u) => u.busy))
+      return L("a team member is working", "ekipte çalışan üye var");
+    if (runningQueueItem(db)) return L("a task is running in the queue", "kuyrukta süren iş var");
+    if (hasActiveWork(db)) return L("a task is in progress", "süren görev var");
+    if (approvalProcessing())
+      return L("an approved merge is in progress", "onaylı birleştirme sürüyor");
+    return null;
   };
   // "Güncelle" düğmesi: ekip terminalleri ayrı süreçte, beklenmez; yalnız bu süreçte kesilecek işler.
   const busyManual = (): string | null => {
-      if (openVoiceConnections() > 0) return L("a voice conversation is open", "sesli konuşma açık");
-      if (runningQueueItem(db)) return L("a task is running in the queue", "kuyrukta süren iş var");
-      if (hasActiveWork(db)) return L("a task is in progress", "süren görev var");
-      if (approvalProcessing()) return L("an approved merge is in progress", "onaylı birleştirme sürüyor");
-      return null;
+    if (openVoiceConnections() > 0) return L("a voice conversation is open", "sesli konuşma açık");
+    if (runningQueueItem(db)) return L("a task is running in the queue", "kuyrukta süren iş var");
+    if (hasActiveWork(db)) return L("a task is in progress", "süren görev var");
+    if (approvalProcessing())
+      return L("an approved merge is in progress", "onaylı birleştirme sürüyor");
+    return null;
   };
   // Koordinatör oturumlarının süren turu en fazla 2 dk beklenir, sonra kesilir (kesilenler aşağıda).
   const coordinatorBusy = () =>
@@ -1004,7 +1052,8 @@ async function main(): Promise<void> {
     }
   };
   const live = new LiveUpdate({
-    git,
+    git: liveGit,
+    ...(rollback ? { running: git.head(), failedTarget: rollback.target } : {}),
     log,
     busy: busyAuto,
     busyManual,
@@ -1021,7 +1070,7 @@ async function main(): Promise<void> {
         request.hedef.slice(0, 7),
       );
       beforeRestart(request.hedef);
-      startLiveUpdate(request);
+      startLiveUpdate(request, liveRoot);
     },
   });
   // Sürüm klasörü düzeni (kullanıcı kurulumu, Mensyn Aşama 3): güncelleme etiketten, yalnız elle istekle.
@@ -1065,7 +1114,11 @@ async function main(): Promise<void> {
             target,
           );
           beforeRestart(target);
-          startCoreScript(coreRoot, ["update", ...(kind === "rollback" ? ["--rollback"] : ["--to", target])], coreOutput);
+          startCoreScript(
+            coreRoot,
+            ["update", ...(kind === "rollback" ? ["--rollback"] : ["--to", target])],
+            coreOutput,
+          );
         },
         recover: () => startCoreScript(coreRoot, ["recover", "--restart"], coreOutput),
       })
@@ -1084,13 +1137,21 @@ async function main(): Promise<void> {
         if (gate.acik(GATE_DELAY.devam)) resume.tick();
         return;
       }
+      // Geri alınan güncellemenin nedeni koordinatöre bir kez yazılır (oturum hazır olunca).
+      if (rollback && !rollbackNotified(rollback)) {
+        if (coordinator.submit(rollbackNotice(rollback, uiLanguage(db)), null)) {
+          markRollbackNotified(rollback);
+          log.info("rollback reason sent to the coordinator");
+        }
+      }
       if (takeManualRequest(db)) {
         log.info("live update: the owner pressed Update");
         live.request();
       }
       // Kendiliğinden güncelleme kapı açılınca; Güncelle düğmesi (elle istek) arayüzden gelir, beklemez.
       if (gate.acik(GATE_DELAY.canli) || live.ozet().status === "istendi") live.tick();
-      if (deleteSetting(db, CORE_RESTORE_REQUEST_KEY)) log.warn("core restore requested outside a user install; ignored");
+      if (deleteSetting(db, CORE_RESTORE_REQUEST_KEY))
+        log.warn("core restore requested outside a user install; ignored");
       writeVersionStatus(db, { ...live.ozet(), install: { kind } });
       if (gate.acik(GATE_DELAY.devam)) resume.tick();
     } catch (error) {

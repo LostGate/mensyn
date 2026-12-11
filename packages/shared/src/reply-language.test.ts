@@ -35,12 +35,17 @@ describe("detectLanguage", () => {
     expect(detectLanguage(text)).toBe("en");
   });
 
-  it.each(["", "👍", "`npm test`", "C:\\Workspace\\data\\temp\\x.png", "https://example.com/a", "42", "Workspace"])(
-    "belirsiz: %s",
-    (text) => {
-      expect(detectLanguage(text)).toBeNull();
-    },
-  );
+  it.each([
+    "",
+    "👍",
+    "`npm test`",
+    "C:\\Workspace\\data\\temp\\x.png",
+    "https://example.com/a",
+    "42",
+    "Workspace",
+  ])("belirsiz: %s", (text) => {
+    expect(detectLanguage(text)).toBeNull();
+  });
 
   it("kod bloğu dili etkilemez", () => {
     expect(detectLanguage("şunu çalıştır:\n```\nthe is are what how why\n```")).toBe("tr");
@@ -51,7 +56,10 @@ describe("resolveReplyLanguage", () => {
   it("mesaj belirsizse önceki mesajın dili, o da yoksa arayüz dili", () => {
     expect(resolveReplyLanguage("👍", "tr", "en")).toEqual({ language: "tr", source: "previous" });
     expect(resolveReplyLanguage("👍", null, "tr")).toEqual({ language: "tr", source: "ui" });
-    expect(resolveReplyLanguage("fix it", "tr", "tr")).toEqual({ language: "en", source: "message" });
+    expect(resolveReplyLanguage("fix it", "tr", "tr")).toEqual({
+      language: "en",
+      source: "message",
+    });
   });
 });
 

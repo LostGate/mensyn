@@ -46,7 +46,12 @@ describe("otomatik sıfırlama kararı", () => {
     expect(b.status.handoverRequested).toBe(now);
     // notu yazdı (son etkinlik now+2dk), 3 dk boşta
     const t = now + 5 * MIN;
-    const c = cleanupDecision(b.status, measure({ bostaMs: 3 * MIN, context: 185_000 }), setting, t);
+    const c = cleanupDecision(
+      b.status,
+      measure({ bostaMs: 3 * MIN, context: 185_000 }),
+      setting,
+      t,
+    );
     expect(c.action).toEqual({ kind: "sifirla" });
     expect(c.status).toEqual({
       warned: false,
@@ -64,7 +69,12 @@ describe("otomatik sıfırlama kararı", () => {
     const a = cleanupDecision(emptyCleanup(), measure({ bostaMs: 20 * MIN }), setting, now);
     const b = cleanupDecision(a.status, measure({ bostaMs: 25 * MIN }), setting, now + 5 * MIN);
     expect(b.action).toBeNull();
-    const c = cleanupDecision(b.status, measure({ bostaMs: 30 * MIN }), setting, now + HANDOVER_WAITING_MS);
+    const c = cleanupDecision(
+      b.status,
+      measure({ bostaMs: 30 * MIN }),
+      setting,
+      now + HANDOVER_WAITING_MS,
+    );
     expect(c.action).toEqual({ kind: "sifirla" });
   });
 
@@ -102,15 +112,11 @@ describe("otomatik sıfırlama kararı", () => {
   });
 
   it("engel metinleri; koordinatör hiç sıfırlanmaz", () => {
-    expect(computeResetBlocker({ rol: "koordinator", isler: [], kirli: [] })).toBe(
-      "coordinator",
-    );
+    expect(computeResetBlocker({ rol: "koordinator", isler: [], kirli: [] })).toBe("coordinator");
     expect(computeResetBlocker({ rol: "calisan1", isler: null, kirli: [] })).toMatch(
       /could not be read/,
     );
-    expect(computeResetBlocker({ rol: "calisan1", isler: [{}], kirli: [] })).toMatch(
-      /open task/,
-    );
+    expect(computeResetBlocker({ rol: "calisan1", isler: [{}], kirli: [] })).toMatch(/open task/);
     expect(computeResetBlocker({ rol: "calisan1", isler: [], kirli: ["x (1 dosya)"] })).toMatch(
       /commit/,
     );
@@ -262,7 +268,10 @@ describe("sıfırlama sonrası devam (teslim edilmemiş iş)", () => {
 
     let now = Date.parse("2026-10-20T19:44:00Z");
     const busy = new Set<string>();
-    const lastActivity: Record<string, number> = { calisan4: now - 4 * MIN, calisan5: now - 4 * MIN };
+    const lastActivity: Record<string, number> = {
+      calisan4: now - 4 * MIN,
+      calisan5: now - 4 * MIN,
+    };
     const sent: string[] = [];
     const news: string[] = [];
     const team: CleanableTeam = {
@@ -291,10 +300,7 @@ describe("sıfırlama sonrası devam (teslim edilmemiş iş)", () => {
     });
 
     t.tick(now); // ikisine de devir notu
-    expect(sent).toEqual([
-      "calisan4: [Mensyn] You are id",
-      "calisan5: [Mensyn] You are id",
-    ]);
+    expect(sent).toEqual(["calisan4: [Mensyn] You are id", "calisan5: [Mensyn] You are id"]);
     lastActivity.calisan4 = lastActivity.calisan5 = now + MIN; // notu yazdılar
     now += 4 * MIN + 1000;
     t.tick(now);

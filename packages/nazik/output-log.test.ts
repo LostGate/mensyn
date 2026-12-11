@@ -68,9 +68,9 @@ describe("sahip çıkarımı (ata zinciri)", () => {
         },
       ]),
     ).toEqual({ kaynak: "sistem" });
-    expect(extractOwner([self, { pid: 2, cmd: "pwsh.exe" }, { pid: 3, cmd: "explorer.exe" }])).toEqual(
-      {},
-    );
+    expect(
+      extractOwner([self, { pid: 2, cmd: "pwsh.exe" }, { pid: 3, cmd: "explorer.exe" }]),
+    ).toEqual({});
     // adsız Claude Code oturumu: rol yok, daha yukarı bakılmaz
     expect(
       extractOwner([

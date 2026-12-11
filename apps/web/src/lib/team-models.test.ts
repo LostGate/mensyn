@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  STALE_MS,
-  modelDisplayName,
-  modelKey,
-  extractModels,
-  defaultModel,
-} from "./team-models";
+import { STALE_MS, modelDisplayName, modelKey, extractModels, defaultModel } from "./team-models";
 
 const now = Date.parse("2026-11-24T12:00:00.000Z");
 const fresh = new Date(now - 2000).toISOString();
@@ -36,9 +30,9 @@ describe("model etiketi verisi", () => {
 
   it("bayat ya da boş kayıt: hiç gerçek model yok (etiket yapılandırmaya döner)", () => {
     const old = new Date(now - STALE_MS - 1).toISOString();
-    expect(
-      extractModels({ guncellendi: old, uyeler: { calisan1: { model: "x" } } }, now),
-    ).toEqual({});
+    expect(extractModels({ guncellendi: old, uyeler: { calisan1: { model: "x" } } }, now)).toEqual(
+      {},
+    );
     expect(extractModels(null, now)).toEqual({});
   });
 

@@ -21,11 +21,13 @@ export async function POST(request: Request) {
   if (!originAllowed(request.headers.get("origin"), request.headers.get("host")))
     return NextResponse.json({ error: apiError.invalidOrigin }, { status: 403 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   const { id } = parsed.data;
 
   const previous = readRequests()[id];
-  if (previous) return NextResponse.json({ ok: true, requestedAt: previous, alreadyRequested: true });
+  if (previous)
+    return NextResponse.json({ ok: true, requestedAt: previous, alreadyRequested: true });
   const record = readUpdates().kayitlar.find((k) => k.id === id);
   if (!record) return NextResponse.json({ error: apiError.noRecord }, { status: 404 });
   if (!record.oneri) return NextResponse.json({ error: apiError.noSuggestion }, { status: 400 });

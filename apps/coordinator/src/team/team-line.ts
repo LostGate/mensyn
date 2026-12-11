@@ -33,7 +33,8 @@ function waitingWhat(u: Member): string | null {
   const w = u.waiting;
   if (!w) return null;
   if (w.kind === "heavy") return w.queued ? "ağır iş sırada" : "ağır iş çalışıyor";
-  if (w.kind === "background") return w.job === "helper" ? "yardımcılar çalışıyor" : "arka plan işi";
+  if (w.kind === "background")
+    return w.job === "helper" ? "yardımcılar çalışıyor" : "arka plan işi";
   return w.task === "question" ? "koordinatöre soru sordu" : "açık iş, teslim yok";
 }
 
@@ -42,7 +43,9 @@ function memberLine(u: Member): string {
   const wait = u.durum === "waiting" ? waitingWhat(u) : null;
   if (wait) parts.push(wait);
   if (u.delivered)
-    parts.push(`#${u.delivered.no} teslim etti, ${u.delivered.card ? "kart onayda" : "inceleme bekliyor"}`);
+    parts.push(
+      `#${u.delivered.no} teslim etti, ${u.delivered.card ? "kart onayda" : "inceleme bekliyor"}`,
+    );
   const [current, ...queue] = u.isler;
   if (current) parts.push(`${current.proje ?? "genel"}: ${short(current.ozet || "(özet yok)")}`);
   if (queue.length) parts.push(`kuyruk +${queue.length}`);
@@ -68,7 +71,10 @@ function heavyLine(a: HeavyTaskStatus | null): string | null {
  * Satırın gövdesi (saatsiz; karşılaştırma bununla). Durum yoksa null: koordinatör `team status`
  * çalıştırır (döngü henüz tik atmadı ya da durdu).
  */
-export function teamLineBody(view: StatusView | null, heavy: HeavyTaskStatus | null): string | null {
+export function teamLineBody(
+  view: StatusView | null,
+  heavy: HeavyTaskStatus | null,
+): string | null {
   if (!view) return null;
   const lines = view.bagli
     ? view.uyeler.map(memberLine)
@@ -76,7 +82,8 @@ export function teamLineBody(view: StatusView | null, heavy: HeavyTaskStatus | n
   if (view.bagli && !lines.length) lines.push("- ekipte çalışan yok");
   const h = heavyLine(heavy);
   if (h) lines.push(h);
-  if (view.uyarilar.length) lines.push(`Uyarı: ${view.uyarilar.map((x) => short(x, 160)).join(" | ")}`);
+  if (view.uyarilar.length)
+    lines.push(`Uyarı: ${view.uyarilar.map((x) => short(x, 160)).join(" | ")}`);
   return lines.join("\n");
 }
 

@@ -4,8 +4,22 @@
 import { join } from "node:path";
 import { logFile, stateFile } from "@workspace/shared/yerlesim";
 import WebSocket from "ws";
-import type { TeamStep, TeamAction, TeamMessage, TeamTodo, TeamWaiting, TeamDelivered } from "@workspace/db";
-import { isWorkerId, terminalRoleList, roleIdentity, withNewKeys, workerRole, type TeamRole } from "@workspace/shared";
+import type {
+  TeamStep,
+  TeamAction,
+  TeamMessage,
+  TeamTodo,
+  TeamWaiting,
+  TeamDelivered,
+} from "@workspace/db";
+import {
+  isWorkerId,
+  terminalRoleList,
+  roleIdentity,
+  withNewKeys,
+  workerRole,
+  type TeamRole,
+} from "@workspace/shared";
 import { startSeparate } from "../detached-process";
 import { repoRoot } from "../env";
 import type { Logger } from "../logger";
@@ -176,7 +190,10 @@ export class RemoteTeam implements SessionRepo {
    * Okumadan sonra çıktı geldiyse eski sonuç geçersizdir (kart cevaplanmış ya da sıradaki soruya
    * geçmiş olabilir). Kartın ilk görüldüğü an kart kapanana dek sabit kalır (cevap doğrulaması).
    */
-  private questionCard(id: string, u: MemberStatus): { kart: ScreenSurvey; time: string } | undefined {
+  private questionCard(
+    id: string,
+    u: MemberStatus,
+  ): { kart: ScreenSurvey; time: string } | undefined {
     const now = this.now;
     let k = this.questionCards.get(id);
     if (!k) this.questionCards.set(id, (k = { read: 0, reading: false, kart: null, ilk: null }));
@@ -225,8 +242,7 @@ export class RemoteTeam implements SessionRepo {
   private screenTurn(id: string, u: MemberStatus): string | undefined {
     const now = this.now;
     let k = this.screenTypes.get(id);
-    if (!k)
-      this.screenTypes.set(id, (k = { read: 0, reading: false, suruyor: false, ilk: null }));
+    if (!k) this.screenTypes.set(id, (k = { read: 0, reading: false, suruyor: false, ilk: null }));
     if (!u.open || !u.lastOutputAt || now - u.lastOutputAt >= SCREEN_FLOW_MS) {
       k.suruyor = false;
       k.ilk = null;
@@ -431,13 +447,22 @@ export class RemoteTeam implements SessionRepo {
         delete member.todo;
         // Sunucunun "onay"ı ancak koordinatörün kendi ekran okuması istemi bulunca kabul edilir.
         const serverApproval = u.open && u.action?.kind === "onay" ? u.action.time : null;
-        const read = serverApproval ? this.permissionPrompt(id, serverApproval, u.lastOutputAt) : undefined;
+        const read = serverApproval
+          ? this.permissionPrompt(id, serverApproval, u.lastOutputAt)
+          : undefined;
         if (!serverApproval) this.permissionScreens.delete(id);
         const fromServer = u.action?.pending?.kind === "izin" ? u.action.pending : undefined;
         const prompt = read === "okunamadi" ? fromServer : read;
         const approvalTime = read ? serverApproval : null;
         const activity = this.memberActivity(id, u.open, approvalTime, refresh);
-        const { steps: steps, turnStartedAt: headTurn, helpers: helper, fableHelpers: fableHelpers, model, todo: todo } = activity;
+        const {
+          steps: steps,
+          turnStartedAt: headTurn,
+          helpers: helper,
+          fableHelpers: fableHelpers,
+          model,
+          todo: todo,
+        } = activity;
         let action = activity.action;
         // Kayıt henüz yazılmadı ama ekranda tur sürüyor (yeni oturumun ilk mesajı): boş değil.
         if (!action && !approvalTime) {
@@ -452,10 +477,18 @@ export class RemoteTeam implements SessionRepo {
         if (action?.kind !== "onay") {
           const b = u.action?.kind === "cevap" ? u.action.pending : undefined;
           const sk =
-            b?.kind === "ekran-anket" ? { kart: b, time: u.action!.time } : this.questionCard(id, u);
+            b?.kind === "ekran-anket"
+              ? { kart: b, time: u.action!.time }
+              : this.questionCard(id, u);
           // Yönlendirme (koordinatöre) sunucunun eyleminden; eski sunucuda bilinmez, kullanıcıya gider.
           const route = u.action?.routedTo;
-          if (sk) action = { kind: "cevap", time: sk.time, pending: sk.kart, ...(route ? { routedTo: route } : {}) };
+          if (sk)
+            action = {
+              kind: "cevap",
+              time: sk.time,
+              pending: sk.kart,
+              ...(route ? { routedTo: route } : {}),
+            };
         }
         const task = this.isler.is(id);
         const busy = action !== undefined && !PENDING.has(action.kind);
@@ -510,7 +543,8 @@ export class RemoteTeam implements SessionRepo {
     const role = isWorkerId(id) ? workerRole(id) : undefined;
     const openingModel = role ? currentRole(this.d.stateDir, role).model : "";
     let event = this.eventRecords.get(id);
-    if (!event) this.eventRecords.set(id, (event = new EventRecord(eventFile(this.d.stateDir, id))));
+    if (!event)
+      this.eventRecords.set(id, (event = new EventRecord(eventFile(this.d.stateDir, id))));
     const events = event.oku();
     const sid = this.sessionOf(id);
     if (!sid) {

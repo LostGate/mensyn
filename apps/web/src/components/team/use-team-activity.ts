@@ -53,8 +53,7 @@ export function useTeamActivity(roles: readonly { id: string }[]) {
           .map(([id]) => id);
         const shown = roles.map((r) => r.id).filter(isWorkerId);
         const differs =
-          active.some((id) => !shown.includes(id)) ||
-          shown.some((id) => !(id in team!.members));
+          active.some((id) => !shown.includes(id)) || shown.some((id) => !(id in team!.members));
         if (differs && Date.now() - lastSetupRefresh > SETUP_REFRESH_MS) {
           lastSetupRefresh = Date.now();
           void refreshSetup();
@@ -106,7 +105,8 @@ export function useTeamActivity(roles: readonly { id: string }[]) {
     let lastLoading = 0;
     const load = async () => {
       if (document.hidden) return;
-      if (flow?.readyState === EventSource.OPEN && Date.now() - lastLoading < FLOW_BACKUP_MS) return;
+      if (flow?.readyState === EventSource.OPEN && Date.now() - lastLoading < FLOW_BACKUP_MS)
+        return;
       lastLoading = Date.now();
       try {
         const res = await fetch("/api/queue", { cache: "no-store" });

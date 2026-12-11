@@ -156,7 +156,10 @@ export function setupBrain(y: BrainPaths, opts: { refreshRules?: boolean } = {})
 
   // Kurallar: beyin tek kaynak; yoksa (ya da istenirse) depodaki tohumdan kopyalanır.
   const rules = inner("kurallar");
-  if (!opts.refreshRules && !existsSync(keyedResolve(rules, "veri/beyin/kurallar", "ekip", "ortak.md"))) {
+  if (
+    !opts.refreshRules &&
+    !existsSync(keyedResolve(rules, "veri/beyin/kurallar", "ekip", "ortak.md"))
+  ) {
     // İlk kurulum: eksik dosyalar kopyalanır ve özetleri yazılır (kullanıcı modunda sonraki çekirdek
     // sürümleri değiştirilmemiş kopyaları yükseltebilsin; seed-sync.ts).
     const r = seedSync(y.seed, rules, { onlyMissing: true });
@@ -164,9 +167,13 @@ export function setupBrain(y: BrainPaths, opts: { refreshRules?: boolean } = {})
   } else if (opts.refreshRules) {
     // Tohum yeni adlı (team, playbooks); bilgi deposunda hangi ad varsa oraya (yoksa yeni ad) kopyalanır.
     for (const d of ["ekip", "is-turleri"])
-      cpSync(keyedResolve(y.seed, "veri/beyin/kurallar", d), keyedResolve(rules, "veri/beyin/kurallar", d), {
-        recursive: true,
-      });
+      cpSync(
+        keyedResolve(y.seed, "veri/beyin/kurallar", d),
+        keyedResolve(rules, "veri/beyin/kurallar", d),
+        {
+          recursive: true,
+        },
+      );
     report.push(`rules: copied from the repo (${y.seed})`);
   }
 
@@ -177,7 +184,9 @@ export function setupBrain(y: BrainPaths, opts: { refreshRules?: boolean } = {})
       if (!existsSync(lessons)) cpSync(y.claudeMemory, lessons, { recursive: true });
       const backup = `${y.claudeMemory}.yedek-${new Date().toISOString().slice(0, 10)}`;
       renameSync(y.claudeMemory, existsSync(backup) ? `${backup}-${Date.now()}` : backup);
-      report.push(`lessons: Claude memory moved into the brain, the old one is kept as a backup (${backup})`);
+      report.push(
+        `lessons: Claude memory moved into the brain, the old one is kept as a backup (${backup})`,
+      );
     } else {
       mkdirSync(join(y.claudeMemory, ".."), { recursive: true });
     }
@@ -260,20 +269,29 @@ export const RECORD_DELAY_DAY = 3;
  * Beynin kendiliğinden fark edilmeyen bozuklukları (2026-11-30): profil sabit bağlantısı kopmuş (iki ayrı
  * dosya ya da biri yok) ve N günden eski kaydedilmemiş değişiklik. Boş dizi = sağlıklı.
  */
-export function brainHealth(y: BrainPaths, now: number = Date.now(), day = RECORD_DELAY_DAY): string[] {
+export function brainHealth(
+  y: BrainPaths,
+  now: number = Date.now(),
+  day = RECORD_DELAY_DAY,
+): string[] {
   const warning: string[] = [];
   for (const { beyin: brain, eski: old } of y.kimlik) {
     const a = existsSync(brain);
     const b = existsSync(old);
     if (a && b && !sameFile(brain, old))
-      warning.push(`${old} and ${brain} are separate files (hard link broken); merge them by hand (same content is relinked by beyin kur)`);
+      warning.push(
+        `${old} and ${brain} are separate files (hard link broken); merge them by hand (same content is relinked by beyin kur)`,
+      );
     else if (a !== b) warning.push(`${a ? old : brain} is missing; run beyin kur`);
   }
   const references = keyedResolve(y.beyin, "veri/beyin", "referanslar");
   const stale = staleFolders(keyedResolve(y.beyin, "veri/beyin", "projeler"));
-  if (existsSync(y.referanslar) && !isConnection(references) && isFolder(references)) stale.push(references);
+  if (existsSync(y.referanslar) && !isConnection(references) && isFolder(references))
+    stale.push(references);
   for (const p of stale)
-    warning.push(`${p} is a real folder, not a link (stale copy); run beyin kur (it moves it to ${y.yedek})`);
+    warning.push(
+      `${p} is a real folder, not a link (stale copy); run beyin kur (it moves it to ${y.yedek})`,
+    );
   if (existsSync(join(y.beyin, ".git"))) {
     const changed = git(y.beyin, "status", "--porcelain", "-z")
       .split("\0")
@@ -289,7 +307,9 @@ export function brainHealth(y: BrainPaths, now: number = Date.now(), day = RECOR
     }
     const age = Math.floor((now - oldest) / 86_400_000);
     if (changed.length && age >= day)
-      warning.push(`unsaved changes for ${age} days in ${changed.length} file(s); run beyin kaydet`);
+      warning.push(
+        `unsaved changes for ${age} days in ${changed.length} file(s); run beyin kaydet`,
+      );
   }
   return warning;
 }

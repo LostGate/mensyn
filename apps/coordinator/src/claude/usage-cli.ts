@@ -3,7 +3,12 @@
 // yanıtta bildirdiği `rate_limit_event` değerlerinden son görülen.
 import type { UsageSnapshot, UsageWindow } from "@workspace/shared";
 import type { CliRateLimitEvent } from "./cli-messages";
-import { openClaude, setRateLimitObserver, type CliOptions, type ClaudeProcess } from "./cli-process";
+import {
+  openClaude,
+  setRateLimitObserver,
+  type CliOptions,
+  type ClaudeProcess,
+} from "./cli-process";
 
 const FETCH_TIMEOUT_MS = 45_000;
 /** Yedek veri bu kadar eskiyse kullanılmaz. */
@@ -48,8 +53,7 @@ const iso = (v: unknown): string | null =>
 /** Bir `rate_limit_event`ten pencere yüzdelerini saklar (oran 0–1 gelir; yüzdeye çevrilir). */
 export function noteRateLimit(info: CliRateLimitEvent["rate_limit_info"], now = Date.now()): void {
   const windows = info.unifiedWindows as
-    | Record<string, { utilization?: unknown; resetsAt?: unknown; resets_at?: unknown }>
-    | undefined;
+    Record<string, { utilization?: unknown; resetsAt?: unknown; resets_at?: unknown }> | undefined;
   let any = false;
   for (const [raw, key] of Object.entries(WINDOW_KEYS)) {
     const w = windows?.[raw];
@@ -104,7 +108,10 @@ export async function fetchPlanUsageCli(
       settingSources: [],
       settings: { disableClaudeAiConnectors: true },
     });
-    const raw = await proc.control({ subtype: "get_usage", skip_behaviors: true }, FETCH_TIMEOUT_MS);
+    const raw = await proc.control(
+      { subtype: "get_usage", skip_behaviors: true },
+      FETCH_TIMEOUT_MS,
+    );
     return usageFromControl(raw) ?? usageFromEvents();
   } catch {
     // Denetim isteği bu sürümde yoksa ya da süreç açılamadıysa belgeli yedeğe düş.

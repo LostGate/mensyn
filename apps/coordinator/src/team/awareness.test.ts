@@ -62,17 +62,25 @@ describe("farkındalık çekirdeği", () => {
     const f = new Awareness();
     f.tick({ ...empty, now: T0, uyeler: [member("calisan1")] });
     // boşta görülen üye çalışmaya başladı
-    const first = f.tick({ ...empty, now: T0 + 1000, uyeler: [member("calisan1", { busy: true })] });
+    const first = f.tick({
+      ...empty,
+      now: T0 + 1000,
+      uyeler: [member("calisan1", { busy: true })],
+    });
     expect(first.map((o) => [o.tur, o.acil])).toEqual([["basladi", false]]);
     expect(f.tick({ ...empty, now: T0 + 2000, uyeler: [member("calisan1")] })).toEqual([]);
     // kısa duraklama: geri çalışınca "başladı" çıkmaz
-    expect(f.tick({ ...empty, now: T0 + 3000, uyeler: [member("calisan1", { busy: true })] })).toEqual(
-      [],
-    );
+    expect(
+      f.tick({ ...empty, now: T0 + 3000, uyeler: [member("calisan1", { busy: true })] }),
+    ).toEqual([]);
     f.tick({ ...empty, now: T0 + 4000, uyeler: [member("calisan1")] });
     const idle = f.tick({ ...empty, now: T0 + 4000 + IDLE_DELAY_MS, uyeler: [member("calisan1")] });
     expect(idle.map((o) => [o.tur, o.acil])).toEqual([["bosta", false]]);
-    const begin = f.tick({ ...empty, now: T0 + 10 * min, uyeler: [member("calisan1", { busy: true })] });
+    const begin = f.tick({
+      ...empty,
+      now: T0 + 10 * min,
+      uyeler: [member("calisan1", { busy: true })],
+    });
     expect(begin.map((o) => o.tur)).toEqual(["basladi"]);
     // onay: 3 dk dolunca bir kez
     const t = T0 + 11 * min;
@@ -86,7 +94,9 @@ describe("farkındalık çekirdeği", () => {
     });
     expect(approval).toHaveLength(1);
     expect(approval[0]).toMatchObject({ tur: "onay_takildi", acil: true });
-    expect(approval[0]!.metin).toContain("Çalışan 1 has been waiting on a permission prompt for 3 min");
+    expect(approval[0]!.metin).toContain(
+      "Çalışan 1 has been waiting on a permission prompt for 3 min",
+    );
     expect(
       f.tick({
         ...empty,
@@ -99,7 +109,10 @@ describe("farkındalık çekirdeği", () => {
   it("düz metinle soru: 3 dk cevap bekleyen üye işi veren oturuma bir kez acil; boşta/dönmedi yok", () => {
     const f = new Awareness();
     f.tick({ ...empty, now: T0, uyeler: [member("calisan1")] });
-    const assignment = { proje: "robot-projesi", mesaj: message("koordinator", "calisan1", T0, "Site") };
+    const assignment = {
+      proje: "robot-projesi",
+      mesaj: message("koordinator", "calisan1", T0, "Site"),
+    };
     f.tick({
       ...empty,
       now: T0 + 1000,
@@ -143,7 +156,11 @@ describe("farkındalık çekirdeği", () => {
     const o = f.tick({ ...empty, now: t + APPROVAL_STALL_MS, uyeler: [answer] });
     expect(o.map((x) => [x.tur, x.target])).toEqual([["cevap_bekliyor", [null]]]);
     // Takıldı bildirimi de yalnız Genel'e (Workspace'in eski işi açık kalmadı).
-    f.tick({ ...empty, now: t + 6 * min, uyeler: [member("calisan6", { busy: true, lastOutputAt: t })] });
+    f.tick({
+      ...empty,
+      now: t + 6 * min,
+      uyeler: [member("calisan6", { busy: true, lastOutputAt: t })],
+    });
     const stuck = f.tick({
       ...empty,
       now: t + STUCK_MS + 7 * min,
@@ -168,7 +185,12 @@ describe("farkındalık çekirdeği", () => {
     expect(f.durum().isler).toMatchObject([
       { uye: "calisan1", proje: "workspace", ozet: "Mobil düzelt" },
     ]);
-    f.tick({ ...empty, now: T0 + 5 * min, uyeler: [member("calisan1")], assignments: [assignment] });
+    f.tick({
+      ...empty,
+      now: T0 + 5 * min,
+      uyeler: [member("calisan1")],
+      assignments: [assignment],
+    });
     const o = f.tick({ ...empty, now: T0 + 5 * min + NOT_FROZEN_MS, uyeler: [member("calisan1")] });
     const notFrozen = o.find((x) => x.tur === "donmedi");
     expect(notFrozen).toMatchObject({ acil: true, target: ["workspace"] });
@@ -184,17 +206,30 @@ describe("farkındalık çekirdeği", () => {
     const run = (status: string | null, updated: number) => {
       const f = new Awareness();
       f.tick({ ...empty, now: T0, uyeler: [member("calisan1")] });
-      const assignment = { proje: "workspace", mesaj: message("koordinator", "calisan1", T0, "İş") };
+      const assignment = {
+        proje: "workspace",
+        mesaj: message("koordinator", "calisan1", T0, "İş"),
+      };
       f.tick({
         ...empty,
         now: T0 + 1000,
         uyeler: [member("calisan1", { busy: true })],
         assignments: [assignment],
       });
-      f.tick({ ...empty, now: T0 + 5 * min, uyeler: [member("calisan1")], assignments: [assignment] });
+      f.tick({
+        ...empty,
+        now: T0 + 5 * min,
+        uyeler: [member("calisan1")],
+        assignments: [assignment],
+      });
       const ledger = status ? [{ role: "calisan1", status, updatedAt: updated }] : [];
       return f
-        .tick({ ...empty, now: T0 + 5 * min + NOT_FROZEN_MS, uyeler: [member("calisan1")], ledger: ledger })
+        .tick({
+          ...empty,
+          now: T0 + 5 * min + NOT_FROZEN_MS,
+          uyeler: [member("calisan1")],
+          ledger: ledger,
+        })
         .some((x) => x.tur === "donmedi");
     };
     expect(run("teslim", T0 + 4 * min)).toBe(false);
@@ -212,19 +247,39 @@ describe("farkındalık çekirdeği", () => {
     const start = {
       ...EMPTY_STATUS,
       isler: [
-        { uye: "calisan10", proje: null, verildi: given, ozet: "bilgi", calisti: true, bildirildi: [] },
+        {
+          uye: "calisan10",
+          proje: null,
+          verildi: given,
+          ozet: "bilgi",
+          calisti: true,
+          bildirildi: [],
+        },
       ],
     };
-    const run = (ledger: LedgerEntry[] | undefined, o: { calisti?: boolean; uye?: Partial<MemberInput> } = {}) => {
-      const f = new Awareness({ ...start, isler: [{ ...start.isler[0]!, calisti: o.calisti ?? true }] });
+    const run = (
+      ledger: LedgerEntry[] | undefined,
+      o: { calisti?: boolean; uye?: Partial<MemberInput> } = {},
+    ) => {
+      const f = new Awareness({
+        ...start,
+        isler: [{ ...start.isler[0]!, calisti: o.calisti ?? true }],
+      });
       const uyeler = [member("calisan10", o.uye)];
       f.tick({ ...empty, now: T0, uyeler, ...(ledger ? { ledger } : {}) });
       f.tick({ ...empty, now: T0 + 5000, uyeler, ...(ledger ? { ledger } : {}) });
       return f.durum().isler.length;
     };
-    const closed = { role: "calisan10", status: "onay", updatedAt: given + 25, followUpAt: given + 25 };
+    const closed = {
+      role: "calisan10",
+      status: "onay",
+      updatedAt: given + 25,
+      followUpAt: given + 25,
+    };
     expect(run([closed])).toBe(0);
-    expect(run([closed, { role: "calisan10", status: "calisiyor", updatedAt: given + 60_000 }])).toBe(1);
+    expect(
+      run([closed, { role: "calisan10", status: "calisiyor", updatedAt: given + 60_000 }]),
+    ).toBe(1);
     // koruma: defter okunamadı / bu işi görmedi, üye hiç çalışmadı ya da hâlâ meşgul → kalır
     expect(run(undefined)).toBe(1);
     expect(run([])).toBe(1);
@@ -240,7 +295,13 @@ describe("farkındalık çekirdeği", () => {
     const ledger = [{ role: "calisan1", status: "onay", updatedAt: T0 + 10 }];
     f.tick({ ...empty, now: T0, uyeler: [member("calisan1")] });
     const assignment = { proje: null, mesaj: message("koordinator", "calisan1", T0, "Bilgi") };
-    f.tick({ ...empty, now: T0 + 1000, uyeler: [member("calisan1", { busy: true })], assignments: [assignment], ledger });
+    f.tick({
+      ...empty,
+      now: T0 + 1000,
+      uyeler: [member("calisan1", { busy: true })],
+      assignments: [assignment],
+      ledger,
+    });
     f.tick({ ...empty, now: T0 + 2 * min, uyeler: [member("calisan1")], ledger });
     expect(f.durum().isler).toHaveLength(1);
     f.tick({ ...empty, now: T0 + 2 * min + IDLE_DELAY_MS, uyeler: [member("calisan1")], ledger });
@@ -250,7 +311,10 @@ describe("farkındalık çekirdeği", () => {
   it("elle yenileme: işi veren proje oturumuna ve her zaman genel koordinatöre; sistemin yenilemesi yalnız işi verene", () => {
     const f = new Awareness();
     f.tick({ ...empty, now: T0, uyeler: [member("calisan1")] });
-    const assignment = { proje: "oyun-projesi", mesaj: message("koordinator", "calisan1", T0) };
+    const assignment = {
+      proje: "oyun-projesi",
+      mesaj: message("koordinator", "calisan1", T0),
+    };
     f.tick({ ...empty, now: T0 + 1000, uyeler: [member("calisan1")], assignments: [assignment] });
     const manual = f.tick({
       ...empty,
@@ -271,7 +335,9 @@ describe("farkındalık çekirdeği", () => {
       now: T0 + 3000,
       uyeler: [member("calisan1", { yenileme: { time: T0 + 2500, kaynak: "sifirlama" } })],
     });
-    expect(system).toMatchObject([{ tur: "yenilendi", acil: false, target: ["oyun-projesi"] }]);
+    expect(system).toMatchObject([
+      { tur: "yenilendi", acil: false, target: ["oyun-projesi"] },
+    ]);
   });
 
   it("üye koordinatöre dönünce iş kapanır, bildirim gitmez", () => {
@@ -314,7 +380,7 @@ describe("farkındalık çekirdeği", () => {
     expect(o.find((x) => x.tur === "takili")).toMatchObject({ acil: true, target: [null] });
   });
 
-  it("güncelleme sonucu bir kez; başarısız acil ve tüm oturumlara; durum kalıcı (yeniden başlatma)", () => {
+  it("güncelleme sonucu bir kez; başarısız acil ve yalnız genel oturuma; durum kalıcı (yeniden başlatma)", () => {
     const f = new Awareness();
     const g = {
       status: "geri_alindi",
@@ -324,7 +390,7 @@ describe("farkındalık çekirdeği", () => {
     };
     const o = f.tick({ ...empty, now: T0, uyeler: [], guncelleme: g });
     expect(o).toHaveLength(1);
-    expect(o[0]).toMatchObject({ tur: "guncelleme", acil: true, target: ["hepsi"] });
+    expect(o[0]).toMatchObject({ tur: "guncelleme", acil: true, target: [null] });
     expect(o[0]!.metin).toContain("rolled back (abc1234)");
     expect(f.tick({ ...empty, now: T0 + 5000, uyeler: [], guncelleme: g })).toEqual([]);
     // yeni süreç aynı kaydı tekrar bildirmez
@@ -342,7 +408,7 @@ describe("farkındalık çekirdeği", () => {
     const m = (sha: string) => ({ sistem: { sha, konu: "Add x", proje: "workspace" } });
     f.tick({ ...empty, now: T0, uyeler: [], mainler: m("aaa") });
     const c = f.tick({ ...empty, now: T0 + 1, uyeler: [], uyarilar: ["Arge terminal is closed"] });
-    expect(c.map((o) => [o.tur, o.acil])).toEqual([["saglik", true]]);
+    expect(c.map((o) => [o.tur, o.acil, o.target])).toEqual([["saglik", true, [null]]]);
     const k = f.tick({ ...empty, now: T0 + 2, uyeler: [], mainler: m("bbb") });
     expect(k.map((o) => [o.tur, o.acil])).toEqual([
       ["saglik_kalkti", false],
@@ -378,7 +444,13 @@ describe("farkındalık teslimi", () => {
       openProjects: () => ["workspace"],
     });
     t.ekle([
-      { tur: "basladi", metin: "Çalışan 1 işe başladı.", acil: false, target: ["hepsi"], zaman: T0 },
+      {
+        tur: "basladi",
+        metin: "Çalışan 1 işe başladı.",
+        acil: false,
+        target: ["hepsi"],
+        zaman: T0,
+      },
       {
         tur: "birlesti",
         metin: "sistem main'e alındı: abc1234 X",
@@ -448,7 +520,10 @@ describe("farkındalık teslimi: oturum yaşam döngüsü", () => {
   it("yalnız terminal yenilendi olaylarından oluşan bildirim sessiz; başka olay katılınca değil", () => {
     const outgoing: { proje: string | null; metin: string; sessiz: boolean | undefined }[] = [];
     const t = new AwarenessSubmit({
-      notify: (project, text, silent) => (outgoing.push({ proje: project, metin: text, sessiz: silent }), true),
+      notify: (project, text, silent) => (
+        outgoing.push({ proje: project, metin: text, sessiz: silent }),
+        true
+      ),
       openProjects: () => [],
     });
     const refreshed = (time: number) => ({
@@ -479,10 +554,12 @@ describe("uçtan uca: döngü → koordinatör oturumu → durum dosyası → `e
 
   it("koordinatörün verdiği iş dönmeyince oturuma tek sistem bildirimi düşer; komut durumu gösterir", () => {
     let now = T0;
-    const roles = teamRoleList().filter((r) => r.id !== "koordinator").map((r) => ({
-      id: r.id,
-      label: r.label,
-    }));
+    const roles = teamRoleList()
+      .filter((r) => r.id !== "koordinator")
+      .map((r) => ({
+        id: r.id,
+        label: r.label,
+      }));
     const software = roles.find((r) => r.id === "calisan1")!;
     const memberEntries: MemberInstant[] = roles.map((r) => ({
       id: r.id,
@@ -581,10 +658,12 @@ describe("uçtan uca: döngü → koordinatör oturumu → durum dosyası → `e
 
   it("terminal yenilenince: Ali'ninki koordinatöre hemen, sistemin kendiliğindeki bilgi; `ekip durum`da ikisi ayrı", () => {
     let now = T0;
-    const roles = teamRoleList().filter((r) => r.id !== "koordinator").map((r) => ({
-      id: r.id,
-      label: r.label,
-    }));
+    const roles = teamRoleList()
+      .filter((r) => r.id !== "koordinator")
+      .map((r) => ({
+        id: r.id,
+        label: r.label,
+      }));
     const memberEntries: MemberInstant[] = roles.map((r) => ({
       id: r.id,
       open: true,
@@ -644,6 +723,52 @@ describe("uçtan uca: döngü → koordinatör oturumu → durum dosyası → `e
 
   // Gerçek `ekip durum` (bin/ekip ile aynı giriş): durum dosyasını okuyup yazdırır. Süre tsx'in soğuk
   // açılışı (yükte uzar); beklenen bir koşul yok, bu yüzden üst sınır yalnız bu testte geniş.
+  it("canlı güncelleme hatası ve sağlık uyarısı yalnız Genel oturuma; açık proje oturumlarına düşmez", () => {
+    let now = T0;
+    const notifications: { proje: string | null; metin: string }[] = [];
+    const session = (project: string | null): SessionLike => ({
+      project,
+      open: true,
+      messages: () => [],
+      notify: (text) => (notifications.push({ proje: project, metin: text }), true),
+    });
+    const sessions = [session(null), session("robot-projesi"), session("cad-projesi")];
+    let update: { status: string; time: string; message?: string } | null = null;
+    let warnings: string[] = [];
+    const d = new AwarenessLoop({
+      dosya: awarenessPath(join(dir, "veri", "ekip")),
+      roles: [{ id: "calisan1", label: "Çalışan 1" }],
+      bagli: () => true,
+      members: () => [{ id: "calisan1", open: true, busy: false, lastOutputAt: T0 }],
+      memberMessages: () => [],
+      extraWarnings: () => warnings,
+      oturumlar: () => sessions,
+      guncelleme: () => update,
+      depolar: () => [],
+      log: { warn: () => {}, error: () => {} },
+      now: () => now,
+    });
+    d.tick();
+    update = { status: "basarisiz", time: new Date(now).toISOString(), message: "testler düştü" };
+    warnings = ["Claude Code otomatik güncelleme: 0.3.333 kurulamıyor"];
+    for (let i = 0; i < (WARNING_DELAY_MS + 3 * MERGING_MS) / 5000; i++) {
+      now += 5000;
+      d.tick();
+    }
+    expect(notifications.length).toBeGreaterThan(0);
+    expect(notifications.every((n) => n.proje === null)).toBe(true);
+    const all = notifications.map((n) => n.metin).join("\n");
+    expect(all.match(/Live update failed/g)).toHaveLength(1);
+    expect(all).toContain("Health warning: Claude Code");
+    // kalkan uyarı ve sonraki mesaja eklenen bilgi de proje oturumlarına gitmez
+    warnings = [];
+    now += 5000;
+    d.tick();
+    expect(d.teslim.extraContext("robot-projesi")).toBeNull();
+    expect(d.teslim.extraContext("cad-projesi")).toBeNull();
+    expect(d.teslim.extraContext(null)).toContain("Health warning cleared");
+  });
+
   it("süren uyarı yeniden başlatmada (canlı güncelleme) kalkıp yeniden açılmaz", () => {
     let now = T0;
     const file = awarenessPath(join(dir, "veri", "ekip"));

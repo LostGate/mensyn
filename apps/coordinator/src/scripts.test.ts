@@ -46,6 +46,9 @@ describe.skipIf(!windows)("servis betikleri", () => {
     for (const name of [
       "stop.ps1",
       "live-update.ps1",
+      "rollback-tree.ps1",
+      "deps-install.ps1",
+      "desktop-deps.ps1",
       "start.ps1",
       "update.ps1",
       "visible-windows.ps1",
@@ -78,8 +81,7 @@ describe.skipIf(!windows)("servis betikleri", () => {
         baslangic: new Date().toISOString(),
       }),
     );
-    const stop = (...args: string[]) =>
-      ps(["-File", join(tmp, "scripts", "stop.ps1"), ...args]);
+    const stop = (...args: string[]) => ps(["-File", join(tmp, "scripts", "stop.ps1"), ...args]);
 
     stop("-Yalniz", "coordinator");
     expect(processAlive(coord)).toBe(false);
@@ -102,7 +104,10 @@ describe.skipIf(!windows)("servis betikleri", () => {
     mkdirSync(join(root, "apps", "web", ".next-b"), { recursive: true });
     const script = join(repoRoot, "scripts", "web-build.ps1");
     const read = () =>
-      ps(["-Command", `. '${script}'; $a = Get-WebActive '${root}'; "$a|$(Get-WebOther $a)"`]).trim();
+      ps([
+        "-Command",
+        `. '${script}'; $a = Get-WebActive '${root}'; "$a|$(Get-WebOther $a)"`,
+      ]).trim();
     expect(read()).toBe(".next|.next-b"); // işaret yok
     ps(["-Command", `. '${script}'; Set-WebActive '${root}' '.next-b'`]);
     expect(read()).toBe(".next|.next-b"); // .next-b derlemesi (BUILD_ID) yok: güvenli varsayılan
@@ -117,7 +122,13 @@ describe.skipIf(!windows)("servis betikleri", () => {
     mkdirSync(join(root, "scripts"), { recursive: true });
     mkdirSync(join(root, "apps", "web", ".next"), { recursive: true });
     writeFileSync(join(root, "apps", "web", ".next", "BUILD_ID"), "eski");
-    for (const name of ["live-update.ps1", "web-build.ps1", "stop.ps1"])
+    for (const name of [
+      "live-update.ps1",
+      "web-build.ps1",
+      "rollback-tree.ps1",
+      "deps-install.ps1",
+      "stop.ps1",
+    ])
       copyFileSync(join(repoRoot, "scripts", name), join(root, "scripts", name));
     writeFileSync(
       join(root, "package.json"),

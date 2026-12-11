@@ -43,9 +43,11 @@ export function settings(env = process.env) {
 }
 
 export function missingSettings(a) {
-  return [!a.ip && SETTING_NAMES.ip, !a.series && SETTING_NAMES.series, !a.kod && SETTING_NAMES.kod].filter(
-    Boolean,
-  );
+  return [
+    !a.ip && SETTING_NAMES.ip,
+    !a.series && SETTING_NAMES.series,
+    !a.kod && SETTING_NAMES.kod,
+  ].filter(Boolean);
 }
 
 /**
@@ -128,7 +130,13 @@ export function statusSummary(p) {
 /** Birleşik rapor: iç içe nesneler derin birleştirilir, diziler değiştirilir. */
 export function merge(target, source) {
   for (const [k, v] of Object.entries(source)) {
-    if (v && typeof v === "object" && !Array.isArray(v) && target[k] && typeof target[k] === "object")
+    if (
+      v &&
+      typeof v === "object" &&
+      !Array.isArray(v) &&
+      target[k] &&
+      typeof target[k] === "object"
+    )
       merge(target[k], v);
     else target[k] = v;
   }
@@ -175,7 +183,14 @@ export function printCommand({ dosya: file, plate = 1, ams, bedLevel = true, tim
 }
 
 /** Bambu Studio komut satırı dilimleme argümanları. */
-export function sliceArguments({ model, output, makine: machine, processProfile, filaments = [], plate = 0 }) {
+export function sliceArguments({
+  model,
+  output,
+  makine: machine,
+  processProfile,
+  filaments = [],
+  plate = 0,
+}) {
   const args = ["--slice", String(plate)];
   const setting = [machine, processProfile].filter(Boolean);
   if (setting.length) args.push("--load-settings", setting.join(";"));

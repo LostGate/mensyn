@@ -58,7 +58,9 @@ export function cardMeta(o: DeliverySummary): string {
     case "zip":
       return `${deliveryExtraText.ozet.dosya(o.girdiSayisi)} · ${writeSize(o.toplamBoyut)}`;
     case "ipynb":
-      return [languageName(o.dil), deliveryExtraText.ozet.hucre(o.hucre)].filter(Boolean).join(" · ");
+      return [languageName(o.dil), deliveryExtraText.ozet.hucre(o.hucre)]
+        .filter(Boolean)
+        .join(" · ");
   }
 }
 

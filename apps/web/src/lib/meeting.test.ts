@@ -144,7 +144,9 @@ describe("ekrandaki soru kartı tuşları", () => {
     ]);
     // Ekranda A işaretli; istenen yalnız B → A kaldırılır, B işaretlenir.
     expect(screenSurveyKeys(card(true), { action: "sec", choice: [2] })).toEqual(["1", "2", "\t"]);
-    expect(screenSurveyKeys({ ...card(false), question: null }, { action: "gonder" })).toEqual(["1"]);
+    expect(screenSurveyKeys({ ...card(false), question: null }, { action: "gonder" })).toEqual([
+      "1",
+    ]);
     expect(screenSurveyKeys(card(false), { action: "atla" })).toEqual(["\x1b"]);
     expect(() => screenSurveyKeys(card(false), { action: "sec", choice: [9] })).toThrow();
     expect(() => screenSurveyKeys(card(false), { action: "gonder" })).toThrow();

@@ -19,7 +19,6 @@ type Names = Record<string, string> | undefined;
 /** Bu sayıdan fazla ardışık küçük mesaj tek özet satırına toplanır. */
 const BULK_THRESHOLD = 4;
 
-
 function InitialLetter({ ad: name }: { ad: string }) {
   return (
     <span
@@ -31,7 +30,15 @@ function InitialLetter({ ad: name }: { ad: string }) {
   );
 }
 
-function TeamLine({ oge: item, adlar: names, yeni: newValue }: { oge: Team; adlar: Names; yeni?: boolean }) {
+function TeamLine({
+  oge: item,
+  adlar: names,
+  yeni: newValue,
+}: {
+  oge: Team;
+  adlar: Names;
+  yeni?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const m = teamMessage(item.text);
   const name = names?.[item.from] ?? item.from;
@@ -68,7 +75,15 @@ function TeamLine({ oge: item, adlar: names, yeni: newValue }: { oge: Team; adla
   );
 }
 
-function SystemLine({ metin: raw, adlar: names, yeni: newValue }: { metin: string; adlar: Names; yeni?: boolean }) {
+function SystemLine({
+  metin: raw,
+  adlar: names,
+  yeni: newValue,
+}: {
+  metin: string;
+  adlar: Names;
+  yeni?: boolean;
+}) {
   const text = replaceIdsWithNames(raw, names);
   return (
     <div className={cn("s-satir w-full", newValue && "s-gir")} data-sistem-satiri title={text}>
@@ -153,7 +168,11 @@ function FinishedLine({ oge: item, adlar: names }: { oge: Team; adlar: Names }) 
         </span>
         <span className="shrink-0">{chatExtraText.finishedTask}</span>
         {m.no !== undefined && <span className="shrink-0 tabular-nums">#{m.no}</span>}
-        <span className="s-ozet min-w-0 flex-1 truncate text-left" data-gizli={open} aria-hidden={open}>
+        <span
+          className="s-ozet min-w-0 flex-1 truncate text-left"
+          data-gizli={open}
+          aria-hidden={open}
+        >
           {firstSentence(summary)}
         </span>
         <ChevronRight className="s-ok" aria-hidden />

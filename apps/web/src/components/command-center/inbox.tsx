@@ -65,7 +65,9 @@ function loadReadItems(): ReadonlySet<string> {
   if (readItems) return readItems;
   try {
     const v = JSON.parse(localStorage.getItem(READ_KEY) ?? "[]") as unknown;
-    readItems = new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+    readItems = new Set(
+      Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [],
+    );
   } catch {
     readItems = new Set();
   }
@@ -172,7 +174,10 @@ export function IncomingBox({ gelen: incoming, now }: { gelen: IncomingItem[]; n
   const { okunan: read, mark } = useReadItems();
   const list = useRef<HTMLDivElement>(null);
 
-  const visible = useMemo(() => incoming.filter((o) => !removed.has(o.anahtar)), [incoming, removed]);
+  const visible = useMemo(
+    () => incoming.filter((o) => !removed.has(o.anahtar)),
+    [incoming, removed],
+  );
   const numbers = {
     tumu: Math.min(visible.length, visible.filter((o) => o.grup === "karar").length + ALL_INFO_MAX),
     karar: visible.filter((o) => o.grup === "karar").length,
@@ -245,10 +250,13 @@ export function IncomingBox({ gelen: incoming, now }: { gelen: IncomingItem[]; n
 
   const approve = (o: IncomingItem) =>
     o.kaynak.tip === "kart" &&
-    make(o, () => request(`/api/approval-cards/${(o.kaynak as { id: string }).id}`, { decision: "onayla" }));
+    make(o, () =>
+      request(`/api/approval-cards/${(o.kaynak as { id: string }).id}`, { decision: "onayla" }),
+    );
   const fix = (o: IncomingItem) => {
     if (o.kart) setNote({ anahtar: o.anahtar, mode: "duzelt" });
-    else if (o.kaynak.tip === "kart") router.push(meetingAddress({ kart: o.kaynak.no }), { scroll: false });
+    else if (o.kaynak.tip === "kart")
+      router.push(meetingAddress({ kart: o.kaynak.no }), { scroll: false });
   };
   const sendNote = (o: IncomingItem, mode: NoteMode, text: string) =>
     o.kaynak.tip === "kart" &&
@@ -310,9 +318,7 @@ export function IncomingBox({ gelen: incoming, now }: { gelen: IncomingItem[]; n
     e.preventDefault();
   };
 
-  const tabs = (["tumu", "karar", "bilgi"] as const).filter(
-    (s) => s === "tumu" || numbers[s] > 0,
-  );
+  const tabs = (["tumu", "karar", "bilgi"] as const).filter((s) => s === "tumu" || numbers[s] > 0);
 
   return (
     <section className="km-panel" aria-labelledby="km-gelen">
@@ -413,7 +419,8 @@ export function IncomingBox({ gelen: incoming, now }: { gelen: IncomingItem[]; n
                                   void approve(o);
                                 }}
                               >
-                                {texts.onaylar.onayla[card.eylem] ?? t.eylem.onayla} <kbd>
+                                {texts.onaylar.onayla[card.eylem] ?? t.eylem.onayla}{" "}
+                                <kbd>
                                   <CornerDownLeft aria-hidden />
                                 </kbd>
                               </button>

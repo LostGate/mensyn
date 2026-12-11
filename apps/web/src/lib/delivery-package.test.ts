@@ -68,7 +68,9 @@ describe("paketAdaylari", () => {
 
   it("sessizlik süresi dolunca yazılan klasör de aday olur", () => {
     const later = Date.now() + SILENT_MS + 1000;
-    expect(packageCandidates(roots(), later).some((a) => a.klasor.endsWith("yaziliyor"))).toBe(true);
+    expect(packageCandidates(roots(), later).some((a) => a.klasor.endsWith("yaziliyor"))).toBe(
+      true,
+    );
   });
 });
 
@@ -99,10 +101,6 @@ describe.runIf(process.platform === "win32")("paketle", () => {
     write(join(t, "parcalar", "govde.stl"), "yeni");
     write(join(t, "parcalar", "ek.3mf"));
     await packUp(packageCandidates(roots()), remove);
-    expect(zipInputs(join(t, "parcalar.zip"))).toEqual([
-      "alt/kapak.step",
-      "ek.3mf",
-      "govde.stl",
-    ]);
+    expect(zipInputs(join(t, "parcalar.zip"))).toEqual(["alt/kapak.step", "ek.3mf", "govde.stl"]);
   }, 60_000);
 });

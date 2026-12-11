@@ -216,14 +216,14 @@ export function isStopCommand(text: string): boolean {
 /** Onay ve bekleme kalıpları: ön cevapla aynı şeyi söyleyen açılışı tanımak için. */
 const approvalWords = (): Set<string> =>
   new Set(
-  (
-    "tamam peki anladım anladim hemen olur tabii tabi elbette evet harika güzel süper " +
-    "bakıyorum bakalım kontrol ediyorum ediyorum hallediyorum sorun yok bir saniye şimdi " +
-    "{hitap} hmm hm tamamdır anlaşıldı " +
-    "okay ok sure got it right alright yes on it checking one second moment"
-  )
-    .replace("{hitap}", address().toLocaleLowerCase("tr"))
-    .split(" "),
+    (
+      "tamam peki anladım anladim hemen olur tabii tabi elbette evet harika güzel süper " +
+      "bakıyorum bakalım kontrol ediyorum ediyorum hallediyorum sorun yok bir saniye şimdi " +
+      "{hitap} hmm hm tamamdır anlaşıldı " +
+      "okay ok sure got it right alright yes on it checking one second moment"
+    )
+      .replace("{hitap}", address().toLocaleLowerCase("tr"))
+      .split(" "),
   );
 
 const words = (s: string) =>
@@ -268,7 +268,8 @@ export function findOrientation(window: boolean): Orientation {
 
 /** Sesli moddaki mesaja eklenen gizli talimatın ortak kısmı (sohbette görünmez). */
 const voiceModeCommon = (): string =>
-  "Your reply and the messages you send to the workers must always be in the language " + address() +
+  "Your reply and the messages you send to the workers must always be in the language " +
+  address() +
   " speaks and writes in (code names and terms may stay as they are). This message came from " +
   "spoken conversation; your reply will be read aloud. Answer in spoken style: usually with a single " +
   "short sentence (e.g. 'Done, sir.' / 'Tamamdır efendim, oldu.'); only if the question really needs an " +
@@ -285,8 +286,12 @@ const voiceModeCommon = (): string =>
   "meaningless (a half-finished sentence, a few unconnected words), your reply must be only " +
   "[[sesli-sessiz]]: write nothing else, call no tool, do nothing. " +
   "While voice mode stays on, if your reply to a message from a worker or the system contains a result " +
-  "to tell " + address() + " (task finished, a problem came up, a decision is needed), add one short " +
-  "sentence [[sesli-bildir: …]] at the very end of your reply, in the language " + address() + " speaks " +
+  "to tell " +
+  address() +
+  " (task finished, a problem came up, a decision is needed), add one short " +
+  "sentence [[sesli-bildir: …]] at the very end of your reply, in the language " +
+  address() +
+  " speaks " +
   "(e.g. [[sesli-bildir: The inventory task is finished, sir.]] / [[sesli-bildir: Envanter işi bitti efendim.]]); " +
   "only that sentence is read aloud. Do not use this marker for intermediate states, internal " +
   "messages, or in your reply to this spoken speech. ";
@@ -296,8 +301,11 @@ const voiceModeCommon = (): string =>
  * kural sesli mod talimatında): cevapta kullanıcıya söylenecek sonuç varsa tek kısa bildirim cümlesi.
  */
 export const voiceNotificationNote = (): string =>
-  "<sesli-mod>Voice mode is on. If your reply to this message contains a result to tell " + address() + ", " +
-  "add one short sentence [[sesli-bildir: …]] at the very end of your reply, in the language " + address() +
+  "<sesli-mod>Voice mode is on. If your reply to this message contains a result to tell " +
+  address() +
+  ", " +
+  "add one short sentence [[sesli-bildir: …]] at the very end of your reply, in the language " +
+  address() +
   " speaks; only that sentence is read aloud, the full text stays on the screen. If there is nothing to " +
   "say (intermediate state, internal message), do not add it.</sesli-mod>";
 
@@ -310,7 +318,7 @@ const ORIENTATION_NOTE: Record<Orientation, string> = {
     "and the speech looks like a continuation of the earlier conversation, answer.",
   disi:
     "Follow-up window: outside. This speech came a long time after your last reply; " +
-    'most likely someone else in the room is being talked to. Answer only if it clearly addresses ' +
+    "most likely someone else in the room is being talked to. Answer only if it clearly addresses " +
     'you: it calls you "coordinator" or "assistant" or clearly asks you for something (e.g. "give the ' +
     'workers this", "take a look at what is on the team"). Looking like a continuation of the earlier ' +
     'conversation is not enough: for short speech such as "yes", "okay" and for any speech that may ' +

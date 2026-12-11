@@ -64,12 +64,19 @@ describe("kısayol uygulama kimliği (AUMID)", () => {
 
   it("eski kimlikli (Workspace) kısayola yeni kimlik yazılır, CLSID aynı kalır", () => {
     const files = {
-      [oldTaskbar]: { ...OURS, appUserModelId: "Workspace", toastActivatorClsid: NOTIFICATION_CLSID },
+      [oldTaskbar]: {
+        ...OURS,
+        appUserModelId: "Workspace",
+        toastActivatorClsid: NOTIFICATION_CLSID,
+      },
     };
     const shell = fakeShell(files);
     const [r] = writeShortcutIdentity({ shell, existsSync: () => true, paths: [oldTaskbar] });
     expect(r.result).toBe("yazildi");
-    expect(files[oldTaskbar]).toMatchObject({ appUserModelId: "Mensyn", toastActivatorClsid: NOTIFICATION_CLSID });
+    expect(files[oldTaskbar]).toMatchObject({
+      appUserModelId: "Mensyn",
+      toastActivatorClsid: NOTIFICATION_CLSID,
+    });
   });
 
   it("kimliği ya da bildirim CLSID'si eksik kısayola yazar, doğrular; tamamını yeniden yazmaz", () => {
@@ -274,9 +281,7 @@ describe("Başlat menüsü izleme (başıboş kısayol yazıldığı an)", () =>
 
   it("main.cjs açılışta izlemeyi kurar", () => {
     const main = readFileSync(join(__dirname, "main.cjs"), "utf8");
-    expect(main).toContain(
-      "watchStray({ watch, folder: startMenuFolder(), clear: clearStray })",
-    );
+    expect(main).toContain("watchStray({ watch, folder: startMenuFolder(), clear: clearStray })");
   });
 });
 
@@ -342,14 +347,23 @@ describe("kısayol ad göçü (Workspace → Mensyn, 2026-12-06)", () => {
     });
     expect(result.map((r: { result: string }) => r.result)).toEqual(["tasindi", "kopyalandi"]);
     expect(copied).toEqual([[join(programs, "Mensyn.lnk"), join(desktop, "Mensyn.lnk")]]);
-    expect(Object.keys(files).sort()).toEqual([join(desktop, "Mensyn.lnk"), join(programs, "Mensyn.lnk")].sort());
+    expect(Object.keys(files).sort()).toEqual(
+      [join(desktop, "Mensyn.lnk"), join(programs, "Mensyn.lnk")].sort(),
+    );
   });
 
   it("hedefi boş ama Başlat menüsünü göstermeyen kısayol işaretçi sayılmaz", () => {
     const u = (t: string) => Buffer.from(t, "utf16le");
-    expect(isStartMenuPointer({ target: "" }, Buffer.concat([u("Start Menu"), u("Workspace.lnk")]))).toBe(true);
+    expect(
+      isStartMenuPointer({ target: "" }, Buffer.concat([u("Start Menu"), u("Workspace.lnk")])),
+    ).toBe(true);
     expect(isStartMenuPointer({ target: "" }, u("Desktop Workspace.lnk"))).toBe(false);
-    expect(isStartMenuPointer({ target: "C:/x.exe" }, Buffer.concat([u("Start Menu"), u("Workspace.lnk")]))).toBe(false);
+    expect(
+      isStartMenuPointer(
+        { target: "C:/x.exe" },
+        Buffer.concat([u("Start Menu"), u("Workspace.lnk")]),
+      ),
+    ).toBe(false);
   });
 
   it("bizim kısayolu yeniden adlandırır, özelliklerini korur, açıklamayı günceller", () => {
@@ -373,7 +387,11 @@ describe("kısayol ad göçü (Workspace → Mensyn, 2026-12-06)", () => {
     const files: Record<string, Info> = {
       [join(programs, "Workspace.lnk")]: { ...OURS },
       [join(programs, "Mensyn.lnk")]: { ...OURS },
-      [join(desktop, "Workspace.lnk")]: { target: String.raw`C:\x\Workspace.exe`, args: "", appUserModelId: "" },
+      [join(desktop, "Workspace.lnk")]: {
+        target: String.raw`C:\x\Workspace.exe`,
+        args: "",
+        appUserModelId: "",
+      },
     };
     const io = fs(files);
     const result = migrateShortcutNames({ ...io, pairs: renamePaths({ appData, desktop }) });
@@ -381,7 +399,9 @@ describe("kısayol ad göçü (Workspace → Mensyn, 2026-12-06)", () => {
     expect(Object.keys(files).sort()).toEqual(
       [join(programs, "Mensyn.lnk"), join(desktop, "Workspace.lnk")].sort(),
     );
-    expect(migrateShortcutNames({ ...fs({}), pairs: renamePaths({ appData, desktop }) })[0].result).toBe("yok");
+    expect(
+      migrateShortcutNames({ ...fs({}), pairs: renamePaths({ appData, desktop }) })[0].result,
+    ).toBe("yok");
   });
 
   it("taşıma patlarsa 'hata' döner", () => {
@@ -399,7 +419,11 @@ describe("kısayol ad göçü (Workspace → Mensyn, 2026-12-06)", () => {
 
   it("main.cjs göçü kimlik yazımından önce, masaüstü yolunu da vererek çalıştırır", () => {
     const main = readFileSync(join(__dirname, "main.cjs"), "utf8");
-    expect(main).toContain('renamePaths({ appData: app.getPath("appData"), desktop: app.getPath("desktop") })');
-    expect(main.indexOf("migrateShortcutNames({")).toBeLessThan(main.indexOf("writeShortcutIdentity({"));
+    expect(main).toContain(
+      'renamePaths({ appData: app.getPath("appData"), desktop: app.getPath("desktop") })',
+    );
+    expect(main.indexOf("migrateShortcutNames({")).toBeLessThan(
+      main.indexOf("writeShortcutIdentity({"),
+    );
   });
 });

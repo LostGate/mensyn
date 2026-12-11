@@ -2,7 +2,12 @@
 // önce açılmışsa tablo henüz olmayabilir → okuma sessizce boş döner (rozet, SSE, sayfa kırılmaz).
 import { sql } from "drizzle-orm";
 import { extname } from "node:path";
-import { pendingApprovalSummary, pendingApprovalCount, approvalList, type ApprovalCard } from "@workspace/db";
+import {
+  pendingApprovalSummary,
+  pendingApprovalCount,
+  approvalList,
+  type ApprovalCard,
+} from "@workspace/db";
 import { resultFileResolve } from "@workspace/shared/sonuc-dosya";
 import { getDb } from "./db";
 

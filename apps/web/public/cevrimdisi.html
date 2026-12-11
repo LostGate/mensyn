@@ -14,7 +14,8 @@
         try {
           t = localStorage.getItem("ws-tema");
         } catch (e) {}
-        var koyu = t === "koyu" || (t !== "acik" && matchMedia("(prefers-color-scheme: dark)").matches);
+        var koyu =
+          t === "koyu" || (t !== "acik" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.tema = koyu ? "koyu" : "acik";
         document.getElementById("tema-rengi").setAttribute("content", koyu ? "#191919" : "#ffffff");
       })();
@@ -55,8 +56,9 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px))
-          calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+        padding: calc(24px + env(safe-area-inset-top, 0px))
+          calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px))
+          calc(24px + env(safe-area-inset-left, 0px));
         background: var(--zemin);
         color: var(--yazi);
         font-family:
@@ -165,7 +167,8 @@
       </svg>
       <h1>Mensyn'e ulaşılamıyor</h1>
       <p id="aciklama">
-        Bilgisayar kapalı ya da uykuda olabilir. Telefonun internet ve Tailscale bağlantısını da kontrol edin.
+        Bilgisayar kapalı ya da uykuda olabilir. Telefonun internet ve Tailscale bağlantısını da
+        kontrol edin.
       </p>
       <button type="button" id="dene">Yeniden dene</button>
       <div class="durum" role="status" aria-live="polite">

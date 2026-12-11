@@ -32,7 +32,12 @@ const T0 = Date.parse("2026-12-04T10:00:00Z");
 const min = 60_000;
 const iso = (ms: number) => new Date(ms).toISOString();
 
-const idle = (o: Partial<WaitingMember> = {}): WaitingMember => ({ id: "calisan5", open: true, busy: false, ...o });
+const idle = (o: Partial<WaitingMember> = {}): WaitingMember => ({
+  id: "calisan5",
+  open: true,
+  busy: false,
+  ...o,
+});
 const job = (o: Partial<SiraDurumGirisi> = {}): SiraDurumGirisi => ({
   dosya: "x.json",
   pid: 23044,
@@ -76,26 +81,62 @@ describe("bekliyor kuralı (memberWaiting)", () => {
 
   it("başkasının işi sayılmaz; sıradaki kendi işi 'sırada' olarak bekler", () => {
     expect(decide(idle(), [job({ rol: "calisan4" })])).toBeUndefined();
-    const w = decide(idle(), [job({ calisiyor: false, etiket: "cad run motor.py", cmd: "cad run motor.py" })]);
-    expect(w).toMatchObject({ kind: "heavy", job: "render", queued: true, since: iso(T0 - 5 * min) });
+    const w = decide(idle(), [
+      job({ calisiyor: false, etiket: "cad run motor.py", cmd: "cad run motor.py" }),
+    ]);
+    expect(w).toMatchObject({
+      kind: "heavy",
+      job: "render",
+      queued: true,
+      since: iso(T0 - 5 * min),
+    });
   });
 
   it("tur sürerken çalışıyor; izin/cevap/yenileme ve kapalı terminal beklemeye girmez", () => {
-    expect(decide(idle({ busy: true, action: { kind: "komut", time: iso(T0) }, turnStartedAt: iso(T0) }), [job()])).toBeUndefined();
+    expect(
+      decide(
+        idle({ busy: true, action: { kind: "komut", time: iso(T0) }, turnStartedAt: iso(T0) }),
+        [job()],
+      ),
+    ).toBeUndefined();
     for (const tur of ["onay", "cevap", "yenileniyor"] as const)
-      expect(decide(idle({ action: { kind: tur, time: iso(T0) } }), [job()], [task()])).toBeUndefined();
+      expect(
+        decide(idle({ action: { kind: tur, time: iso(T0) } }), [job()], [task()]),
+      ).toBeUndefined();
     expect(decide(idle({ open: false }), [job()], [task()])).toBeUndefined();
   });
 
   it("tur bittikten sonra arka plan komutu ya da yardımcı: arka plan bekliyor (meşgul olsa da)", () => {
-    const back = decide(idle({ busy: true, action: { kind: "arkaplan", detail: "npm run render", time: iso(T0 - min) } }));
-    expect(back).toEqual({ kind: "background", job: "render", detail: "npm run render", since: iso(T0 - min) });
-    const helper = decide(idle({ busy: true, action: { kind: "bekliyor", detail: "2 subagents", time: iso(T0) } }));
+    const back = decide(
+      idle({
+        busy: true,
+        action: { kind: "arkaplan", detail: "npm run render", time: iso(T0 - min) },
+      }),
+    );
+    expect(back).toEqual({
+      kind: "background",
+      job: "render",
+      detail: "npm run render",
+      since: iso(T0 - min),
+    });
+    const helper = decide(
+      idle({ busy: true, action: { kind: "bekliyor", detail: "2 subagents", time: iso(T0) } }),
+    );
     expect(helper).toMatchObject({ kind: "background", job: "helper" });
     // ön plandaki yardımcı (tur sürüyor): çalışıyor
-    expect(decide(idle({ busy: true, action: { kind: "bekliyor", time: iso(T0) }, turnStartedAt: iso(T0 - min) }))).toBeUndefined();
+    expect(
+      decide(
+        idle({
+          busy: true,
+          action: { kind: "bekliyor", time: iso(T0) },
+          turnStartedAt: iso(T0 - min),
+        }),
+      ),
+    ).toBeUndefined();
     // arka plan komutu throttle işiyse ağır iş önce gelir (doğru ad ve süre)
-    expect(decide(idle({ busy: true, action: { kind: "arkaplan", time: iso(T0) } }), [job()])?.kind).toBe("heavy");
+    expect(
+      decide(idle({ busy: true, action: { kind: "arkaplan", time: iso(T0) } }), [job()])?.kind,
+    ).toBe("heavy");
   });
 
   it("açık görev ve soru: görev bekliyor; teslim/onaylı/yarıda/eski değil", () => {
@@ -107,16 +148,22 @@ describe("bekliyor kuralı (memberWaiting)", () => {
       since: iso(T0 - 10 * min),
     });
     expect(decide(idle(), [], [task({ status: "bekliyor" })])?.task).toBe("question");
-    expect(decide(idle(), [], [task({ status: "bekliyor", questionAnsweredAt: T0 - min })])?.task).toBe("open");
+    expect(
+      decide(idle(), [], [task({ status: "bekliyor", questionAnsweredAt: T0 - min })])?.task,
+    ).toBe("open");
     // teslim edip incelemeyi bekleyen üye bekliyor değil, boştadır (2026-12-06: kart takılı görünüyordu)
-    expect(decide(idle(), [], [task({ status: "teslim", deliveredAt: T0 - 2 * min })])).toBeUndefined();
+    expect(
+      decide(idle(), [], [task({ status: "teslim", deliveredAt: T0 - 2 * min })]),
+    ).toBeUndefined();
     // koordinatör teslimden sonra cevap verdi (ör. "kart aç"): top artık çalışanda değil
     expect(decide(idle(), [], [task({ status: "teslim", followUpAt: T0 - min })])).toBeUndefined();
     expect(decide(idle(), [], [task({ status: "onay" })])).toBeUndefined();
     expect(decide(idle(), [], [task({ status: "yarida" })])).toBeUndefined();
     expect(decide(idle(), [], [task({ updatedAt: T0 - TASK_WAIT_MAX_MS - 1 })])).toBeUndefined();
     // son görev sayılır: eski açık kayıt yeni onaylı işin önüne geçmez
-    expect(decide(idle(), [], [task({ no: 11 }), task({ no: 12, status: "onay" })])).toBeUndefined();
+    expect(
+      decide(idle(), [], [task({ no: 11 }), task({ no: 12, status: "onay" })]),
+    ).toBeUndefined();
     expect(decide(idle(), [], [task({ role: "calisan4" })])).toBeUndefined();
   });
 
@@ -128,14 +175,32 @@ describe("bekliyor kuralı (memberWaiting)", () => {
       since: iso(T0 - 2 * min),
     });
     // aynı rolün, görev verildikten sonra açılmış kartı: "Onayında"
-    expect(memberDelivered("calisan5", [delivered], [{ role: "calisan5", createdAt: T0 - min }], T0)?.card).toBe(true);
+    expect(
+      memberDelivered("calisan5", [delivered], [{ role: "calisan5", createdAt: T0 - min }], T0)
+        ?.card,
+    ).toBe(true);
     // başka rolün kartı ya da görevden önce açılmış eski kart sayılmaz
-    expect(memberDelivered("calisan5", [delivered], [{ role: "calisan4", createdAt: T0 - min }], T0)?.card).toBeUndefined();
-    expect(memberDelivered("calisan5", [delivered], [{ role: "calisan5", createdAt: T0 - 40 * min }], T0)?.card).toBeUndefined();
-    expect(memberDelivered("calisan5", [task({ status: "teslim", followUpAt: T0 - min })], [], T0)).toBeUndefined();
+    expect(
+      memberDelivered("calisan5", [delivered], [{ role: "calisan4", createdAt: T0 - min }], T0)
+        ?.card,
+    ).toBeUndefined();
+    expect(
+      memberDelivered("calisan5", [delivered], [{ role: "calisan5", createdAt: T0 - 40 * min }], T0)
+        ?.card,
+    ).toBeUndefined();
+    expect(
+      memberDelivered("calisan5", [task({ status: "teslim", followUpAt: T0 - min })], [], T0),
+    ).toBeUndefined();
     expect(memberDelivered("calisan5", [task({ status: "onay" })], [], T0)).toBeUndefined();
     expect(memberDelivered("calisan5", [task()], [], T0)).toBeUndefined();
-    expect(memberDelivered("calisan5", [task({ status: "teslim", updatedAt: T0 - TASK_WAIT_MAX_MS - 1 })], [], T0)).toBeUndefined();
+    expect(
+      memberDelivered(
+        "calisan5",
+        [task({ status: "teslim", updatedAt: T0 - TASK_WAIT_MAX_MS - 1 })],
+        [],
+        T0,
+      ),
+    ).toBeUndefined();
     // son görev sayılır: yeni açık iş eski teslimi örter
     expect(memberDelivered("calisan5", [delivered, task({ no: 13 })], [], T0)).toBeUndefined();
   });
@@ -161,11 +226,23 @@ describe("kaynak okuyucu (WaitingReader)", () => {
     mkdirSync(queue);
     const alive = new Set([111]);
     let now = T0;
-    const r = new WaitingReader({ stateDir: dir, queueDir: queue, alive: (p) => alive.has(p), now: () => now });
+    const r = new WaitingReader({
+      stateDir: dir,
+      queueDir: queue,
+      alive: (p) => alive.has(p),
+      now: () => now,
+    });
     expect(r.forMember(idle())).toBeUndefined();
     writeFileSync(
       join(queue, `${T0}-111.json`),
-      JSON.stringify({ pid: 111, cmd: "throttle run -- npx vitest run", etiket: "vitest", rol: "calisan5", sirayaGiris: iso(T0), basladi: iso(T0) }),
+      JSON.stringify({
+        pid: 111,
+        cmd: "throttle run -- npx vitest run",
+        etiket: "vitest",
+        rol: "calisan5",
+        sirayaGiris: iso(T0),
+        basladi: iso(T0),
+      }),
     );
     // önbellek süresi dolmadan yeni giriş görülmez
     expect(r.forMember(idle())).toBeUndefined();
@@ -173,7 +250,15 @@ describe("kaynak okuyucu (WaitingReader)", () => {
     expect(r.forMember(idle())).toMatchObject({ kind: "heavy", job: "test", detail: "vitest" });
     // iş bitti (süreç öldü): açık görevi varsa görev beklemesine düşer
     alive.clear();
-    assignTask(dir, { role: "calisan5", coordinator: "koordinator", project: null, topic: "x", repo: "system", followUp: false, time: now });
+    assignTask(dir, {
+      role: "calisan5",
+      coordinator: "koordinator",
+      project: null,
+      topic: "x",
+      repo: "system",
+      followUp: false,
+      time: now,
+    });
     now += WAITING_READ_MS;
     expect(r.forMember(idle())).toMatchObject({ kind: "task", task: "open" });
     writeStatus(dir, { role: "calisan5", status: "teslim", text: "Done: x", time: now });
@@ -211,7 +296,13 @@ describe("farkındalık: bekleyen üye boşta sayılmaz", () => {
     const f = new Awareness();
     const assignment = {
       proje: null,
-      mesaj: { id: "1", sender: "koordinator", recipient: "calisan5", time: iso(T0), summary: "teslim kontrolü" },
+      mesaj: {
+        id: "1",
+        sender: "koordinator",
+        recipient: "calisan5",
+        time: iso(T0),
+        summary: "teslim kontrolü",
+      },
     };
     f.tick({ ...empty, assignments: [assignment], now: T0, uyeler: [m({ waiting: "task" })] });
     f.tick({ ...empty, now: T0 + 1000, uyeler: [m({ busy: true })] });
@@ -219,7 +310,11 @@ describe("farkındalık: bekleyen üye boşta sayılmaz", () => {
     expect(f.tick({ ...empty, now: T0 + 20 * min, uyeler: [m({ waiting: "heavy" })] })).toEqual([]);
     // ağır iş bitti, görev hâlâ açık: dönmedi tahmini turun bitişinden (işin bitişinden) sayılır
     expect(f.tick({ ...empty, now: T0 + 21 * min, uyeler: [m({ waiting: "task" })] })).toEqual([]);
-    const late = f.tick({ ...empty, now: T0 + 21 * min + NOT_FROZEN_MS, uyeler: [m({ waiting: "task" })] });
+    const late = f.tick({
+      ...empty,
+      now: T0 + 21 * min + NOT_FROZEN_MS,
+      uyeler: [m({ waiting: "task" })],
+    });
     expect(late.map((o) => o.tur)).toEqual(["donmedi"]);
     // görev beklemesi de boşta değildir
     expect(late.some((o) => o.tur === "bosta")).toBe(false);
@@ -229,10 +324,24 @@ describe("farkındalık: bekleyen üye boşta sayılmaz", () => {
     const dir = mkdtempSync(join(tmpdir(), "bekleme-durum-"));
     try {
       const file = join(dir, "farkindalik.json");
-      const roles = teamRoleList().filter((r) => r.id === "calisan5").map((r) => ({ id: r.id, label: r.label }));
-      const waiting: TeamWaiting = { kind: "heavy", job: "test", detail: "vitest", since: iso(T0 - 4 * min) };
-      const members: MemberInstant[] = [{ id: "calisan5", open: true, busy: false, lastOutputAt: T0, waiting }];
-      const session: SessionLike = { project: null, open: true, messages: () => [], notify: () => true };
+      const roles = teamRoleList()
+        .filter((r) => r.id === "calisan5")
+        .map((r) => ({ id: r.id, label: r.label }));
+      const waiting: TeamWaiting = {
+        kind: "heavy",
+        job: "test",
+        detail: "vitest",
+        since: iso(T0 - 4 * min),
+      };
+      const members: MemberInstant[] = [
+        { id: "calisan5", open: true, busy: false, lastOutputAt: T0, waiting },
+      ];
+      const session: SessionLike = {
+        project: null,
+        open: true,
+        messages: () => [],
+        notify: () => true,
+      };
       let now = T0;
       const loop = new AwarenessLoop({
         dosya: file,
@@ -253,7 +362,11 @@ describe("farkındalık: bekleyen üye boşta sayılmaz", () => {
       expect(text).toContain("waiting (turn ended, work not finished; not idle)");
       expect(text).toContain("waiting: heavy job running: test · vitest");
       // arka plan eylemi bekleme satırında: ayrıca "arkaplan · …" yazılmaz
-      members[0] = { ...members[0]!, busy: true, action: { kind: "arkaplan", detail: "vitest", time: iso(T0) } };
+      members[0] = {
+        ...members[0]!,
+        busy: true,
+        action: { kind: "arkaplan", detail: "vitest", time: iso(T0) },
+      };
       now += 5000;
       loop.tick();
       expect(readStatus(file)!.uyeler[0]).not.toHaveProperty("eylem");
@@ -287,11 +400,18 @@ describe("bekleyen üyeyle kararlar", () => {
 
   it("bekleme metni", () => {
     expect(waitingText(heavy, T0 + 4 * min)).toBe("heavy job running: test · vitest · 4 min");
-    expect(waitingText({ ...heavy, queued: true }, T0)).toBe("heavy job queued: test · vitest · 0 min");
-    expect(waitingText({ kind: "task", job: "other", detail: "#12", task: "question", since: iso(T0) }, T0)).toBe(
-      "asked the coordinator a question: #12 · 0 min",
+    expect(waitingText({ ...heavy, queued: true }, T0)).toBe(
+      "heavy job queued: test · vitest · 0 min",
     );
-    expect(deliveredText({ no: 12, title: "x", since: iso(T0) })).toBe("delivered #12, awaiting review");
+    expect(
+      waitingText(
+        { kind: "task", job: "other", detail: "#12", task: "question", since: iso(T0) },
+        T0,
+      ),
+    ).toBe("asked the coordinator a question: #12 · 0 min");
+    expect(deliveredText({ no: 12, title: "x", since: iso(T0) })).toBe(
+      "delivered #12, awaiting review",
+    );
     expect(deliveredText({ no: 12, title: "x", since: iso(T0), card: true })).toBe(
       "delivered #12, approval card open, awaiting approval",
     );
@@ -301,13 +421,32 @@ describe("bekleyen üyeyle kararlar", () => {
     const base = { id: "calisan5", label: "Bolt", sonEtkinlik: iso(T0), isler: [] };
     const clean = { kirli: [], handoverRequested: null };
     expect(resetDecision({ ...base, durum: "waiting", waiting: heavy }, clean).tur).toBe("reddet");
-    const open: TeamWaiting = { kind: "task", job: "other", detail: "#12", task: "open", since: iso(T0) };
+    const open: TeamWaiting = {
+      kind: "task",
+      job: "other",
+      detail: "#12",
+      task: "open",
+      since: iso(T0),
+    };
     expect(resetDecision({ ...base, durum: "waiting", waiting: open }, clean).tur).toBe("devir");
   });
 
   it("yeni iş: ağır işi süren üyenin oturumu sıfırlanmaz (iş kapanırdı)", () => {
-    const fresh = { project: "robot", depo: "robot", konu: "yeni", devam: false, continueLabel: false };
-    const last = { project: "workspace", depo: "system", konu: "eski", devam: false, continueLabel: false, time: T0 - min };
+    const fresh = {
+      project: "robot",
+      depo: "robot",
+      konu: "yeni",
+      devam: false,
+      continueLabel: false,
+    };
+    const last = {
+      project: "workspace",
+      depo: "system",
+      konu: "eski",
+      devam: false,
+      continueLabel: false,
+      time: T0 - min,
+    };
     const member = { open: true, busy: false, context: 120_000, lastDelivery: iso(T0) };
     expect(taskChangeDecision(last, fresh, member).kind).toBe("sifirla");
     expect(taskChangeDecision(last, fresh, { ...member, waiting: heavy })).toEqual({
@@ -319,7 +458,14 @@ describe("bekleyen üyeyle kararlar", () => {
 
 describe("incelenmeyen teslim: koordinatöre tek seferlik hatırlatma", () => {
   const empty = { assignments: [], memberMessages: [], guncelleme: null, uyarilar: [] };
-  const member: MemberInput = { id: "calisan7", label: "Kiwi", open: true, busy: false, onay: false, lastOutputAt: T0 };
+  const member: MemberInput = {
+    id: "calisan7",
+    label: "Kiwi",
+    open: true,
+    busy: false,
+    onay: false,
+    lastOutputAt: T0,
+  };
   const entry = (o: Partial<LedgerEntry> = {}): LedgerEntry => ({
     no: 190,
     role: "calisan7",
@@ -333,8 +479,15 @@ describe("incelenmeyen teslim: koordinatöre tek seferlik hatırlatma", () => {
     title: "Kart görünümü",
     ...o,
   });
-  const tick = (f: Awareness, now: number, ledger: LedgerEntry[], cards: { role: string | null; createdAt: number }[] = []) =>
-    f.tick({ ...empty, now, uyeler: [member], ledger, cards }).filter((o) => o.tur === "inceleme_bekliyor");
+  const tick = (
+    f: Awareness,
+    now: number,
+    ledger: LedgerEntry[],
+    cards: { role: string | null; createdAt: number }[] = [],
+  ) =>
+    f
+      .tick({ ...empty, now, uyeler: [member], ledger, cards })
+      .filter((o) => o.tur === "inceleme_bekliyor");
 
   it("30 dk dolmadan yok; dolunca işi veren koordinatöre bir kez, acil", () => {
     const f = new Awareness();
@@ -349,21 +502,29 @@ describe("incelenmeyen teslim: koordinatöre tek seferlik hatırlatma", () => {
     const restarted = new Awareness(f.durum());
     expect(tick(restarted, T0 + 3 * REVIEW_REMINDER_MS, [entry()])).toEqual([]);
     // başka iş ayrıca hatırlatılır
-    expect(tick(restarted, T0 + 3 * REVIEW_REMINDER_MS, [entry(), entry({ no: 191 })])).toHaveLength(1);
+    expect(
+      tick(restarted, T0 + 3 * REVIEW_REMINDER_MS, [entry(), entry({ no: 191 })]),
+    ).toHaveLength(1);
   });
 
   it("onay kartı açık, devam mesajı gelmiş, onaylanmış ya da çok eski işte hatırlatma yok", () => {
     const late = T0 + REVIEW_REMINDER_MS + min;
-    expect(tick(new Awareness(), late, [entry()], [{ role: "calisan7", createdAt: T0 + min }])).toEqual([]);
+    expect(
+      tick(new Awareness(), late, [entry()], [{ role: "calisan7", createdAt: T0 + min }]),
+    ).toEqual([]);
     // eski uzman adıyla açılmış kart da sayılır; başka rolün kartı sayılmaz
-    expect(tick(new Awareness(), late, [entry()], [{ role: "calisan4", createdAt: T0 + min }])).toHaveLength(1);
+    expect(
+      tick(new Awareness(), late, [entry()], [{ role: "calisan4", createdAt: T0 + min }]),
+    ).toHaveLength(1);
     expect(tick(new Awareness(), late, [entry({ followUpAt: T0 + min })])).toEqual([]);
     expect(tick(new Awareness(), late, [entry({ status: "onay" })])).toEqual([]);
     expect(tick(new Awareness(), T0 + 25 * 60 * min, [entry()])).toEqual([]);
   });
 
   it("genel koordinatörün verdiği iş genel oturuma gider", () => {
-    const out = tick(new Awareness(), T0 + REVIEW_REMINDER_MS, [entry({ coordinator: "koordinator", project: null })]);
+    const out = tick(new Awareness(), T0 + REVIEW_REMINDER_MS, [
+      entry({ coordinator: "koordinator", project: null }),
+    ]);
     expect(out[0]!.target).toEqual([null]);
   });
 });

@@ -94,7 +94,10 @@ function titlePrefix(): RegExp {
   const name = address();
   if (prefix?.ad !== name) {
     const loose = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    prefix = { ad: name, re: new RegExp(`^(${loose}\\s+(?:isteği|request)|görev|iş|task)\\s*:\\s*`, "i") };
+    prefix = {
+      ad: name,
+      re: new RegExp(`^(${loose}\\s+(?:isteği|request)|görev|iş|task)\\s*:\\s*`, "i"),
+    };
   }
   return prefix.re;
 }
@@ -135,10 +138,7 @@ export function haikuTitle(text: string): string | null | undefined {
   return trim(single, TITLE_MAX);
 }
 
-export type TitleQuery = (
-  body: string,
-  distinct?: boolean,
-) => Promise<string | null | undefined>;
+export type TitleQuery = (body: string, distinct?: boolean) => Promise<string | null | undefined>;
 
 /** Haiku ile tek seferlik başlık sorgusu (araç yok, oturum diske yazılmaz, abonelik kimliği). */
 export function haikuQuery(log: Logger, query: typeof sdkQuery = sdkQuery): TitleQuery {

@@ -36,7 +36,9 @@ describe("hareket dili", () => {
         readFileSync(d, "utf8")
           .split("\n")
           .map((line, i) => ({ d, i: i + 1, satir: line }))
-          .filter(({ satir: line }) => /cubic-bezier\(/.test(line) && !/^\s*--ease-[\w-]+:/.test(line)),
+          .filter(
+            ({ satir: line }) => /cubic-bezier\(/.test(line) && !/^\s*--ease-[\w-]+:/.test(line),
+          ),
       )
       .map(({ d, i }) => `${d}:${i}`);
     expect(manual).toEqual([]);

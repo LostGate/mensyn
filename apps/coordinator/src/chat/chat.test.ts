@@ -221,7 +221,9 @@ describe("sohbet araçları", () => {
 
   it("dosyalari_goster: dosya varsa indirme kartı ekler, yoksa söyler", async () => {
     addTask(f, "t0000009-0000-0000-0000-000000000000", "karar");
-    expect((await h.dosyalariGoster({ gorev: "t0000009" })).content[0]!.text).toContain("no delivery files yet");
+    expect((await h.dosyalariGoster({ gorev: "t0000009" })).content[0]!.text).toContain(
+      "no delivery files yet",
+    );
     const dir = join(f.dir, "ciktilar", "t0000009-0000-0000-0000-000000000000");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "Rapor.pdf"), "pdf");
@@ -561,6 +563,8 @@ describe("progressNote", () => {
     expect(progressNote("Step 2 completed: x", 4, "tr")).toBe("2/4 adım bitti");
     expect(progressNote("Step 2 completed: x", 4)).toBe("2/4 steps done");
     expect(progressNote("Fix completed: x", 4, "tr")).toBe("düzeltme bitti, kalite kontrolde");
-    expect(progressNote("Command could not be applied (iptal): y", 4)).toBe("feedback not applied: y");
+    expect(progressNote("Command could not be applied (iptal): y", 4)).toBe(
+      "feedback not applied: y",
+    );
   });
 });

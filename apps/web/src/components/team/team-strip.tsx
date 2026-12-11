@@ -147,7 +147,11 @@ function MemberPage({
       >
         <span className="mx-auto h-1 w-10 rounded-full bg-white/20" aria-hidden />
         <div className="flex items-center gap-3">
-          <AgentFace durum={faceStatus(badge.kind, false)} sira={order} className="size-12 shrink-0" />
+          <AgentFace
+            durum={faceStatus(badge.kind, false)}
+            sira={order}
+            className="size-12 shrink-0"
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="truncate text-[16px] font-semibold">{role.label}</span>
             <ModelLabel rol={role.id} className="text-terminal-muted" />
@@ -172,7 +176,9 @@ function MemberPage({
         {waiting ? (
           <div className="flex justify-center">
             <CardPending
-              text={badge.kind === "onay" ? teamExtraText.approvalWaiting : teamExtraText.cevapBekliyor}
+              text={
+                badge.kind === "onay" ? teamExtraText.approvalWaiting : teamExtraText.cevapBekliyor
+              }
               cevap={answer}
               onReply={() => pending && onReply(pending)}
             />

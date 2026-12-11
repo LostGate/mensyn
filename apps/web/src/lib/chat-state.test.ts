@@ -114,7 +114,9 @@ describe("proje bağlamı", () => {
 
   it("başlık bağlamı: sunucunun bildirdiği (seçimle aynı proje) önce; yoksa seçim; seçim yoksa Genel (nötr)", () => {
     const server = { project: "roblox", name: "Roblox Oyunu", color: "green" };
-    expect(contextView(server, { project: "roblox", name: "Roblox", color: "blue" })).toEqual(server);
+    expect(contextView(server, { project: "roblox", name: "Roblox", color: "blue" })).toEqual(
+      server,
+    );
     // proje değişti, yeni oturumun gecmis'i henüz gelmedi: eski sunucu bağlamı gösterilmez
     expect(
       contextView(server, { project: "ornek-proje", name: "Sample Robotics", color: "blue" }),

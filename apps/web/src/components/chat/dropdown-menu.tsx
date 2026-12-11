@@ -134,7 +134,13 @@ export function DropdownMenu({
       tabIndex={-1}
       data-acilir-menu
       data-yon={direction}
-      style={{ left: place.left, top: place.top, bottom: place.bottom, maxHeight: place.maxH, width }}
+      style={{
+        left: place.left,
+        top: place.top,
+        bottom: place.bottom,
+        maxHeight: place.maxH,
+        width,
+      }}
       onKeyDown={(e) => {
         if (e.key === "ArrowDown") step(1);
         else if (e.key === "ArrowUp") step(-1);

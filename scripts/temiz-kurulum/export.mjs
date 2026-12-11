@@ -55,14 +55,20 @@ const git = (...a) => run("git", ["-C", repo, ...a]);
 
 const mainRepo = resolve(git("rev-parse", "--path-format=absolute", "--git-common-dir"), "..");
 const root = resolve(mainRepo, "..");
-const termsFile = resolve(arg("terimler", join(placeResolve(root, "veri"), "private", "publish-terms.json")));
+const termsFile = resolve(
+  arg("terimler", join(placeResolve(root, "veri"), "private", "publish-terms.json")),
+);
 if (!loadTerms(termsFile) && !process.argv.includes("--terimsiz")) {
-  console.error(`Terim dosyası yok: ${termsFile}. Kişiye özel terimler olmadan dışa aktarım yapılmaz (--terimsiz ile zorlanır).`);
+  console.error(
+    `Terim dosyası yok: ${termsFile}. Kişiye özel terimler olmadan dışa aktarım yapılmaz (--terimsiz ile zorlanır).`,
+  );
   process.exit(1);
 }
 const ref = arg("ref", "main");
 const commit = git("rev-parse", "--short", ref);
-const output = resolve(arg("cikti", join(placeResolve(root, "veri", "gecici"), "mensyn-disa-aktarim")));
+const output = resolve(
+  arg("cikti", join(placeResolve(root, "veri", "gecici"), "mensyn-disa-aktarim")),
+);
 const zipPath = arg("zip", "");
 const system = join(output, "system");
 
@@ -169,14 +175,23 @@ const report = [
 writeFileSync(join(output, "iz-taramasi.md"), report);
 writeFileSync(join(output, "haric-dosyalar.txt"), excluded.join("\n") + "\n");
 if (findings.length > 0) {
-  console.error(`Tarama ${findings.length} iz buldu; commit ve zip yok. Rapor: ${join(output, "iz-taramasi.md")}`);
+  console.error(
+    `Tarama ${findings.length} iz buldu; commit ve zip yok. Rapor: ${join(output, "iz-taramasi.md")}`,
+  );
   process.exit(1);
 }
 
 // 5) Tek commitlik yeni depo. Yazar kimliği sahibin git ayarından gelmez.
 const g = (...a) =>
-  run("git", ["-C", system, "-c", "user.name=Mensyn", "-c", "user.email=workspace@localhost",
-    ...a]);
+  run("git", [
+    "-C",
+    system,
+    "-c",
+    "user.name=Mensyn",
+    "-c",
+    "user.email=workspace@localhost",
+    ...a,
+  ]);
 run("git", ["init", "-q", "-b", "main", system]);
 g("add", "-A");
 g("commit", "-q", "-m", "Initial commit");
@@ -193,4 +208,6 @@ if (zipPath) {
   copyFileSync(join(templates, "KURULUM.txt"), join(dirname(target), "KURULUM.txt"));
   console.log(`Zip: ${target}`);
 }
-console.log(`Tarama temiz (${shipped.length} dosya). Depo: ${system} (${newCommit}). Rapor: ${relative(root, join(output, "iz-taramasi.md"))}`);
+console.log(
+  `Tarama temiz (${shipped.length} dosya). Depo: ${system} (${newCommit}). Rapor: ${relative(root, join(output, "iz-taramasi.md"))}`,
+);

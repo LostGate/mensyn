@@ -35,7 +35,11 @@ function listen(s: Server | WebSocketServer, port: number): Promise<boolean> {
 /** Terminal durum çerçevesinin biçimi: yeni sunucu ikisini, eski sunucu yalnız `acik` yollar (alan 12). */
 type FrameStyle = "both" | "new" | "old";
 const statusFrame = (open: boolean, style: FrameStyle) =>
-  style === "new" ? { t: "durum", open } : style === "old" ? { t: "durum", acik: open } : { t: "durum", open, acik: open };
+  style === "new"
+    ? { t: "durum", open }
+    : style === "old"
+      ? { t: "durum", acik: open }
+      : { t: "durum", open, acik: open };
 
 /**
  * Web portu ve bir üstünde terminal portu; `isOpen`: terminal kimliği → bağlanınca bildirdiği durum.
@@ -68,7 +72,9 @@ async function fakeServer(
       const path = req.url ?? "";
       if (path.startsWith("/terminal/")) {
         if (Date.now() < (opts.silentUntil ?? 0)) return ws.terminate();
-        ws.send(JSON.stringify(statusFrame(isOpen()[path.slice(10)] ?? true, opts.style ?? "both")));
+        ws.send(
+          JSON.stringify(statusFrame(isOpen()[path.slice(10)] ?? true, opts.style ?? "both")),
+        );
       } else if (path === "/sohbet") ws.send(JSON.stringify({ t: "gecmis" }));
       else if (path === "/ses") ws.send(JSON.stringify({ t: "hazir" }));
     });
@@ -121,16 +127,22 @@ describe("ekip kontrolü: güncelleme öncesi kapalı terminal", () => {
   });
 
   // 2026-12-05: yeni sunucu yalnız `open` yolladı, betik `acik` bekledi → 6 terminal zaman aşımı, geri alma.
-  it.each(["new", "old"] as const)("terminal durumu %s adlı çerçeveyle de okunur", async (style) => {
-    const port = await fakeServer(() => ({ [closedRole!]: false }), { style });
-    const snapshot = join(mkdtempSync(join(tmpdir(), "ekip-kontrol-")), "team-before.json");
-    const before = await check(String(port), "--anlik", snapshot);
-    expect(before.cikti).toContain(`kapalı terminaller: ${closedRole}`);
-    expect(JSON.parse(readFileSync(snapshot, "utf8"))).toMatchObject({ [closedRole!]: false, [otherRole!]: true });
-    const passed = await check(String(port), "5", "--onceki", snapshot);
-    expect(passed.cikti).toContain("Ekip kontrolü geçti");
-    expect(passed.kod).toBe(0);
-  });
+  it.each(["new", "old"] as const)(
+    "terminal durumu %s adlı çerçeveyle de okunur",
+    async (style) => {
+      const port = await fakeServer(() => ({ [closedRole!]: false }), { style });
+      const snapshot = join(mkdtempSync(join(tmpdir(), "ekip-kontrol-")), "team-before.json");
+      const before = await check(String(port), "--anlik", snapshot);
+      expect(before.cikti).toContain(`kapalı terminaller: ${closedRole}`);
+      expect(JSON.parse(readFileSync(snapshot, "utf8"))).toMatchObject({
+        [closedRole!]: false,
+        [otherRole!]: true,
+      });
+      const passed = await check(String(port), "5", "--onceki", snapshot);
+      expect(passed.cikti).toContain("Ekip kontrolü geçti");
+      expect(passed.kod).toBe(0);
+    },
+  );
 
   // 2026-12-05 08:53: eski koordinatör terminal sunucusunu anlık sırasında yeniden başlattı; yanıt
   // vermeyen terminaller "kapalı" yazıldı. Anlık yanıt gelene dek yeniden sorar.
@@ -140,7 +152,9 @@ describe("ekip kontrolü: güncelleme öncesi kapalı terminal", () => {
     const r = await check(String(port), "--anlik", snapshot);
     expect(r.cikti).toContain("kapalı terminaller: yok");
     expect(r.cikti).not.toContain("yanıt vermeyen");
-    expect(Object.values(JSON.parse(readFileSync(snapshot, "utf8")))).toEqual(terminalRoleList().map(() => true));
+    expect(Object.values(JSON.parse(readFileSync(snapshot, "utf8")))).toEqual(
+      terminalRoleList().map(() => true),
+    );
   }, 30_000);
 
   it("anlık süresi dolunca yanıt vermeyeni ayrı yazar", async () => {
@@ -148,7 +162,9 @@ describe("ekip kontrolü: güncelleme öncesi kapalı terminal", () => {
     const snapshot = join(mkdtempSync(join(tmpdir(), "ekip-kontrol-")), "team-before.json");
     const r = await check(String(port), "--anlik", snapshot, "--bekle", "1");
     expect(r.cikti).toContain("kapalı terminaller: yok · yanıt vermeyen: ");
-    expect(Object.values(JSON.parse(readFileSync(snapshot, "utf8")))).toEqual(terminalRoleList().map(() => null));
+    expect(Object.values(JSON.parse(readFileSync(snapshot, "utf8")))).toEqual(
+      terminalRoleList().map(() => null),
+    );
   }, 30_000);
 
   // 2026-12-05: çalışan sayısı Ayarlar'dan değişir; kontrol canlı arayüzün bildirdiği sayıyı denetler.
@@ -156,12 +172,19 @@ describe("ekip kontrolü: güncelleme öncesi kapalı terminal", () => {
     const eight = await check(String(await fakeServer(() => ({}), { count: 8 })), "5");
     expect(eight.cikti).toContain("Ekip kontrolü geçti: 8 terminal");
     // 8. terminal kapalıysa yakalanır (altıdan sonrası da denetleniyor).
-    const closed8 = await check(String(await fakeServer(() => ({ calisan8: false }), { count: 8 })), "1");
+    const closed8 = await check(
+      String(await fakeServer(() => ({ calisan8: false }), { count: 8 })),
+      "1",
+    );
     expect(closed8.kod).toBe(1);
     expect(closed8.cikti).toContain("/terminal/calisan8");
     // Sayı 3'e indiyse ekipten çıkan terminalin kapalı olması hata değildir.
     const three = await check(
-      String(await fakeServer(() => ({ calisan4: false, calisan5: false, calisan6: false }), { count: 3 })),
+      String(
+        await fakeServer(() => ({ calisan4: false, calisan5: false, calisan6: false }), {
+          count: 3,
+        }),
+      ),
       "5",
     );
     expect(three.cikti).toContain("Ekip kontrolü geçti: 3 terminal");
@@ -195,7 +218,9 @@ describe("ekip kontrolü: güncelleme öncesi kapalı terminal", () => {
       const stop = s.search(/stop\.ps1" "durdur\.ps1"\) -TerminallerKalsin|^\s+Stop-Services\s*$/m);
       expect(snapshot, name).toBeGreaterThan(0);
       expect(snapshot, name).toBeLessThan(stop);
-      expect(s, name).toMatch(/team-check\.mts" "ekip-kontrol\.mts"\) \$\w+ 90 --onceki \$teamPrevious/);
+      expect(s, name).toMatch(
+        /team-check\.mts" "ekip-kontrol\.mts"\) \$\w+ 180 --onceki \$teamPrevious/,
+      );
     }
   });
 });

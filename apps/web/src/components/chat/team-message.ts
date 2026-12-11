@@ -31,19 +31,29 @@ export function teamMessage(text: string): TeamMessage {
   body = body.trim();
   const lines = body.split(/\r?\n/).map((s) => s.trim());
   const first = lines.find(Boolean) ?? "";
-  const common = { ...(project ? { proje: project } : {}), ...(no !== undefined ? { no } : {}), govde: body };
+  const common = {
+    ...(project ? { proje: project } : {}),
+    ...(no !== undefined ? { no } : {}),
+    govde: body,
+  };
   const done = lines.find((s) => /^(?:Bitti|Done):/i.test(s));
   if (done) {
     const summary = done
       .replace(/^(?:Bitti|Done):\s*/i, "")
       .split(/\s·\s(?=(?:Dosyalar|Files):)/)[0]!
       .trim();
-    return { tur: "teslim", ozet: summary, ayrinti: lines.filter((s) => s && s !== done), ...common };
+    return {
+      tur: "teslim",
+      ozet: summary,
+      ayrinti: lines.filter((s) => s && s !== done),
+      ...common,
+    };
   }
   const search = /^(?:Ara sonuç|Progress):\s*/i.exec(first);
   if (search) return { tur: "ara", ozet: first.slice(search[0].length), ayrinti: [], ...common };
   const question = /^(?:Soru|Question):\s*/i.exec(first);
-  if (question) return { tur: "soru", ozet: first.slice(question[0].length), ayrinti: [], ...common };
+  if (question)
+    return { tur: "soru", ozet: first.slice(question[0].length), ayrinti: [], ...common };
   return { tur: "diger", ozet: first.replace(/^Not:\s*/i, ""), ayrinti: [], ...common };
 }
 

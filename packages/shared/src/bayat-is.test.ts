@@ -63,7 +63,9 @@ describe("bayat iş", () => {
   it("cevapsız soruda (bekliyor) süre işlemez; cevaplandıysa işler", () => {
     expect(compute([task({ status: "bekliyor", updatedAt: NOW - 30 * HOUR })])).toEqual([]);
     expect(
-      compute([task({ status: "bekliyor", questionAnsweredAt: NOW - 4 * HOUR, updatedAt: NOW - 4 * HOUR })]),
+      compute([
+        task({ status: "bekliyor", questionAnsweredAt: NOW - 4 * HOUR, updatedAt: NOW - 4 * HOUR }),
+      ]),
     ).toHaveLength(1);
   });
 

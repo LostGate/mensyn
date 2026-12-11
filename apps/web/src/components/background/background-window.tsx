@@ -106,9 +106,7 @@ function TaskLine({
         <span className="truncate text-[13px] leading-[18px] font-medium text-foreground">
           {g.ad}
         </span>
-        <span className="truncate text-[12px] leading-4 text-muted-foreground">
-          {ownerLine(g)}
-        </span>
+        <span className="truncate text-[12px] leading-4 text-muted-foreground">{ownerLine(g)}</span>
         {ratio !== undefined && (
           <span className="mt-1 h-[3px] overflow-hidden rounded-full bg-muted" aria-hidden>
             <span
@@ -180,9 +178,7 @@ function FinishedLine({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-[13px] leading-[18px] text-foreground/85">{g.ad}</span>
-        <span className="truncate text-[12px] leading-4 text-muted-foreground">
-          {ownerLine(g)}
-        </span>
+        <span className="truncate text-[12px] leading-4 text-muted-foreground">{ownerLine(g)}</span>
       </span>
       <span className="flex shrink-0 flex-col items-end text-right text-[12px] leading-[18px] tabular-nums">
         <span
@@ -391,7 +387,8 @@ function Title({
         <span>
           {t.pid}{" "}
           <span className="text-terminal-soft">
-            {visiblePid ?? (pid.searching ? t.pidSearching : is?.durum === "sirada" ? "—" : t.noPid)}
+            {visiblePid ??
+              (pid.searching ? t.pidSearching : is?.durum === "sirada" ? "—" : t.noPid)}
           </span>
         </span>
         {started !== undefined && (
@@ -410,7 +407,9 @@ function Title({
             {remaining && source ? ` · ${source}` : ""}
           </span>
         )}
-        {finished && finished.kod !== null && finished.kod !== 0 && <span>{t.kod(finished.kod)}</span>}
+        {finished && finished.kod !== null && finished.kod !== 0 && (
+          <span>{t.kod(finished.kod)}</span>
+        )}
         {error && <span className="text-terminal-hata">{`${t.stopFailed}: ${error}`}</span>}
       </div>
     </div>
@@ -428,7 +427,9 @@ function FocusKey({
   const end = focus.bitis
     ? new Date(focus.bitis).toLocaleTimeString(local(), { hour: "2-digit", minute: "2-digit" })
     : "";
-  const description = focus.acik ? t.focusOpen(durationText(focus.kalanMs ?? 0), end) : t.focusClosed;
+  const description = focus.acik
+    ? t.focusOpen(durationText(focus.kalanMs ?? 0), end)
+    : t.focusClosed;
   return (
     <label
       className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-[13px]"
@@ -671,7 +672,12 @@ export function BackgroundWindow({
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-terminal-bg shadow-(--terminal-golge) ring-1 ring-white/[0.06] ring-inset">
               {selection ? (
                 <>
-                  <Title key={`b:${selection.is.anahtar}`} secim={selection} now={now} onStop={stop} />
+                  <Title
+                    key={`b:${selection.is.anahtar}`}
+                    secim={selection}
+                    now={now}
+                    onStop={stop}
+                  />
                   <div className="h-px shrink-0 bg-white/[0.06]" />
                   <OutputFlow
                     key={`c:${selection.is.anahtar}`}

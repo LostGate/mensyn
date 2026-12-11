@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // Python yoksa (ör. Python kurulmamış makine) atlanır; rapor.py yalnız standart kitaplık kullanır.
-const hasPython = spawnSync("python", ["-c", "print(1)"], { encoding: "utf8", windowsHide: true }).status === 0;
+const hasPython =
+  spawnSync("python", ["-c", "print(1)"], { encoding: "utf8", windowsHide: true }).status === 0;
 
 // rapor.py yapı taşlarının hepsi hatasız HTML üretmeli; tema değişkenleri ve sayı biçimi doğru olmalı.
 const script = `
@@ -48,7 +49,12 @@ try:
 except TypeError:
     print("cift")
 `;
-    const r = spawnSync("python", ["-c", old], { cwd: here, encoding: "utf8", timeout: 60_000, windowsHide: true });
+    const r = spawnSync("python", ["-c", old], {
+      cwd: here,
+      encoding: "utf8",
+      timeout: 60_000,
+      windowsHide: true,
+    });
     expect(r.stderr).toBe("");
     expect(r.stdout.trim().split(/\r?\n/)).toEqual(["True True", "cift"]);
   });

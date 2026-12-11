@@ -79,7 +79,13 @@ function Duration({ baslangic: startTime }: { baslangic: number | null }) {
   );
 }
 
-export function DictationButton({ dictation, className }: { dictation: Dictation; className?: string }) {
+export function DictationButton({
+  dictation,
+  className,
+}: {
+  dictation: Dictation;
+  className?: string;
+}) {
   const { durum: status } = dictation;
   if (status === "cevriliyor") {
     return (

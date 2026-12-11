@@ -25,6 +25,7 @@ import { settingsText } from "@/lib/strings-settings";
 import { useLeavingPoll, useLeavingRoles } from "@/lib/team-roster";
 import { cn } from "@/lib/utils";
 import { Group, Row, SaveIndicator, SectionHeader, TextField, useSaveState } from "./controls";
+import { ChecklistRow } from "./checklist-row";
 import { Avatar } from "./sections";
 import { patchSetup } from "./use-setup";
 
@@ -215,6 +216,7 @@ export function TeamSection({
             )}
           </Row>
         )}
+        <ChecklistRow />
       </Group>
       <Group title={t.members}>
         <Row

@@ -21,7 +21,10 @@ export const OPENING_SCREENS = [
 export type OpeningTheme = "acik" | "koyu";
 
 /** Zemin, uygulamanın ilk boyamasıyla aynı (globals.css --background): geçişte renk sıçramaz. */
-export const OPENING_BACKGROUND: Record<OpeningTheme, string> = { acik: "#ffffff", koyu: "#191919" };
+export const OPENING_BACKGROUND: Record<OpeningTheme, string> = {
+  acik: "#ffffff",
+  koyu: "#191919",
+};
 
 export interface OpeningImage {
   /** Piksel boyutu. */
@@ -32,7 +35,10 @@ export interface OpeningImage {
 }
 
 /** Rota adı: "1170x2532-koyu". */
-export function openingName(e: { w: number; h: number; oran: number }, theme: OpeningTheme): string {
+export function openingName(
+  e: { w: number; h: number; oran: number },
+  theme: OpeningTheme,
+): string {
   return `${e.w * e.oran}x${e.h * e.oran}-${theme}`;
 }
 

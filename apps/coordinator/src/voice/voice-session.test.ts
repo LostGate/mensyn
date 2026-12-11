@@ -102,7 +102,16 @@ function setup(
       return 2;
     },
   });
-  return { oturum: session, beyin: brain, giden: outgoing, sesler: voices, seslendirilen: voiced, stt, gonderilen: sent, onbellekten: fromCache };
+  return {
+    oturum: session,
+    beyin: brain,
+    giden: outgoing,
+    sesler: voices,
+    seslendirilen: voiced,
+    stt,
+    gonderilen: sent,
+    onbellekten: fromCache,
+  };
 }
 
 describe("SesOturumu", () => {
@@ -644,7 +653,9 @@ describe("SesOturumu tur sınırı", () => {
 
 describe("SesOturumu araçtan önce konuşma", () => {
   it("talimat araçtan önce kısa cümle ister", () => {
-    expect(voiceModeInstruction("pencere")).toContain("first say in one short sentence what you are doing");
+    expect(voiceModeInstruction("pencere")).toContain(
+      "first say in one short sentence what you are doing",
+    );
   });
 
   it("araçtan önce gelen cümle araç sürerken seslendirilir, tur araçla bitmez", async () => {
@@ -676,7 +687,10 @@ describe("SesOturumu araçtan önce konuşma", () => {
       await k.oturum.client({ t: "basla" });
       k.oturum.voice(Buffer.alloc(320));
       await k.oturum.client({ t: "bitti" });
-      k.beyin.broadcast({ t: "mesaj", item: { id, at: "", kind: "asistan", text: text, done: true } });
+      k.beyin.broadcast({
+        t: "mesaj",
+        item: { id, at: "", kind: "asistan", text: text, done: true },
+      });
       k.beyin.broadcast({ t: "durum", running: false });
       await tick();
       await tick();
@@ -713,7 +727,11 @@ describe("SesOturumu araçtan önce konuşma", () => {
 
     it("dili belirsiz kısa sözden sonra İngilizce cevap kayma sayılmaz", async () => {
       const k = setup({ metin: "OK" });
-      await tur(k, "a1", "The contract is ready, so I'm handing the F3 interface work to the second worker.");
+      await tur(
+        k,
+        "a1",
+        "The contract is ready, so I'm handing the F3 interface work to the second worker.",
+      );
       expect(k.beyin.notify).not.toHaveBeenCalled();
     });
 
@@ -745,7 +763,10 @@ describe("SesOturumu araçtan önce konuşma", () => {
   describe("takip penceresi", () => {
     /** Asistan cevabı akıtır ve tur biter. */
     const answer = async (k: ReturnType<typeof setup>, text: string) => {
-      k.beyin.broadcast({ t: "mesaj", item: { id: "a1", at: "", kind: "asistan", text: text, done: true } });
+      k.beyin.broadcast({
+        t: "mesaj",
+        item: { id: "a1", at: "", kind: "asistan", text: text, done: true },
+      });
       k.beyin.broadcast({ t: "durum", running: false });
       await tick();
       await tick();
@@ -1061,7 +1082,9 @@ describe("SesOturumu sesli bildirim", () => {
 
   it("bildirim cümlesindeki yol ve kod okunmaz; yalnız okunmazdan oluşan bildirim tur açmaz", async () => {
     const k = setup();
-    k.beyin.broadcastNotification("Rapor C:\\Workspace\\teslim\\rapor.pdf klasöründe hazır efendim.");
+    k.beyin.broadcastNotification(
+      "Rapor C:\\Workspace\\teslim\\rapor.pdf klasöründe hazır efendim.",
+    );
     await tick();
     await tick();
     expect(k.seslendirilen).toEqual(["Rapor klasöründe hazır efendim."]);

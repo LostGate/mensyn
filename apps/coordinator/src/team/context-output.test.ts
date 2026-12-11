@@ -57,10 +57,10 @@ describe("/context çıktısı", () => {
     const mcp = c.bolumler[0]!;
     expect(mcp.gruplar.map((g) => g.ad)).toEqual(["Loaded", "Available"]);
     expect(mcp.gruplar[0]!.ogeler[0]).toEqual({
-      ad: "mcp__claude_ai_Claude_Docs__batch",
+      ad: "mcp__docs__batch",
       deger: "160 tokens",
     });
-    expect(mcp.gruplar[1]!.ogeler[0]).toEqual({ ad: "mcp__claude_ai_Claude_Docs__create" });
+    expect(mcp.gruplar[1]!.ogeler[0]).toEqual({ ad: "mcp__docs__create" });
     expect(c.bolumler[1]!.gruplar).toEqual([{ ogeler: [{ ad: "CLAUDE.md", deger: "33 tokens" }] }]);
     const skills = c.bolumler[2]!;
     expect(skills.gruplar.map((g) => g.ad)).toEqual(["User", "claude.ai sync", "Built-in"]);

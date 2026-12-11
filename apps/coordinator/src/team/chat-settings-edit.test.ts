@@ -284,7 +284,9 @@ describe("sohbet ayarları ve mesaj düzenleme", () => {
     expect(calls[1]!.options.resumeSessionAt).toBe("cevap-1");
     const remaining = listChatItems(db, 10, null).filter((x) => x.kind === "kullanici");
     expect(remaining.map((x) => x.text)).toEqual(["ilk soru", "ikinci soru, düzeltilmiş"]);
-    expect(calls[1]!.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual(["ikinci soru, düzeltilmiş"]);
+    expect(calls[1]!.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual([
+      "ikinci soru, düzeltilmiş",
+    ]);
     // Açık ekranlar kısalan konuşmayı alır.
     const g = incoming.findLast((m) => m.t === "gecmis");
     expect(g?.t === "gecmis" && g.items.map((x) => x.text)).toEqual(["ilk soru"]);
@@ -306,7 +308,9 @@ describe("sohbet ayarları ve mesaj düzenleme", () => {
     expect(calls[1]!.options.resume).toBeUndefined();
     expect(calls[1]!.options.resumeSessionAt).toBeUndefined();
     expect(sessions.koordinator).not.toBe(oldSession);
-    expect(calls[1]!.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual(["tek soru"]);
+    expect(calls[1]!.inputs.map((m) => withoutLanguageLine(m.message.content))).toEqual([
+      "tek soru",
+    ]);
     o.stop();
   });
 

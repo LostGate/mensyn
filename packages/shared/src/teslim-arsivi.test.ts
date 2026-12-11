@@ -93,10 +93,12 @@ describe("teslim arşivi", () => {
     expect(list).toContain("sinirda.pdf");
     expect(list).not.toContain("render/eski.png");
     // Eski bağlantılar arşive yönlenir.
-    expect(fromArchiveResolve(environment.veri, "kol", "render/eski.png")).toMatch(/arsiv[\\/]teslim/);
-    expect(fromArchiveResolveAbsolute(environment.veri, join(w, "veri/ciktilar/odev/rapor.pdf"))).toMatch(
-      /ciktilar[\\/]odev[\\/]rapor\.pdf$/,
+    expect(fromArchiveResolve(environment.veri, "kol", "render/eski.png")).toMatch(
+      /arsiv[\\/]teslim/,
     );
+    expect(
+      fromArchiveResolveAbsolute(environment.veri, join(w, "veri/ciktilar/odev/rapor.pdf")),
+    ).toMatch(/ciktilar[\\/]odev[\\/]rapor\.pdf$/);
     // Sonuç kartındaki mutlak eski yol da arşivdeki dosyaya çözülür.
     expect(resultFileResolve(join(w, "projeler", "kol", "teslim", "render", "eski.png"), w)).toBe(
       realpathSync.native(

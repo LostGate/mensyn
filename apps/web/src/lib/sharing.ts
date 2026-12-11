@@ -17,9 +17,7 @@ export function sharingText(g: {
   const url = g.url?.trim() || URL_RE.exec(text)?.[0] || "";
   if (url && text.includes(url)) text = text.replace(url, "").trim();
   const parts = [title && title !== text ? title : "", text, url].filter(Boolean);
-  return parts.length
-    ? helperLibText.sharedContent(parts.join("\n"))
-    : helperLibText.shared;
+  return parts.length ? helperLibText.sharedContent(parts.join("\n")) : helperLibText.shared;
 }
 
 /**
@@ -37,7 +35,11 @@ export function originAllowed(origin: string | null, host: string | null): boole
 }
 
 /** Koordinatör sohbetine gönderir (bağlanır, geçmiş gelince yollar, kapanır). */
-export function sendToChat(text: string, additions: ChatAttachment[], webPort: number): Promise<void> {
+export function sendToChat(
+  text: string,
+  additions: ChatAttachment[],
+  webPort: number,
+): Promise<void> {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(`ws://127.0.0.1:${webPort + 1}/sohbet`, {
       origin: `http://127.0.0.1:${webPort}`,
@@ -47,12 +49,19 @@ export function sendToChat(text: string, additions: ChatAttachment[], webPort: n
       reject(new Error(helperLibText.coordinatorUnreachable));
     }, 8000);
     ws.on("message", () => {
-      ws.send(JSON.stringify({ t: "gonder", text, ...(additions.length ? { attachments: additions } : {}) }), (err) => {
-        clearTimeout(time);
-        setTimeout(() => ws.close(), 200);
-        if (err) reject(err);
-        else resolve();
-      });
+      ws.send(
+        JSON.stringify({
+          t: "gonder",
+          text,
+          ...(additions.length ? { attachments: additions } : {}),
+        }),
+        (err) => {
+          clearTimeout(time);
+          setTimeout(() => ws.close(), 200);
+          if (err) reject(err);
+          else resolve();
+        },
+      );
     });
     ws.on("error", (e) => {
       clearTimeout(time);

@@ -59,7 +59,7 @@ export interface BrainFileEntry {
   /** Beyin köküne göre yol, `/` ayraçlı (ör. `lessons/always-turkish.md`). */
   id: string;
   category: BrainCategory;
-  /** Kategori içindeki klasör yolu (ör. `robot-projesi`, `ui/sweepdynamics`); kökteyse boş. */
+  /** Kategori içindeki klasör yolu (ör. `robot-projesi`, `ui/ornek-site`); kökteyse boş. */
   folder: string;
   name: string;
   /** İlk `# ` başlığı ya da frontmatter `name`; yoksa dosya adı. */

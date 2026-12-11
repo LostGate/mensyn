@@ -79,10 +79,7 @@ beforeEach(() => {
   writeFileSync(join(mainDir, "a.txt"), "bir\n");
   git(mainDir, "add", ".");
   git(mainDir, "commit", "-q", "-m", "Initial");
-  writeFileSync(
-    join(root, "veri", "ali-profili.md"),
-    "# Ali profili\n\n## Genel\n- Kısa.\n",
-  );
+  writeFileSync(join(root, "veri", "ali-profili.md"), "# Ali profili\n\n## Genel\n- Kısa.\n");
   dbPath = join(root, "veri", "workspace.db");
   const o = openDatabase({ path: dbPath, migrationsFolder: defaultMigrationsFolder() });
   db = o.db;
@@ -224,7 +221,9 @@ describe("onay kutusu uçtan uca", () => {
     expect(coord.metin).toContain(wt.yol);
     expect(coord.metin).toContain("calisan1/cakisma");
     expect(coord.metin).toContain(`approval merge ${card.no}`);
-    expect(outgoing.find((g) => g.rol === "calisan1")?.metin).toContain("The coordinator is fixing it");
+    expect(outgoing.find((g) => g.rol === "calisan1")?.metin).toContain(
+      "The coordinator is fixing it",
+    );
     expect(await approvalTick(db, bag())).toBe(0); // tekrar işlenmez
 
     // Ali'den onay alınmadan karar verilemez; koordinatör düzeltip birleştirir
@@ -238,9 +237,7 @@ describe("onay kutusu uçtan uca", () => {
     const k = approvalFind(db, card.id)!;
     expect(k.status).toBe("onaylandi");
     // çakışma çözümü + yaması değişen (yeniden kurulan) dal commit'i: ikisi de düzeltme olarak görünür
-    expect(correctionList(k)).toContainEqual(
-      expect.stringContaining("Resolve conflict with main"),
-    );
+    expect(correctionList(k)).toContainEqual(expect.stringContaining("Resolve conflict with main"));
     expect(readFileSync(join(mainDir, "a.txt"), "utf8")).toBe("birleşik\n");
     const notification = db.select().from(chatMessages).all().at(-1)!;
     expect(notification).toMatchObject({ role: "bildirim" });
@@ -278,7 +275,9 @@ describe("onay kutusu uçtan uca", () => {
     const son = approvalFind(db, card.id)!;
     expect(son.status).toBe("onaylandi");
     expect(correctionList(son)).toEqual([expect.stringContaining("Unapproved style v2")]);
-    expect(git(mainDir, "log", "--format=%s")).toBe("Unapproved style v2\nApproved change\nInitial");
+    expect(git(mainDir, "log", "--format=%s")).toBe(
+      "Unapproved style v2\nApproved change\nInitial",
+    );
   }, 180_000);
 
   it("uzman başka dala geçtiyse Onayla kartın kendi dalını birleştirir, açık dala dokunmaz (#42 olayı)", async () => {
@@ -344,7 +343,17 @@ describe("onay kutusu uçtan uca", () => {
     git(wt.yol, "commit", "-qam", "Second");
     await approvalTick(db, bag());
     expect(approvalFind(db, card.id)!.status).toBe("koordinatorde");
-    approvalCli(wt.yol, "calisan1", "ac", "--kart", String(card.no), "--baslik", "X2", "--ozet", "Y2");
+    approvalCli(
+      wt.yol,
+      "calisan1",
+      "ac",
+      "--kart",
+      String(card.no),
+      "--baslik",
+      "X2",
+      "--ozet",
+      "Y2",
+    );
     const k = approvalFind(db, card.id)!;
     expect(k.status).toBe("bekliyor");
     expect(k.decision).toBeNull();
@@ -415,7 +424,10 @@ describe("onay kutusu uçtan uca", () => {
       approvalCli(wt.yol, "koordinator", "duzelt", String(card.no), "Kol animasyonu bozuk"),
     ).toContain(`#${card.no} duzelt: recorded (status: revizede)`);
     await approvalTick(db, bag());
-    expect(approvalFind(db, card.id)).toMatchObject({ status: "revizede", note: "Kol animasyonu bozuk" });
+    expect(approvalFind(db, card.id)).toMatchObject({
+      status: "revizede",
+      note: "Kol animasyonu bozuk",
+    });
     expect(outgoing[0]).toEqual({
       rol: "calisan3",
       metin: expect.stringContaining("Kol animasyonu bozuk"),
@@ -454,7 +466,13 @@ describe("onay kutusu uçtan uca", () => {
 
     // neden zorunlu
     expect(() => approvalCli(mainDir, "koordinator", "kapat", String(card.no))).toThrow();
-    const output = approvalCli(mainDir, "koordinator", "kapat", String(card.no), "önizlemede zaten var");
+    const output = approvalCli(
+      mainDir,
+      "koordinator",
+      "kapat",
+      String(card.no),
+      "önizlemede zaten var",
+    );
     expect(output).toContain(`#${card.no} closed`);
 
     const k = approvalFind(db, card.id)!;

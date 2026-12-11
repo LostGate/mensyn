@@ -100,11 +100,16 @@ export class WorkGate {
       const previous = this.onceki;
       if (request && Number.isFinite(request.zaman) && request.zaman >= this.d.baslangic)
         this.open(`arayuz${request.kaynak ? `:${request.kaynak}` : ""}`);
-      else if (previous?.acik && server && previous.sunucu === server && previous.pid !== (this.d.pid ?? process.pid))
+      else if (
+        previous?.acik &&
+        server &&
+        previous.sunucu === server &&
+        previous.pid !== (this.d.pid ?? process.pid)
+      )
         this.open("yeniden-baslatma");
     }
     if (this.acildi !== null)
-      for (let i = 0; i < this.bekleyenler.length; ) {
+      for (let i = 0; i < this.bekleyenler.length;) {
         const b = this.bekleyenler[i]!;
         if (this.acik(b.delay)) {
           this.bekleyenler.splice(i, 1);

@@ -113,7 +113,12 @@ export function DecisionList({
       ) : (
         ongoing.length === 0 && (
           <div className={cn(panelSurface, "p-6")}>
-            <EmptyState variant="list" height={220} title={tt.noDecision} hint={tt.noDecisionHint} />
+            <EmptyState
+              variant="list"
+              height={220}
+              title={tt.noDecision}
+              hint={tt.noDecisionHint}
+            />
           </div>
         )
       )}

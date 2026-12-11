@@ -32,9 +32,12 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { FOLDERS as ALL_FOLDERS, movingMappings } from "../packages/shared/src/yerlesim.mjs";
 
 /** İkinci geçişin (language-switch-2.mjs) adları: kök depolar, worktree ve yedek klasörü, proje hafızası. Bu araç onlara dokunmaz. */
-const SECOND_PASS = (key) => ["sistem", "projeler", ".calisma", "depo"].includes(key) || key.startsWith("proje:.hafiza");
+const SECOND_PASS = (key) =>
+  ["sistem", "projeler", ".calisma", "depo"].includes(key) || key.startsWith("proje:.hafiza");
 /** Üçüncü dalga (wave 3: veri dosyası adları) scripts/data-migrate.mjs'in işi; bu araç dokunmaz. */
-const FOLDERS = Object.fromEntries(Object.entries(ALL_FOLDERS).filter(([a, t]) => !SECOND_PASS(a) && !t.wave));
+const FOLDERS = Object.fromEntries(
+  Object.entries(ALL_FOLDERS).filter(([a, t]) => !SECOND_PASS(a) && !t.wave),
+);
 
 const LOG_PREFIX = "klasor-tasima-";
 
@@ -42,7 +45,11 @@ const LOG_PREFIX = "klasor-tasima-";
 export function postponed() {
   return Object.entries(FOLDERS)
     .filter(([, t]) => t.ertelendi)
-    .map(([key, t]) => ({ eski: key.replace(/^proje:/, "<depo>/"), yeni: t.yeni, neden: t.ertelendi }));
+    .map(([key, t]) => ({
+      eski: key.replace(/^proje:/, "<depo>/"),
+      yeni: t.yeni,
+      neden: t.ertelendi,
+    }));
 }
 
 /** Kök altındaki git depoları: sistem + projeler\* (teslim\ → deliverables\ için). @param {string} kok */
@@ -69,9 +76,16 @@ export function oldToNew(path, root, repoRoots = []) {
   const k = resolve(root);
   const repo = repoRoots
     .map((d) => resolve(d))
-    .find((d) => full.toLowerCase() === d.toLowerCase() || full.toLowerCase().startsWith(`${d.toLowerCase()}${sep}`));
+    .find(
+      (d) =>
+        full.toLowerCase() === d.toLowerCase() ||
+        full.toLowerCase().startsWith(`${d.toLowerCase()}${sep}`),
+    );
   const [base, on] = repo ? [repo, "proje:"] : [k, ""];
-  if (!(full.toLowerCase() === base.toLowerCase() || full.toLowerCase().startsWith(`${base.toLowerCase()}${sep}`)))
+  if (!(
+    full.toLowerCase() === base.toLowerCase() ||
+    full.toLowerCase().startsWith(`${base.toLowerCase()}${sep}`)
+  ))
     return path;
   const parts = relative(base, full).split(sep).filter(Boolean);
   let key = "";
@@ -86,7 +100,10 @@ export function oldToNew(path, root, repoRoots = []) {
 /** Git'e izli dosya sayısı (depo içindeki göreli klasör). */
 function trackedCount(repo, rel) {
   try {
-    const out = execFileSync("git", ["-C", repo, "ls-files", "-z", "--", rel], { encoding: "utf8", windowsHide: true });
+    const out = execFileSync("git", ["-C", repo, "ls-files", "-z", "--", rel], {
+      encoding: "utf8",
+      windowsHide: true,
+    });
     return out.split("\0").filter(Boolean).length;
   } catch {
     return 0;
@@ -175,15 +192,23 @@ export function movePlan(root, o = {}) {
     const target = linkTarget(path);
     const newPath = oldToNew(path, k, repoRoots);
     const newTarget = oldToNew(target, k, repoRoots);
-    if (newPath !== path || newTarget !== target) links.push({ yol: path, hedef: target, yeniYol: newPath, yeniHedef: newTarget });
+    if (newPath !== path || newTarget !== target)
+      links.push({ yol: path, hedef: target, yeniYol: newPath, yeniHedef: newTarget });
   }
   // veri\worktrees altındaki git worktree'leri: veri taşınınca bağları onarılır.
   const worktrees = [];
   const wt = join(data, "worktrees");
   if (existsSync(wt))
     for (const e of readdirSync(wt, { withFileTypes: true }))
-      if (e.isDirectory() && existsSync(join(wt, e.name, ".git")) && statSync(join(wt, e.name, ".git")).isFile())
-        worktrees.push({ yol: join(wt, e.name), yeniYol: oldToNew(join(wt, e.name), k, repoRoots) });
+      if (
+        e.isDirectory() &&
+        existsSync(join(wt, e.name, ".git")) &&
+        statSync(join(wt, e.name, ".git")).isFile()
+      )
+        worktrees.push({
+          yol: join(wt, e.name),
+          yeniYol: oldToNew(join(wt, e.name), k, repoRoots),
+        });
   // İçerik düzenlemeleri (uygulamada okunur; eski içerik günlüğe yazılır).
   const edits = [];
   const env = join(k, "sistem", ".env");
@@ -195,7 +220,11 @@ export function movePlan(root, o = {}) {
         const v = s.slice(s.indexOf("=") + 1).trim();
         return /^[A-Za-z]:[\\/]/.test(v) && oldToNew(v, k, repoRoots) !== v;
       });
-    if (lines.length) edits.push({ dosya: env, aciklama: `.env yolları: ${lines.map((s) => s.split("=")[0]).join(", ")}` });
+    if (lines.length)
+      edits.push({
+        dosya: env,
+        aciklama: `.env yolları: ${lines.map((s) => s.split("=")[0]).join(", ")}`,
+      });
   }
   const setup = join(data, "kurulum.json");
   if (existsSync(setup)) {
@@ -210,7 +239,15 @@ export function movePlan(root, o = {}) {
   const gi = join(data, "beyin", ".gitignore");
   if (existsSync(gi))
     edits.push({ dosya: oldToNew(gi, k, repoRoots), aciklama: "beyin .gitignore: klasör adları" });
-  return { kok: k, depolar: repoRoots, tasimalar: moves, baglar: links, worktreeler: worktrees, duzenlemeler: edits, ertelenenler: postponed() };
+  return {
+    kok: k,
+    depolar: repoRoots,
+    tasimalar: moves,
+    baglar: links,
+    worktreeler: worktrees,
+    duzenlemeler: edits,
+    ertelenenler: postponed(),
+  };
 }
 
 /** Workspace açık mı: terminal sunucusu ya da koordinatör süreci yaşıyorsa. */
@@ -234,7 +271,10 @@ export function openProcesses(root) {
 
 /** .env satırlarındaki mutlak yolları çevirir. */
 function convertEnv(text, root, repoRoots) {
-  return text.replace(/^([A-Z_]+=)([A-Za-z]:[\\/][^\r\n]*)$/gm, (_, a, v) => a + oldToNew(v.trim(), root, repoRoots));
+  return text.replace(
+    /^([A-Z_]+=)([A-Za-z]:[\\/][^\r\n]*)$/gm,
+    (_, a, v) => a + oldToNew(v.trim(), root, repoRoots),
+  );
 }
 
 /** beyin .gitignore satırlarındaki klasör adlarını çevirir. */
@@ -272,13 +312,25 @@ function repairWorktree(path) {
 export function apply(plan, o = {}) {
   const log = o.log ?? (() => {});
   const conflict = plan.tasimalar.filter((t) => t.durum === "cakisma");
-  if (conflict.length) throw new Error(`Çakışma var, taşıma yapılmadı:\n${conflict.map((t) => `  ${t.eski} ↔ ${t.yeni}`).join("\n")}`);
+  if (conflict.length)
+    throw new Error(
+      `Çakışma var, taşıma yapılmadı:\n${conflict.map((t) => `  ${t.eski} ↔ ${t.yeni}`).join("\n")}`,
+    );
   if (o.surecDenetimi !== false) {
     const open = openProcesses(plan.kok);
     if (open.length) throw new Error(`Mensyn açık (${open.join(", ")}): önce Kapanış ile kapatın.`);
   }
-  const logPath = o.gunluk ?? join(plan.kok, `${LOG_PREFIX}${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  const g = { surum: 1, kok: plan.kok, depolar: plan.depolar, baslangic: new Date().toISOString(), adimlar: [], bitti: false };
+  const logPath =
+    o.gunluk ??
+    join(plan.kok, `${LOG_PREFIX}${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+  const g = {
+    surum: 1,
+    kok: plan.kok,
+    depolar: plan.depolar,
+    baslangic: new Date().toISOString(),
+    adimlar: [],
+    bitti: false,
+  };
   const write = () => writeFileSync(logPath, JSON.stringify(g, null, 2));
   write();
   try {
@@ -355,7 +407,9 @@ function revertSteps(steps, log) {
         /* taşıma geri alındıktan sonra onarılır (aşağıda) */
       }
       // içerik adımında `eski` dosyanın eski içeriğidir (.env anahtarları); günlüğe yalnız yol yazılır
-      log(`geri alındı: ${a.tur} ${a.tur === "icerik" ? a.dosya : (a.eski ?? a.yol ?? a.dosya ?? "")}`);
+      log(
+        `geri alındı: ${a.tur} ${a.tur === "icerik" ? a.dosya : (a.eski ?? a.yol ?? a.dosya ?? "")}`,
+      );
     } catch (e) {
       errors.push(`${a.tur}: ${e.message}`);
     }
@@ -427,13 +481,16 @@ export function reportText(plan) {
     "| # | Eski | Yeni | Durum |",
     "|---|---|---|---|",
     ...plan.tasimalar.map(
-      (t, i) => `| ${i + 1} | \`${g(t.eski)}\` | \`${basename(t.yeni)}\` | ${STATUS_NAME[t.durum]}${t.neden ? ` (${t.neden})` : ""} |`,
+      (t, i) =>
+        `| ${i + 1} | \`${g(t.eski)}\` | \`${basename(t.yeni)}\` | ${STATUS_NAME[t.durum]}${t.neden ? ` (${t.neden})` : ""} |`,
     ),
     "",
     "## Bağlantılar (junction)",
     "",
     ...(plan.baglar.length
-      ? plan.baglar.map((b) => `- \`${b.yol}\` → \`${b.hedef}\` ⇒ \`${b.yeniYol}\` → \`${b.yeniHedef}\``)
+      ? plan.baglar.map(
+          (b) => `- \`${b.yol}\` → \`${b.hedef}\` ⇒ \`${b.yeniYol}\` → \`${b.yeniHedef}\``,
+        )
       : ["Yeniden kurulacak bağlantı yok."]),
     "",
     "## Worktree onarımı",
@@ -444,7 +501,9 @@ export function reportText(plan) {
     "",
     "## İçerik düzenlemeleri",
     "",
-    ...(plan.duzenlemeler.length ? plan.duzenlemeler.map((d) => `- \`${g(d.dosya)}\`: ${d.aciklama}`) : ["Yok."]),
+    ...(plan.duzenlemeler.length
+      ? plan.duzenlemeler.map((d) => `- \`${g(d.dosya)}\`: ${d.aciklama}`)
+      : ["Yok."]),
     "",
     "## Ertelenenler (bu taşımada yok)",
     "",
@@ -482,13 +541,23 @@ async function main(argv) {
     console.log(`Taşıma tamam. Günlük: ${logPath}`);
     return 0;
   }
-  const { projectPlaceResolve: resolveProjectPlace } = await import("../packages/shared/src/yerlesim.mjs");
-  const report = resolve(arg(argv, "--rapor") ?? join(resolveProjectPlace(join(root, "sistem"), "teslim", { kok: root }), "dil-gecisi", "komut-klasor"));
+  const { projectPlaceResolve: resolveProjectPlace } =
+    await import("../packages/shared/src/yerlesim.mjs");
+  const report = resolve(
+    arg(argv, "--rapor") ??
+      join(
+        resolveProjectPlace(join(root, "sistem"), "teslim", { kok: root }),
+        "dil-gecisi",
+        "komut-klasor",
+      ),
+  );
   mkdirSync(report, { recursive: true });
   writeFileSync(join(report, "tasima-plani.md"), reportText(plan));
   writeFileSync(join(report, "tasima-plani.json"), JSON.stringify(plan, null, 2));
   console.log(reportText(plan));
-  console.log(`\nKuru çalıştırma: diskte değişiklik yapılmadı. Rapor: ${join(report, "tasima-plani.md")}`);
+  console.log(
+    `\nKuru çalıştırma: diskte değişiklik yapılmadı. Rapor: ${join(report, "tasima-plani.md")}`,
+  );
   return 0;
 }
 

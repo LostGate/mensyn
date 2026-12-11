@@ -13,7 +13,8 @@ import { workerNames, address } from "@workspace/shared";
 const H = "a-zçğıöşüâîû0-9";
 const before = `(?<![${H}])`;
 const later = `(?![${H}])`;
-const re = (source: string) => new RegExp(source.replaceAll("<", before).replaceAll(">", later), "u");
+const re = (source: string) =>
+  new RegExp(source.replaceAll("<", before).replaceAll(">", later), "u");
 
 /** Soru cümlesi yalnız son bu kadar paragrafta aranır (baştaki "Neden? Çünkü…" sayılmaz). */
 const QUESTION_PARAGRAPH = 3;
@@ -49,7 +50,9 @@ function sentences(text: string): string[] {
 /** İkinci kişiye açık onay/izin/cevap isteği (cümlenin herhangi bir yerinde). */
 const REQUEST = [
   // "izin verirseniz", "onay verir misiniz", "izni verin"
-  re("<(izin|izni|onay|onayı)\\s+(ver(ir|ebilir)?seniz|ver(ir|ebilir)\\s+mi(siniz|sin)|verin|veriniz)>"),
+  re(
+    "<(izin|izni|onay|onayı)\\s+(ver(ir|ebilir)?seniz|ver(ir|ebilir)\\s+mi(siniz|sin)|verin|veriniz)>",
+  ),
   // "onaylarsanız", "onaylarsan", "onaylıyor musunuz", "onaylar mısın"
   re("<onaylarsan([ıi]z)?>|<onayl[ıi]yor\\s+musun(uz)?>|<onaylar\\s+m[ıi]s[ıi]n([ıi]z)?>"),
   // "onayın gerek", "onayınız lazım", "cevabınızı (hâlâ) bekliyorum", "kararınızı bekliyor"
@@ -118,7 +121,8 @@ const CARD_OPEN = re("<onay\\s+kart[ıi]|<kart\\s+#\\d|<kart(ı)?\\s+(açık|aç
  * Açık soru cümlesi yine sayılır.
  */
 const DELIVERED = re("<teslim\\s+(ettim|edildi|edilmiştir)>|<teslim\\s+blo[ğg]u>");
-const SUBMIT_BLOCK = /(^|\n)\s*(done|bitti):[^\n]*\n[\s\S]*\n\s*(evidence|kanıt|self-score|öz-puan):/u;
+const SUBMIT_BLOCK =
+  /(^|\n)\s*(done|bitti):[^\n]*\n[\s\S]*\n\s*(evidence|kanıt|self-score|öz-puan):/u;
 
 function deliverySummary(plainText: string): boolean {
   const first = paragraphs(plainText)[0] ?? "";

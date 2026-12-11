@@ -437,7 +437,10 @@ function Card({
         />
       )}
       {!selectionMode && !file.inArchive && (
-        <DeleteButton onDelete={onDelete} className="bg-card/95 absolute top-4 right-4 border shadow-sm" />
+        <DeleteButton
+          onDelete={onDelete}
+          className="bg-card/95 absolute top-4 right-4 border shadow-sm"
+        />
       )}
     </div>
   );
@@ -569,7 +572,9 @@ export function DeliveriesView({
   const [folder, setFolder] = useState<{ project: string; klasor: string; ad: string } | null>(
     null,
   );
-  const [mode, setMode] = useState<"kapali" | "panel" | "tam">(initialSelected ? "panel" : "kapali");
+  const [mode, setMode] = useState<"kapali" | "panel" | "tam">(
+    initialSelected ? "panel" : "kapali",
+  );
   const [width, setWidth] = useState(PANEL_DEFAULT);
   const listRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -711,10 +716,7 @@ export function DeliveriesView({
     setMode("kapali");
   };
   const selectionMode = marked.size > 0;
-  const markedFiles = useMemo(
-    () => files.filter((f) => marked.has(keyOf(f))),
-    [files, marked],
-  );
+  const markedFiles = useMemo(() => files.filter((f) => marked.has(keyOf(f))), [files, marked]);
 
   // Silme: listeden hemen kalkar; sunucu reddederse geri gelir.
   const del = async (list: Delivery[]) => {
@@ -1205,7 +1207,9 @@ export function DeliveriesView({
                 <span className="text-subtle-foreground tabular-nums">{files.length}</span>
               </>
             ) : (
-              <span className="text-subtle-foreground py-1 text-xs leading-4">{a.archiveDescription}</span>
+              <span className="text-subtle-foreground py-1 text-xs leading-4">
+                {a.archiveDescription}
+              </span>
             )}
           </div>
         )}
@@ -1218,7 +1222,11 @@ export function DeliveriesView({
               ) : (
                 <Search className="size-5" aria-hidden />
               )}
-              {field === "arsiv" && !query ? a.archiveEmpty : visible.length === 0 ? t.bos : t.noResult}
+              {field === "arsiv" && !query
+                ? a.archiveEmpty
+                : visible.length === 0
+                  ? t.bos
+                  : t.noResult}
             </div>
           ) : (
             <VirtualList
@@ -1240,7 +1248,11 @@ export function DeliveriesView({
               }
               satir={(o) =>
                 o.tur === "klasor" ? (
-                  <FolderLine oge={o} selected={o.anahtar === selected} onOpen={() => openFolder(o)} />
+                  <FolderLine
+                    oge={o}
+                    selected={o.anahtar === selected}
+                    onOpen={() => openFolder(o)}
+                  />
                 ) : (
                   <Line {...itemProps(o.file)} {...attachmentProps(o)} />
                 )

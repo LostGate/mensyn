@@ -67,7 +67,11 @@ function CopyCode({ metin: text }: { metin: string }) {
       }}
     >
       {/* Yalnız simge; kopyalanınca kısa süre onay işareti. */}
-      {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+      {copied ? (
+        <Check className="size-3.5" aria-hidden />
+      ) : (
+        <Copy className="size-3.5" aria-hidden />
+      )}
     </button>
   );
 }

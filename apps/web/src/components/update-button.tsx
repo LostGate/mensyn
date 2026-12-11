@@ -47,7 +47,11 @@ export function UpdateButton({ compact = false }: { compact?: boolean }) {
   }, [summary]);
   // Çekirdek değişmişse (kullanıcı kurulumu) güncelleme sürmüyorken önce bu uyarı görünür.
   const core = summary?.install?.core;
-  if (core?.state === "modified" && summary?.status !== "uygulaniyor" && summary?.status !== "istendi")
+  if (
+    core?.state === "modified" &&
+    summary?.status !== "uygulaniyor" &&
+    summary?.status !== "istendi"
+  )
     return <CoreWarning compact={compact} restoring={core.restoring} />;
   if (!summary || summary.status === "guncel") return null;
 
@@ -114,7 +118,9 @@ export function UpdateButton({ compact = false }: { compact?: boolean }) {
         aria-hidden
       />
       <span className={cn("collapsed:hidden min-w-0 flex-1 truncate", compact && "sr-only")}>
-        <span className={cn(inProgress ? "text-muted-foreground" : "text-foreground")}>{label}</span>
+        <span className={cn(inProgress ? "text-muted-foreground" : "text-foreground")}>
+          {label}
+        </span>
         {!inProgress && (
           <>
             <span className="text-subtle-foreground"> · </span>

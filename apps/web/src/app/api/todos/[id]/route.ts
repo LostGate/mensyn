@@ -1,13 +1,7 @@
 // Tek kart: PATCH taşı ({ sutun, konum }) ve/veya düzelt (baslik, not, proje, tarih); DELETE sil.
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  TodoError,
-  todoFind,
-  todoFix,
-  todoDelete,
-  todoMove,
-} from "@workspace/db";
+import { TodoError, todoFind, todoFix, todoDelete, todoMove } from "@workspace/db";
 import { TODO_COLUMNS } from "@workspace/shared";
 import { getDb } from "@/lib/db";
 import { apiError } from "@/lib/strings-api";
@@ -29,7 +23,8 @@ type Context = { params: Promise<{ id: string }> };
 export async function PATCH(request: Request, context: Context) {
   const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   const { column, location, ...correction } = parsed.data;
   const db = getDb();
   if (!todoFind(db, id)) return NextResponse.json({ error: apiError.noCard }, { status: 404 });
@@ -38,8 +33,7 @@ export async function PATCH(request: Request, context: Context) {
     if (column) card = todoMove(db, id, column, location ?? 0);
     return NextResponse.json({ card: card ?? todoFind(db, id) });
   } catch (e) {
-    if (e instanceof TodoError)
-      return NextResponse.json({ error: e.message }, { status: 400 });
+    if (e instanceof TodoError) return NextResponse.json({ error: e.message }, { status: 400 });
     throw e;
   }
 }

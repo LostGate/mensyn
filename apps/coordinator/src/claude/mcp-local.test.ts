@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { LocalMcpHost, approveTool, defineTool, type LocalMcpConfig, LOCAL_MCP_SERVER } from "./mcp-local";
+import {
+  LocalMcpHost,
+  approveTool,
+  defineTool,
+  type LocalMcpConfig,
+  LOCAL_MCP_SERVER,
+} from "./mcp-local";
 
 const hosts: LocalMcpHost[] = [];
 const newHost = () => {
@@ -12,13 +18,19 @@ afterEach(async () => {
   await Promise.all(hosts.splice(0).map((h) => h.close()));
 });
 
-async function rpc(config: LocalMcpConfig, method: string, params?: unknown, init: RequestInit = {}) {
+async function rpc(
+  config: LocalMcpConfig,
+  method: string,
+  params?: unknown,
+  init: RequestInit = {},
+) {
   const res = await fetch(config.url, {
     method: "POST",
     headers: { "content-type": "application/json", ...config.headers },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     ...init,
   });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return { status: res.status, body: res.status === 200 ? ((await res.json()) as any) : null };
 }
 
@@ -36,9 +48,17 @@ describe("yerel MCP ucu", () => {
     expect(reg.config.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/mcp\/[0-9a-f]{24}$/);
     expect((await rpc({ ...reg.config, headers: {} }, "tools/list")).status).toBe(404);
     expect(
-      (await rpc({ ...reg.config, headers: { Authorization: "Bearer yanlis" } }, "tools/list")).status,
+      (await rpc({ ...reg.config, headers: { Authorization: "Bearer yanlis" } }, "tools/list"))
+        .status,
     ).toBe(404);
-    expect((await rpc({ ...reg.config, url: reg.config.url.replace(/[0-9a-f]{24}$/, "0".repeat(24)) }, "ping")).status).toBe(404);
+    expect(
+      (
+        await rpc(
+          { ...reg.config, url: reg.config.url.replace(/[0-9a-f]{24}$/, "0".repeat(24)) },
+          "ping",
+        )
+      ).status,
+    ).toBe(404);
   });
 
   it("initialize, tools/list ve tools/call", async () => {
@@ -52,7 +72,10 @@ describe("yerel MCP ucu", () => {
     expect(list.body.result.tools[0].inputSchema.properties.text.type).toBe("string");
     expect(list.body.result.tools[0].inputSchema.required).toContain("text");
     expect(list.body.result.tools[0].annotations).toEqual({ readOnlyHint: true });
-    const call = await rpc(reg.config, "tools/call", { name: "echo", arguments: { text: "ab", times: 2 } });
+    const call = await rpc(reg.config, "tools/call", {
+      name: "echo",
+      arguments: { text: "ab", times: 2 },
+    });
     expect(call.body.result).toEqual({ content: [{ type: "text", text: "abab" }] });
     // Şema varsayılanı uygulanır.
     const def = await rpc(reg.config, "tools/call", { name: "echo", arguments: { text: "x" } });
@@ -81,7 +104,10 @@ describe("yerel MCP ucu", () => {
     expect(bad.body.result.isError).toBe(true);
     expect(bad.body.result.content[0].text).toMatch(/Invalid arguments: text/);
     const thrown = await rpc(reg.config, "tools/call", { name: "boom", arguments: {} });
-    expect(thrown.body.result).toEqual({ content: [{ type: "text", text: "patladı" }], isError: true });
+    expect(thrown.body.result).toEqual({
+      content: [{ type: "text", text: "patladı" }],
+      isError: true,
+    });
   });
 
   it("kayıtlar birbirinden yalıtılır; kapatılan kaydın anahtarı geçersizdir", async () => {
@@ -117,10 +143,17 @@ describe("izin köprüsü aracı", () => {
     ]);
     const call = async (tool_name: string, input: Record<string, unknown>) =>
       JSON.parse(
-        (await rpc(reg.config, "tools/call", { name: "approve", arguments: { tool_name, input, tool_use_id: "t1" } }))
-          .body.result.content[0].text,
+        (
+          await rpc(reg.config, "tools/call", {
+            name: "approve",
+            arguments: { tool_name, input, tool_use_id: "t1" },
+          })
+        ).body.result.content[0].text,
       );
-    expect(await call("Bash", { command: "ls" })).toEqual({ behavior: "allow", updatedInput: { command: "ls" } });
+    expect(await call("Bash", { command: "ls" })).toEqual({
+      behavior: "allow",
+      updatedInput: { command: "ls" },
+    });
     expect(await call("AskUserQuestion", { questions: [] })).toEqual({
       behavior: "allow",
       updatedInput: { questions: [], answers: { q: "Blue" } },
@@ -146,7 +179,12 @@ describe("izin köprüsü aracı", () => {
       ),
     ]);
     const ctrl = new AbortController();
-    const pending = rpc(reg.config, "tools/call", { name: "approve", arguments: { tool_name: "Bash", input: {} } }, { signal: ctrl.signal }).catch(() => null);
+    const pending = rpc(
+      reg.config,
+      "tools/call",
+      { name: "approve", arguments: { tool_name: "Bash", input: {} } },
+      { signal: ctrl.signal },
+    ).catch(() => null);
     await waiting;
     ctrl.abort();
     await pending;
@@ -170,7 +208,10 @@ describe("izin köprüsü aracı", () => {
           }),
       ),
     ]);
-    const pending = rpc(reg.config, "tools/call", { name: "approve", arguments: { tool_name: "Bash", input: {} } });
+    const pending = rpc(reg.config, "tools/call", {
+      name: "approve",
+      arguments: { tool_name: "Bash", input: {} },
+    });
     await waiting;
     reg.dispose();
     expect((await pending).body.result.content[0].text).toContain("closed");

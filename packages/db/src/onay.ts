@@ -54,9 +54,7 @@ function verify(g: ApprovalInput): {
   if (action === "yayinla" && !g.yayinKomutu?.trim()) {
     throw new Error("Yayın kartı için --yayin-komutu gerekli.");
   }
-  const alternatives = JSON.stringify(
-    (g.alternatifler ?? []).map((a) => a.trim()).filter(Boolean),
-  );
+  const alternatives = JSON.stringify((g.alternatifler ?? []).map((a) => a.trim()).filter(Boolean));
   return { risk: risk as ApprovalRisk, eylem: action, alternatifler: alternatives };
 }
 
@@ -96,7 +94,11 @@ export function approvalOpen(db: Db, g: ApprovalInput): ApprovalCard {
 }
 
 /** Revize sonrası aynı kartı yeniden sunar (geçmiş kaybolmasın diye yeni kart açılmaz). */
-export function approvalRefresh(db: Db, ref: string | number, g: ApprovalInput): ApprovalCard | null {
+export function approvalRefresh(
+  db: Db,
+  ref: string | number,
+  g: ApprovalInput,
+): ApprovalCard | null {
   const card = approvalFind(db, ref);
   if (!card) return null;
   if (card.status === "onaylandi" || card.status === "isleniyor") {
@@ -189,7 +191,8 @@ export function approvalDecisionVer(
       .set({
         decision: decision,
         note: clean,
-        status: decision === "onayla" ? "isleniyor" : decision === "duzelt" ? "revizede" : "reddedildi",
+        status:
+          decision === "onayla" ? "isleniyor" : decision === "duzelt" ? "revizede" : "reddedildi",
         decidedAt: now.toISOString(),
         processedAt: null,
         result: null,
@@ -249,14 +252,23 @@ const CLOSED_STATES: readonly ApprovalCardStatus[] = ["onaylandi", "reddedildi",
  * Kartı işlem yapmadan kapatır (koordinatör; ör. iş zaten başka yoldan girdi). Ret değildir: profile
  * yazılmaz, uzmana dönmez; bekleyen karar da işlenmez. Zaten kapalı kartta null.
  */
-export function approvalClose(db: Db, id: string, reason: string, now = new Date()): ApprovalCard | null {
+export function approvalClose(
+  db: Db,
+  id: string,
+  reason: string,
+  now = new Date(),
+): ApprovalCard | null {
   if (!reason.trim()) throw new Error("Kapatma nedeni boş olamaz.");
   const card = approvalFind(db, id);
   if (!card || CLOSED_STATES.includes(card.status)) return null;
   return (
     db
       .update(approvalCards)
-      .set({ status: "kapandi", result: `Kapatıldı: ${reason.trim()}`, processedAt: now.toISOString() })
+      .set({
+        status: "kapandi",
+        result: `Kapatıldı: ${reason.trim()}`,
+        processedAt: now.toISOString(),
+      })
       .where(eq(approvalCards.id, id))
       .returning()
       .get() ?? null

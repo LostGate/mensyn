@@ -66,7 +66,7 @@ tr.WelcomeLabel2=Yapay zekâ ekibiniz birkaç dakika içinde bu bilgisayarda haz
 tr.WizardSelectDir=Mensyn nereye kurulsun?
 tr.SelectDirDesc=Önerilen klasörü değiştirmeniz gerekmez.
 tr.SelectDirLabel3=Mensyn bu klasöre kurulacak. Projeleriniz ve verileriniz de burada durur.
-tr.SelectDirBrowseLabel=Kurmak için Kur'a tıklayın. Başka bir klasör seçecekseniz yolunda boşluk olmasın; Masaüstü, Belgeler ya da OneDrive içinde olmasın.
+tr.SelectDirBrowseLabel=Devam etmek için İleri'ye tıklayın. Başka bir klasör seçecekseniz yolunda boşluk olmasın; Masaüstü, Belgeler ya da OneDrive içinde olmasın.
 tr.WizardInstalling=Mensyn kuruluyor
 tr.InstallingLabel=Bu birkaç dakika sürebilir. Bilgisayarınızı kapatmayın.
 tr.ButtonNext=&İleri >
@@ -77,7 +77,13 @@ en.WelcomeLabel2=Your AI team will be ready on this computer in a few minutes.%n
 en.WizardSelectDir=Where should Mensyn be installed?
 en.SelectDirDesc=You don't need to change the suggested folder.
 en.SelectDirLabel3=Mensyn will be installed in this folder. Your projects and data live here too.
-en.SelectDirBrowseLabel=Click Install to continue. If you pick another folder, its path must not contain spaces and must not be inside Desktop, Documents or OneDrive.
+en.SelectDirBrowseLabel=Click Next to continue. If you pick another folder, its path must not contain spaces and must not be inside Desktop, Documents or OneDrive.
+tr.WizardSelectTasks=Claude Code güveni
+tr.SelectTasksDesc=Ekip terminalleri ilk açılışta soru sormasın
+tr.SelectTasksLabel2=Mensyn'in ajanları Claude Code ile bu klasörde çalışır. Claude Code her yeni klasör için "Bu klasöre güveniyor musunuz?" diye sorar. Burada bir kez onaylarsanız hiçbir terminal ayrıca sormaz. Onay yalnız Mensyn klasörünü kapsar ve Claude Code'un kendi ayar dosyasına (.claude.json) yazılır.%n%nKurmak için Kur'a tıklayın.
+en.WizardSelectTasks=Claude Code trust
+en.SelectTasksDesc=Keep agent terminals from asking on first start
+en.SelectTasksLabel2=Mensyn's agents run Claude Code in this folder. Claude Code asks "Do you trust the files in this folder?" for every new folder. Confirm it once here and no terminal asks again. It covers only the Mensyn folder and is saved in Claude Code's own settings file (.claude.json).%n%nClick Install to continue.
 en.WizardInstalling=Installing Mensyn
 en.InstallingLabel=This can take a few minutes. Please don't turn off your computer.
 
@@ -94,16 +100,17 @@ tr.CheckingFolder=Klasör denetleniyor...
 tr.FolderCheckFailed=Klasör denetlenemedi (PowerShell çalışmadı).
 tr.DoneHeading=Mensyn kuruldu
 tr.DoneBody=Mensyn şu klasöre kuruldu:%n%1%n%nMensyn'i bundan sonra Başlat menüsünden açabilirsiniz.
-tr.DoneSignIn=Son bir adım: Claude hesabınızla giriş. Bitir'e tıklayınca bir pencere açılır. Orada tarayıcıda kendi hesabınızla oturum açın, "Bu klasöre güveniyor musunuz?" sorusuna Yes deyin ve /exit yazın. Ardından Mensyn açılır.
+tr.DoneSignIn=Son bir adım: Claude hesabınızla giriş. Bitir'e tıklayınca bir pencere açılır. Orada tarayıcıda kendi hesabınızla oturum açın, "Bu klasöre güveniyor musunuz?" diye sorarsa Yes deyin, sonra /exit yazın. Ardından Mensyn açılır.
 tr.FailHeading=Kurulum tamamlanamadı
 tr.FailBody=Bir sorun çıktı: %1%n%nİnternet bağlantınızı denetleyip kurulumu yeniden açın; biten adımlar atlanır. Ayrıntılar kurulum günlüğünde.
 tr.FailUnknown=Kurulum betiği beklenmedik biçimde durdu (kod %1).
 tr.OpenLog=Kurulum günlüğünü aç
 tr.RunSignIn=Claude giriş penceresini aç
 tr.RunMensyn=Mensyn'i aç
+tr.TaskTrust=Claude Code bu Mensyn klasörüne güvensin
 tr.SignInBanner=Mensyn - Claude girişi
 tr.SignInHelp1=1. Açılan tarayıcıda kendi Claude hesabınızla oturum açın.
-tr.SignInHelp2=2. “Do you trust the files in this folder?” sorusuna Yes deyin.
+tr.SignInHelp2=2. “Do you trust the files in this folder?” diye sorarsa Yes deyin.
 tr.SignInHelp3=3. Claude hazır olunca /exit yazın; Mensyn açılır.
 en.StepPrereqs=Checking required programs (Node.js, Git, Claude Code)...
 en.StepFolder=Preparing the install folder...
@@ -117,17 +124,23 @@ en.CheckingFolder=Checking the folder...
 en.FolderCheckFailed=The folder could not be checked (PowerShell did not run).
 en.DoneHeading=Mensyn is installed
 en.DoneBody=Mensyn was installed in:%n%1%n%nFrom now on you can open Mensyn from the Start menu.
-en.DoneSignIn=One last step: sign in with your Claude account. When you click Finish a window opens. Sign in with your own account in the browser, answer Yes to "Do you trust the files in this folder?" and type /exit. Mensyn opens afterwards.
+en.DoneSignIn=One last step: sign in with your Claude account. When you click Finish a window opens. Sign in with your own account in the browser, answer Yes if it asks "Do you trust the files in this folder?" and type /exit. Mensyn opens afterwards.
 en.FailHeading=Setup could not finish
 en.FailBody=Something went wrong: %1%n%nCheck your internet connection and run the installer again; finished steps are skipped. Details are in the setup log.
 en.FailUnknown=The setup script stopped unexpectedly (code %1).
 en.OpenLog=Open the setup log
 en.RunSignIn=Open the Claude sign-in window
 en.RunMensyn=Open Mensyn
+en.TaskTrust=Let Claude Code trust this Mensyn folder
 en.SignInBanner=Mensyn - Claude sign-in
 en.SignInHelp1=1. Sign in with your own Claude account in the browser that opens.
-en.SignInHelp2=2. Answer Yes to “Do you trust the files in this folder?”.
+en.SignInHelp2=2. If it asks “Do you trust the files in this folder?”, answer Yes.
 en.SignInHelp3=3. When Claude is ready, type /exit; Mensyn opens next.
+
+[Tasks]
+; Seçiliyse setup.ps1 -TrustFolder: kök Claude Code'da güvenilir yazılır (claude-trust.mjs). Sessiz kurulumda
+; varsayılan seçili; kapatmak için /MERGETASKS="!trustfolder".
+Name: "trustfolder"; Description: "{cm:TaskTrust}"
 
 [Files]
 ; Kurulum sırasında gerekenler {tmp}'ye açılır ve kurulum bitince silinir.
@@ -329,6 +342,7 @@ begin
     ' -Bundle ' + Quote(ExpandConstant('{tmp}\mensyn\mensyn.bundle')) +
     ' -Tag {#Tag} -Unattended -InstallPrereqs -NoSignIn -NoStart -Progress';
   if '{#Upstream}' <> '' then Params := Params + ' -Upstream ' + Quote('{#Upstream}');
+  if WizardIsTaskSelected('trustfolder') then Params := Params + ' -TrustFolder';
   Log('setup.ps1 ' + Params);
   if not ExecAndLogOutput(PowerShellExe, Params, ExpandConstant('{app}'), SW_HIDE, ewWaitUntilTerminated, Code, @SetupOutput) then
   begin

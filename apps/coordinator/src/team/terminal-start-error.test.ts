@@ -17,7 +17,9 @@ describe("terminal açılış hatası", () => {
     const team = new TeamTerminals(tmp, join(tmp, "veri"), silent, join(tmp, "projeler"));
     team.startRetryMs = 50;
     const write = vi.spyOn(team, "writeRoleFiles").mockImplementation(() => {
-      throw new Error("ENOENT: no such file, open 'C:\\workspace\\sistem\\packages\\prompts\\ekip\\ortak.md'");
+      throw new Error(
+        "ENOENT: no such file, open 'C:\\workspace\\sistem\\packages\\prompts\\ekip\\ortak.md'",
+      );
     });
     const t = team.get("calisan1")!;
     try {

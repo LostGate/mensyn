@@ -86,7 +86,11 @@ export function VoiceSettings({ ses: voice }: { ses: SpeechMode }) {
             />
             <div
               ref={panel}
-              style={place ? { left: place.left, bottom: place.bottom, maxHeight: place.maxH } : undefined}
+              style={
+                place
+                  ? { left: place.left, bottom: place.bottom, maxHeight: place.maxH }
+                  : undefined
+              }
               className="bg-card shadow-pop fixed z-[70] flex w-64 flex-col gap-3 overflow-y-auto rounded-xl border p-3 text-[13px] mobil:inset-x-0 mobil:top-auto mobil:bottom-0! mobil:left-0! mobil:max-h-[85dvh]! mobil:w-full mobil:gap-4 mobil:rounded-t-2xl mobil:rounded-b-none mobil:border-x-0 mobil:border-b-0 mobil:px-[max(1rem,env(safe-area-inset-left))] mobil:pt-2 mobil:pb-[calc(env(safe-area-inset-bottom)+1rem)] mobil:text-[15px]"
               role="dialog"
               aria-label={voiceText.ayarlar}

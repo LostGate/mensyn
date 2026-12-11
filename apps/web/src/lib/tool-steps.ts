@@ -28,7 +28,10 @@ export function toolParts(tool: ToolItem): {
   const result = i < 0 ? null : raw.slice(i + divider![0].length);
   try {
     const g: unknown = JSON.parse(inputText);
-    return { input: g && typeof g === "object" ? (g as Record<string, unknown>) : null, sonuc: result };
+    return {
+      input: g && typeof g === "object" ? (g as Record<string, unknown>) : null,
+      sonuc: result,
+    };
   } catch {
     return { input: null, sonuc: result };
   }

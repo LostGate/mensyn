@@ -1,14 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import type { CourseTask } from "@workspace/shared";
-import { absolutePaths, parseDelivery, repoFolder, resultFiles, taskResultCard, type ResultFs } from "./task-result";
+import {
+  absolutePaths,
+  parseDelivery,
+  repoFolder,
+  resultFiles,
+  taskResultCard,
+  type ResultFs,
+} from "./task-result";
 import { doneLine } from "./meeting-data";
 
 const ROOT = "C:\\Workspace";
 
 /** Sahte disk: dosya → boyut, klasör → içindekiler. Çözüm yalnız bilinen dosyaları kabul eder. */
 function fakeFs(files: Record<string, number>, dirs: Record<string, string[]> = {}): ResultFs {
-  const key = (p: string) => join(p).replace(/[\\/]+$/, "").toLowerCase();
+  const key = (p: string) =>
+    join(p)
+      .replace(/[\\/]+$/, "")
+      .toLowerCase();
   const fileMap = new Map(Object.entries(files).map(([p, s]) => [key(p), { p: join(p), s }]));
   const dirMap = new Map(Object.entries(dirs).map(([p, l]) => [key(p), l]));
   return {
@@ -44,7 +54,9 @@ describe("parseDelivery", () => {
 
   it("accepts the Turkish labels and a Files line of its own", () => {
     expect(parseDelivery("Bitti: Rapor hazır · Dosyalar: rapor.pdf").files).toEqual(["rapor.pdf"]);
-    const own = parseDelivery("Done: Yol haritası main'de\nFiles: arastirma/plan.md (§1 tablo), .memory/status.md");
+    const own = parseDelivery(
+      "Done: Yol haritası main'de\nFiles: arastirma/plan.md (§1 tablo), .memory/status.md",
+    );
     expect(own.summary).toBe("Yol haritası main'de");
     expect(own.files).toEqual(["arastirma/plan.md", "§1", "tablo", ".memory/status.md"]);
   });
@@ -57,7 +69,9 @@ describe("parseDelivery", () => {
 describe("absolutePaths", () => {
   it("finds Windows paths and trims trailing punctuation", () => {
     expect(
-      absolutePaths("kareler C:\\Workspace\\system\\deliverables\\tablo\\. ve C:/Workspace/data/temp/a.png, bitti"),
+      absolutePaths(
+        "kareler C:\\Workspace\\system\\deliverables\\tablo\\. ve C:/Workspace/data/temp/a.png, bitti",
+      ),
     ).toEqual(["C:\\Workspace\\system\\deliverables\\tablo\\", "C:/Workspace/data/temp/a.png"]);
   });
 });
@@ -80,7 +94,10 @@ describe("resultFiles", () => {
 describe("taskResultCard", () => {
   it("builds the same card as sonuc_goster: title, summary, files and branch", () => {
     const dir = "C:\\Workspace\\system\\deliverables\\sohbet-tablo";
-    const fs = fakeFs({ [`${dir}\\sonra-1366.png`]: 5, [`${dir}\\sonra.pdf`]: 7 }, { [dir]: ["sonra-1366.png", "sonra.pdf"] });
+    const fs = fakeFs(
+      { [`${dir}\\sonra-1366.png`]: 5, [`${dir}\\sonra.pdf`]: 7 },
+      { [dir]: ["sonra-1366.png", "sonra.pdf"] },
+    );
     const card = taskResultCard(
       task({
         deliveredAt: Date.UTC(2026, 11, 5, 4, 32),
@@ -97,7 +114,13 @@ describe("taskResultCard", () => {
       text: "Bölünme düzeldi.",
     });
     expect(card.items).toEqual([
-      { kind: "dosya", path: `${dir}\\sonra-1366.png`, name: "sonra-1366.png", size: 5, fileType: "gorsel" },
+      {
+        kind: "dosya",
+        path: `${dir}\\sonra-1366.png`,
+        name: "sonra-1366.png",
+        size: 5,
+        fileType: "gorsel",
+      },
       { kind: "dosya", path: `${dir}\\sonra.pdf`, name: "sonra.pdf", size: 7, fileType: "pdf" },
       {
         kind: "kod",
@@ -109,7 +132,7 @@ describe("taskResultCard", () => {
   });
 
   it("resolves repo-relative documents and data\\temp paths, never dot folders", () => {
-    const repo = repoFolder(ROOT, "yuksek-lisans")!;
+    const repo = repoFolder(ROOT, "ornek-tez")!;
     const fs = fakeFs({
       [join(repo, "arastirma", "plan.md")]: 3,
       [join(repo, ".memory", "status.md")]: 1,
@@ -117,28 +140,34 @@ describe("taskResultCard", () => {
     });
     const card = taskResultCard(
       task({
-        repo: "yuksek-lisans",
-        project: "yuksek-lisans",
+        repo: "ornek-tez",
+        project: "ornek-tez",
         topic: "plan",
-        result: "Done: Plan hazır. Ayrıntı: data/temp/wire/report.md · Files: arastirma/plan.md (§1), .memory/status.md",
+        result:
+          "Done: Plan hazır. Ayrıntı: data/temp/wire/report.md · Files: arastirma/plan.md (§1), .memory/status.md",
       }),
       ROOT,
       fs,
     );
-    expect(card.items.filter((o) => o.kind === "dosya").map((o) => o.kind === "dosya" && o.name)).toEqual([
-      "report.md",
-      "plan.md",
-    ]);
+    expect(
+      card.items.filter((o) => o.kind === "dosya").map((o) => o.kind === "dosya" && o.name),
+    ).toEqual(["report.md", "plan.md"]);
   });
 
   it("falls back to the first line and the topic when there is no delivery block or title", () => {
-    const card = taskResultCard(task({ title: null, topic: null, repo: null, result: "Kapatıldı: gerek kalmadı" }), ROOT, fakeFs({}));
+    const card = taskResultCard(
+      task({ title: null, topic: null, repo: null, result: "Kapatıldı: gerek kalmadı" }),
+      ROOT,
+      fakeFs({}),
+    );
     expect(card).toMatchObject({ title: "#181", text: "Kapatıldı: gerek kalmadı", items: [] });
   });
 });
 
 describe("doneLine", () => {
   it("reads the English Done line as well as Bitti", () => {
-    expect(doneLine("[workspace] #182\nDone: Model denemesi yapıldı · Files: a.md")).toBe("Model denemesi yapıldı");
+    expect(doneLine("[workspace] #182\nDone: Model denemesi yapıldı · Files: a.md")).toBe(
+      "Model denemesi yapıldı",
+    );
   });
 });

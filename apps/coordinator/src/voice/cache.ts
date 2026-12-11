@@ -9,25 +9,16 @@ const LONGEST = 60;
 /** Önbellekten çalınırken parça boyu (≈ 100 ms, 24 kHz PCM16). */
 const PART = 4800;
 
-type Voice = (
-  text: string,
-  part: (pcm: Buffer) => void,
-  signal: AbortSignal,
-) => Promise<number>;
+type Voice = (text: string, part: (pcm: Buffer) => void, signal: AbortSignal) => Promise<number>;
 
-export function voiceCached(
-  directory: string,
-  voice: Voice,
-  keyEki: () => string,
-): Voice {
+export function voiceCached(directory: string, voice: Voice, keyEki: () => string): Voice {
   return async (text, part, signal) => {
     if (text.length > LONGEST) return voice(text, part, signal);
     const key = createHash("sha1").update(`${keyEki()}|${text}`).digest("hex");
     const file = join(directory, `${key}.pcm`);
     if (existsSync(file)) {
       const pcm = readFileSync(file);
-      for (let i = 0; i < pcm.length && !signal.aborted; i += PART)
-        part(pcm.subarray(i, i + PART));
+      for (let i = 0; i < pcm.length && !signal.aborted; i += PART) part(pcm.subarray(i, i + PART));
       return pcm.length;
     }
     const parts: Buffer[] = [];

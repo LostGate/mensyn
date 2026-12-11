@@ -116,9 +116,7 @@ describe("canlı adım akışı", () => {
       removed: 0,
     });
     expect(stepText("Read", {}, 3)).toMatchObject({ doneText: "Read 3 files" });
-    expect(stepText("WebFetch", { url: "https://example.com/x" }).text).toBe(
-      "Reading a web page",
-    );
+    expect(stepText("WebFetch", { url: "https://example.com/x" }).text).toBe("Reading a web page");
     expect(
       stepText("SendMessage", {
         to: "koordinator [ab12cd]",
@@ -142,7 +140,9 @@ describe("canlı adım akışı", () => {
     );
     expect(commandSummary("npm test")).toBe("npm test");
     // Yalnız atama olan parça atlanır, program yolu kısalır.
-    expect(commandSummary("S=/c/x/y; cd $S && /c/a/b/electron.exe y.cjs")).toBe("electron.exe y.cjs");
+    expect(commandSummary("S=/c/x/y; cd $S && /c/a/b/electron.exe y.cjs")).toBe(
+      "electron.exe y.cjs",
+    );
     expect(commandSummary("L=/c/x/y F=2 python ciz.py --hizli")).toBe("python ciz.py --hizli");
     expect(commandSummary("cat > a.mts <<'EOF'")).toBe("cat a.mts");
     expect(commandSummary("npx vitest run apps/web/src/a.test.ts --reporter dot")).toBe(

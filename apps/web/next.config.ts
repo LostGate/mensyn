@@ -70,7 +70,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   // Eski adı da gömülür: canlı güncellemede eski kod hâlâ onu okuyabilir.
-  env: { WORKSPACE_SETUP: setupText, WORKSPACE_KURULUM: setupText, WORKSPACE_FACE_3D: face3d, WORKSPACE_EXTERNAL_APPS: externalAppsText() },
+  env: {
+    WORKSPACE_SETUP: setupText,
+    WORKSPACE_KURULUM: setupText,
+    WORKSPACE_FACE_3D: face3d,
+    WORKSPACE_EXTERNAL_APPS: externalAppsText(),
+  },
   transpilePackages: ["@workspace/db", "@workspace/shared"],
   // Yerel ikili taşıyan paketler (küçük resim üretimi) paketlenmez, Node’dan yüklenir.
   serverExternalPackages: ["better-sqlite3", "sharp", "@napi-rs/canvas", "pdfjs-dist"],
@@ -80,7 +85,11 @@ const nextConfig: NextConfig = {
   },
   // Eski (Türkçe) API yolları yeni adlara içeride yönlendirilir (koordinatör, kabuk, betikler, açık sekmeler).
   async rewrites() {
-    return { beforeFiles: LEGACY_API_PATHS.map(([source, destination]) => ({ source, destination })), afterFiles: [], fallback: [] };
+    return {
+      beforeFiles: LEGACY_API_PATHS.map(([source, destination]) => ({ source, destination })),
+      afterFiles: [],
+      fallback: [],
+    };
   },
   turbopack: {
     root: repoRoot,

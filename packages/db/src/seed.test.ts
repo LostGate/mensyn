@@ -78,11 +78,19 @@ describe("migrasyon + seed", () => {
       migrationsFolder: defaultMigrationsFolder(),
     });
     const add = (slug: string, name: string) =>
-      db.insert(projects).values({ slug, name, category: "aktif", repoPath: `x/${slug}` }).run();
+      db
+        .insert(projects)
+        .values({ slug, name, category: "aktif", repoPath: `x/${slug}` })
+        .run();
     add("workspace", "Workspace");
     add("diger", "Workspace");
     seed(db, { workspaceRoot: "C:\\kok", sampleProject: false });
-    const name = (slug: string) => db.select().from(projects).all().find((p) => p.slug === slug)?.name;
+    const name = (slug: string) =>
+      db
+        .select()
+        .from(projects)
+        .all()
+        .find((p) => p.slug === slug)?.name;
     expect(name("workspace")).toBe("Mensyn");
     expect(name("diger")).toBe("Workspace");
     db.update(projects).set({ name: "Benim sistemim" }).run();

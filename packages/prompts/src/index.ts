@@ -70,7 +70,8 @@ export function personalPromptValues(): PersonalPromptValues {
     ekipModelleri: teamModelSummary(),
     zorIsCalisani: hard.join(", "),
     zorIsCalisaniAdi: hardNames.join(", "),
-    zorIsCalisaniAdiE: hardNames.length === 1 ? caseSuffix(hardNames[0]!, "e") : hardNames.join(", "),
+    zorIsCalisaniAdiE:
+      hardNames.length === 1 ? caseSuffix(hardNames[0]!, "e") : hardNames.join(", "),
   };
 }
 
@@ -113,13 +114,16 @@ function fill(
   missing: (key: string, full: string) => string,
 ): string {
   return template
-    .replace(BLOCK, (full, key: string, inner: string, nl: string | undefined, offset: number, s: string) => {
-      const v = valueOf(key);
-      if (v === undefined) return missing(key, full);
-      if (v) return inner + (nl ?? "");
-      const lineStart = offset === 0 || s[offset - 1] === "\n";
-      return lineStart ? "" : (nl ?? "");
-    })
+    .replace(
+      BLOCK,
+      (full, key: string, inner: string, nl: string | undefined, offset: number, s: string) => {
+        const v = valueOf(key);
+        if (v === undefined) return missing(key, full);
+        if (v) return inner + (nl ?? "");
+        const lineStart = offset === 0 || s[offset - 1] === "\n";
+        return lineStart ? "" : (nl ?? "");
+      },
+    )
     .replace(PLACEHOLDER, (full, key: string) => valueOf(key) ?? missing(key, full));
 }
 

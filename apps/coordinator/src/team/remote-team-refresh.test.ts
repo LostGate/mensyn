@@ -43,7 +43,12 @@ describe("elle yenileme koordinatörde (eski terminal sunucusu)", () => {
       t: "durum",
       commit: "eski",
       pid: process.pid,
-      members: terminalRoleList().map((r) => ({ id: r.id, open: true, lastOutputAt: 0, busy: false })),
+      members: terminalRoleList().map((r) => ({
+        id: r.id,
+        open: true,
+        lastOutputAt: 0,
+        busy: false,
+      })),
       messages: [],
       adresler: [],
     };
@@ -73,10 +78,12 @@ describe("elle yenileme koordinatörde (eski terminal sunucusu)", () => {
       notify: (m) => (notifications.push(m), true),
     };
     const project: SessionLike = { ...general, project: "oyun-projesi", notify: () => true };
-    const roles = teamRoleList().filter((r) => r.id !== "koordinator").map((r) => ({
-      id: r.id,
-      label: r.label,
-    }));
+    const roles = teamRoleList()
+      .filter((r) => r.id !== "koordinator")
+      .map((r) => ({
+        id: r.id,
+        label: r.label,
+      }));
     const loop = new AwarenessLoop({
       dosya: awarenessPath(stateDir),
       roles: roles,

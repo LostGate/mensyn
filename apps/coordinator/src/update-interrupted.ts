@@ -12,7 +12,9 @@ export const INTERRUPTED_VALIDITY_MS = 30 * 60_000;
 
 export const interruptedNote = (): string =>
   "The live update (Update) restarted the coordinator; your turn in progress was cut short. " +
-  "Check your last message and what you did, and continue from where you left off; if something is left unfinished, briefly tell " + address() + ".";
+  "Check your last message and what you did, and continue from where you left off; if something is left unfinished, briefly tell " +
+  address() +
+  ".";
 
 interface Record {
   zaman: number;

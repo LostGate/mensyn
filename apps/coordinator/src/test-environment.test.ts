@@ -12,7 +12,13 @@ describe("test ortamı", () => {
       Object.keys(process.env).filter(
         (a) =>
           WRAPPER.test(a) &&
-          !["THROTTLE_QUEUE", "THROTTLE_CONFIG", "THROTTLE_FOCUS", "THROTTLE_HISTORY", "THROTTLE_LOG"].includes(a),
+          ![
+            "THROTTLE_QUEUE",
+            "THROTTLE_CONFIG",
+            "THROTTLE_FOCUS",
+            "THROTTLE_HISTORY",
+            "THROTTLE_LOG",
+          ].includes(a),
       ),
     ).toEqual([]);
     const r = spawnSync(

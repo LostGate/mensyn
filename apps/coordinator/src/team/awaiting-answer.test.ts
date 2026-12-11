@@ -11,7 +11,9 @@ const examples = JSON.parse(
 
 describe("gerçek döküm örnekleri", () => {
   it.each(examples.map((o) => [o.not, o] as const))("%s", (_, o) => {
-    expect(answerSentence(o.metin) !== null, answerSentence(o.metin) ?? "eşleşme yok").toBe(o.bekliyor);
+    expect(answerSentence(o.metin) !== null, answerSentence(o.metin) ?? "eşleşme yok").toBe(
+      o.bekliyor,
+    );
   });
 });
 

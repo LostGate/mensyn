@@ -191,7 +191,10 @@ export function ChatView({
   const addFiles = (files: File[]) => {
     for (const file of files) {
       const key = crypto.randomUUID();
-      setPending((p) => [...p, { durum: "yukleniyor", ad: file.name || chatExtraText.imageName, key }]);
+      setPending((p) => [
+        ...p,
+        { durum: "yukleniyor", ad: file.name || chatExtraText.imageName, key },
+      ]);
       uploadFile(file)
         .then((extra) =>
           setPending((p) => p.map((a) => (a.key === key ? { durum: "hazir", ek: extra, key } : a))),

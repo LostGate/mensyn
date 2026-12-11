@@ -8,10 +8,10 @@ Security problems are not reported in public issues; see [`SECURITY.md`](SECURIT
 ## Development setup
 
 You need Windows 10 or 11, Node.js 24, Git and, for anything that starts agents, Claude Code signed in to
-your own account (see the [README](README.md#installation)).
+your own account (see the [README](README.md#install)).
 
 ```powershell
-git clone <repository-url> C:\Workspace\system
+git clone https://github.com/LostGate/mensyn.git C:\Workspace\system
 cd C:\Workspace\system
 npm install
 copy .env.example .env

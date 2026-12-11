@@ -120,7 +120,7 @@ describe("çıkarılan dosyalar", () => {
       "docs/usage.md",
       "docs/architecture.md",
       "docs/install.md",
-      "docs/release-notes-v0.2.0-beta.1.md",
+      "docs/release-notes-v0.2.0-beta.3.md",
       "docs/images/team-dark.png",
       "apps/web/src/lib/strings.ts",
       "scripts/start.ps1",
@@ -162,8 +162,20 @@ describe("çıkarılan dosyalar", () => {
   it("açık paket sürüm bayrağını true yapan kopyayı taşır, sahibin deposunda false", () => {
     const root = join(import.meta.dirname, "..", "..");
     const flag = (p) => /OPEN_SOURCE_EDITION = (true|false);/.exec(readFileSync(p, "utf8"))?.[1];
-    expect(flag(join(root, "packages", "shared", "src", "edition.mjs"))).toBe("false");
-    expect(flag(join(import.meta.dirname, "paket", "acik", "packages", "shared", "src", "edition.mjs"))).toBe("true");
+    const own = join(root, "packages", "shared", "src", "edition.mjs");
+    const open = join(
+      import.meta.dirname,
+      "paket",
+      "acik",
+      "packages",
+      "shared",
+      "src",
+      "edition.mjs",
+    );
+    expect(flag(open)).toBe("true");
+    // Açık dışa aktarımda export kök dosyayı bu kopyayla değiştirir: orada ikisi aynıdır ve test CI'de de geçer.
+    const openExport = readFileSync(own, "utf8") === readFileSync(open, "utf8");
+    expect(flag(own)).toBe(openExport ? "true" : "false");
   });
 
   it("rapor özeti çıkarılan klasörleri listeden üretir (deliverables/ dahil, eski adlar yok)", () => {
@@ -195,8 +207,12 @@ describe("göç tohumları", () => {
     ].join("");
     const out = stripSeedInserts(sql);
     expect(out).not.toMatch(/INSERT|kisisel/);
-    expect(out).toBe("CREATE TABLE `a` (`id` text);--> statement-breakpoint\nCREATE INDEX `a_idx` ON `a` (`id`);\n");
-    expect(stripSeedInserts("CREATE TABLE `b` (`x` text);\n")).toBe("CREATE TABLE `b` (`x` text);\n");
+    expect(out).toBe(
+      "CREATE TABLE `a` (`id` text);--> statement-breakpoint\nCREATE INDEX `a_idx` ON `a` (`id`);\n",
+    );
+    expect(stripSeedInserts("CREATE TABLE `b` (`x` text);\n")).toBe(
+      "CREATE TABLE `b` (`x` text);\n",
+    );
   });
 });
 
@@ -217,8 +233,12 @@ describe("paket şablonları", () => {
     ])
       expect(tracked).toContain(`scripts/temiz-kurulum/${y}`);
     // Kullanıcı şablonları sistem kodunda (depodan kurulum da kullanır).
-    const templates = execFileSync("git", ["ls-files", "scripts/setup-templates"], { encoding: "utf8", windowsHide: true });
-    for (const y of ["owner-profile.md", "referanslar/INDEX.md"]) expect(templates).toContain(`scripts/setup-templates/${y}`);
+    const templates = execFileSync("git", ["ls-files", "scripts/setup-templates"], {
+      encoding: "utf8",
+      windowsHide: true,
+    });
+    for (const y of ["owner-profile.md", "referanslar/INDEX.md"])
+      expect(templates).toContain(`scripts/setup-templates/${y}`);
   });
 });
 

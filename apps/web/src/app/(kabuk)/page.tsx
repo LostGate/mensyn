@@ -24,9 +24,17 @@ import { freshWorkerRoles } from "@/lib/team-server";
 import { cn } from "@/lib/utils";
 import { LAST_PROJECT_COOKIE, chatProject } from "@/lib/last-project";
 import { accentClass } from "@/components/status";
-import { coordinatorIsDown, findProject, getOverview, updateSnapshot } from "@/lib/queries";
+import {
+  coordinatorIsDown,
+  findProject,
+  getOverview,
+  runningVersionHealthy,
+  updateSnapshot,
+} from "@/lib/queries";
 import { isUpdateError, visibleUpdate } from "@/lib/update-status";
 import { UpdatePill } from "@/components/update-pill";
+import { SetupChecklist } from "@/components/setup-checklist";
+import { checklistStatus } from "@/lib/setup-checklist-server";
 
 export const dynamic = "force-dynamic";
 
@@ -49,11 +57,15 @@ export default async function Home({
   const overview = getOverview(active?.id);
   const down = coordinatorIsDown();
   const updateNow = updateSnapshot();
-  const update = visibleUpdate(updateNow.record, updateNow.now);
+  // Çalışan sürüm sağlıklıysa hata kartı 10 dk sonra kendiliğinden kalkar (update-status.ts).
+  const healthy = !down && runningVersionHealthy(updateNow.now);
+  const update = visibleUpdate(updateNow.record, updateNow.now, healthy);
   // Hata/geri alma ayrıntılı uyarı olarak altta; olağan güncelleme bildirimi üst çubukta küçük bir hap
   // (UpdatePill kaydı kendisi yoklar, sayfa yenilenmeden güncellenir).
   const updateError = isUpdateError(update);
-  const warning = down || updateError;
+  // İlk açılış kontrol listesi açıkken koordinatör durumu onun içinde: ayrı "kapalı" bandı çıkmaz.
+  const checklist = checklistStatus();
+  const warning = (down && !checklist.visible) || updateError;
   const summary = texts.sohbet.ozet(
     overview.approvals.length,
     overview.questions.length,
@@ -107,7 +119,9 @@ export default async function Home({
           <span className="truncate">{active ? active.name : texts.sohbet.genel}</span>
           <ModelLabel rol="koordinator" proje={active?.slug ?? null} />
         </span>
-        {!down && <UpdatePill initial={updateNow.record} serverNow={updateNow.now} />}
+        {!down && (
+          <UpdatePill initial={updateNow.record} serverNow={updateNow.now} healthy={healthy} />
+        )}
         <UsageLine session={usage.session.percent} week={usage.week.percent} />
         <PendingButton
           first={meetingEvent}
@@ -118,16 +132,20 @@ export default async function Home({
         <ShutdownButton className="mobil:hidden" />
       </div>
 
+      {checklist.visible && checklist.signals && <SetupChecklist initial={checklist.signals} />}
+
       {warning && (
         <div className="mx-auto w-full max-w-3xl px-6 pb-3 mobil:px-3">
-          {down ? (
+          {down && !checklist.visible ? (
             <CoordinatorClosed />
           ) : (
             update && (
               <Notice tone="error" detail={update.message}>
                 {update.status === "geri_alindi"
                   ? texts.update.undone
-                  : texts.update.failed}
+                  : healthy
+                    ? texts.surum.failed
+                    : texts.update.failed}
               </Notice>
             )
           )}
@@ -164,7 +182,10 @@ export default async function Home({
           </div>
           {/* Yan yana düzende boyut kabı (globals.css, data-term-kolon): kart satırları panelin
               yüksekliğine göre hesaplanır. */}
-          <div data-term-kolon className="@container/term min-h-0 px-3 mobil:hidden! @min-[720px]/ana:overflow-y-auto @min-[720px]/ana:px-0">
+          <div
+            data-term-kolon
+            className="@container/term min-h-0 px-3 mobil:hidden! @min-[720px]/ana:overflow-y-auto @min-[720px]/ana:px-0"
+          >
             <TeamView
               bekleyenler={meetingEvent.team}
               initialExpanded={specialists.some((r) => r.id === terminal) ? terminal : undefined}

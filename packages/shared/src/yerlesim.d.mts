@@ -25,7 +25,13 @@ export function keyedResolveFs(
   ...parts: string[]
 ): string;
 export function registeredPathResolve(path: string, root: string, fs?: FileSystem): string;
-export function movingMappings(): { anahtar: string; eski: string[]; yeni: string; proje: boolean; wave: number }[];
+export function movingMappings(): {
+  anahtar: string;
+  eski: string[];
+  yeni: string;
+  proje: boolean;
+  wave: number;
+}[];
 /** Soğuk açılış veri göçü bitti işareti: <veri>\migrations\data-migrate.done */
 export const DATA_MIGRATED_MARKER: readonly string[];
 export const NAME_PATTERNS: readonly {
@@ -59,7 +65,10 @@ export const LOCK_FILE: "mensyn.lock.json";
 export const ENV_CONFIG_PARTS: readonly string[];
 export const LAYERS: readonly string[];
 export function extensionsFolder(root: string): string;
-export function envFileCandidates(systemDir: string, fs?: FileSystem): { yeni: string; eski: string; veri: string };
+export function envFileCandidates(
+  systemDir: string,
+  fs?: FileSystem,
+): { yeni: string; eski: string; veri: string };
 export function envFileFor(systemDir: string, fs?: FileSystem): string;
 export const CORE_DIR: "core";
 export function logicalSystemDir(systemDir: string, fs?: FileSystem): string;
@@ -69,7 +78,10 @@ export interface RuleLayerOptions {
   fs?: FileSystem;
   read?: (p: string) => string | null;
 }
-export function ruleLayers(root: string, o?: RuleLayerOptions): { layer: string; id?: string; dir: string }[];
+export function ruleLayers(
+  root: string,
+  o?: RuleLayerOptions,
+): { layer: string; id?: string; dir: string }[];
 export function layeredRuleFile(
   root: string,
   sub: string,

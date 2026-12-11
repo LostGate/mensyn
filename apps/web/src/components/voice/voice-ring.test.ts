@@ -132,7 +132,10 @@ describe("çalma ayarı", () => {
   it("varsayılan: cihaz tonu açık, seviye 0,8", () => {
     expect(readPlaybackSetting(null)).toEqual({ filtre: true, seviye: 0.8 });
     expect(DEFAULT_PLAYBACK.seviye).toBe(0.8);
-    expect(readPlaybackSetting('{"filtre":false,"seviye":0.5}')).toEqual({ filtre: false, seviye: 0.5 });
+    expect(readPlaybackSetting('{"filtre":false,"seviye":0.5}')).toEqual({
+      filtre: false,
+      seviye: 0.5,
+    });
     expect(readPlaybackSetting('{"seviye":7}').seviye).toBe(0.8);
   });
 

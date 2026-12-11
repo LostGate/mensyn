@@ -62,9 +62,7 @@ export function filesAddress(
   });
 }
 
-export function meetingAddress(
-  q: { sekme?: MeetingTab; kart?: string | number } = {},
-): string {
+export function meetingAddress(q: { sekme?: MeetingTab; kart?: string | number } = {}): string {
   return address("/toplanti", {
     sekme: q.sekme === "bekleyenler" ? undefined : q.sekme,
     kart: q.kart === undefined ? undefined : String(q.kart),

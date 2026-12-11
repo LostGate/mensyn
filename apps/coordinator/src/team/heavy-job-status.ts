@@ -3,11 +3,7 @@
 // (sesli mod dahil) buradan cevap verir. Sıra dosyalarına yalnız bakar, ölü girişi silmez.
 // Slotu uzun süre tutan iş ve boştaki iş (CPU'suz, çıktısız) işaretlenir; boşta kalıp slotu bırakan
 // iş (sürüyor ama slot saymaz) ayrı satırda, kapatma komutuyla görünür.
-import {
-  progressText,
-  renderProgress,
-  type RenderIlerlemesi,
-} from "@workspace/nazik/progress.mjs";
+import { progressText, renderProgress, type RenderIlerlemesi } from "@workspace/nazik/progress.mjs";
 import { readFocus, durationText, type OdakDurumu } from "@workspace/nazik/focus.mjs";
 import {
   configSlot,
@@ -76,7 +72,9 @@ function line(g: HeavyTaskStatus["sira"][number], now: number): string {
     const status = g.duraklatildi ? `paused${g.duraklatan ? ` (${g.duraklatan})` : ""}` : "running";
     const headEmpty = Date.parse(g.bostaBasi ?? "");
     const additions = [
-      Number.isFinite(head) && now - head >= LONG_HOLDING_MS ? "has held the slot for a long time" : "",
+      Number.isFinite(head) && now - head >= LONG_HOLDING_MS
+        ? "has held the slot for a long time"
+        : "",
       !g.duraklatildi && Number.isFinite(headEmpty) && now - headEmpty >= IDLE_GOSTER_MS
         ? `${durationText(now - headEmpty)} idle (no CPU, no output)`
         : "",

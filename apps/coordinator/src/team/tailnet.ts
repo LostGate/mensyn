@@ -36,8 +36,12 @@ export function tailnetInfo(now = Date.now()): TailnetInfo | null {
   return info;
 }
 
-/** TAILSCALE_ALLOWED (virgülle) verilmişse o hesaplar; yoksa bu bilgisayarın sahibi. */
+/**
+ * TAILSCALE_ALLOWED (virgülle) verilmişse o hesaplar; yoksa bu bilgisayarın sahibi. Uzak erişim kapalıyken
+ * boş: ayarda hesap yazılı olsa da tailnet bağlantısı hiçbir hesaptan kabul edilmez.
+ */
 export function permittedAccounts(): string[] {
+  if (!remoteAccessEnabled()) return [];
   return (envValue("TAILSCALE_ALLOWED", "TAILSCALE_IZINLI") ?? "")
     .split(",")
     .map((x) => x.trim())

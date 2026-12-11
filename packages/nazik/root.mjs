@@ -26,7 +26,8 @@ export function workspaceRoot(env = process.env) {
  * `<kök>\veri\…`; eski/yeni klasör adı diskte hangisi varsa (veri → data, nazik.json → throttle.json …).
  * @param {...string} part
  */
-export const dataPath = (...part) => dataPlaceResolve(placeResolve(workspaceRoot(), "veri"), ...part);
+export const dataPath = (...part) =>
+  dataPlaceResolve(placeResolve(workspaceRoot(), "veri"), ...part);
 
 /** @type {{ path: string, mtimeMs: number, ad: string } | null} */
 let cache = null;

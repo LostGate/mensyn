@@ -32,7 +32,8 @@ describe("konuşmacı doğrulayıcı", () => {
     // Ortalama çıkarılmadan önceki enerji: 1 kHz'e denk gelen mel filtresi en güçlü olmalı.
     const single = fbank(new Float32Array([...sine(1000, 0.5), ...new Float32Array(8000)]));
     let best = 0;
-    for (let m = 1; m < 80; m++) if (single.veri[10 * 80 + m]! > single.veri[10 * 80 + best]!) best = m;
+    for (let m = 1; m < 80; m++)
+      if (single.veri[10 * 80 + m]! > single.veri[10 * 80 + best]!) best = m;
     const mel = (f: number) => 1127 * Math.log(1 + f / 700);
     const expected = Math.round((mel(1000) - mel(20)) / ((mel(8000) - mel(20)) / 81)) - 1;
     expect(Math.abs(best - expected)).toBeLessThanOrEqual(1);

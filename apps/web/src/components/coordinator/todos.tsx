@@ -93,7 +93,9 @@ export function Todos({
   compact?: boolean;
 }) {
   // Liste yalnız ws verisiyle (istemcide) dolar: sunucu çiziminde görünmez, uyuşmazlık olmaz.
-  const [collapsed, setCollapsed] = useState(() => typeof window !== "undefined" && readCollapsed());
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== "undefined" && readCollapsed(),
+  );
   // Liste dar kaldığında (iş paneli de açık, kısa ekran) iç kaydırma süren adıma gelir: görünen satır
   // listenin başı değil, şu an yapılan iştir. Liste boyu değişince (panel açılıp kapanınca) yinelenir.
   const listRef = useRef<HTMLUListElement>(null);

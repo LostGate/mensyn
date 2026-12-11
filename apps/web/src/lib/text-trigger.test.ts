@@ -23,7 +23,12 @@ describe("tetikBul", () => {
 
   it("başta ya da boşluktan sonraki @ dosya menüsünü açar", () => {
     expect(findTrigger("@", 1)).toEqual({ tur: "dosya", sorgu: "", bas: 0, son: 1 });
-    expect(findTrigger("bak @src/a", 10)).toEqual({ tur: "dosya", sorgu: "src/a", bas: 4, son: 10 });
+    expect(findTrigger("bak @src/a", 10)).toEqual({
+      tur: "dosya",
+      sorgu: "src/a",
+      bas: 4,
+      son: 10,
+    });
     expect(findTrigger("satır\n@pa", 9)).toEqual({ tur: "dosya", sorgu: "pa", bas: 6, son: 9 });
   });
 

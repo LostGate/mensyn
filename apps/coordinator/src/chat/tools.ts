@@ -81,7 +81,11 @@ const shapes = {
   durum: { proje: z.string().optional().describe("Only this project (name or short name)") },
   gorevAyrinti: { gorev: z.string().describe("Task id or its first 8 characters") },
   gorevOlustur: {
-    metin: z.string().min(3).max(4000).describe("Task request (in the language the Director wrote it, with its context)"),
+    metin: z
+      .string()
+      .min(3)
+      .max(4000)
+      .describe("Task request (in the language the Director wrote it, with its context)"),
     proje: z
       .string()
       .optional()
@@ -92,7 +96,11 @@ const shapes = {
   gorevKomut: {
     gorev: z.string().describe("Task id or its first 8 characters"),
     komut: z.enum(["duraklat", "devam", "yonlendir", "yeniden_dene", "iptal", "geri_al"]),
-    instruction: z.string().max(4000).optional().describe("The Director's instruction for yonlendir"),
+    instruction: z
+      .string()
+      .max(4000)
+      .optional()
+      .describe("The Director's instruction for yonlendir"),
   },
   geriBildirim: {
     gorev: z.string().describe("Task id or its first 8 characters"),
@@ -100,7 +108,9 @@ const shapes = {
       .string()
       .min(3)
       .max(4000)
-      .describe("The Director's feedback, faithful to their own words and understandable on its own"),
+      .describe(
+        "The Director's feedback, faithful to their own words and understandable on its own",
+      ),
   },
   soruCevapla: {
     soru: z.string().describe("Question id or its first 8 characters"),
@@ -110,11 +120,17 @@ const shapes = {
   dosyalariGoster: { gorev: z.string().describe("Task id or its first 8 characters") },
   toplantiYap: {},
   hatirlaticiKur: {
-    metin: z.string().min(1).max(1000).describe("Reminder text, or the request of the task to be opened"),
+    metin: z
+      .string()
+      .min(1)
+      .max(1000)
+      .describe("Reminder text, or the request of the task to be opened"),
     tur: z
       .enum(REMINDER_KINDS)
       .default("hatirlatma")
-      .describe("hatirlatma: posts a note to the chat; gorev: opens a task for the team when the time comes"),
+      .describe(
+        "hatirlatma: posts a note to the chat; gorev: opens a task for the team when the time comes",
+      ),
     zaman: z
       .string()
       .optional()
@@ -166,7 +182,10 @@ const shapes = {
   abonelikListele: {},
   abonelikKaydet: {
     ad: z.string().min(1).max(80).describe("Subscription name (e.g. Claude Max 5x)"),
-    fee: z.number().min(0).describe("Fee per period (monthly amount for monthly, yearly amount for yearly)"),
+    fee: z
+      .number()
+      .min(0)
+      .describe("Fee per period (monthly amount for monthly, yearly amount for yearly)"),
     para_birimi: z.string().describe("ISO code: USD, EUR, TRY"),
     donem: z.enum(SUBSCRIPTION_PERIODS).default("aylik"),
     refresh: z
@@ -272,7 +291,8 @@ export function chatToolHandlers(ctx: ChatToolContext) {
       const r = resolveTask(db, args.gorev);
       if (!r.ok) return fail(r.error);
       const task = r.row;
-      if (task.status === "iptal") return fail("The task was cancelled; a new task must be opened.");
+      if (task.status === "iptal")
+        return fail("The task was cancelled; a new task must be opened.");
       if (task.status === "plan_onayi") {
         const plan = db
           .select()
@@ -326,7 +346,9 @@ export function chatToolHandlers(ctx: ChatToolContext) {
       if (!r.ok) return fail(r.error);
       const files = listFiles(join(ctx.outputsDir, r.row.id));
       if (files.length === 0) {
-        return ok("This task has no delivery files yet (files are prepared at the delivery stage).");
+        return ok(
+          "This task has no delivery files yet (files are prepared at the delivery stage).",
+        );
       }
       ctx.addAction({ kind: "dosyalar", taskId: r.row.id });
       return ok(

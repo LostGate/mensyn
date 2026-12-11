@@ -33,7 +33,15 @@ const BLOCK = [
 ].join("\n");
 
 const ver = (coordinator: string, project: string | null, role = "calisan1") =>
-  assignTask(dir, { role: role, coordinator: coordinator, project: project, topic: "k", repo: "sistem", followUp: false, time: 1000 });
+  assignTask(dir, {
+    role: role,
+    coordinator: coordinator,
+    project: project,
+    topic: "k",
+    repo: "sistem",
+    followUp: false,
+    time: 1000,
+  });
 
 describe("teslim bloğu denetimi", () => {
   it("zorunlu satırlar", () => {
@@ -87,7 +95,10 @@ describe("is teslim", () => {
     stdin = `[workspace] ${BLOCK}`;
     expect(run(["teslim"], environment())).toBe(0);
     expect(out[0]).toBe("Task #1 recorded in the ledger as delivered.");
-    expect(JSON.parse(out[2]!)).toEqual({ to: "koordinator", message: `[workspace] [#1] ${BLOCK}` });
+    expect(JSON.parse(out[2]!)).toEqual({
+      to: "koordinator",
+      message: `[workspace] [#1] ${BLOCK}`,
+    });
     const f = join(dir, "blok.txt");
     writeFileSync(f, BLOCK);
     out = [];
@@ -121,7 +132,9 @@ describe("is teslim", () => {
     ver("koordinator", "workspace");
     const padding = (n: number) => `${BLOCK}\n${"x".repeat(n - BLOCK.length - 1)}`;
     expect(run(["teslim", padding(MESSAGE_MAX + 1)], environment())).toBe(1);
-    expect(err.at(-1)).toMatch(/is too long: 1201 characters \(limit 1200\).*put the details in a file.*only its path/);
+    expect(err.at(-1)).toMatch(
+      /is too long: 1201 characters \(limit 1200\).*put the details in a file.*only its path/,
+    );
     expect(readLedger(dir).tasks[0]!.status).toBe("verildi");
     expect(out).toHaveLength(0);
     // Türkçe harfler bayt değil karakter sayılır; baştaki etiket sayılmaz.
@@ -164,7 +177,10 @@ describe("is ara / soru / onay / durum", () => {
     });
     expect(run(["soru", "--json", "Renk hangisi?"], environment())).toBe(0);
     expect(JSON.parse(out[1]!).message).toBe("[cad-projesi] [#1] Question: Renk hangisi?");
-    expect(readLedger(dir).tasks[0]).toMatchObject({ status: "bekliyor", interimStatus: "Renk hangisi?" });
+    expect(readLedger(dir).tasks[0]).toMatchObject({
+      status: "bekliyor",
+      interimStatus: "Renk hangisi?",
+    });
     expect(run(["ara"], environment())).toBe(1);
     expect(run(["ara", "a".repeat(MESSAGE_MAX + 1)], environment())).toBe(1);
     expect(err.at(-1)).toMatch(/Progress update is too long/);

@@ -76,7 +76,9 @@ async function deleteReference(r: ReferenceToDelete): Promise<boolean> {
     return false;
   }
   const identity = result.id;
-  changed(() => (status.notification = { tur: "silindi", kimlik: identity, anahtar: key, no: ++counter }));
+  changed(
+    () => (status.notification = { tur: "silindi", kimlik: identity, anahtar: key, no: ++counter }),
+  );
   return true;
 }
 

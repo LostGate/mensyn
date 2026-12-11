@@ -7,7 +7,12 @@ import { teamMembers } from "@/components/command-center/team-panel";
 const z = "2026-10-10T10:00:00Z";
 const action = (type: ActionType, detail?: string, recipient?: string) => ({
   running: true,
-  action: { kind: type, time: z, ...(detail ? { detail: detail } : {}), ...(recipient ? { recipient: recipient } : {}) },
+  action: {
+    kind: type,
+    time: z,
+    ...(detail ? { detail: detail } : {}),
+    ...(recipient ? { recipient: recipient } : {}),
+  },
 });
 
 describe("terminalRozeti", () => {
@@ -33,7 +38,10 @@ describe("terminalRozeti", () => {
   });
 
   it("koordinatöre yönlenen soru: kullanıcıyı değil koordinatörü bekliyor", () => {
-    const routed = { running: false, action: { kind: "cevap" as const, time: z, routedTo: "koordinator" } };
+    const routed = {
+      running: false,
+      action: { kind: "cevap" as const, time: z, routedTo: "koordinator" },
+    };
     expect(terminalBadge("acik", routed)).toMatchObject({
       kind: "waiting",
       label: "Koordinatörü bekliyor",
@@ -82,15 +90,32 @@ describe("terminalRozeti", () => {
     const since = "2026-12-04T10:00:00.000Z";
     const heavy = { kind: "heavy", job: "test", detail: "vitest", since } as const;
     const b = terminalBadge("acik", { running: false, waiting: heavy });
-    expect(b).toEqual({ kind: "waiting", label: "Test bekleniyor", detail: "vitest", text: "Test bekleniyor · vitest" });
+    expect(b).toEqual({
+      kind: "waiting",
+      label: "Test bekleniyor",
+      detail: "vitest",
+      text: "Test bekleniyor · vitest",
+    });
     // arka plan komutu sürerken çalışıyor sayılan üye de bekliyor görünür
-    const back = { running: true, action: { kind: "arkaplan" as const, time: since }, waiting: heavy };
+    const back = {
+      running: true,
+      action: { kind: "arkaplan" as const, time: since },
+      waiting: heavy,
+    };
     expect(terminalBadge("acik", back).kind).toBe("waiting");
-    expect(terminalBadge("acik", { running: false, action: { kind: "onay", time: since }, waiting: heavy }).kind).toBe("onay");
+    expect(
+      terminalBadge("acik", {
+        running: false,
+        action: { kind: "onay", time: since },
+        waiting: heavy,
+      }).kind,
+    ).toBe("onay");
     expect(terminalBadge("kapali", { running: false, waiting: heavy }).kind).toBe("kapali");
     expect(waitingLabel({ ...heavy, queued: true })).toBe("Sırada bekliyor");
     expect(waitingLabel({ ...heavy, job: "render" })).toBe("Render bekleniyor");
-    expect(waitingLabel({ kind: "task", job: "other", detail: "#12", task: "question", since })).toBe("Cevap bekliyor");
+    expect(
+      waitingLabel({ kind: "task", job: "other", detail: "#12", task: "question", since }),
+    ).toBe("Cevap bekliyor");
     expect(waitingLabel({ kind: "task", job: "other", detail: "#12", since })).toBe("Görev açık");
   });
 
@@ -104,7 +129,10 @@ describe("terminalRozeti", () => {
       waiting: { kind: "heavy", job: "test", detail: "vitest", since } as const,
     };
     expect(progress(undefined, member).simdi).toBe("vitest");
-    const question = { ...member, waiting: { kind: "task", job: "other", detail: "#12", task: "question", since } as const };
+    const question = {
+      ...member,
+      waiting: { kind: "task", job: "other", detail: "#12", task: "question", since } as const,
+    };
     expect(progress(undefined, question).simdi).toBe("Cevap bekliyor");
   });
 
@@ -125,9 +153,17 @@ describe("terminalRozeti", () => {
     const now = Date.parse("2026-12-04T10:04:00.000Z");
     const since = "2026-12-04T10:00:00.000Z";
     const rows = teamMembers(
-      [{ id: "calisan5", label: "Bolt" }, { id: "calisan4", label: "Luna" }],
+      [
+        { id: "calisan5", label: "Bolt" },
+        { id: "calisan4", label: "Luna" },
+      ],
       {
-        calisan5: { open: true, running: false, lastOutput: null, waiting: { kind: "heavy", job: "test", detail: "work land", since } },
+        calisan5: {
+          open: true,
+          running: false,
+          lastOutput: null,
+          waiting: { kind: "heavy", job: "test", detail: "work land", since },
+        },
         calisan4: { open: true, running: false, lastOutput: null },
       },
       [],
@@ -144,7 +180,14 @@ describe("terminalRozeti", () => {
     const since = "2026-12-04T10:00:00.000Z";
     const rows = teamMembers(
       [{ id: "calisan5", label: "Bolt" }],
-      { calisan5: { open: true, running: false, lastOutput: null, delivered: { no: 12, title: "Kart", since, card: true } } },
+      {
+        calisan5: {
+          open: true,
+          running: false,
+          lastOutput: null,
+          delivered: { no: 12, title: "Kart", since, card: true },
+        },
+      },
       [],
       () => undefined,
       now,

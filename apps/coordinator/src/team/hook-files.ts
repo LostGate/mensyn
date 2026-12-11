@@ -5,7 +5,12 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Asıl kanca dosyasını ve eski adın yönlendirmesini yazar. */
-export function writeHookFile(stateDir: string, name: string, oldName: string, content: string): void {
+export function writeHookFile(
+  stateDir: string,
+  name: string,
+  oldName: string,
+  content: string,
+): void {
   writeFileSync(join(stateDir, name), content);
   writeFileSync(join(stateDir, oldName), `import "./${name}";\n`);
 }

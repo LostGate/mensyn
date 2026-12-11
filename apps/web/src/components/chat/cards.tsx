@@ -418,7 +418,9 @@ function MeetingCard({ card }: { card: Extract<ChatCard, { tur: "toplanti" }> })
     <Shell>
       <div className="flex items-center gap-2.5 px-4 pt-3.5">
         <CalendarDays className="text-muted-foreground size-4 shrink-0" aria-hidden />
-        <span className="text-[13px] font-medium">{chatExtraText.toplanti[card.kind] ?? card.kind}</span>
+        <span className="text-[13px] font-medium">
+          {chatExtraText.toplanti[card.kind] ?? card.kind}
+        </span>
         <span className="text-subtle-foreground ml-auto text-xs">{dateTime(card.at)}</span>
       </div>
       <Body className="text-[16px] leading-[1.6]">

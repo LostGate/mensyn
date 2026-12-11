@@ -24,7 +24,8 @@ export async function POST(request: Request) {
   if (!originAllowed(request.headers.get("origin"), request.headers.get("host")))
     return NextResponse.json({ error: apiError.invalidOrigin }, { status: 403 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
+  if (!parsed.success)
+    return NextResponse.json({ error: apiError.invalidRequest }, { status: 400 });
   const { target, text } = parsed.data;
   const port = Number(process.env.WEB_PORT ?? 4100);
   let sessions: (string | null)[];
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
     sessions.map((p) => forwardToChat(p, { t: "gonder", text: body(p) }, port)),
   );
   const outgoing = result.filter((s) => s.status === "fulfilled").length;
-  if (!outgoing) return NextResponse.json({ error: apiError.coordinatorUnreachable }, { status: 502 });
+  if (!outgoing)
+    return NextResponse.json({ error: apiError.coordinatorUnreachable }, { status: 502 });
   return NextResponse.json({ ok: true, sent: outgoing, total: sessions.length });
 }

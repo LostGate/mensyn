@@ -149,7 +149,8 @@ function TaskItem({
       {dropdown && <ChevronRight className="s-ok text-muted-foreground" aria-hidden />}
     </>
   );
-  const className = "flex min-h-7 w-full items-center gap-2 px-3 py-1 text-left text-[13px] leading-5";
+  const className =
+    "flex min-h-7 w-full items-center gap-2 px-3 py-1 text-left text-[13px] leading-5";
   return (
     <li data-is={is.no} data-is-durum={is.durum} className={cn(newValue && "s-gir")}>
       {dropdown ? (
@@ -242,7 +243,9 @@ export function TaskLists({
   address?: string;
 }) {
   const groups = useTaskGroups(project, address);
-  const [collapsed, setCollapsed] = useState(() => typeof window !== "undefined" && readCollapsed());
+  const [collapsed, setCollapsed] = useState(
+    () => typeof window !== "undefined" && readCollapsed(),
+  );
   // İlk veride gelen işler animasyonsuz çizilir; sonradan verilen iş belirerek girer.
   const [firstNumbers, setFirstNumbers] = useState<ReadonlySet<number> | null>(null);
   if (groups.length === 0) return null;
@@ -284,7 +287,10 @@ export function TaskLists({
       >
         <span className="text-foreground-soft shrink-0">{t.baslik}</span>
         <span className="min-w-0 truncate font-normal tabular-nums">
-          {[summary.ongoing > 0 && t.suruyor(summary.ongoing), summary.biten > 0 && t.bitti(summary.biten)]
+          {[
+            summary.ongoing > 0 && t.suruyor(summary.ongoing),
+            summary.biten > 0 && t.bitti(summary.biten),
+          ]
             .filter(Boolean)
             .join(" · ")}
         </span>
@@ -294,7 +300,12 @@ export function TaskLists({
         {/* Koordinatörün kendi yapılacaklar kutusu da açıkken liste kısalır: sohbete yer kalır. */}
         <div className="s-is-govde overflow-y-auto overscroll-contain border-t">
           {groups.map((x) => (
-            <Group key={x.slug ?? `?${x.ad}`} grup={x} firstNumbers={first} openStarts={openStarts} />
+            <Group
+              key={x.slug ?? `?${x.ad}`}
+              grup={x}
+              firstNumbers={first}
+              openStarts={openStarts}
+            />
           ))}
         </div>
       </Dropdown>

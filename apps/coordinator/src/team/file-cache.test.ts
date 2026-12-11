@@ -11,7 +11,11 @@ describe("memoFor", () => {
   it("süre dolana dek aynı değeri verir, sonra yeniden hesaplar", () => {
     let t = 0;
     let calls = 0;
-    const m = memoFor(() => ++calls, 1000, () => t);
+    const m = memoFor(
+      () => ++calls,
+      1000,
+      () => t,
+    );
     expect(m()).toBe(1);
     t = 999;
     expect(m()).toBe(1);

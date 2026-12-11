@@ -7,7 +7,8 @@ const STATES = Object.keys(STATUS) as FaceStatus[];
 /** Bir hâlin sürekli döngüsünden örnekler (giriş hareketi bittikten sonra, iki soluk boyunca). */
 const examples = (d: FaceStatus, idle = false, seed = 0) =>
   Array.from({ length: 96 }, (_, i) => pose(d, i * 0.08, 5 + i * 0.08, seed, idle));
-const interval = (o: Pose[], get: (p: Pose) => number) => Math.max(...o.map(get)) - Math.min(...o.map(get));
+const interval = (o: Pose[], get: (p: Pose) => number) =>
+  Math.max(...o.map(get)) - Math.min(...o.map(get));
 
 describe("3B karakter pozları", () => {
   it("her hâlin sonlu ve makul sınırlarda bir pozu var", () => {
@@ -41,7 +42,9 @@ describe("3B karakter pozları", () => {
   it("simgesiz hâller (boşta, uyku) yalnız pozla ayrılır", () => {
     expect(statusIcon("bosta")).toBeNull();
     expect(statusIcon("uyku")).toBeNull();
-    expect(poseDifference(pose("bosta", 0, 9, 0, true), pose("uyku", 0, 9, 0, true))).toBeGreaterThan(1);
+    expect(
+      poseDifference(pose("bosta", 0, 9, 0, true), pose("uyku", 0, 9, 0, true)),
+    ).toBeGreaterThan(1);
   });
 
   it("az hareket tercihinde poz zamanla değişmez", () => {
@@ -56,16 +59,43 @@ describe("3B karakter pozları", () => {
         const name = `${d}/${seed}`;
         // Zıplama, ayak vurma, çömelme döngüde yok.
         expect(Math.max(...o.map((p) => p.y)), name).toBe(0);
-        expect(interval(o, (p) => Math.max(...p.foot)), name).toBe(0);
-        expect(interval(o, (p) => p.comel), name).toBe(0);
+        expect(
+          interval(o, (p) => Math.max(...p.foot)),
+          name,
+        ).toBe(0);
+        expect(
+          interval(o, (p) => p.comel),
+          name,
+        ).toBe(0);
         // Gövde: soluk ≤ %5 ezilme, eğilme ve yatma ≤ 0,08 rad, dönüş ≤ 0,3 rad; kollar ≤ 0,25 rad.
-        expect(interval(o, (p) => p.ez), name).toBeLessThan(0.05);
-        expect(interval(o, (p) => p.one), name).toBeLessThan(0.001);
-        expect(interval(o, (p) => p.yana), name).toBeLessThanOrEqual(0.08);
-        expect(interval(o, (p) => p.don), name).toBeLessThanOrEqual(0.3);
-        expect(interval(o, (p) => p.kolSol), name).toBeLessThanOrEqual(0.25);
-        expect(interval(o, (p) => p.kolSag), name).toBeLessThanOrEqual(0.25);
-        expect(interval(o, (p) => p.kivilcim), name).toBe(0);
+        expect(
+          interval(o, (p) => p.ez),
+          name,
+        ).toBeLessThan(0.05);
+        expect(
+          interval(o, (p) => p.one),
+          name,
+        ).toBeLessThan(0.001);
+        expect(
+          interval(o, (p) => p.yana),
+          name,
+        ).toBeLessThanOrEqual(0.08);
+        expect(
+          interval(o, (p) => p.don),
+          name,
+        ).toBeLessThanOrEqual(0.3);
+        expect(
+          interval(o, (p) => p.kolSol),
+          name,
+        ).toBeLessThanOrEqual(0.25);
+        expect(
+          interval(o, (p) => p.kolSag),
+          name,
+        ).toBeLessThanOrEqual(0.25);
+        expect(
+          interval(o, (p) => p.kivilcim),
+          name,
+        ).toBe(0);
       }
   });
 
@@ -86,11 +116,17 @@ describe("3B karakter pozları", () => {
   });
 
   it("çalışan hâller canlıdır (soluk alır), tümüyle donmaz", () => {
-    for (const d of STATES) expect(interval(examples(d), (p) => p.ez), d).toBeGreaterThan(0.01);
+    for (const d of STATES)
+      expect(
+        interval(examples(d), (p) => p.ez),
+        d,
+      ).toBeGreaterThan(0.01);
   });
 
   it("tohum fazı ve tempoyu kaydırır: iki çalışan aynı anda aynı pozda değildir", () => {
-    expect(poseDifference(pose("duzenliyor", 1, 9, 1), pose("duzenliyor", 1, 9, 4))).toBeGreaterThan(0);
+    expect(
+      poseDifference(pose("duzenliyor", 1, 9, 1), pose("duzenliyor", 1, 9, 4)),
+    ).toBeGreaterThan(0);
     // Tempo farkı: aynı fazda başlasalar da zamanla ayrışırlar.
     const diff = (t: number) => pose("gorsel", t, 9, 1).ez - pose("gorsel", t, 9, 2).ez;
     expect(Math.abs(diff(0) - diff(40))).toBeGreaterThan(0.001);
@@ -110,7 +146,10 @@ describe("3B karakter pozları", () => {
     expect(pose("onay", 0.6, 0.6).y).toBe(0);
     // Mesaj: girişte el sallar, sonra kol neredeyse sabit.
     const arm = (t0: number) =>
-      interval(Array.from({ length: 20 }, (_, i) => pose("mesaj", 3 + t0 + i * 0.05, t0 + i * 0.05)), (p) => p.kolSag);
+      interval(
+        Array.from({ length: 20 }, (_, i) => pose("mesaj", 3 + t0 + i * 0.05, t0 + i * 0.05)),
+        (p) => p.kolSag,
+      );
     expect(arm(0)).toBeGreaterThan(0.3);
     expect(arm(2)).toBeLessThan(0.15);
   });

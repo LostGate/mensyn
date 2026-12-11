@@ -9,7 +9,9 @@ import { voiceText } from "@/lib/strings-extra";
 import type { SpeechMode } from "./use-speech-mode";
 
 const durationText = (seconds: number) =>
-  seconds >= 60 && seconds % 60 === 0 ? voiceText.durationMinutes(seconds / 60) : voiceText.durationSeconds(seconds);
+  seconds >= 60 && seconds % 60 === 0
+    ? voiceText.durationMinutes(seconds / 60)
+    : voiceText.durationSeconds(seconds);
 
 /** Kayıtlı sürenin en yakın seçeneği. */
 function optionOrder(
@@ -85,9 +87,7 @@ export function PlaybackSettings({ ses: voice }: { ses: SpeechMode }) {
           aria-valuetext={durationText(voice.followUpSeconds)}
           className="accent-[var(--ring)]"
         />
-        <span className="text-muted-foreground text-xs">
-          {voiceText.afterAnswerNote}
-        </span>
+        <span className="text-muted-foreground text-xs">{voiceText.afterAnswerNote}</span>
       </label>
     </div>
   );

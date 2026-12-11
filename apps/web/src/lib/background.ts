@@ -109,7 +109,8 @@ export function taskName(g: { etiket?: string; cmd?: string; tur?: string }): st
   if (g.tur === "test" || /vitest|jest|pytest|\btest\b/.test(k)) return backgroundLibText.tests;
   if (/\b(build|derle)\b/.test(k)) return backgroundLibText.build;
   if (/\b(npm|pnpm|yarn|pip) (i|install|ci|add)\b/.test(k)) return backgroundLibText.paket;
-  if (/\b(dev|serve|start|preview|watch)\b|next dev|vite\b/.test(k)) return backgroundLibText.server;
+  if (/\b(dev|serve|start|preview|watch)\b|next dev|vite\b/.test(k))
+    return backgroundLibText.server;
   if (/\bsleep\b|until\b|while\b/.test(k)) return backgroundLibText.bekleme;
   return backgroundLibText.komut;
 }
@@ -136,10 +137,7 @@ export function shortCommand(cmd: string): string {
 }
 
 /** Sahip: kullanıcı > rol (çalışan adı) > kaynak ("sistem") > bilinmiyor. */
-export function ownerOf(
-  g: { sahip?: string; rol?: string; kaynak?: string },
-  a: Namer,
-): TaskOwner {
+export function ownerOf(g: { sahip?: string; rol?: string; kaynak?: string }, a: Namer): TaskOwner {
   if (g.sahip === "kullanici") return { tur: "kullanici", ad: a.kullanici };
   if (g.rol) return { tur: "calisan", ad: a.rolAdi(g.rol), rol: g.rol };
   if (g.kaynak === "sistem") return { tur: "sistem", ad: backgroundLibText.sistem };
@@ -259,7 +257,11 @@ export function commandName(k: { komut: string; ad?: string }): string {
 }
 
 function sameAsThrottle(command: string, throttle: Set<string>): boolean {
-  if (!/\b(?:nazik(?:[\/]cli\.mjs)?\s+calistir|throttle\s+run|nazik[\/]cli\.mjs\s+run)\b/i.test(command))
+  if (
+    !/\b(?:nazik(?:[\/]cli\.mjs)?\s+calistir|throttle\s+run|nazik[\/]cli\.mjs\s+run)\b/i.test(
+      command,
+    )
+  )
     return false;
   const plain = command.replace(/\s+/g, " ");
   for (const c of throttle) if (c && plain.includes(c.replace(/\s+/g, " "))) return true;
@@ -293,7 +295,9 @@ export function durationText(ms: number): string {
   const seconds = Math.max(0, Math.round(ms / 1000));
   if (seconds < 60) return `${seconds} sn`;
   const minutes = Math.floor(seconds / 60);
-  return minutes < 60 ? `${minutes} dk` : `${Math.floor(minutes / 60)} sa${minutes % 60 ? ` ${minutes % 60} dk` : ""}`;
+  return minutes < 60
+    ? `${minutes} dk`
+    : `${Math.floor(minutes / 60)} sa${minutes % 60 ? ` ${minutes % 60} dk` : ""}`;
 }
 
 /** Saat sayacı: "4:05", "1:02:09". */
@@ -316,10 +320,13 @@ export function remainingText(
 ): { metin: string; asti?: boolean } | undefined {
   if (is.durum !== "calisiyor" && is.durum !== "duraklatildi") return undefined;
   if (is.ilerleme?.kalanMs !== undefined && is.ilerleme.bitis !== undefined)
-    return { metin: backgroundLibText.remained(durationText(Math.max(0, is.ilerleme.bitis - now))) };
+    return {
+      metin: backgroundLibText.remained(durationText(Math.max(0, is.ilerleme.bitis - now))),
+    };
   if (!is.tahminMs || is.basladi === undefined) return undefined;
   const elapsed = now - is.basladi;
-  if (elapsed < is.tahminMs) return { metin: backgroundLibText.remained(durationText(is.tahminMs - elapsed)) };
+  if (elapsed < is.tahminMs)
+    return { metin: backgroundLibText.remained(durationText(is.tahminMs - elapsed)) };
   return { metin: backgroundLibText.estimateExceeded(durationText(is.tahminMs)), asti: true };
 }
 
@@ -332,7 +339,9 @@ export function progressRatio(is: BackgroundJob, now: number): number | undefine
 }
 
 /** Tahminin kaynağı: "geçmişte 3 koşu, medyan" metni için. */
-export function estimateSource(is: Pick<BackgroundJob, "kosu" | "tahminDusen">): string | undefined {
+export function estimateSource(
+  is: Pick<BackgroundJob, "kosu" | "tahminDusen">,
+): string | undefined {
   if (!is.kosu) return undefined;
   return backgroundLibText.fromRun(is.kosu, Boolean(is.tahminDusen));
 }

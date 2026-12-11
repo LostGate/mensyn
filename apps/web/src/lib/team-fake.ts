@@ -140,7 +140,13 @@ function taskRecord(
 function dump(now: number, total: number): NonNullable<ContextIndicator["contextDump"]> {
   const written = Math.round(total * 0.04);
   return {
-    son: { cacheRead: total - written - 3, cacheWritten: written, input: 3, output: 412, time: before(now, 0.3) },
+    son: {
+      cacheRead: total - written - 3,
+      cacheWritten: written,
+      input: 3,
+      output: 412,
+      time: before(now, 0.3),
+    },
   };
 }
 
@@ -165,7 +171,11 @@ export function fakeTeam(scenario: FakeScenario, now = Date.now()): FakeTeam {
       running: false,
       lastOutput: null,
       action: { kind: "cevap", time: before(now, 4) },
-      task: { title: "Two directions for the presentation cover", project: "Launch Video", time: before(now, 25) },
+      task: {
+        title: "Two directions for the presentation cover",
+        project: "Launch Video",
+        time: before(now, 25),
+      },
     },
     calisan4: idle(now, "Automatically close stalled tasks", "Mensyn", 42),
     // Turu bitti, kendi teslim kontrolü (work land) ağır iş sırasında koşuyor: bekliyor.
@@ -173,7 +183,11 @@ export function fakeTeam(scenario: FakeScenario, now = Date.now()): FakeTeam {
       open: true,
       running: false,
       lastOutput: null,
-      task: { title: "Open-source CI with safe defaults", project: "Mensyn", time: before(now, 38) },
+      task: {
+        title: "Open-source CI with safe defaults",
+        project: "Mensyn",
+        time: before(now, 38),
+      },
       waiting: { kind: "heavy", job: "test", detail: "work land", since: before(now, 4) },
     },
     calisan6: { open: false, running: false, lastOutput: null },
@@ -262,8 +276,7 @@ export function fakeTeam(scenario: FakeScenario, now = Date.now()): FakeTeam {
     {
       kind: "soru",
       role: "calisan3",
-      text:
-        "Two directions for the cover are ready: plain typography on a dark background, or a light background with a product photo?",
+      text: "Two directions for the cover are ready: plain typography on a dark background, or a light background with a product photo?",
       anahtar: "sahte-soru-calisan3",
       time: before(now, 4),
       project: null,
@@ -313,5 +326,11 @@ export function fakeTeam(scenario: FakeScenario, now = Date.now()): FakeTeam {
       ],
     },
   };
-  return { members: members, baglamlar: contexts, durumlar: states, tasks: tasks, bekleyenler: pending };
+  return {
+    members: members,
+    baglamlar: contexts,
+    durumlar: states,
+    tasks: tasks,
+    bekleyenler: pending,
+  };
 }

@@ -99,7 +99,8 @@ const workshopTextTr = {
 const teamLibTextTr = {
   forward: "İlet",
   alwaysForward: "Her zaman ilet",
-  pendingOne: (name: string, permission: boolean) => (permission ? `${name} izin istiyor` : `${name} bekliyor`),
+  pendingOne: (name: string, permission: boolean) =>
+    permission ? `${name} izin istiyor` : `${name} bekliyor`,
   pendingTwo: (a: string, b: string) => `${a} ve ${b} bekliyor`,
   pendingMany: (a: string, b: string, n: number) => `${a}, ${b} +${n} bekliyor`,
   pendingOther: (n: number, approval: boolean) => `${n} ${approval ? "onay" : "bekleyen"}`,

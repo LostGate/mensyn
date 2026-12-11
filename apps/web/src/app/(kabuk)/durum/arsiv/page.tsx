@@ -8,12 +8,7 @@ import { ApprovalRow, CompletedRow, TaskRow } from "@/components/rows";
 import { Empty, Group, SectionTitle } from "@/components/ui/card";
 import { relativeTime } from "@/lib/format";
 import { queueText, texts } from "@/lib/strings";
-import {
-  coordinatorIsDown,
-  findProject,
-  getOverview,
-  visibleUpdateStatus,
-} from "@/lib/queries";
+import { coordinatorIsDown, findProject, getOverview, visibleUpdateStatus } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -67,9 +62,7 @@ export default async function StatusArchive({
 
         {overview.questions.length > 0 && (
           <section>
-            <SectionTitle count={overview.questions.length}>
-              {texts.sections.sorular}
-            </SectionTitle>
+            <SectionTitle count={overview.questions.length}>{texts.sections.sorular}</SectionTitle>
             <div className="flex flex-col gap-3">
               {overview.questions.map((q) => (
                 <QuestionCard
@@ -105,9 +98,7 @@ export default async function StatusArchive({
         </section>
 
         <section>
-          <SectionTitle count={overview.completed.length}>
-            {texts.sections.completed}
-          </SectionTitle>
+          <SectionTitle count={overview.completed.length}>{texts.sections.completed}</SectionTitle>
           {overview.completed.length === 0 ? (
             <Empty>{texts.sections.emptyComplete}</Empty>
           ) : (

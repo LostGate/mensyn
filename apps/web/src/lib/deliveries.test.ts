@@ -125,7 +125,10 @@ describe("resolveDeletions", () => {
       "yok.pdf",
     ];
     for (const path of badOnes) {
-      expect(resolveDeletions(roots(), [good, { project: "robot-projesi", path }]), path).toBeNull();
+      expect(
+        resolveDeletions(roots(), [good, { project: "robot-projesi", path }]),
+        path,
+      ).toBeNull();
     }
     expect(resolveDeletions(roots(), [good, { project: "yok", path: "eski.pdf" }])).toBeNull();
     expect(resolveDeletions(roots(), [])).toBeNull();
@@ -171,11 +174,15 @@ describe("ara dosyalar", () => {
   });
 
   it("kural adlara göre", () => {
-    expect(["kaynak", "IMG", "assets", "node_modules", "Sayfa_files"].every(isIntermediateFolder)).toBe(
+    expect(
+      ["kaynak", "IMG", "assets", "node_modules", "Sayfa_files"].every(isIntermediateFolder),
+    ).toBe(true);
+    expect(["referans-kaynaklari", "renderlar", "teslim"].some(isIntermediateFolder)).toBe(false);
+    expect(["index.html", "stil.css", "app.js", "harita.js.map"].every(isIntermediateFile)).toBe(
       true,
     );
-    expect(["referans-kaynaklari", "renderlar", "teslim"].some(isIntermediateFolder)).toBe(false);
-    expect(["index.html", "stil.css", "app.js", "harita.js.map"].every(isIntermediateFile)).toBe(true);
-    expect(["rapor.pdf", "kapak.png", "veri.csv", "kurulum.exe"].some(isIntermediateFile)).toBe(false);
+    expect(["rapor.pdf", "kapak.png", "veri.csv", "kurulum.exe"].some(isIntermediateFile)).toBe(
+      false,
+    );
   });
 });

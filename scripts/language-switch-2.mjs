@@ -58,7 +58,9 @@ export const ROOT_MOVES = [
 /** Hafıza klasörü ve dosyaları (eski → yeni). */
 const MEMORY_DIR_OLD = ".hafiza";
 const MEMORY_DIR_NEW = ".memory";
-const MEMORY_FILE_MAP = Object.fromEntries(Object.entries(OLD_MEMORY_FILES).map(([newValue, old]) => [old, newValue]));
+const MEMORY_FILE_MAP = Object.fromEntries(
+  Object.entries(OLD_MEMORY_FILES).map(([newValue, old]) => [old, newValue]),
+);
 /** Kökte eski adın yerine konan bekçi dosyaları. */
 export const GUARDS = ["sistem", "projeler", ".calisma"];
 export const GUARD_TEXT = `Mensyn moved to English folder names (language switch #144):
@@ -71,7 +73,14 @@ const low = (p) => resolve(p).toLowerCase();
 const under = (p, base) => low(p) === low(base) || low(p).startsWith(`${low(base)}${sep}`);
 
 function git(cwd, args, o = {}) {
-  return execFileSync("git", args, { cwd, encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 26, ...o }).trim();
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+    maxBuffer: 1 << 26,
+    ...o,
+  }).trim();
 }
 function gitTry(cwd, args) {
   try {
@@ -141,12 +150,14 @@ export function mapPath(p, root) {
   if (head) parts[0] = head[1];
   if (head && head[0] === ".calisma" && parts.length >= 3) {
     if (parts[2].toLowerCase() === "sistem") parts[2] = "system";
-    else if (parts[1] === "_teslim" && /^sistem-/i.test(parts[2])) parts[2] = `system-${parts[2].slice(7)}`;
+    else if (parts[1] === "_teslim" && /^sistem-/i.test(parts[2]))
+      parts[2] = `system-${parts[2].slice(7)}`;
   }
   const mi = parts.findIndex((x) => x === MEMORY_DIR_OLD);
   if (mi > 0) {
     parts[mi] = MEMORY_DIR_NEW;
-    if (parts[mi + 1] && MEMORY_FILE_MAP[parts[mi + 1]]) parts[mi + 1] = MEMORY_FILE_MAP[parts[mi + 1]];
+    if (parts[mi + 1] && MEMORY_FILE_MAP[parts[mi + 1]])
+      parts[mi + 1] = MEMORY_FILE_MAP[parts[mi + 1]];
   }
   return join(resolve(root), ...parts);
 }
@@ -154,7 +165,8 @@ export function mapPath(p, root) {
 /** Kökteki depolar (eski adlarla): sistem, projeler\*, data\knowledge. */
 export function repos(root) {
   const out = [];
-  const add = (p, kind) => existsSync(join(p, ".git")) && out.push({ path: p, kind, name: basename(p) });
+  const add = (p, kind) =>
+    existsSync(join(p, ".git")) && out.push({ path: p, kind, name: basename(p) });
   add(join(root, "sistem"), "system");
   const pj = join(root, "projeler");
   if (existsSync(pj))
@@ -173,7 +185,8 @@ export function worktreesOf(repo) {
       cur = { path: resolve(line.slice(9)), head: null, branch: null, prunable: false };
       out.push(cur);
     } else if (cur && line.startsWith("HEAD ")) cur.head = line.slice(5);
-    else if (cur && line.startsWith("branch ")) cur.branch = line.slice(7).replace(/^refs\/heads\//, "");
+    else if (cur && line.startsWith("branch "))
+      cur.branch = line.slice(7).replace(/^refs\/heads\//, "");
     else if (cur && line.startsWith("prunable")) cur.prunable = true;
   }
   return out.filter((w) => low(w.path) !== low(repo));
@@ -192,14 +205,16 @@ function linkCandidates(checkout) {
     for (const e of ents) {
       const p = join(d, e.name);
       if (isLink(p)) out.push(p);
-      else if (e.isDirectory() && depth > 0 && (e.name.startsWith("@") || depth > 1)) scan(p, depth - 1);
+      else if (e.isDirectory() && depth > 0 && (e.name.startsWith("@") || depth > 1))
+        scan(p, depth - 1);
     }
   };
   scan(join(checkout, "node_modules"), 1);
   for (const grp of ["apps", "packages"]) {
     const g = join(checkout, grp);
     if (!existsSync(g)) continue;
-    for (const e of readdirSync(g, { withFileTypes: true })) if (e.isDirectory()) scan(join(g, e.name, "node_modules"), 1);
+    for (const e of readdirSync(g, { withFileTypes: true }))
+      if (e.isDirectory()) scan(join(g, e.name, "node_modules"), 1);
   }
   return out;
 }
@@ -219,35 +234,54 @@ function dirty(repo) {
 
 /** PowerShell ile tek satır çalıştırır (UTF-8 çıktı). */
 function ps(script) {
-  return execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", `[Console]::OutputEncoding=[Text.Encoding]::UTF8; ${script}`], {
-    encoding: "utf8",
-    windowsHide: true,
-    stdio: ["ignore", "pipe", "pipe"],
-    maxBuffer: 1 << 26,
-  }).trim();
+  return execFileSync(
+    "powershell",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      `[Console]::OutputEncoding=[Text.Encoding]::UTF8; ${script}`,
+    ],
+    {
+      encoding: "utf8",
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+      maxBuffer: 1 << 26,
+    },
+  ).trim();
 }
 const psq = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
 function readTaskXml(name) {
-  const r = spawnSync("schtasks", ["/Query", "/TN", name, "/XML"], { encoding: "utf8", windowsHide: true });
+  const r = spawnSync("schtasks", ["/Query", "/TN", name, "/XML"], {
+    encoding: "utf8",
+    windowsHide: true,
+  });
   return r.status === 0 ? r.stdout : null;
 }
 function writeTaskXml(name, xml) {
   const f = join(tmpdir(), `ls2-task-${process.pid}.xml`);
   writeFileSync(f, `\uFEFF${xml.replace(/^\uFEFF/, "")}`, "utf16le");
   try {
-    const r = spawnSync("schtasks", ["/Create", "/TN", name, "/XML", f, "/F"], { encoding: "utf8", windowsHide: true });
+    const r = spawnSync("schtasks", ["/Create", "/TN", name, "/XML", f, "/F"], {
+      encoding: "utf8",
+      windowsHide: true,
+    });
     if (r.status !== 0) throw new Error(`schtasks /Create: ${(r.stderr || r.stdout).trim()}`);
   } finally {
     rmSync(f, { force: true });
   }
 }
 function readShortcut(p) {
-  const out = ps(`$s=(New-Object -ComObject WScript.Shell).CreateShortcut(${psq(p)}); @{t=$s.TargetPath;a=$s.Arguments;w=$s.WorkingDirectory;i=$s.IconLocation} | ConvertTo-Json -Compress`);
+  const out = ps(
+    `$s=(New-Object -ComObject WScript.Shell).CreateShortcut(${psq(p)}); @{t=$s.TargetPath;a=$s.Arguments;w=$s.WorkingDirectory;i=$s.IconLocation} | ConvertTo-Json -Compress`,
+  );
   return JSON.parse(out);
 }
 function writeShortcut(p, v) {
-  ps(`$s=(New-Object -ComObject WScript.Shell).CreateShortcut(${psq(p)}); $s.TargetPath=${psq(v.t)}; $s.Arguments=${psq(v.a)}; $s.WorkingDirectory=${psq(v.w)}; $s.IconLocation=${psq(v.i)}; $s.Save()`);
+  ps(
+    `$s=(New-Object -ComObject WScript.Shell).CreateShortcut(${psq(p)}); $s.TargetPath=${psq(v.t)}; $s.Arguments=${psq(v.a)}; $s.WorkingDirectory=${psq(v.w)}; $s.IconLocation=${psq(v.i)}; $s.Save()`,
+  );
 }
 /** Metindeki kök altı mutlak yolları çevirir (C:\Workspace\sistem\… → C:\Workspace\system\…). */
 export function mapText(text, root) {
@@ -284,14 +318,30 @@ function dbCall(dbPath, systemRepo, ops) {
         process.stdout.write("[]");
       }
     } finally { db.close(); }`;
-  const r = spawnSync(process.execPath, ["-e", code, join(systemRepo, "package.json"), dbPath, JSON.stringify(ops)], { encoding: "utf8", windowsHide: true });
+  const r = spawnSync(
+    process.execPath,
+    ["-e", code, join(systemRepo, "package.json"), dbPath, JSON.stringify(ops)],
+    { encoding: "utf8", windowsHide: true },
+  );
   if (r.status !== 0) throw new Error(`DB: ${(r.stderr || "").trim()}`);
   return JSON.parse(r.stdout || "[]");
 }
 
 /** Taşınacak klasörlerin içinden çalışan süreçler (exe yolu): klasörü kilitler, taşıma başarısız olur. */
 /** Workspace'in kendi süreçleri bu adlardan olur (sunucu, terminaller, masaüstü, betik sarmalayıcıları). */
-const OWN_NAMES = new Set(["node.exe", "electron.exe", "esbuild.exe", "powershell.exe", "pwsh.exe", "cmd.exe", "conhost.exe", "claude.exe", "bash.exe", "sh.exe", "git.exe"]);
+const OWN_NAMES = new Set([
+  "node.exe",
+  "electron.exe",
+  "esbuild.exe",
+  "powershell.exe",
+  "pwsh.exe",
+  "cmd.exe",
+  "conhost.exe",
+  "claude.exe",
+  "bash.exe",
+  "sh.exe",
+  "git.exe",
+]);
 
 /** Komut satırı klasörü yol olarak anıyor mu (`...\\sistem` evet, `...\\sistem-yedek` hayır). */
 function mentions(cmd, dir) {
@@ -306,7 +356,10 @@ function mentions(cmd, dir) {
 }
 
 /** Taşınacak kök klasörler (tutan süreç aranır). */
-export const holderDirs = (root) => [...ROOT_MOVES.map(([old]) => join(root, old)), join(root, "merkez")];
+export const holderDirs = (root) => [
+  ...ROOT_MOVES.map(([old]) => join(root, old)),
+  join(root, "merkez"),
+];
 /** Buradan çalışan kod Workspace'indir: ana sistem ve ekip worktree'leri. */
 export const ownDirs = (root) => [join(root, "sistem"), join(root, ".calisma")];
 
@@ -319,7 +372,8 @@ export const ownDirs = (root) => [join(root, "sistem"), join(root, ".calisma")];
  */
 export function classifyHolders(rows, own) {
   const ownName = (x) => OWN_NAMES.has(String(x?.name ?? "").toLowerCase());
-  const self = (x) => ownName(x) && own.some((d) => (x.exe && under(x.exe, d)) || mentions(x.cmd, d));
+  const self = (x) =>
+    ownName(x) && own.some((d) => (x.exe && under(x.exe, d)) || mentions(x.cmd, d));
   return rows.map((r) => {
     const anc = r.ancestors ?? [];
     const cwdOwn = !!r.cwd && own.some((d) => under(r.cwd, d));
@@ -335,12 +389,15 @@ export function classifyHolders(rows, own) {
 export function folderHolders(dirs) {
   const list = dirs.filter((d) => existsSync(d));
   if (process.platform !== "win32" || !list.length) return [];
-  const out = ps(`& ${psq(join(SYSTEM_REPO, "scripts", "folder-holders.ps1"))} -Folder ${list.map(psq).join(",")}`);
+  const out = ps(
+    `& ${psq(join(SYSTEM_REPO, "scripts", "folder-holders.ps1"))} -Folder ${list.map(psq).join(",")}`,
+  );
   const rows = JSON.parse(out || "[]");
   return Array.isArray(rows) ? rows : [rows];
 }
 
-export const holderText = (h) => `PID ${h.pid} ${h.name} (${(h.reasons ?? []).join("+")}: ${h.cwd || h.module || h.exe || h.folder})`;
+export const holderText = (h) =>
+  `PID ${h.pid} ${h.name} (${(h.reasons ?? []).join("+")}: ${h.cwd || h.module || h.exe || h.folder})`;
 
 /** Kökteki taşınacak klasörleri tutanlar, sınıflanmış; listelenemezse null. */
 function rootHolders(root) {
@@ -366,7 +423,8 @@ export function plan(o) {
   const kn = join(root, "data", "knowledge");
   for (const [old, neu] of ROOT_MOVES) {
     if (existsSync(join(root, neu))) errors.push(`${neu} zaten var (çakışma)`);
-    if (old !== "depo" && existsSync(join(root, old)) && statSync(join(root, old)).isFile()) errors.push(`${old} bir dosya (geçiş yapılmış olabilir)`);
+    if (old !== "depo" && existsSync(join(root, old)) && statSync(join(root, old)).isFile())
+      errors.push(`${old} bir dosya (geçiş yapılmış olabilir)`);
   }
   if (!existsSync(join(sys, ".git"))) errors.push(`sistem deposu yok (${sys})`);
   const allRepos = existsSync(root) ? repos(root) : [];
@@ -383,19 +441,24 @@ export function plan(o) {
     d.tip = tip.out;
     d.mainBefore = git(repo, ["rev-parse", "HEAD"]);
     const cur = git(repo, ["rev-parse", "--abbrev-ref", "HEAD"]);
-    if (cur !== "main" && cur !== "master") errors.push(`${name}: ana checkout main'de değil (${cur})`);
+    if (cur !== "main" && cur !== "master")
+      errors.push(`${name}: ana checkout main'de değil (${cur})`);
     d.ahead = Number(git(repo, ["rev-list", "--count", `HEAD..${branch}`]));
     d.worktree = branchWorktree(repo, branch);
     if (d.ahead && !d.worktree) errors.push(`${name}: ${branch} hiçbir worktree'de açık değil`);
-    else if (d.worktree && dirty(d.worktree)) errors.push(`${name}: worktree'de commit'lenmemiş değişiklik var (${d.worktree})`);
-    if (approved && d.ahead && !d.tip.startsWith(approved)) errors.push(`${name}: onaylı commit ${approved} dalın ucu değil (${d.tip.slice(0, 7)})`);
+    else if (d.worktree && dirty(d.worktree))
+      errors.push(`${name}: worktree'de commit'lenmemiş değişiklik var (${d.worktree})`);
+    if (approved && d.ahead && !d.tip.startsWith(approved))
+      errors.push(`${name}: onaylı commit ${approved} dalın ucu değil (${d.tip.slice(0, 7)})`);
     if (dirty(repo)) errors.push(`${name}: ana checkout temiz değil (${repo})`);
     return d;
   };
   const system = branchInfo("sistem", sys, o.approvedSystem);
   const knowledge = branchInfo("beyin", kn, o.approvedKnowledge);
-  if (system.tip && system.ahead && !o.approvedSystem && o.requireApproved) errors.push("--approved-system gerekli");
-  if (knowledge.tip && knowledge.ahead && !o.approvedKnowledge && o.requireApproved) errors.push("--approved-knowledge gerekli");
+  if (system.tip && system.ahead && !o.approvedSystem && o.requireApproved)
+    errors.push("--approved-system gerekli");
+  if (knowledge.tip && knowledge.ahead && !o.approvedKnowledge && o.requireApproved)
+    errors.push("--approved-knowledge gerekli");
 
   // Proje depolarında hafıza: ana checkout main'de, hazırlanmış (staged) değişiklik yok
   const memoryRepos = [];
@@ -409,8 +472,10 @@ export function plan(o) {
     }
     if (files.length) {
       const cur = git(r.path, ["rev-parse", "--abbrev-ref", "HEAD"]);
-      if (cur !== "main" && cur !== "master") errors.push(`${r.name}: ana checkout main'de değil (${cur})`);
-      if (git(r.path, ["diff", "--cached", "--name-only"])) errors.push(`${r.name}: hazırlanmış (staged) değişiklik var`);
+      if (cur !== "main" && cur !== "master")
+        errors.push(`${r.name}: ana checkout main'de değil (${cur})`);
+      if (git(r.path, ["diff", "--cached", "--name-only"]))
+        errors.push(`${r.name}: hazırlanmış (staged) değişiklik var`);
     }
     memoryRepos.push({ repo: r.path, name: r.name, tracked: files });
   }
@@ -426,10 +491,19 @@ export function plan(o) {
     }
     for (const w of list) {
       if (w.prunable || !existsSync(w.path)) {
-        warnings.push(`${r.name}: kopuk worktree kaydı (${w.path}); geçişte dokunulmaz, git worktree prune ile temizlenebilir`);
+        warnings.push(
+          `${r.name}: kopuk worktree kaydı (${w.path}); geçişte dokunulmaz, git worktree prune ile temizlenebilir`,
+        );
         continue;
       }
-      worktrees.push({ repo: r.path, newRepo: mapPath(r.path, root), path: w.path, newPath: mapPath(w.path, root), head: w.head, branch: w.branch });
+      worktrees.push({
+        repo: r.path,
+        newRepo: mapPath(r.path, root),
+        path: w.path,
+        newPath: mapPath(w.path, root),
+        head: w.head,
+        branch: w.branch,
+      });
     }
   }
 
@@ -442,7 +516,12 @@ export function plan(o) {
       for (const e of readdirSync(join(wroot, r.name), { withFileTypes: true })) {
         if (!e.isDirectory()) continue;
         const from = join(wroot, r.name, e.name);
-        const name = e.name.toLowerCase() === "sistem" ? "system" : r.name === "_teslim" && /^sistem-/i.test(e.name) ? `system-${e.name.slice(7)}` : null;
+        const name =
+          e.name.toLowerCase() === "sistem"
+            ? "system"
+            : r.name === "_teslim" && /^sistem-/i.test(e.name)
+              ? `system-${e.name.slice(7)}`
+              : null;
         if (!name) continue;
         const to = join(wroot, r.name, name);
         if (existsSync(to)) errors.push(`çakışma: ${to} zaten var`);
@@ -465,7 +544,8 @@ export function plan(o) {
   const checkouts = [sys, ...worktrees.filter((w) => low(w.repo) === low(sys)).map((w) => w.path)];
   const candidates = checkouts.flatMap((c) => (existsSync(c) ? linkCandidates(c) : []));
   const kp = join(kn, "projects");
-  if (existsSync(kp)) for (const e of readdirSync(kp)) if (isLink(join(kp, e))) candidates.push(join(kp, e));
+  if (existsSync(kp))
+    for (const e of readdirSync(kp)) if (isLink(join(kp, e))) candidates.push(join(kp, e));
   const claudeHome = o.claudeHome ?? join(homedir(), ".claude", "projects");
   if (existsSync(claudeHome))
     for (const d of readdirSync(claudeHome)) {
@@ -482,7 +562,8 @@ export function plan(o) {
   // İçerikler: .env, kurulum
   const edits = [];
   const env = join(sys, ".env");
-  if (existsSync(env) && mapText(readFileSync(env, "utf8"), root) !== readFileSync(env, "utf8")) edits.push({ file: env, newFile: mapPath(env, root) });
+  if (existsSync(env) && mapText(readFileSync(env, "utf8"), root) !== readFileSync(env, "utf8"))
+    edits.push({ file: env, newFile: mapPath(env, root) });
 
   // DB: canlı yol alanları
   const dbPath = o.db ?? join(root, "data", "workspace.db");
@@ -504,11 +585,21 @@ export function plan(o) {
     const taskName = o.taskName ?? "\\Workspace";
     const xml = readTaskXml(taskName);
     if (xml && mapText(xml, root) !== xml) registry.push({ kind: "task", name: taskName });
-    const lnk = o.shortcut ?? join(process.env.APPDATA ?? "", "Microsoft", "Windows", "Start Menu", "Programs", "Workspace.lnk");
+    const lnk =
+      o.shortcut ??
+      join(
+        process.env.APPDATA ?? "",
+        "Microsoft",
+        "Windows",
+        "Start Menu",
+        "Programs",
+        "Workspace.lnk",
+      );
     if (existsSync(lnk)) {
       try {
         const v = readShortcut(lnk);
-        if (Object.values(v).some((x) => x && mapText(String(x), root) !== String(x))) registry.push({ kind: "shortcut", path: lnk });
+        if (Object.values(v).some((x) => x && mapText(String(x), root) !== String(x)))
+          registry.push({ kind: "shortcut", path: lnk });
       } catch (e) {
         warnings.push(`kısayol okunamadı: ${e.message}`);
       }
@@ -518,18 +609,26 @@ export function plan(o) {
   // Claude oturum geçmişleri (cwd'ye göre klasör): kopyalanır
   const claudeDirs = [];
   if (existsSync(claudeHome)) {
-    const prefixes = ROOT_MOVES.filter(([o2]) => o2 !== "depo").map(([o2, n2]) => [claudeName(join(root, o2)).toLowerCase(), claudeName(join(root, n2))]);
+    const prefixes = ROOT_MOVES.filter(([o2]) => o2 !== "depo").map(([o2, n2]) => [
+      claudeName(join(root, o2)).toLowerCase(),
+      claudeName(join(root, n2)),
+    ]);
     for (const d of readdirSync(claudeHome)) {
-      const hit = prefixes.find(([p]) => d.toLowerCase() === p || d.toLowerCase().startsWith(`${p}-`));
+      const hit = prefixes.find(
+        ([p]) => d.toLowerCase() === p || d.toLowerCase().startsWith(`${p}-`),
+      );
       if (!hit) continue;
       const to = hit[1] + d.slice(hit[0].length);
-      if (!existsSync(join(claudeHome, to))) claudeDirs.push({ from: join(claudeHome, d), to: join(claudeHome, to) });
+      if (!existsSync(join(claudeHome, to)))
+        claudeDirs.push({ from: join(claudeHome, d), to: join(claudeHome, to) });
     }
   }
 
   // Kökteki eski geçiş günlükleri → data\migrations\language-switch\first-pass
   const oldLogs = existsSync(root)
-    ? readdirSync(root).filter((f) => /^(dil-gecisi-.*\.(json|log)|klasor-tasima-.*\.json|dil-gecisi-geri-al-yedek-\d+)$/.test(f))
+    ? readdirSync(root).filter((f) =>
+        /^(dil-gecisi-.*\.(json|log)|klasor-tasima-.*\.json|dil-gecisi-geri-al-yedek-\d+)$/.test(f),
+      )
     : [];
 
   // Açık süreçler
@@ -548,15 +647,46 @@ export function plan(o) {
   }
   if (o.processCheck !== false) {
     const holders = rootHolders(root);
-    if (!holders) warnings.push("taşınacak klasörleri tutan süreçler listelenemedi (scripts\\folder-holders.ps1)");
+    if (!holders)
+      warnings.push(
+        "taşınacak klasörleri tutan süreçler listelenemedi (scripts\\folder-holders.ps1)",
+      );
     const mine = (holders ?? []).filter((h) => h.blocking && h.own);
     const others = (holders ?? []).filter((h) => h.blocking && !h.own);
-    if (mine.length) errors.push(`taşınacak klasörü Mensyn süreçleri tutuyor (${mine.length}; geçiş betiği kapatır): ${mine.map((h) => `${h.pid} ${h.name}`).join(", ")}`);
-    for (const h of others) errors.push(`taşınacak klasörü başka bir program tutuyor: ${holderText(h)}; geçiş bunu kapatmaz, programı kapatın`);
+    if (mine.length)
+      errors.push(
+        `taşınacak klasörü Mensyn süreçleri tutuyor (${mine.length}; geçiş betiği kapatır): ${mine.map((h) => `${h.pid} ${h.name}`).join(", ")}`,
+      );
+    for (const h of others)
+      errors.push(
+        `taşınacak klasörü başka bir program tutuyor: ${holderText(h)}; geçiş bunu kapatmaz, programı kapatın`,
+      );
   }
-  if (open.length && o.processCheck !== false) errors.push(`Mensyn açık (${open.join(", ")}): önce scripts\\stop.ps1 ile kapatın`);
+  if (open.length && o.processCheck !== false)
+    errors.push(`Mensyn açık (${open.join(", ")}): önce scripts\\stop.ps1 ile kapatın`);
 
-  return { root, role, branch, system, knowledge, memoryRepos, worktrees, moves, removeHub, links, edits, dbPath, dbRows, registry, claudeHome, claudeDirs, oldLogs, errors, warnings, processCheck: o.processCheck !== false };
+  return {
+    root,
+    role,
+    branch,
+    system,
+    knowledge,
+    memoryRepos,
+    worktrees,
+    moves,
+    removeHub,
+    links,
+    edits,
+    dbPath,
+    dbRows,
+    registry,
+    claudeHome,
+    claudeDirs,
+    oldLogs,
+    errors,
+    warnings,
+    processCheck: o.processCheck !== false,
+  };
 }
 
 export function planText(p) {
@@ -573,7 +703,9 @@ export function planText(p) {
     `8. Claude oturum klasörü kopyası: ${p.claudeDirs.map((c) => basename(c.from)).join(", ") || "yok"}`,
     `9. bekçi dosyaları: ${GUARDS.join(", ")} · eski geçiş günlükleri: ${p.oldLogs.length}`,
     ...p.warnings.map((w) => `UYARI: ${w}`),
-    ...(p.errors.length ? ["", "Geçiş yapılamaz:", ...p.errors.map((e) => `  - ${e}`)] : ["", "Ön denetim temiz."]),
+    ...(p.errors.length
+      ? ["", "Geçiş yapılamaz:", ...p.errors.map((e) => `  - ${e}`)]
+      : ["", "Ön denetim temiz."]),
   ].join("\n");
 }
 
@@ -607,9 +739,19 @@ function land(p, d, o) {
     encoding: "utf8",
     windowsHide: true,
     // Kökün .env yolları terminal ortamındakileri ezer (provada gerçek DB'ye yazılmasın).
-    env: { ...process.env, ...teamEnv(p.root, join(p.root, "sistem")), WORKSPACE_ROOT: p.root, WORKSPACE_KOK: p.root, WORKSPACE_ROLE: p.role, WORKSPACE_ROL: p.role },
+    env: {
+      ...process.env,
+      ...teamEnv(p.root, join(p.root, "sistem")),
+      WORKSPACE_ROOT: p.root,
+      WORKSPACE_KOK: p.root,
+      WORKSPACE_ROLE: p.role,
+      WORKSPACE_ROL: p.role,
+    },
   });
-  if (r.status !== 0) throw new Error(`${d.name} teslimi başarısız (çıkış ${r.status})${r.stderr ? `:\n${r.stderr}` : ""}`);
+  if (r.status !== 0)
+    throw new Error(
+      `${d.name} teslimi başarısız (çıkış ${r.status})${r.stderr ? `:\n${r.stderr}` : ""}`,
+    );
   return git(d.repo, ["rev-parse", "HEAD"]);
 }
 
@@ -637,13 +779,18 @@ function renameMemory(repo, tracked) {
       const n = MEMORY_FILE_MAP[f];
       if (!n) continue;
       const rel = `${MEMORY_DIR_NEW}/${f}`;
-      if (gitTry(repo, ["ls-files", "--error-unmatch", "--", rel]).ok) git(repo, ["mv", rel, `${MEMORY_DIR_NEW}/${n}`]);
+      if (gitTry(repo, ["ls-files", "--error-unmatch", "--", rel]).ok)
+        git(repo, ["mv", rel, `${MEMORY_DIR_NEW}/${n}`]);
       else renameRetry(join(repo, MEMORY_DIR_NEW, f), join(repo, MEMORY_DIR_NEW, n));
     }
     git(repo, ["commit", "-q", "-m", `Rename memory folder to English${COMMIT_SUFFIX}`]);
   }
   // git mv izlenmeyen dosyaları bırakabilir: kalanlar yeni klasöre
-  const moved = mergeLeftovers(join(repo, MEMORY_DIR_OLD), join(repo, MEMORY_DIR_NEW), MEMORY_FILE_MAP);
+  const moved = mergeLeftovers(
+    join(repo, MEMORY_DIR_OLD),
+    join(repo, MEMORY_DIR_NEW),
+    MEMORY_FILE_MAP,
+  );
   return { before, after: git(repo, ["rev-parse", "HEAD"]), moved };
 }
 
@@ -656,9 +803,28 @@ export function apply(p, o = {}) {
   if (p.errors.length) throw new Error(`Ön denetim temiz değil:\n${p.errors.join("\n")}`);
   const logDir = join(p.root, ...LOG_DIR_PARTS);
   mkdirSync(logDir, { recursive: true });
-  const logPath = join(logDir, `language-switch-2-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-  const g = { version: 1, root: p.root, role: p.role, branch: p.branch, started: new Date().toISOString(), steps: [], done: false };
-  g.branches = [p.system, p.knowledge].filter((d) => d.tip).map((d) => ({ name: d.name, repo: d.repo, worktree: d.worktree, mainBefore: d.mainBefore, tip: d.tip }));
+  const logPath = join(
+    logDir,
+    `language-switch-2-${new Date().toISOString().replace(/[:.]/g, "-")}.json`,
+  );
+  const g = {
+    version: 1,
+    root: p.root,
+    role: p.role,
+    branch: p.branch,
+    started: new Date().toISOString(),
+    steps: [],
+    done: false,
+  };
+  g.branches = [p.system, p.knowledge]
+    .filter((d) => d.tip)
+    .map((d) => ({
+      name: d.name,
+      repo: d.repo,
+      worktree: d.worktree,
+      mainBefore: d.mainBefore,
+      tip: d.tip,
+    }));
   const save = () => writeFileSync(logPath, JSON.stringify(g, null, 2));
   const step = (s) => {
     g.steps.push(s);
@@ -671,8 +837,16 @@ export function apply(p, o = {}) {
     for (const d of [p.system, p.knowledge]) {
       if (!d.tip || !d.ahead) continue;
       log(`${d.name} dalı teslim ediliyor…`);
-      const s = step({ kind: "land", repo: d.repo, before: git(d.repo, ["rev-parse", "HEAD"]), after: null });
-      s.after = land(p, d, { skipChecks: d.name === "beyin" ? true : o.skipChecks, quiet: o.quiet });
+      const s = step({
+        kind: "land",
+        repo: d.repo,
+        before: git(d.repo, ["rev-parse", "HEAD"]),
+        after: null,
+      });
+      s.after = land(p, d, {
+        skipChecks: d.name === "beyin" ? true : o.skipChecks,
+        quiet: o.quiet,
+      });
       save();
     }
     // 3. sistem ana checkout'unda dalın bıraktığı izlenmeyen kalıntılar (.hafiza, teslim)
@@ -690,9 +864,17 @@ export function apply(p, o = {}) {
     }
     // 4. proje depolarında hafıza (sistem deposu dalla taşır; dal taşımadıysa burada)
     const sysTracked = trackedMemory(sys);
-    const memoryRepos = sysTracked.length ? [{ repo: sys, name: "sistem", tracked: sysTracked }, ...p.memoryRepos] : p.memoryRepos;
+    const memoryRepos = sysTracked.length
+      ? [{ repo: sys, name: "sistem", tracked: sysTracked }, ...p.memoryRepos]
+      : p.memoryRepos;
     for (const m of memoryRepos) {
-      const s = step({ kind: "memory", repo: m.repo, before: git(m.repo, ["rev-parse", "HEAD"]), after: null, moved: [] });
+      const s = step({
+        kind: "memory",
+        repo: m.repo,
+        before: git(m.repo, ["rev-parse", "HEAD"]),
+        after: null,
+        moved: [],
+      });
       const r = renameMemory(m.repo, m.tracked);
       Object.assign(s, { after: r.after, moved: r.moved });
       save();
@@ -706,15 +888,25 @@ export function apply(p, o = {}) {
     // 6. taşı. Önce klasörleri tutan süreçler günlüğe (run-2: sistem rename'i EPERM verdi, tutan görünmüyordu).
     const before = p.processCheck === false ? [] : rootHolders(p.root);
     if (before === null) log("taşıma öncesi: klasörü tutan süreçler listelenemedi");
-    else if (before.some((h) => h.blocking)) log(`taşıma öncesi klasörü tutan süreçler:\n${before.filter((h) => h.blocking).map((h) => `  ${holderText(h)}${h.own ? "" : " [başka program]"}`).join("\n")}`);
+    else if (before.some((h) => h.blocking))
+      log(
+        `taşıma öncesi klasörü tutan süreçler:\n${before
+          .filter((h) => h.blocking)
+          .map((h) => `  ${holderText(h)}${h.own ? "" : " [başka program]"}`)
+          .join("\n")}`,
+      );
     else log("taşıma öncesi: klasörü tutan süreç yok");
     for (const m of p.moves) {
       try {
         renameRetry(m.from, m.to);
       } catch (e) {
         if (p.processCheck !== false && ["EPERM", "EBUSY", "EACCES"].includes(e.code)) {
-          const h = (rootHolders(p.root) ?? []).filter((x) => x.blocking && [x.cwd, x.exe, x.module].some((q) => q && under(q, m.from)));
-          e.message += h.length ? `; tutan: ${h.map(holderText).join(", ")}` : "; tutan süreç bulunamadı (açık dosya tutamağı, dizinleyici ya da virüs tarayıcı olabilir)";
+          const h = (rootHolders(p.root) ?? []).filter(
+            (x) => x.blocking && [x.cwd, x.exe, x.module].some((q) => q && under(q, m.from)),
+          );
+          e.message += h.length
+            ? `; tutan: ${h.map(holderText).join(", ")}`
+            : "; tutan süreç bulunamadı (açık dosya tutamağı, dizinleyici ya da virüs tarayıcı olabilir)";
         }
         throw e;
       }
@@ -728,7 +920,8 @@ export function apply(p, o = {}) {
     }
     // 7. worktree bağları: depo başına tek repair, yeni yollarla
     const byRepo = new Map();
-    for (const w of p.worktrees) byRepo.set(w.newRepo, [...(byRepo.get(w.newRepo) ?? []), w.newPath]);
+    for (const w of p.worktrees)
+      byRepo.set(w.newRepo, [...(byRepo.get(w.newRepo) ?? []), w.newPath]);
     for (const [repo, paths] of byRepo) {
       git(repo, ["worktree", "repair", ...paths]);
       step({ kind: "repair", repo, paths });
@@ -738,7 +931,13 @@ export function apply(p, o = {}) {
     for (const l of p.links) {
       if (existsSync(l.newPath) || isLink(l.newPath)) removeLink(l.newPath);
       makeLink(l.newPath, l.newTarget);
-      step({ kind: "link", path: l.newPath, target: l.newTarget, oldPath: l.path, oldTarget: l.target });
+      step({
+        kind: "link",
+        path: l.newPath,
+        target: l.newTarget,
+        oldPath: l.path,
+        oldTarget: l.target,
+      });
     }
     if (p.links.length) log(`junction: ${p.links.length} yeniden kuruldu`);
     // 9. içerikler
@@ -754,8 +953,12 @@ export function apply(p, o = {}) {
     if (p.dbRows.length) {
       const backup = join(logDir, `workspace-db-before-${Date.now()}`);
       mkdirSync(backup, { recursive: true });
-      for (const sfx of ["", "-wal", "-shm"]) if (existsSync(p.dbPath + sfx)) copyFileSync(p.dbPath + sfx, join(backup, basename(p.dbPath) + sfx));
-      dbCall(p.dbPath, join(p.root, "system"), { rows: p.dbRows.map((r) => ({ id: r.id, path: r.neu })) });
+      for (const sfx of ["", "-wal", "-shm"])
+        if (existsSync(p.dbPath + sfx))
+          copyFileSync(p.dbPath + sfx, join(backup, basename(p.dbPath) + sfx));
+      dbCall(p.dbPath, join(p.root, "system"), {
+        rows: p.dbRows.map((r) => ({ id: r.id, path: r.neu })),
+      });
       step({ kind: "db", db: p.dbPath, rows: p.dbRows, backup });
       log(`DB: ${p.dbRows.length} proje yolu`);
     }
@@ -770,7 +973,12 @@ export function apply(p, o = {}) {
       } else {
         const v = readShortcut(r.path);
         step({ kind: "shortcut", path: r.path, value: v });
-        writeShortcut(r.path, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mapText(String(x ?? ""), p.root)])));
+        writeShortcut(
+          r.path,
+          Object.fromEntries(
+            Object.entries(v).map(([k, x]) => [k, mapText(String(x ?? ""), p.root)]),
+          ),
+        );
         log(`kısayol: ${r.path}`);
       }
     }
@@ -829,17 +1037,28 @@ function undo(g, o = {}) {
   for (const s of g.steps.filter((x) => ["land", "memory"].includes(x.kind) && x.after)) {
     const repo = isDir(s.repo) ? s.repo : mapPath(s.repo, g.root);
     if (isDir(repo) && git(repo, ["rev-parse", "HEAD"]) !== s.after)
-      throw new Error(`${repo} geçişten sonra ilerlemiş; geri alma elle yapılmalı (beklenen ${s.after.slice(0, 7)})`);
+      throw new Error(
+        `${repo} geçişten sonra ilerlemiş; geri alma elle yapılmalı (beklenen ${s.after.slice(0, 7)})`,
+      );
   }
   const repairs = [];
   for (const s of [...g.steps].reverse()) {
-    if (s.kind === "guard") tryDo(`bekçi ${s.path}`, () => existsSync(s.path) && statSync(s.path).isFile() && rmSync(s.path));
-    else if (s.kind === "claude-copy") tryDo(`oturum kopyası ${basename(s.to)}`, () => rmSync(s.to, { recursive: true, force: true }));
+    if (s.kind === "guard")
+      tryDo(
+        `bekçi ${s.path}`,
+        () => existsSync(s.path) && statSync(s.path).isFile() && rmSync(s.path),
+      );
+    else if (s.kind === "claude-copy")
+      tryDo(`oturum kopyası ${basename(s.to)}`, () =>
+        rmSync(s.to, { recursive: true, force: true }),
+      );
     else if (s.kind === "shortcut") tryDo("kısayol", () => writeShortcut(s.path, s.value));
     else if (s.kind === "task") tryDo("zamanlayıcı", () => writeTaskXml(s.name, s.xml));
     else if (s.kind === "db")
       tryDo("DB", () => {
-        const sysNow = existsSync(join(g.root, "system")) ? join(g.root, "system") : join(g.root, "sistem");
+        const sysNow = existsSync(join(g.root, "system"))
+          ? join(g.root, "system")
+          : join(g.root, "sistem");
         dbCall(s.db, sysNow, { rows: s.rows.map((r) => ({ id: r.id, path: r.old })) });
       });
     else if (s.kind === "content") tryDo(`içerik ${s.file}`, () => writeFileSync(s.file, s.old));
@@ -850,9 +1069,10 @@ function undo(g, o = {}) {
     else if (s.kind === "repair") repairs.push(s);
     else if (s.kind === "rmdir") tryDo("merkez", () => mkdirSync(s.path, { recursive: true }));
     else if (s.kind === "move") tryDo(`taşıma ${basename(s.to)}`, () => renameRetry(s.to, s.from));
-    else if (s.kind === "unlink") tryDo(`junction ${s.path}`, () => {
-      if (!isLink(s.path)) makeLink(s.path, s.target);
-    });
+    else if (s.kind === "unlink")
+      tryDo(`junction ${s.path}`, () => {
+        if (!isLink(s.path)) makeLink(s.path, s.target);
+      });
     else if (s.kind === "memory")
       tryDo(`hafıza ${basename(s.repo)}`, () => {
         // Diskte geri adlandır (izli, izli ama değişmiş ve izlenmeyen dosyalar birlikte), sonra HEAD ve index
@@ -862,7 +1082,9 @@ function undo(g, o = {}) {
         if (existsSync(neu)) {
           if (existsSync(old)) throw new Error(`${old} zaten var; geri adlandırılamadı`);
           const back = Object.fromEntries(Object.entries(MEMORY_FILE_MAP).map(([a, b]) => [b, a]));
-          for (const f of readdirSync(neu)) if (back[f] && !existsSync(join(neu, back[f]))) renameRetry(join(neu, f), join(neu, back[f]));
+          for (const f of readdirSync(neu))
+            if (back[f] && !existsSync(join(neu, back[f])))
+              renameRetry(join(neu, f), join(neu, back[f]));
           renameRetry(neu, old);
         }
         if (s.after !== s.before) git(s.repo, ["reset", "-q", "--mixed", s.before]);
@@ -874,7 +1096,8 @@ function undo(g, o = {}) {
           renameRetry(m.to, m.from);
         }
       });
-    else if (s.kind === "land") tryDo(`teslim ${basename(s.repo)}`, () => git(s.repo, ["reset", "-q", "--keep", s.before]));
+    else if (s.kind === "land")
+      tryDo(`teslim ${basename(s.repo)}`, () => git(s.repo, ["reset", "-q", "--keep", s.before]));
   }
   // Taşımalar geri alındıktan sonra worktree bağları eski yollarla onarılır.
   for (const s of repairs) {
@@ -887,8 +1110,11 @@ function undo(g, o = {}) {
     if (!d.worktree || !existsSync(d.worktree)) continue;
     tryDo(`dal ${d.name}`, () => {
       if (git(d.worktree, ["rev-parse", "HEAD"]) === d.tip) return;
-      const cherry = git(d.worktree, ["cherry", d.tip, "HEAD", d.mainBefore]).split(/\r?\n/).filter((l) => l.startsWith("+"));
-      if (cherry.length) throw new Error(`dalda geçişten sonra yeni commit var (${cherry.length}); elle bakılmalı`);
+      const cherry = git(d.worktree, ["cherry", d.tip, "HEAD", d.mainBefore])
+        .split(/\r?\n/)
+        .filter((l) => l.startsWith("+"));
+      if (cherry.length)
+        throw new Error(`dalda geçişten sonra yeni commit var (${cherry.length}); elle bakılmalı`);
       git(d.worktree, ["reset", "-q", "--keep", d.tip]);
     });
   }
@@ -917,7 +1143,9 @@ export function rollback(logPath, o = {}) {
         const pid = Number(JSON.parse(readFileSync(f, "utf8"))?.pid);
         if (pid > 0) {
           process.kill(pid, 0);
-          throw new Error(`Mensyn açık (terminal sunucusu PID ${pid}): önce scripts\\stop.ps1 ile kapatın.`);
+          throw new Error(
+            `Mensyn açık (terminal sunucusu PID ${pid}): önce scripts\\stop.ps1 ile kapatın.`,
+          );
         }
       } catch (e) {
         if (e.code !== "ESRCH") throw e;
@@ -937,29 +1165,43 @@ export function finalCheck(root, o = {}) {
     if (old !== "depo" || existsSync(join(root, neu))) {
       if (!existsSync(join(root, neu))) issues.push(`${neu} yok`);
     }
-    if (existsSync(join(root, old)) && statSync(join(root, old)).isDirectory()) issues.push(`${old} hâlâ klasör`);
+    if (existsSync(join(root, old)) && statSync(join(root, old)).isDirectory())
+      issues.push(`${old} hâlâ klasör`);
   }
-  if (existsSync(join(root, "merkez")) && statSync(join(root, "merkez")).isDirectory() && !readdirSync(join(root, "merkez")).length)
+  if (
+    existsSync(join(root, "merkez")) &&
+    statSync(join(root, "merkez")).isDirectory() &&
+    !readdirSync(join(root, "merkez")).length
+  )
     issues.push("boş merkez duruyor");
   const repoList = [join(root, "system"), join(root, "data", "knowledge")];
   const pj = join(root, "projects");
-  if (existsSync(pj)) for (const e of readdirSync(pj, { withFileTypes: true })) if (e.isDirectory() && existsSync(join(pj, e.name, ".git"))) repoList.push(join(pj, e.name));
+  if (existsSync(pj))
+    for (const e of readdirSync(pj, { withFileTypes: true }))
+      if (e.isDirectory() && existsSync(join(pj, e.name, ".git"))) repoList.push(join(pj, e.name));
   for (const r of repoList) {
     if (!existsSync(join(r, ".git"))) continue;
     if (existsSync(join(r, MEMORY_DIR_OLD))) issues.push(`${r}: .hafiza duruyor`);
     for (const w of worktreesOf(r)) {
-      if (w.prunable || !existsSync(w.path)) issues.push(`${basename(r)}: kopuk worktree ${w.path}`);
-      else if (!gitTry(w.path, ["rev-parse", "HEAD"]).ok) issues.push(`${basename(r)}: worktree açılmıyor ${w.path}`);
-      else if (under(w.path, root) && /[\\/](\.calisma|sistem|projeler)[\\/]/i.test(relative(root, w.path).replace(/^/, sep)))
+      if (w.prunable || !existsSync(w.path))
+        issues.push(`${basename(r)}: kopuk worktree ${w.path}`);
+      else if (!gitTry(w.path, ["rev-parse", "HEAD"]).ok)
+        issues.push(`${basename(r)}: worktree açılmıyor ${w.path}`);
+      else if (
+        under(w.path, root) &&
+        /[\\/](\.calisma|sistem|projeler)[\\/]/i.test(relative(root, w.path).replace(/^/, sep))
+      )
         issues.push(`${basename(r)}: worktree eski yolda ${w.path}`);
     }
   }
   for (const c of [join(root, "system"), ...(o.worktrees ?? [])])
-    for (const l of existsSync(c) ? linkCandidates(c) : []) if (!existsSync(linkTarget(l))) issues.push(`kopuk junction ${l} → ${linkTarget(l)}`);
+    for (const l of existsSync(c) ? linkCandidates(c) : [])
+      if (!existsSync(linkTarget(l))) issues.push(`kopuk junction ${l} → ${linkTarget(l)}`);
   if (o.expectedHeads)
     for (const w of o.expectedHeads) {
       if (!existsSync(w.newPath)) issues.push(`worktree yok: ${w.newPath}`);
-      else if (gitTry(w.newPath, ["rev-parse", "HEAD"]).out !== w.head && !w.landed) issues.push(`HEAD değişti: ${w.newPath}`);
+      else if (gitTry(w.newPath, ["rev-parse", "HEAD"]).out !== w.head && !w.landed)
+        issues.push(`HEAD değişti: ${w.newPath}`);
     }
   const kb = join(root, "data", "knowledge");
   if (existsSync(kb)) {
@@ -975,14 +1217,20 @@ function arg(argv, name) {
 }
 
 async function main(argv) {
-  const guess = [resolve(SYSTEM_REPO, ".."), resolve(SYSTEM_REPO, "..", "..", "..")].find((d) => existsSync(join(d, "data")));
-  const root = resolve(arg(argv, "--root") ?? process.env.WORKSPACE_ROOT ?? guess ?? resolve(SYSTEM_REPO, ".."));
+  const guess = [resolve(SYSTEM_REPO, ".."), resolve(SYSTEM_REPO, "..", "..", "..")].find((d) =>
+    existsSync(join(d, "data")),
+  );
+  const root = resolve(
+    arg(argv, "--root") ?? process.env.WORKSPACE_ROOT ?? guess ?? resolve(SYSTEM_REPO, ".."),
+  );
   const log = (s) => console.log(s);
   if (argv.includes("--rollback")) {
     const f = arg(argv, "--rollback");
     if (!f) throw new Error("Kullanım: --rollback <günlük.json>");
     rollback(resolve(f), { log });
-    console.log("Geçiş geri alındı. Mensyn'i eski yoldan başlatabilirsiniz (sistem\\scripts\\start.ps1).");
+    console.log(
+      "Geçiş geri alındı. Mensyn'i eski yoldan başlatabilirsiniz (sistem\\scripts\\start.ps1).",
+    );
     return 0;
   }
   if (argv.includes("--holders")) {
@@ -1009,7 +1257,12 @@ async function main(argv) {
     return p.errors.length ? 1 : 0;
   }
   const logPath = apply(p, { skipChecks: argv.includes("--skip-checks"), log });
-  const issues = finalCheck(root, { expectedHeads: p.worktrees.map((w) => ({ ...w, landed: [p.system.worktree, p.knowledge.worktree].some((x) => x && low(x) === low(w.path)) })) });
+  const issues = finalCheck(root, {
+    expectedHeads: p.worktrees.map((w) => ({
+      ...w,
+      landed: [p.system.worktree, p.knowledge.worktree].some((x) => x && low(x) === low(w.path)),
+    })),
+  });
   console.log(`\nGeçiş tamam. Günlük: ${logPath}`);
   if (issues.length) console.log(`Son denetimde sorun:\n${issues.join("\n")}`);
   else console.log("Son denetim temiz. Mensyn'i başlatın.");

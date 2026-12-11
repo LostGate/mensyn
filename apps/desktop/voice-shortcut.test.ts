@@ -73,7 +73,11 @@ describe("sesli mod sistem kısayolu", () => {
 
   it("bırakma yalnız kaydedilen tuşları bırakır, ikinci çağrı bir şey yapmaz", () => {
     const gs = fakeShortcut({ held: ["PageUp"] });
-    const release = setupVoiceShortcut({ globalShortcut: gs, window: () => null, log: silentLog() });
+    const release = setupVoiceShortcut({
+      globalShortcut: gs,
+      window: () => null,
+      log: silentLog(),
+    });
     release();
     release();
     expect(gs.unregister.mock.calls.map((c) => c[0])).toEqual(["PageDown"]);

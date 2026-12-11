@@ -12,12 +12,7 @@ import { defaultMigrationsFolder } from "@workspace/db/migrations";
 import { createLogger } from "../logger";
 import { screenRunning } from "./permission-screen";
 import { resetTeamActivity, writeTeamActivity } from "./queue-dispatcher";
-import {
-  TOKEN_TITLE,
-  infoFile,
-  type ServerMessage,
-  type MemberStatus,
-} from "./terminal-server";
+import { TOKEN_TITLE, infoFile, type ServerMessage, type MemberStatus } from "./terminal-server";
 import { RemoteTeam } from "./remote-team";
 
 const LINE = "─".repeat(200);

@@ -104,7 +104,8 @@ export function panelData(o = {}) {
         ...(enter !== undefined ? { beklemeMs: Math.max(0, now - enter) } : {}),
         ...(accumulation !== undefined ? { basliyorMs: accumulation } : {}),
       };
-      accumulation = accumulation !== undefined && b.tahminMs ? accumulation + b.tahminMs : undefined;
+      accumulation =
+        accumulation !== undefined && b.tahminMs ? accumulation + b.tahminMs : undefined;
       return out;
     });
   const released = releasedEntries(live).map((g) => ({
@@ -128,5 +129,13 @@ export function panelData(o = {}) {
     kod: typeof k.kod === "number" ? k.kod : null,
     bitti: Date.parse(k.bitti),
   }));
-  return { slot, calisan: worker, sirada: queued, birakilan: released, biten: finished, odak: o.odak ?? readFocus(), now };
+  return {
+    slot,
+    calisan: worker,
+    sirada: queued,
+    birakilan: released,
+    biten: finished,
+    odak: o.odak ?? readFocus(),
+    now,
+  };
 }

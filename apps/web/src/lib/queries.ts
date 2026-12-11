@@ -27,8 +27,8 @@ import {
 import type { TaskStatus } from "@workspace/shared";
 import { currentRoots, type DeliveryRoot } from "./deliveries";
 import { getDb } from "./db";
-import { UPDATE_RECORD_KEY } from "@workspace/shared";
-import { parseLiveUpdateRecord } from "@workspace/shared";
+import { UPDATE_RECORD_KEY, VERSION_STATUS_KEY } from "@workspace/shared";
+import { parseLiveUpdateRecord, parseVersionSummary } from "@workspace/shared";
 
 export type { Approval, Project, Question, Task };
 
@@ -277,9 +277,18 @@ export function updateSnapshot(): { record: UpdateStatus | null; now: number } {
   return { record: updateStatus(), now: Date.now() };
 }
 
+/** Koordinatör sürüm durumunu bu süredir yazmadıysa bayat (api/update ile aynı sınır). */
+const VERSION_STALE_MS = 30_000;
+
+/** Çalışan sürüm sağlıklı mı: koordinatör ayakta ve sürüm durumunu taze yayınlıyor. */
+export function runningVersionHealthy(now = Date.now()): boolean {
+  const summary = parseVersionSummary(readSetting(getDb(), VERSION_STATUS_KEY));
+  return !!summary && now - Date.parse(summary.time) <= VERSION_STALE_MS;
+}
+
 /** Ana ekranda gösterilecek güncelleme bildirimi (süresi geçmişse null). */
 export function visibleUpdateStatus(now = Date.now()): UpdateStatus | null {
-  return visibleUpdate(updateStatus(), now);
+  return visibleUpdate(updateStatus(), now, runningVersionHealthy(now));
 }
 
 /** Direktör'ün kararını bekleyen onay ve soru sayısı (kenar çubuğu rozeti). */

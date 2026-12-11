@@ -189,7 +189,13 @@ function WorkLight({ etkin: active, sira: order }: { etkin: boolean; sira: numbe
  * rengi geçer (yanıp sönme yok); boşta, hata ve kapalıyken görünmez. "Bitti" anında bir kez yeşil
  * yanıp söner.
  */
-function CardLight({ kind: type, sira: order }: { kind: Badge["kind"] | FaceStatus; sira: number }) {
+function CardLight({
+  kind: type,
+  sira: order,
+}: {
+  kind: Badge["kind"] | FaceStatus;
+  sira: number;
+}) {
   const live = isLive(type);
   const waiting = waitingForUser(type);
   const done = type === "bitti";
@@ -513,371 +519,403 @@ const TeamCard = memo(function TeamCard(p: {
   useGrowFrom(cardRef, cardBox, big);
   return (
     <>
-    {/* Kart pencereye dönüşünce ızgaradaki yeri boş kalmaz (öteki kartlar kaymaz). */}
-    {big && (
-      <div
-        aria-hidden
-        data-kart-yeri={r.id}
-        className="h-[45vh] rounded-xl bg-terminal-bg shadow-(--terminal-golge) ring-1 ring-(color:--terminal-halka) ring-inset @min-[720px]/ana:h-auto"
-      />
-    )}
-    <section
-      ref={cardRef}
-      data-terminal-pane={r.id}
-      data-kapaniyor={big && p.closing ? "" : undefined}
-      // Izgarada kartın her yeri tek tıkla pencereyi açar. Kartta terminal varken tıklama terminale
-      // gider (yazılabilir); büyütme başlıktan. Büyükken kart pencere (dialog) olur.
-      role={big ? "dialog" : termView ? undefined : "button"}
-      aria-modal={big || undefined}
-      tabIndex={big || termView ? undefined : 0}
-      aria-label={
-        big
-          ? r.label
-          : termView
+      {/* Kart pencereye dönüşünce ızgaradaki yeri boş kalmaz (öteki kartlar kaymaz). */}
+      {big && (
+        <div
+          aria-hidden
+          data-kart-yeri={r.id}
+          className="h-[45vh] rounded-xl bg-terminal-bg shadow-(--terminal-golge) ring-1 ring-(color:--terminal-halka) ring-inset @min-[720px]/ana:h-auto"
+        />
+      )}
+      <section
+        ref={cardRef}
+        data-terminal-pane={r.id}
+        data-kapaniyor={big && p.closing ? "" : undefined}
+        // Izgarada kartın her yeri tek tıkla pencereyi açar. Kartta terminal varken tıklama terminale
+        // gider (yazılabilir); büyütme başlıktan. Büyükken kart pencere (dialog) olur.
+        role={big ? "dialog" : termView ? undefined : "button"}
+        aria-modal={big || undefined}
+        tabIndex={big || termView ? undefined : 0}
+        aria-label={
+          big
+            ? r.label
+            : termView
+              ? undefined
+              : waiting
+                ? `${r.label}: ${pending?.summary ?? badge.text}`
+                : teamExtraText.openNamedTerminal(r.label)
+        }
+        onClick={
+          big || termView
             ? undefined
-            : waiting
-            ? `${r.label}: ${pending?.summary ?? badge.text}`
-            : teamExtraText.openNamedTerminal(r.label)
-      }
-      onClick={
-        big || termView
-          ? undefined
-          : (e) => {
-              // Katmanı kapatan dışarı tıklaması terminal açmaz.
-              if (Date.now() - swallowed.current < 1500) {
-                swallowed.current = 0;
-                return;
-              }
-              openUp(e.currentTarget);
-            }
-      }
-      onKeyDown={
-        big || termView
-          ? undefined
-          : (e) => {
-              if (waiting && /^[1-9]$/.test(e.key)) {
-                const i = Number(e.key) - 1;
-                if (answer.buttons[i]) {
-                  e.preventDefault();
-                  answer.select(i);
+            : (e) => {
+                // Katmanı kapatan dışarı tıklaması terminal açmaz.
+                if (Date.now() - swallowed.current < 1500) {
+                  swallowed.current = 0;
+                  return;
                 }
-                return;
-              }
-              // İçteki düğmede Enter/Boşluk o düğmenin işidir (kartı açmaz).
-              if (e.target !== e.currentTarget) return;
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
                 openUp(e.currentTarget);
               }
-            }
-      }
-      className={cn(
-        "group @container/kart min-h-0 min-w-0 overflow-hidden rounded-xl ring-1 ring-inset",
-        big
-          ? // "Arkada ne var" penceresiyle aynı dil: ortada, karttan büyür; çerçevesiz pencerede
-            // başlık bandının (pencere düğmeleri) altında kalır. Genişte solda panel, sağda terminal;
-            // 1024 px altında panel terminalin üstüne katlanır.
-            "hap-buyu calisan-penceresi fixed inset-x-0 top-(--guvenli-ust) bottom-0 z-50 m-auto grid h-[min(820px,calc(100dvh-var(--guvenli-ust)-48px))] w-[min(1280px,calc(100vw-48px))] grid-cols-[clamp(280px,26vw,340px)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] bg-terminal-raised text-terminal-fg shadow-[0_24px_64px_rgb(0_0_0/0.5)] ring-white/[0.08] max-[1023.98px]:grid-cols-1 max-[1023.98px]:grid-rows-[auto_auto_auto_minmax(0,1fr)] [&>.kart-isik]:hidden"
-          : cn(
-              // İnce kenar (saç teli), küçük köşe, katmanlı gölge ve üst kenarda hafif ışık; üzerine
-              // gelince kenar belirginleşir, basınca hafif çöker.
-              "relative flex flex-col",
-              calmBg ? "bg-terminal-bg-bosta ring-(color:--terminal-halka-bosta)" : "bg-terminal-bg ring-(color:--terminal-halka)",
-              // Kullanıcıyı bekleyen kart: bütün çevrede onay renginde halka, dışta nefes alan 3 px.
-              closed && "[--terminal-bg-hover:var(--terminal-bg)]",
-              waiting && "kart-bekliyor ring-terminal-onay/50",
-            ),
-        p.highlighted && "ring-ring ring-2",
-        big
-          ? undefined
-          : termView
-            ? // Terminalli kart basınca çökmez, zemini değişmez; bekleyen kartın dış halkası için çerçeve payı.
-              "h-[45vh] shadow-(--terminal-golge) [outline:3px_solid_transparent] @min-[720px]/ana:h-auto"
-            : "kart-etkilesim h-[45vh] cursor-pointer shadow-(--terminal-golge) focus-visible:ring-white/25 @min-[720px]/ana:h-auto",
-      )}
-    >
-      {/* Boştaki kartta ışık katmanı hiç kurulmaz (durağan kart). */}
-      {!calm && <CardLight kind={visibleType} sira={p.sira} />}
-      <header
+        }
+        onKeyDown={
+          big || termView
+            ? undefined
+            : (e) => {
+                if (waiting && /^[1-9]$/.test(e.key)) {
+                  const i = Number(e.key) - 1;
+                  if (answer.buttons[i]) {
+                    e.preventDefault();
+                    answer.select(i);
+                  }
+                  return;
+                }
+                // İçteki düğmede Enter/Boşluk o düğmenin işidir (kartı açmaz).
+                if (e.target !== e.currentTarget) return;
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openUp(e.currentTarget);
+                }
+              }
+        }
         className={cn(
-          "relative z-20 flex shrink-0 items-center text-[12px]",
+          "group @container/kart min-h-0 min-w-0 overflow-hidden rounded-xl ring-1 ring-inset",
           big
-            ? "col-span-full gap-3 border-b border-white/[0.08] py-3 pr-3 pl-4"
-            : "gap-2 px-4 pt-3 pb-1",
-          termView && "cursor-pointer",
+            ? // "Arkada ne var" penceresiyle aynı dil: ortada, karttan büyür; çerçevesiz pencerede
+              // başlık bandının (pencere düğmeleri) altında kalır. Genişte solda panel, sağda terminal;
+              // 1024 px altında panel terminalin üstüne katlanır.
+              "hap-buyu calisan-penceresi fixed inset-x-0 top-(--guvenli-ust) bottom-0 z-50 m-auto grid h-[min(820px,calc(100dvh-var(--guvenli-ust)-48px))] w-[min(1280px,calc(100vw-48px))] grid-cols-[clamp(280px,26vw,340px)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] bg-terminal-raised text-terminal-fg shadow-[0_24px_64px_rgb(0_0_0/0.5)] ring-white/[0.08] max-[1023.98px]:grid-cols-1 max-[1023.98px]:grid-rows-[auto_auto_auto_minmax(0,1fr)] [&>.kart-isik]:hidden"
+            : cn(
+                // İnce kenar (saç teli), küçük köşe, katmanlı gölge ve üst kenarda hafif ışık; üzerine
+                // gelince kenar belirginleşir, basınca hafif çöker.
+                "relative flex flex-col",
+                calmBg
+                  ? "bg-terminal-bg-bosta ring-(color:--terminal-halka-bosta)"
+                  : "bg-terminal-bg ring-(color:--terminal-halka)",
+                // Kullanıcıyı bekleyen kart: bütün çevrede onay renginde halka, dışta nefes alan 3 px.
+                closed && "[--terminal-bg-hover:var(--terminal-bg)]",
+                waiting && "kart-bekliyor ring-terminal-onay/50",
+              ),
+          p.highlighted && "ring-ring ring-2",
+          big
+            ? undefined
+            : termView
+              ? // Terminalli kart basınca çökmez, zemini değişmez; bekleyen kartın dış halkası için çerçeve payı.
+                "h-[45vh] shadow-(--terminal-golge) [outline:3px_solid_transparent] @min-[720px]/ana:h-auto"
+              : "kart-etkilesim h-[45vh] cursor-pointer shadow-(--terminal-golge) focus-visible:ring-white/25 @min-[720px]/ana:h-auto",
         )}
-        onClick={termView ? () => cardRef.current && openUp(cardRef.current) : undefined}
-        title={big ? undefined : `${r.label} · @${r.id} · ${r.model}`}
       >
-        <span
+        {/* Boştaki kartta ışık katmanı hiç kurulmaz (durağan kart). */}
+        {!calm && <CardLight kind={visibleType} sira={p.sira} />}
+        <header
           className={cn(
-            "shrink-0 font-medium tracking-[-0.01em] whitespace-nowrap transition-colors duration-(--sure-yuzey)",
-            big ? "text-[15px] font-semibold" : "text-[13px]",
-            calm ? "text-terminal-soft" : "text-terminal-fg",
+            "relative z-20 flex shrink-0 items-center text-[12px]",
+            big
+              ? "col-span-full gap-3 border-b border-white/[0.08] py-3 pr-3 pl-4"
+              : "gap-2 px-4 pt-3 pb-1",
+            termView && "cursor-pointer",
           )}
+          onClick={termView ? () => cardRef.current && openUp(cardRef.current) : undefined}
+          title={big ? undefined : `${r.label} · @${r.id} · ${r.model}`}
         >
-          {r.label}
-        </span>
-        {/* Pencerede model sol panelin bilgi listesinde; adın yanında durum ve ne yaptığı ("Arkada ne
-            var" başlığındaki özet gibi). */}
-        {/* Ad hiç kesilmez; yer daralınca önce model etiketi kısalır, 260 px altında çekilir. */}
-        {!big && <ModelLabel rol={r.id} className="min-w-0 shrink truncate text-terminal-muted @max-[259.98px]/kart:hidden" />}
-        {big && (
-          <>
-            <StatusBadge kind={visibleType} label={label} text={done ? label : badge.text} sira={p.sira} />
-            {!done && badge.detail && (
-              <span className="min-w-0 truncate text-[12px] text-terminal-muted" title={badge.detail}>
-                {badge.detail}
-              </span>
-            )}
-          </>
-        )}
-        {leaving && (
-          // Ekipten çıkarıldı (Ayarlar'da sayı azaldı): işi bitince kart ve terminal kapanır.
           <span
-            data-leaving
-            title={teamExtraText.leavingHint}
-            className="shrink-0 rounded-full border border-white/[0.14] px-1.5 py-[3px] text-[11px] leading-none whitespace-nowrap text-terminal-soft"
+            className={cn(
+              "shrink-0 font-medium tracking-[-0.01em] whitespace-nowrap transition-colors duration-(--sure-yuzey)",
+              big ? "text-[15px] font-semibold" : "text-[13px]",
+              calm ? "text-terminal-soft" : "text-terminal-fg",
+            )}
           >
-            {teamExtraText.leaving}
+            {r.label}
           </span>
-        )}
-        <span className="ml-auto flex shrink-0 items-center gap-2">
+          {/* Pencerede model sol panelin bilgi listesinde; adın yanında durum ve ne yaptığı ("Arkada ne
+            var" başlığındaki özet gibi). */}
+          {/* Ad hiç kesilmez; yer daralınca önce model etiketi kısalır, 260 px altında çekilir. */}
           {!big && (
-            <StatusBadge
-              kind={visibleType}
-              label={label}
-              text={done ? label : badge.text}
-              sira={p.sira}
-              calm={calm}
+            <ModelLabel
+              rol={r.id}
+              className="min-w-0 shrink truncate text-terminal-muted @max-[259.98px]/kart:hidden"
             />
           )}
-          {/* Yeni konuşma düğmesinin yeri hep ayrılı (rozet kaymaz); kartta üzerine gelince belirir,
-              pencerede yazılı ve hep görünür. */}
-          <button
-            type="button"
-            data-yeni-konusma
-            title={teamExtraText.newConversation}
-            aria-label={teamExtraText.newConversation}
-            className={cn(
-              "flex items-center transition-[opacity,color,background-color] duration-(--sure-hizli) ease-out outline-none hover:bg-white/[0.08] hover:text-terminal-fg focus-visible:ring-1 focus-visible:ring-white/25",
-              big
-                ? "basilir ml-2 h-8 gap-2 rounded-md px-3 text-[12px] text-terminal-soft"
-                : "pointer-events-none -mr-1 rounded-lg p-1 text-terminal-muted opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100",
-            )}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (confirm(teamExtraText.newConversationApproval(r.label)))
-                p.newConversation(r.id);
-            }}
-          >
-            <RotateCcw className={big ? "size-3.5" : "size-3"} />
-            {big && teamExtraText.windowNewConversation}
-          </button>
           {big && (
-            <kbd
-              aria-hidden
-              className="ml-1 hidden h-5 items-center rounded-md px-2 font-sans text-[11px] leading-none text-terminal-muted ring-1 ring-white/[0.1] ring-inset @min-[720px]/kart:flex"
-            >
-              Esc
-            </kbd>
-          )}
-          {big && (
-            <button
-              type="button"
-              data-pencere-kapat
-              onClick={(e) => {
-                e.stopPropagation();
-                p.toggle(r.id);
-              }}
-              aria-label={teamExtraText.closeEsc}
-              title={teamExtraText.closeEsc}
-              className="basilir flex size-8 items-center justify-center rounded-md text-terminal-muted transition-colors duration-(--sure-hizli) ease-out outline-none hover:bg-white/[0.08] hover:text-terminal-fg focus-visible:ring-1 focus-visible:ring-white/25"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-          {termView && (
-            <button
-              type="button"
-              data-kart-buyut
-              title={`${teamExtraText.expand} — ${r.label}`}
-              aria-label={teamExtraText.openNamedTerminal(r.label)}
-              className="-mr-1 flex rounded-lg p-1 text-terminal-muted transition-[color,background-color] duration-(--sure-hizli) ease-out hover:bg-white/[0.08] hover:text-terminal-fg focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (cardRef.current) openUp(cardRef.current);
-              }}
-            >
-              <Maximize2 className="size-3" />
-            </button>
-          )}
-        </span>
-      </header>
-      {big && (
-        <WorkerPanel
-          role={r.id}
-          member={member}
-          token={p.context?.context}
-          dump={p.context?.contextDump}
-          task={p.task}
-          color={cardColor}
-          running={state === "calisiyor" || state === "bekliyor"}
-          fake={p.fake}
-        />
-      )}
-      {mixed && (
-        <CardSummary
-          state={state}
-          ilerleme={progress(p.task, member)}
-          fallbackText={badge.text}
-          pendingText={pending?.summary}
-          idle={idleInfo(member, p.task)}
-          renk={cardColor}
-          stepOpen={openLayer === "adim"}
-          onStepToggle={(el) => toggleLayer("adim", el)}
-          // Bağlam ve süre özet satırının sağında: alt satır kalkar, terminale yer kalır.
-          aside={
             <>
-              {!calm &&
-                (waiting && waitingTime ? (
-                  <WaitingDuration time={waitingTime} />
-                ) : (
-                  <WorkCounter bas={visibleType === "waiting" ? member?.waiting?.since : member?.turnStartedAt} />
-                ))}
-              <span className="flex pl-2">
-                <ContextRing
-                  token={p.context?.context}
-                  acik={openLayer === "baglam"}
-                  dim={calm}
-                  onToggle={(el) => toggleLayer("baglam", el)}
-                />
-              </span>
+              <StatusBadge
+                kind={visibleType}
+                label={label}
+                text={done ? label : badge.text}
+                sira={p.sira}
+              />
+              {!done && badge.detail && (
+                <span
+                  className="min-w-0 truncate text-[12px] text-terminal-muted"
+                  title={badge.detail}
+                >
+                  {badge.detail}
+                </span>
+              )}
             </>
-          }
-        />
-      )}
-      <div
-        className={cn(
-          "relative min-h-0",
-          big
-            ? // Terminal kutusu: "Arkada ne var"daki çıktı kutusuyla aynı (koyu zemin, ince halka).
-              "col-start-2 row-start-2 m-3 overflow-hidden rounded-xl bg-terminal-bg shadow-(--terminal-golge) ring-1 ring-white/[0.06] ring-inset max-[1023.98px]:col-start-1 max-[1023.98px]:row-start-4"
-            : "flex-1",
+          )}
+          {leaving && (
+            // Ekipten çıkarıldı (Ayarlar'da sayı azaldı): işi bitince kart ve terminal kapanır.
+            <span
+              data-leaving
+              title={teamExtraText.leavingHint}
+              className="shrink-0 rounded-full border border-white/[0.14] px-1.5 py-[3px] text-[11px] leading-none whitespace-nowrap text-terminal-soft"
+            >
+              {teamExtraText.leaving}
+            </span>
+          )}
+          <span className="ml-auto flex shrink-0 items-center gap-2">
+            {!big && (
+              <StatusBadge
+                kind={visibleType}
+                label={label}
+                text={done ? label : badge.text}
+                sira={p.sira}
+                calm={calm}
+              />
+            )}
+            {/* Yeni konuşma düğmesinin yeri hep ayrılı (rozet kaymaz); kartta üzerine gelince belirir,
+              pencerede yazılı ve hep görünür. */}
+            <button
+              type="button"
+              data-yeni-konusma
+              title={teamExtraText.newConversation}
+              aria-label={teamExtraText.newConversation}
+              className={cn(
+                "flex items-center transition-[opacity,color,background-color] duration-(--sure-hizli) ease-out outline-none hover:bg-white/[0.08] hover:text-terminal-fg focus-visible:ring-1 focus-visible:ring-white/25",
+                big
+                  ? "basilir ml-2 h-8 gap-2 rounded-md px-3 text-[12px] text-terminal-soft"
+                  : "pointer-events-none -mr-1 rounded-lg p-1 text-terminal-muted opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100",
+              )}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (confirm(teamExtraText.newConversationApproval(r.label)))
+                  p.newConversation(r.id);
+              }}
+            >
+              <RotateCcw className={big ? "size-3.5" : "size-3"} />
+              {big && teamExtraText.windowNewConversation}
+            </button>
+            {big && (
+              <kbd
+                aria-hidden
+                className="ml-1 hidden h-5 items-center rounded-md px-2 font-sans text-[11px] leading-none text-terminal-muted ring-1 ring-white/[0.1] ring-inset @min-[720px]/kart:flex"
+              >
+                Esc
+              </kbd>
+            )}
+            {big && (
+              <button
+                type="button"
+                data-pencere-kapat
+                onClick={(e) => {
+                  e.stopPropagation();
+                  p.toggle(r.id);
+                }}
+                aria-label={teamExtraText.closeEsc}
+                title={teamExtraText.closeEsc}
+                className="basilir flex size-8 items-center justify-center rounded-md text-terminal-muted transition-colors duration-(--sure-hizli) ease-out outline-none hover:bg-white/[0.08] hover:text-terminal-fg focus-visible:ring-1 focus-visible:ring-white/25"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+            {termView && (
+              <button
+                type="button"
+                data-kart-buyut
+                title={`${teamExtraText.expand} — ${r.label}`}
+                aria-label={teamExtraText.openNamedTerminal(r.label)}
+                className="-mr-1 flex rounded-lg p-1 text-terminal-muted transition-[color,background-color] duration-(--sure-hizli) ease-out hover:bg-white/[0.08] hover:text-terminal-fg focus-visible:ring-1 focus-visible:ring-white/25 focus-visible:outline-none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (cardRef.current) openUp(cardRef.current);
+                }}
+              >
+                <Maximize2 className="size-3" />
+              </button>
+            )}
+          </span>
+        </header>
+        {big && (
+          <WorkerPanel
+            role={r.id}
+            member={member}
+            token={p.context?.context}
+            dump={p.context?.contextDump}
+            task={p.task}
+            color={cardColor}
+            running={state === "calisiyor" || state === "bekliyor"}
+            fake={p.fake}
+          />
         )}
-      >
-        {/* Ayrıntılı görünümde ızgarada terminal gizli ama bağlı kalır (çizilmez); büyütünce görünür. */}
-        {!big && !termView && state === "bekliyor" && (
-          <div className="kart-orta animate-ortu pointer-events-none absolute inset-0 z-10 flex flex-col justify-center px-4 pb-7">
-            <CardPending
-              text={badge.kind === "onay" ? teamExtraText.approvalWaiting : teamExtraText.cevapBekliyor}
-              cevap={answer}
-              onReply={reply}
-              onTerminal={() => p.toggle(r.id)}
+        {mixed && (
+          <CardSummary
+            state={state}
+            ilerleme={progress(p.task, member)}
+            fallbackText={badge.text}
+            pendingText={pending?.summary}
+            idle={idleInfo(member, p.task)}
+            renk={cardColor}
+            stepOpen={openLayer === "adim"}
+            onStepToggle={(el) => toggleLayer("adim", el)}
+            // Bağlam ve süre özet satırının sağında: alt satır kalkar, terminale yer kalır.
+            aside={
+              <>
+                {!calm &&
+                  (waiting && waitingTime ? (
+                    <WaitingDuration time={waitingTime} />
+                  ) : (
+                    <WorkCounter
+                      bas={
+                        visibleType === "waiting" ? member?.waiting?.since : member?.turnStartedAt
+                      }
+                    />
+                  ))}
+                <span className="flex pl-2">
+                  <ContextRing
+                    token={p.context?.context}
+                    acik={openLayer === "baglam"}
+                    dim={calm}
+                    onToggle={(el) => toggleLayer("baglam", el)}
+                  />
+                </span>
+              </>
+            }
+          />
+        )}
+        <div
+          className={cn(
+            "relative min-h-0",
+            big
+              ? // Terminal kutusu: "Arkada ne var"daki çıktı kutusuyla aynı (koyu zemin, ince halka).
+                "col-start-2 row-start-2 m-3 overflow-hidden rounded-xl bg-terminal-bg shadow-(--terminal-golge) ring-1 ring-white/[0.06] ring-inset max-[1023.98px]:col-start-1 max-[1023.98px]:row-start-4"
+              : "flex-1",
+          )}
+        >
+          {/* Ayrıntılı görünümde ızgarada terminal gizli ama bağlı kalır (çizilmez); büyütünce görünür. */}
+          {!big && !termView && state === "bekliyor" && (
+            <div className="kart-orta animate-ortu pointer-events-none absolute inset-0 z-10 flex flex-col justify-center px-4 pb-7">
+              <CardPending
+                text={
+                  badge.kind === "onay"
+                    ? teamExtraText.approvalWaiting
+                    : teamExtraText.cevapBekliyor
+                }
+                cevap={answer}
+                onReply={reply}
+                onTerminal={() => p.toggle(r.id)}
+                face={
+                  <AgentFace
+                    durum={face}
+                    sira={p.sira}
+                    idle={p.idle}
+                    // Satırdaki yeri kartın gövdesiyle (cq: .kart-orta) 1366'da 56 px, 1920'de 96 px
+                    // (yüz + 2 satır seçenek gövdeye taşmadan sığar); tuval satırın 16 px üstüne ve
+                    // altına taşar, karakter yerleşimi büyütmeden iri durur.
+                    className="kart-yuz-tonu -my-4 -mr-2 -ml-3 aspect-[6/5] h-[calc(clamp(48px,min(17cqw,calc(100cqh-118px)),80px)+32px)] shrink-0"
+                  />
+                }
+              />
+            </div>
+          )}
+          {!big && !termView && state === "calisiyor" && (
+            <WorkerBody
+              ilerleme={progress(p.task, member)}
+              fallbackText={badge.text}
+              renk={cardColor}
+              stepOpen={openLayer === "adim"}
+              onStepToggle={(el) => toggleLayer("adim", el)}
               face={
                 <AgentFace
                   durum={face}
                   sira={p.sira}
                   idle={p.idle}
-                  // Satırdaki yeri kartın gövdesiyle (cq: .kart-orta) 1366'da 56 px, 1920'de 96 px
-                  // (yüz + 2 satır seçenek gövdeye taşmadan sığar); tuval satırın 16 px üstüne ve
-                  // altına taşar, karakter yerleşimi büyütmeden iri durur.
-                  className="kart-yuz-tonu -my-4 -mr-2 -ml-3 aspect-[6/5] h-[calc(clamp(48px,min(17cqw,calc(100cqh-118px)),80px)+32px)] shrink-0"
+                  // Köşede: tuval zıplama payıyla karakterden büyük; başlığın sağında durur. 1366'daki
+                  // kartta (iç 132 px) 22cqw; kart uzadıkça büyür ve başlıkla ilerleme arasını doldurur.
+                  // Boyu iç yükseklikten ilerleme ve ara (74 px) düşülerek sınırlı: çubuğun üstüne inmez.
+                  className="-mt-2 -mr-2 aspect-[6/5] w-[clamp(60px,min(calc(22cqw+(100cqh-132px)*0.4),calc((100cqh-74px)*1.2)),150px)] shrink-0 self-start"
                 />
               }
             />
-          </div>
-        )}
-        {!big && !termView && state === "calisiyor" && (
-          <WorkerBody
-            ilerleme={progress(p.task, member)}
-            fallbackText={badge.text}
-            renk={cardColor}
-            stepOpen={openLayer === "adim"}
-            onStepToggle={(el) => toggleLayer("adim", el)}
-            face={
-              <AgentFace
-                durum={face}
-                sira={p.sira}
-                idle={p.idle}
-                // Köşede: tuval zıplama payıyla karakterden büyük; başlığın sağında durur. 1366'daki
-                // kartta (iç 132 px) 22cqw; kart uzadıkça büyür ve başlıkla ilerleme arasını doldurur.
-                // Boyu iç yükseklikten ilerleme ve ara (74 px) düşülerek sınırlı: çubuğun üstüne inmez.
-                className="-mt-2 -mr-2 aspect-[6/5] w-[clamp(60px,min(calc(22cqw+(100cqh-132px)*0.4),calc((100cqh-74px)*1.2)),150px)] shrink-0 self-start"
-              />
-            }
-          />
-        )}
-        {calm && !termView && (
-          <IdleBody
-            kapali={closed}
-            etiket={
-              badge.kind === "yenileniyor"
-                ? STATUS.yenileniyor.etiket
-                : p.status === "kopuk"
-                  ? teamExtraText.noConnection
-                  : teamExtraText.toOpen
-            }
-            bilgi={idleInfo(member, p.task)}
-          />
-        )}
-        {/* Sahte veride terminal bağlanmaz; terminal görünümünde ve pencerede deneme koordinatörüne bağlanır. */}
-        {(!p.fake || showsTerminal(p.view) || big) && (
-          <TerminalPane
-            role={r.id}
-            port={p.port}
-            buyuk={big}
-            hidden={!big && !termView}
-            focusSignal={p.odak}
-            onState={(s) => p.onState(r.id, s)}
-            onRestartRef={(fn) => p.onRestartRef(r.id, fn)}
-          />
-        )}
-      </div>
-      {openLayer === "adim" && (
-        <CardLayer baslik={teamExtraText.adimlar} trigger={trigger} width={360} onClose={closeLayer}>
-          <StepList adimlar={p.task?.steps ?? []} renk={cardColor} />
-        </CardLayer>
-      )}
-      {openLayer === "baglam" && (
-        <CardLayer
-          baslik={teamExtraText.baglam}
-          ek={lastMeasurementText(p.context?.contextDump?.context)}
-          trigger={trigger}
-          width={320}
-          onClose={closeLayer}
-        >
-          <ContextView
-            rol={r.id}
-            token={p.context?.context}
-            dump={p.context?.contextDump}
-            fake={p.fake}
-          />
-        </CardLayer>
-      )}
-      {/* Alt satır: solda bağlam halkası, ortada yardımcılar, sağda süre (ızgarada). */}
-      {!big && !termView && (
-        <span className="pointer-events-none absolute bottom-2.5 left-4 z-20 flex">
-          <ContextRing
-            token={p.context?.context}
-            acik={openLayer === "baglam"}
-            dim={calm}
-            onToggle={(el) => toggleLayer("baglam", el)}
-          />
-        </span>
-      )}
-      {!big && !calm && !termView && <HelperMarker sayi={member?.helpers ?? 0} fable={member?.fableHelpers ?? 0} />}
-      {!big && !calm && !termView && (
-        <span className="pointer-events-none absolute right-4 bottom-3 z-10 flex">
-          {waiting && waitingTime ? (
-            <WaitingDuration time={waitingTime} />
-          ) : (
-            // Bekliyor: süre beklemenin başından (ağır işin başlaması, teslim anı).
-            <WorkCounter bas={visibleType === "waiting" ? member?.waiting?.since : member?.turnStartedAt} />
           )}
-        </span>
-      )}
-    </section>
+          {calm && !termView && (
+            <IdleBody
+              kapali={closed}
+              etiket={
+                badge.kind === "yenileniyor"
+                  ? STATUS.yenileniyor.etiket
+                  : p.status === "kopuk"
+                    ? teamExtraText.noConnection
+                    : teamExtraText.toOpen
+              }
+              bilgi={idleInfo(member, p.task)}
+            />
+          )}
+          {/* Sahte veride terminal bağlanmaz; terminal görünümünde ve pencerede deneme koordinatörüne bağlanır. */}
+          {(!p.fake || showsTerminal(p.view) || big) && (
+            <TerminalPane
+              role={r.id}
+              port={p.port}
+              buyuk={big}
+              hidden={!big && !termView}
+              focusSignal={p.odak}
+              onState={(s) => p.onState(r.id, s)}
+              onRestartRef={(fn) => p.onRestartRef(r.id, fn)}
+            />
+          )}
+        </div>
+        {openLayer === "adim" && (
+          <CardLayer
+            baslik={teamExtraText.adimlar}
+            trigger={trigger}
+            width={360}
+            onClose={closeLayer}
+          >
+            <StepList adimlar={p.task?.steps ?? []} renk={cardColor} />
+          </CardLayer>
+        )}
+        {openLayer === "baglam" && (
+          <CardLayer
+            baslik={teamExtraText.baglam}
+            ek={lastMeasurementText(p.context?.contextDump?.context)}
+            trigger={trigger}
+            width={320}
+            onClose={closeLayer}
+          >
+            <ContextView
+              rol={r.id}
+              token={p.context?.context}
+              dump={p.context?.contextDump}
+              fake={p.fake}
+            />
+          </CardLayer>
+        )}
+        {/* Alt satır: solda bağlam halkası, ortada yardımcılar, sağda süre (ızgarada). */}
+        {!big && !termView && (
+          <span className="pointer-events-none absolute bottom-2.5 left-4 z-20 flex">
+            <ContextRing
+              token={p.context?.context}
+              acik={openLayer === "baglam"}
+              dim={calm}
+              onToggle={(el) => toggleLayer("baglam", el)}
+            />
+          </span>
+        )}
+        {!big && !calm && !termView && (
+          <HelperMarker sayi={member?.helpers ?? 0} fable={member?.fableHelpers ?? 0} />
+        )}
+        {!big && !calm && !termView && (
+          <span className="pointer-events-none absolute right-4 bottom-3 z-10 flex">
+            {waiting && waitingTime ? (
+              <WaitingDuration time={waitingTime} />
+            ) : (
+              // Bekliyor: süre beklemenin başından (ağır işin başlaması, teslim anı).
+              <WorkCounter
+                bas={visibleType === "waiting" ? member?.waiting?.since : member?.turnStartedAt}
+              />
+            )}
+          </span>
+        )}
+      </section>
     </>
   );
 });

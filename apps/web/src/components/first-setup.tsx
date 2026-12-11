@@ -36,7 +36,9 @@ export function useRoleName(): (role: string) => string {
  * açılışındaki kurulumdan gelir; Ayarlar'da değişen çalışan sayısı, ad ve model yeniden yüklemeden
  * burada görünür. Ekipten çıkıp işi bitene dek açık kalan çalışan da listede kalır.
  */
-export function useLiveRoleLabels<T extends { id: string; label: string }>(roles: readonly T[]): T[] {
+export function useLiveRoleLabels<T extends { id: string; label: string }>(
+  roles: readonly T[],
+): T[] {
   const k = useVisibleSetup();
   const leaving = useLeavingRoles();
   return useMemo(() => liveRoles(roles, k, leaving), [roles, k, leaving]);
@@ -51,7 +53,10 @@ export function withLiveLabels<T extends { id: string; label: string }>(
 }
 
 /** Metindeki `@calisan6` gibi teknik kimlikleri görünen adla değiştirir (bilinmeyen @ dokunulmaz). */
-export function replaceIdsWithNames(text: string, names: Record<string, string> | undefined): string {
+export function replaceIdsWithNames(
+  text: string,
+  names: Record<string, string> | undefined,
+): string {
   if (!names) return text;
   return text.replace(/@([a-z][a-z0-9-]*)/g, (full, role: string) => names[role] ?? full);
 }

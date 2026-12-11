@@ -91,7 +91,11 @@ export function taskChangeDecision(
     return { kind: "ilet", neden: "continuation of the same task" };
   // Aynı proje, konu değişmiyor: çalışan son mesajdan sonra teslim etmediyse (koordinatöre "bitti"
   // ya da `calisma teslim`) iş sürüyor. Teslim edip boşa düştüyse [devam]'sız mesaj yeni iştir.
-  if (last?.project && fresh.project === last.project && (!fresh.konu || fresh.konu === last.konu)) {
+  if (
+    last?.project &&
+    fresh.project === last.project &&
+    (!fresh.konu || fresh.konu === last.konu)
+  ) {
     const submit = member.lastDelivery ? Date.parse(member.lastDelivery) : NaN;
     if (!(submit >= last.time))
       return { kind: "ilet", neden: "same project, task not yet delivered" };
@@ -257,7 +261,8 @@ export class TaskChangeWatcher {
     const fresh = taskInfo(text);
     // Aynı koordinatörün etiketsiz ya da [devam] mesajı önceki işin proje/konusunu korur.
     const previous = this.owners.get(id);
-    const proceed = previous?.coordinator === sender && (fresh.devam || (!fresh.konu && !fresh.project));
+    const proceed =
+      previous?.coordinator === sender && (fresh.devam || (!fresh.konu && !fresh.project));
     const owner: TaskOwner = {
       coordinator: sender,
       project: fresh.project ?? (proceed ? previous.project : null) ?? coordinatorProject(sender),

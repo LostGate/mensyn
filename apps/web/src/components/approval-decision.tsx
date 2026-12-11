@@ -18,7 +18,11 @@ type Decision = "onaylandi" | "revize" | "reddedildi";
 const result = (d: Decision): { metin: string; simge: typeof Check; renk: string } =>
   ({
     onaylandi: { metin: texts.onaylar.durum.onaylandi, simge: Check, renk: "text-status-done" },
-    revize: { metin: texts.onaylar.durum.revizede, simge: PencilLine, renk: "text-foreground-soft" },
+    revize: {
+      metin: texts.onaylar.durum.revizede,
+      simge: PencilLine,
+      renk: "text-foreground-soft",
+    },
     reddedildi: { metin: texts.onaylar.durum.reddedildi, simge: X, renk: "text-status-error" },
   })[d];
 

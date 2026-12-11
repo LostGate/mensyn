@@ -11,7 +11,15 @@ const status = {
   t: "durum",
   commit: "x",
   pid: 1,
-  members: [{ id: "calisan1", open: true, busy: false, lastOutputAt: 5, action: { kind: "onay", time: "z" } }],
+  members: [
+    {
+      id: "calisan1",
+      open: true,
+      busy: false,
+      lastOutputAt: 5,
+      action: { kind: "onay", time: "z" },
+    },
+  ],
   messages: [{ id: "m1", sender: "calisan1", recipient: "koordinator", time: "z" }],
   adresler: [],
 };
@@ -23,14 +31,25 @@ describe("terminal sunucusu durum kablosu", () => {
     expect(old.open).toBe(true);
     expect(old).not.toHaveProperty("acik");
     expect(old.eylem).toEqual({ tur: "onay", zaman: "z" });
-    expect((wire.mesajlar as Record<string, unknown>[])[0]).toMatchObject({ kimden: "calisan1", kime: "koordinator" });
+    expect((wire.mesajlar as Record<string, unknown>[])[0]).toMatchObject({
+      kimden: "calisan1",
+      kime: "koordinator",
+    });
     expect((wire.members as Record<string, unknown>[])[0]).toMatchObject({ open: true });
   });
 
   it("yeni koordinatör eski sunucunun durumunu okur", () => {
     const fromOld = {
       t: "durum",
-      uyeler: [{ id: "calisan1", open: true, busy: false, lastOutputAt: 5, eylem: { tur: "onay", zaman: "z" } }],
+      uyeler: [
+        {
+          id: "calisan1",
+          open: true,
+          busy: false,
+          lastOutputAt: 5,
+          eylem: { tur: "onay", zaman: "z" },
+        },
+      ],
       mesajlar: [],
     };
     const m = withNewKeys<{ members: Record<string, unknown>[] }>(fromOld, STATUS_WIRE_KEYS);

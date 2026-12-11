@@ -52,7 +52,9 @@ registerProcessor("mikrofon-seviye", MikrofonSeviye);
 `;
 
 export async function setupMicrophoneLevel(ctx: BaseAudioContext): Promise<AudioWorkletNode> {
-  const url = URL.createObjectURL(new Blob([MICROPHONE_LEVEL_WORKLET], { type: "text/javascript" }));
+  const url = URL.createObjectURL(
+    new Blob([MICROPHONE_LEVEL_WORKLET], { type: "text/javascript" }),
+  );
   try {
     await ctx.audioWorklet.addModule(url);
   } finally {

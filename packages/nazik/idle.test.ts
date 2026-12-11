@@ -29,7 +29,11 @@ function run(
     cpu += s.cpu ?? 0;
     writing += s.yazma ?? 0;
     const t = (i + 1) * 10_000;
-    const r = trace.measure(example(s.fresh), { now: t, duraklatildi: s.duraklatildi, ownerDead: s.ownerDead });
+    const r = trace.measure(example(s.fresh), {
+      now: t,
+      duraklatildi: s.duraklatildi,
+      ownerDead: s.ownerDead,
+    });
     if (r.event) events.push({ t, event: r.event });
   });
   return { trace, events };

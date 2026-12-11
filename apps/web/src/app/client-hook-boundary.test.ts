@@ -15,7 +15,8 @@ function files(root: string): string[] {
     if (name === "node_modules" || name.startsWith(".")) continue;
     const path = join(root, name);
     if (statSync(path).isDirectory()) out.push(...files(path));
-    else if (/\.tsx?$/.test(name) && !/\.(test|spec)\.tsx?$/.test(name) && !name.endsWith(".d.ts")) out.push(path);
+    else if (/\.tsx?$/.test(name) && !/\.(test|spec)\.tsx?$/.test(name) && !name.endsWith(".d.ts"))
+      out.push(path);
   }
   return out;
 }
@@ -66,7 +67,10 @@ function violations(): string[] {
       for (const part of names!.split(",")) {
         const p = part.trim().replace(/^type\s+/, "");
         if (!p || part.trim().startsWith("type ")) continue;
-        const local = p.split(/\s+as\s+/).pop()!.trim();
+        const local = p
+          .split(/\s+as\s+/)
+          .pop()!
+          .trim();
         const real = p.split(/\s+as\s+/)[0]!.trim();
         if (!/^use[A-Z]/.test(real)) continue;
         if (isReact && !REACT_CLIENT.has(real)) continue;
@@ -90,6 +94,8 @@ describe("sunucu/istemci sınırı", () => {
     expect(isClient(k)).toBe(false);
     expect(k).not.toMatch(/useRoleName/);
     expect(k).toMatch(/<OpenerRole rol=\{card\.role\} \/>/);
-    expect(isClient(readFileSync(join(SRC, "components/meeting/opening-role.tsx"), "utf8"))).toBe(true);
+    expect(isClient(readFileSync(join(SRC, "components/meeting/opening-role.tsx"), "utf8"))).toBe(
+      true,
+    );
   });
 });

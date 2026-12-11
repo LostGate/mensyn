@@ -8,7 +8,8 @@ import { dirname } from "node:path";
 import { writeAtomic } from "./write-json.mjs";
 import { dataPath } from "./root.mjs";
 
-export const FOCUS_FILE = () => (process.env.THROTTLE_FOCUS ?? process.env.NAZIK_ODAK) || dataPath("nazik-odak.json");
+export const FOCUS_FILE = () =>
+  (process.env.THROTTLE_FOCUS ?? process.env.NAZIK_ODAK) || dataPath("nazik-odak.json");
 export const FOCUS_DEFAULT_MINUTES = 30;
 /** Unutulan odak ekibi saatlerce bekletmesin. */
 export const FOCUS_MAX_MINUTES = 240;

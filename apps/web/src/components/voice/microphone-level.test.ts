@@ -15,21 +15,28 @@ function processor(speed = 48_000): { p: Processor; gains: number[] } {
       postMessage: (m: { kazanc: number }) => gains.push(m.kazanc),
     };
   }
-  new Function("AudioWorkletProcessor", "registerProcessor", "sampleRate", MICROPHONE_LEVEL_WORKLET)(
-    Base,
-    (_name: string, s: new () => Processor) => (ProcessorClass = s),
-    speed,
-  );
+  new Function(
+    "AudioWorkletProcessor",
+    "registerProcessor",
+    "sampleRate",
+    MICROPHONE_LEVEL_WORKLET,
+  )(Base, (_name: string, s: new () => Processor) => (ProcessorClass = s), speed);
   return { p: new ProcessorClass!(), gains };
 }
 
 /** `sn` saniyelik sinüsü 128'lik bloklarla işler; çıkışı döndürür. */
-function handleMessage(p: Processor, amplitude: number, seconds: number, speed = 48_000): Float32Array {
+function handleMessage(
+  p: Processor,
+  amplitude: number,
+  seconds: number,
+  speed = 48_000,
+): Float32Array {
   const n = Math.round((speed * seconds) / 128) * 128;
   const out = new Float32Array(n);
   for (let o = 0; o < n; o += 128) {
     const g = new Float32Array(128);
-    for (let i = 0; i < 128; i++) g[i] = amplitude * Math.sin((2 * Math.PI * 220 * (o + i)) / speed);
+    for (let i = 0; i < 128; i++)
+      g[i] = amplitude * Math.sin((2 * Math.PI * 220 * (o + i)) / speed);
     const c = new Float32Array(128);
     p.process([[g]], [[c]]);
     out.set(c, o);

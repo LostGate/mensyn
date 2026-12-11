@@ -33,7 +33,9 @@ export function duration(ms: number): string {
   if (seconds < 60) return backgroundExtraText.seconds(seconds);
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return backgroundExtraText.dk(minutes);
-  return minutes % 60 ? backgroundExtraText.hoursMinutes(Math.floor(minutes / 60), minutes % 60) : backgroundExtraText.hours(Math.floor(minutes / 60));
+  return minutes % 60
+    ? backgroundExtraText.hoursMinutes(Math.floor(minutes / 60), minutes % 60)
+    : backgroundExtraText.hours(Math.floor(minutes / 60));
 }
 
 /** Kare başı süre: "5,4 sn", "14 sn", "1 dk 20 sn" */
@@ -41,11 +43,16 @@ export function frameDuration(ms: number): string {
   if (ms >= 60_000) {
     const minutes = Math.floor(ms / 60_000);
     const seconds = Math.round((ms % 60_000) / 1000);
-    return seconds ? backgroundExtraText.minutesSeconds(minutes, seconds) : backgroundExtraText.dk(minutes);
+    return seconds
+      ? backgroundExtraText.minutesSeconds(minutes, seconds)
+      : backgroundExtraText.dk(minutes);
   }
   const fraction = ms < 10_000 ? 1 : 0;
   return backgroundExtraText.seconds(
-    (ms / 1000).toLocaleString(local(), { minimumFractionDigits: fraction, maximumFractionDigits: fraction }),
+    (ms / 1000).toLocaleString(local(), {
+      minimumFractionDigits: fraction,
+      maximumFractionDigits: fraction,
+    }),
   );
 }
 

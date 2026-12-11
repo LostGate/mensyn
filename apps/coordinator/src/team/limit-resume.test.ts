@@ -28,9 +28,11 @@ import {
 } from "./limit-resume";
 import { readSessions } from "./terminals";
 
-// Çalışan kaydı örneği (Claude Code JSONL biçimi, kimlikler uydurma): satır 14 limit hatası (resetsAt 1793640600 = 20:30 TSİ),
-// 15 "continuing automatically at 8:30pm", 16 tur sonu; 17–21 Claude Code'un kendi devamı.
-const EXAMPLE = readFileSync(join(__dirname, "limit-resume.sample.jsonl"), "utf8").trim().split("\n");
+// Çalışan kaydı örneği (Claude Code JSONL biçimi, kimlikler uydurma): satır 14 limit hatası (resetsAt 1793640600 = 17:30 UTC),
+// 15 "continuing automatically at 5:30pm", 16 tur sonu; 17–21 Claude Code'un kendi devamı.
+const EXAMPLE = readFileSync(join(__dirname, "limit-resume.sample.jsonl"), "utf8")
+  .trim()
+  .split("\n");
 const ATLIMIT = EXAMPLE.slice(0, 16);
 const RESET = Date.parse("2026-11-02T17:30:00.000Z");
 
@@ -64,13 +66,13 @@ describe("limitDurumu (gerçek kayıt)", () => {
   it("limit kaydı son anlamlı kayıtsa limitte; saat quotaLimits.resetsAt'ten", () => {
     const l = limitStatus(ATLIMIT);
     expect(l).not.toBeNull();
-    expect(l!.metin).toBe("You've hit your session limit · resets 8:30pm (Europe/Istanbul)");
+    expect(l!.metin).toBe("You've hit your session limit · resets 5:30pm (UTC)");
     expect(l!.sifirlanma).toBe(new Date(RESET).toISOString());
     expect(l!.tur).toBe("five_hour");
     expect(l!.zaman).toBe("2026-11-02T17:16:10.571Z");
   });
 
-  it("metinden çıkan saat resetsAt ile aynı (Europe/Istanbul, 8:30pm = 17:30Z)", () => {
+  it("metinden çıkan saat resetsAt ile aynı (UTC, 5:30pm = 17:30Z)", () => {
     const l = limitStatus(ATLIMIT)!;
     expect(fromTextReset(l.metin, Date.parse(l.zaman))).toBe(RESET);
   });
@@ -205,9 +207,7 @@ describe("sonrakiDeneme", () => {
     expect(nextAttempt(b({}))).toBe(Date.parse("2026-12-02T04:30:00Z") + RESET_SHARE_MS);
   });
   it("saat yoksa kayıttan yoklama aralığı sonra", () => {
-    expect(nextAttempt(b({ sifirlanma: null }))).toBe(
-      Date.parse("2026-12-02T01:00:00Z") + POLL_MS,
-    );
+    expect(nextAttempt(b({ sifirlanma: null }))).toBe(Date.parse("2026-12-02T01:00:00Z") + POLL_MS);
   });
   it("gönderim yine limite çarptı, yeni saat gelmediyse gönderimden yoklama aralığı sonra (döngü yok)", () => {
     const g = "2026-12-02T04:35:00.000Z";
@@ -517,7 +517,7 @@ describe("uçtan uca: gerçek limit kaydı → bekleme → devam mesajı", () =>
     const stateDir = join(root, "ekip");
     const projects = join(root, "projects");
     const cwd = "C:\\workspace";
-    const sid = "09739a9f-3042-4fa4-b853-5e24a9472599";
+    const sid = "00000000-0000-4000-8000-000000000001";
     mkdirSync(stateDir, { recursive: true });
     mkdirSync(join(projects, cwd.replace(/[^a-zA-Z0-9]/g, "-")), { recursive: true });
     const recordPath = join(projects, cwd.replace(/[^a-zA-Z0-9]/g, "-"), `${sid}.jsonl`);

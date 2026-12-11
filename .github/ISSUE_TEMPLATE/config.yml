@@ -3,6 +3,9 @@ contact_links:
   - name: Questions and ideas
     url: https://github.com/LostGate/mensyn/discussions
     about: Ask how something works, share what you built or discuss an idea before opening an issue.
+  - name: Report a code of conduct problem
+    url: https://github.com/LostGate/mensyn/blob/main/CODE_OF_CONDUCT.md#enforcement
+    about: Report it privately through GitHub (Report content), not in a public issue.
   - name: Report a security problem
     url: https://github.com/LostGate/mensyn/security/advisories/new
     about: Please report vulnerabilities privately, not in a public issue.

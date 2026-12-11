@@ -13,12 +13,7 @@ import { defaultMigrationsFolder } from "@workspace/db/migrations";
 import { createLogger } from "../logger";
 import { PERMISSION_PROMPT_334 } from "./permission-screen.samples";
 import { resetTeamActivity, writeTeamActivity } from "./queue-dispatcher";
-import {
-  TOKEN_TITLE,
-  infoFile,
-  type ServerMessage,
-  type MemberStatus,
-} from "./terminal-server";
+import { TOKEN_TITLE, infoFile, type ServerMessage, type MemberStatus } from "./terminal-server";
 import { RemoteTeam } from "./remote-team";
 
 async function wait<T>(fn: () => T | undefined | null | false, ms = 10_000): Promise<T> {

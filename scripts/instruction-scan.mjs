@@ -64,7 +64,8 @@ const RECORD_TITLES = ["## Retler (Onaylar sayfası)"];
 
 const TURKISH_LETTER = /[çğıöşüÇĞİÖŞÜ]/u;
 /** Yalnız ASCII harfli Türkçe cümleyi de yakalamak için sık bağlaçlar (kod aralıkları dışında). */
-const TURKISH_WORD = /(?<![\p{L}\d_-])(?:ve|ile|veya|olarak|gibi|yoksa|sonra|yalniz|degil)(?![\p{L}\d_-])/iu;
+const TURKISH_WORD =
+  /(?<![\p{L}\d_-])(?:ve|ile|veya|olarak|gibi|yoksa|sonra|yalniz|degil)(?![\p{L}\d_-])/iu;
 
 const kac = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -72,21 +73,31 @@ const kac = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function oldCommandPatterns() {
   const out = [];
   const newFlags = new Set();
-  for (const t of Object.values(COMMANDS)) for (const y of Object.keys(t.bayrak ?? {})) newFlags.add(y);
+  for (const t of Object.values(COMMANDS))
+    for (const y of Object.keys(t.bayrak ?? {})) newFlags.add(y);
   for (const [old, t] of Object.entries(COMMANDS)) {
     const subs = Object.values(t.alt ?? {}).filter((a) => !Object.hasOwn(t.alt ?? {}, a));
     if (old !== t.yeni) {
       // Komut adı tek başına, kod aralığının ya da satırın başında (`nazik`, `calisma …`).
-      out.push({ ad: `komut ${old}`, kalip: new RegExp(`(?:^|[\`"'(])${kac(old)}(?=[\\s\`])`, "mu") });
+      out.push({
+        ad: `komut ${old}`,
+        kalip: new RegExp(`(?:^|[\`"'(])${kac(old)}(?=[\\s\`])`, "mu"),
+      });
     }
     if (subs.length)
       out.push({
         ad: `alt komut ${old} ${subs.join("|")}`,
-        kalip: new RegExp(`(?<![\\p{L}\\d_-])${kac(old)}\\s+(?:${subs.map(kac).join("|")})(?![\\p{L}\\d_-])`, "u"),
+        kalip: new RegExp(
+          `(?<![\\p{L}\\d_-])${kac(old)}\\s+(?:${subs.map(kac).join("|")})(?![\\p{L}\\d_-])`,
+          "u",
+        ),
       });
     for (const b of Object.values(t.bayrak ?? {}))
       if (!newFlags.has(b))
-        out.push({ ad: `bayrak ${b}`, kalip: new RegExp(`(?<![\\p{L}\\d_-])${kac(b)}(?![\\p{L}\\d_-])`, "u") });
+        out.push({
+          ad: `bayrak ${b}`,
+          kalip: new RegExp(`(?<![\\p{L}\\d_-])${kac(b)}(?![\\p{L}\\d_-])`, "u"),
+        });
   }
   out.push({ ad: "işaret # nazik-hafif", kalip: /#\s*nazik-hafif/ });
   return out;
@@ -167,9 +178,11 @@ export function scanText(text) {
     // Bilgi tabanı bağlantıları ([[ders-adi]]) ders dosyalarının adıdır; veri, çevrilmez.
     const disconnected = s.replace(/\[\[[^\]]*\]\]/g, " ");
     for (const k of commands)
-      if (k.kalip.test(disconnected)) findings.push({ satir: i + 1, tur: "komut", ad: k.ad, metin: raw.trim() });
+      if (k.kalip.test(disconnected))
+        findings.push({ satir: i + 1, tur: "komut", ad: k.ad, metin: raw.trim() });
     for (const k of folders)
-      if (k.kalip.test(disconnected)) findings.push({ satir: i + 1, tur: "klasör", ad: k.ad, metin: raw.trim() });
+      if (k.kalip.test(disconnected))
+        findings.push({ satir: i + 1, tur: "klasör", ad: k.ad, metin: raw.trim() });
     const plain = disconnected.replace(/`[^`]*`/g, " ");
     if (TURKISH_LETTER.test(disconnected) || TURKISH_WORD.test(plain))
       findings.push({ satir: i + 1, tur: "türkçe", ad: "çevrilmemiş metin", metin: raw.trim() });
@@ -201,7 +214,8 @@ export function defaultTargets(system = SYSTEM) {
  * hariç), rehber ve dizin. Eski ya da yeni düzenle çalışır.
  */
 export function knowledgeBaseTargets(kb) {
-  const first = (...names) => names.map((a) => join(kb, a)).find((p) => existsSync(p)) ?? join(kb, names[0]);
+  const first = (...names) =>
+    names.map((a) => join(kb, a)).find((p) => existsSync(p)) ?? join(kb, names[0]);
   const rules = first("rules", "kurallar");
   const identity = first("identity", "kimlik");
   return [
@@ -228,7 +242,9 @@ export function report(result, root = SYSTEM) {
   const lines = [];
   for (const { dosya: file, bulgular: findings } of result)
     for (const b of findings)
-      lines.push(`${relative(root, file)}:${b.satir}  [${b.tur}] ${b.ad}  ${b.metin.slice(0, 120)}`);
+      lines.push(
+        `${relative(root, file)}:${b.satir}  [${b.tur}] ${b.ad}  ${b.metin.slice(0, 120)}`,
+      );
   return `${lines.length} bulgu:\n${lines.join("\n")}`;
 }
 

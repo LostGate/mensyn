@@ -61,7 +61,11 @@ const asRule = (r: string | KeyRule): KeyRule => (typeof r === "string" ? { to: 
 const newName = (table: KeyTable, oldKey: string): string => asRule(table[oldKey]!).to ?? oldKey;
 
 /** Tek bir alanı yeni adıyla, yoksa eski adıyla okur. */
-export function readKey<T = unknown>(obj: unknown, newKey: string, ...oldKeys: string[]): T | undefined {
+export function readKey<T = unknown>(
+  obj: unknown,
+  newKey: string,
+  ...oldKeys: string[]
+): T | undefined {
   if (!isPlainObject(obj)) return undefined;
   if (Object.hasOwn(obj, newKey)) return obj[newKey] as T;
   for (const k of oldKeys) if (Object.hasOwn(obj, k)) return obj[k] as T;
@@ -80,7 +84,8 @@ export function withOldKeys<T = Record<string, unknown>>(value: unknown, table: 
   if (Array.isArray(value)) return value.map((v) => withOldKeys(v, table)) as T;
   if (!isPlainObject(value)) return value as T;
   const byNew = new Map<string, { old: string; rule: KeyRule }>();
-  for (const [oldKey, rule] of Object.entries(table)) byNew.set(newName(table, oldKey), { old: oldKey, rule: asRule(rule) });
+  for (const [oldKey, rule] of Object.entries(table))
+    byNew.set(newName(table, oldKey), { old: oldKey, rule: asRule(rule) });
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value)) {
     const hit = byNew.get(k);
@@ -99,7 +104,8 @@ export function withBothKeys<T = Record<string, unknown>>(value: unknown, table:
   if (Array.isArray(value)) return value.map((v) => withBothKeys(v, table)) as T;
   if (!isPlainObject(value)) return value as T;
   const byNew = new Map<string, { old: string; rule: KeyRule }>();
-  for (const [oldKey, rule] of Object.entries(table)) byNew.set(newName(table, oldKey), { old: oldKey, rule: asRule(rule) });
+  for (const [oldKey, rule] of Object.entries(table))
+    byNew.set(newName(table, oldKey), { old: oldKey, rule: asRule(rule) });
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value)) {
     const hit = byNew.get(k);
@@ -109,7 +115,8 @@ export function withBothKeys<T = Record<string, unknown>>(value: unknown, table:
       out[k] = hit.rule.keys ? withBothKeys(v, hit.rule.keys) : v;
     } else {
       out[k] = v;
-      if (!Object.hasOwn(value, hit.old)) out[hit.old] = hit.rule.keys ? withOldKeys(v, hit.rule.keys) : v;
+      if (!Object.hasOwn(value, hit.old))
+        out[hit.old] = hit.rule.keys ? withOldKeys(v, hit.rule.keys) : v;
     }
   }
   return out as T;

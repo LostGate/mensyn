@@ -37,11 +37,56 @@ export interface KindProfile {
 // Video Studio fps: teslim edilen Inside Look videosu 60 fps (ffprobe, 2026-11-16) ve video.md 60 fps diyor;
 // teknik.md:3 deki 30 fps eski. Durağan süreler çıta tempo tablosundan.
 export const KINDS: Record<string, KindProfile> = {
-  "video-projesi": { width: 1080, height: 1920, fps: 60, staticSeconds: 1.5, lufs: -14, peakDbtp: -1, minBitRate: 10e6, vertical: true },
-  "ornek-proje-reel": { width: 1080, height: 1920, fps: 30, staticSeconds: 3, lufs: -14, peakDbtp: -1, minBitRate: 10e6, vertical: true },
-  "ornek-proje-film": { width: 1920, height: 1080, fps: 30, staticSeconds: 3, lufs: -14, peakDbtp: -1, minBitRate: 12e6, vertical: false },
-  "uygulama-tanitim": { width: 1920, height: 1080, fps: null, staticSeconds: 3, lufs: -14, peakDbtp: -1, minBitRate: 8e6, vertical: false },
-  genel: { width: 1080, height: 1920, fps: null, staticSeconds: 3, lufs: -14, peakDbtp: -1, minBitRate: 8e6, vertical: true },
+  "video-projesi": {
+    width: 1080,
+    height: 1920,
+    fps: 60,
+    staticSeconds: 1.5,
+    lufs: -14,
+    peakDbtp: -1,
+    minBitRate: 10e6,
+    vertical: true,
+  },
+  "ornek-proje-reel": {
+    width: 1080,
+    height: 1920,
+    fps: 30,
+    staticSeconds: 3,
+    lufs: -14,
+    peakDbtp: -1,
+    minBitRate: 10e6,
+    vertical: true,
+  },
+  "ornek-proje-film": {
+    width: 1920,
+    height: 1080,
+    fps: 30,
+    staticSeconds: 3,
+    lufs: -14,
+    peakDbtp: -1,
+    minBitRate: 12e6,
+    vertical: false,
+  },
+  "uygulama-tanitim": {
+    width: 1920,
+    height: 1080,
+    fps: null,
+    staticSeconds: 3,
+    lufs: -14,
+    peakDbtp: -1,
+    minBitRate: 8e6,
+    vertical: false,
+  },
+  genel: {
+    width: 1080,
+    height: 1920,
+    fps: null,
+    staticSeconds: 3,
+    lufs: -14,
+    peakDbtp: -1,
+    minBitRate: 8e6,
+    vertical: true,
+  },
 };
 
 // ---------- ffmpeg çıktısı ayrıştırma ----------
@@ -168,7 +213,10 @@ export function zk(seconds: number): string {
 }
 
 /** Ortalama parlaklıkta (0–255) bir örnekten ötekine `esik`ten büyük sıçrama. */
-export function brightnessSpikes(frames: MetaFrame[], threshold = 50): { t: number; difference: number }[] {
+export function brightnessSpikes(
+  frames: MetaFrame[],
+  threshold = 50,
+): { t: number; difference: number }[] {
   const result: { t: number; difference: number }[] = [];
   for (let i = 1; i < frames.length; i++) {
     const a = frames[i - 1]!.YAVG;
@@ -197,10 +245,9 @@ export function parseSubtitle(text: string): SubtitleLine[] {
   const t = text.trim().replace(/^\uFEFF/, "");
   if (t.startsWith("[") || t.startsWith("{")) {
     const raw = JSON.parse(t) as unknown;
-    const dizi = (Array.isArray(raw) ? raw : ((raw as { satirlar?: unknown[] }).satirlar ?? [])) as Record<
-      string,
-      unknown
-    >[];
+    const dizi = (
+      Array.isArray(raw) ? raw : ((raw as { satirlar?: unknown[] }).satirlar ?? [])
+    ) as Record<string, unknown>[];
     return dizi.map((s) => ({
       bas: Number(s.bas ?? s.start),
       bit: Number(s.bit ?? s.end),
@@ -214,7 +261,14 @@ export function parseSubtitle(text: string): SubtitleLine[] {
       const zi = lines.findIndex((s) => s.includes("-->"));
       if (zi < 0) return null;
       const [b, e] = lines[zi]!.split("-->");
-      return { bas: srtTime(b!), bit: srtTime(e!), metin: lines.slice(zi + 1).join("\n").trim() };
+      return {
+        bas: srtTime(b!),
+        bit: srtTime(e!),
+        metin: lines
+          .slice(zi + 1)
+          .join("\n")
+          .trim(),
+      };
     })
     .filter((s): s is SubtitleLine => !!s && Number.isFinite(s.bas) && Number.isFinite(s.bit));
 }
@@ -226,27 +280,33 @@ export interface ReadingProblem {
 }
 
 /** Çıta md. 4: ≤ 17 karakter/sn (boşluk ve noktalama dahil), satır ≤ 42 karakter, ≤ 2 satır. */
-export function readingProblems(lines: SubtitleLine[], maxKps = 17, maxLine = 42): ReadingProblem[] {
+export function readingProblems(
+  lines: SubtitleLine[],
+  maxKps = 17,
+  maxLine = 42,
+): ReadingProblem[] {
   const problem: ReadingProblem[] = [];
   for (const s of lines) {
     const linesText = s.metin.split(/\n/);
     const character = linesText.join(" ").length;
     const duration = s.bit - s.bas;
     const kps = duration > 0 ? character / duration : Number.POSITIVE_INFINITY;
-    if (kps > maxKps) problem.push({ bas: s.bas, neden: `${kps.toFixed(1)} chars/s`, metin: s.metin });
-    if (linesText.length > 2) problem.push({ bas: s.bas, neden: `${linesText.length} lines`, metin: s.metin });
+    if (kps > maxKps)
+      problem.push({ bas: s.bas, neden: `${kps.toFixed(1)} chars/s`, metin: s.metin });
+    if (linesText.length > 2)
+      problem.push({ bas: s.bas, neden: `${linesText.length} lines`, metin: s.metin });
     const long = Math.max(...linesText.map((x) => x.length));
-    if (long > maxLine) problem.push({ bas: s.bas, neden: `line of ${long} characters`, metin: s.metin });
+    if (long > maxLine)
+      problem.push({ bas: s.bas, neden: `line of ${long} characters`, metin: s.metin });
   }
   return problem;
 }
 
 /** Kompozisyon planındaki geçişlerden art arda aynı olanlar. Plan: `[{gecis}]` ya da `{sahneler:[{gecis}]}`. */
 export function transitionRepeats(plan: unknown): { sira: number; gecis: string }[] {
-  const dizi = (Array.isArray(plan) ? plan : ((plan as { sahneler?: unknown[] })?.sahneler ?? [])) as Record<
-    string,
-    unknown
-  >[];
+  const dizi = (
+    Array.isArray(plan) ? plan : ((plan as { sahneler?: unknown[] })?.sahneler ?? [])
+  ) as Record<string, unknown>[];
   const transitions = dizi.map((s) => String(s.gecis ?? s.transition ?? "")).filter(Boolean);
   const result: { sira: number; gecis: string }[] = [];
   for (let i = 1; i < transitions.length; i++)
@@ -300,7 +360,11 @@ export function voiceRiskMoments(
     if (!near) moments.push({ t: k, neden: "no sound event at the cut", agirlik: 1 });
   }
   for (const y of [...rises].sort((a, b) => b.difference - a.difference).slice(0, count))
-    moments.push({ t: y.t, neden: `sudden loudness rise +${y.difference.toFixed(0)} LU`, agirlik: y.difference / 10 });
+    moments.push({
+      t: y.t,
+      neden: `sudden loudness rise +${y.difference.toFixed(0)} LU`,
+      agirlik: y.difference / 10,
+    });
   // Yakın anları birleştir, ağırlığa göre ilk `adet`.
   const selected: typeof moments = [];
   for (const a of moments.sort((x, y) => y.agirlik - x.agirlik))
@@ -325,7 +389,9 @@ export function barTable(title: string, items: Entry[]): string {
     "",
     "| Item | Check | Result | Measured value | Location |",
     "|---|---|---|---|---|",
-    ...items.map((m) => `| ${m.no} | ${escape(m.ad)} | ${m.sonuc} | ${escape(m.deger)} | ${escape(m.yer)} |`),
+    ...items.map(
+      (m) => `| ${m.no} | ${escape(m.ad)} | ${m.sonuc} | ${escape(m.deger)} | ${escape(m.yer)} |`,
+    ),
     "",
   ].join("\n");
 }

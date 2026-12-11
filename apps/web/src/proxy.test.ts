@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, type NextResponse } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const tailnet = vi.hoisted(() => ({
@@ -7,12 +7,18 @@ const tailnet = vi.hoisted(() => ({
     sahip: string | null;
   } | null,
 }));
+const settled = vi.hoisted(() => ({
+  bilgi: null as { host: string; sahip: string | null } | null,
+}));
 vi.mock("@/lib/tailnet", () => ({
   tailnetInfo: () => tailnet.bilgi,
+  tailnetInfoSettled: () => Promise.resolve(settled.bilgi),
   permittedAccounts: () => [],
 }));
 
-const { proxy } = await import("./proxy");
+const mod = await import("./proxy");
+// Önbellekte tailnet bilgisi varken proxy senkron yanıt döner.
+const proxy = (r: NextRequest) => mod.proxy(r) as NextResponse;
 
 const istek = (
   yol: string,
@@ -48,6 +54,19 @@ describe("proxy: başka sitelere karşı", () => {
     expect(await r1.text()).toContain("adresle");
     const yaz = json("http://evil.example", { host: "evil.example:4100" });
     expect(proxy(istek("/api/sohbet/izin", yaz)).status).toBe(403);
+  });
+
+  it("kapı görsel iyileştiriciyi de kapsar: /_next/image DNS rebinding'e açık kalmaz", () => {
+    const matcher = new RegExp(`^${mod.config.matcher}$`);
+    expect(matcher.test("/_next/image")).toBe(true);
+    expect(matcher.test("/api/result/file")).toBe(true);
+    expect(matcher.test("/_next/static/chunks/app.js")).toBe(false);
+    const r = proxy(
+      istek("/_next/image?url=%2Fapi%2Fresult%2Ffile&w=64&q=75", {
+        headers: { host: "evil.example:4100" },
+      }),
+    );
+    expect(r.status).toBe(403);
   });
 
   it("yabancı kökenden POST reddedilir; günlüğe nedeniyle düşer", () => {
@@ -108,5 +127,25 @@ describe("proxy: başka sitelere karşı", () => {
       ),
     );
     expect(r.status).toBe(403);
+  });
+
+  it("sunucu yeni açılıp tailnet henüz okunmamışken uzak istek okumayı bekler, reddedilmez", async () => {
+    const onceki = tailnet.bilgi;
+    tailnet.bilgi = null;
+    settled.bilgi = { host: "pc.tail0.ts.net", sahip: "sahip@ornek.test" };
+    try {
+      const uzak = istek(
+        "/api/sohbet",
+        json("https://pc.tail0.ts.net", { "tailscale-user-login": "sahip@ornek.test" }),
+      );
+      const r = await mod.proxy(uzak);
+      expect(r.headers.get("x-middleware-next")).toBe("1");
+      // yerel istek beklemez: senkron geçer
+      const yerel = mod.proxy(istek("/api/saglik"));
+      expect(yerel).not.toBeInstanceOf(Promise);
+    } finally {
+      tailnet.bilgi = onceki;
+      settled.bilgi = null;
+    }
   });
 });

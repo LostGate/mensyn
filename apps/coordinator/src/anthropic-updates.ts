@@ -63,8 +63,7 @@ export interface RawItem {
 // ---------- yardımcılar ----------
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const DATE_RE =
-  /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}), (\d{4})\b/;
+const DATE_RE = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}), (\d{4})\b/;
 
 /** "Nov 9, 2026" / "November 17, 2026" → "2026-11-09". */
 export function englishDate(s: string): string | null {
@@ -260,7 +259,10 @@ export function parseNews(html: string): RawItem[] {
         kaynak: "haberler",
         tarih: date,
         baslik: trim(title, 160),
-        metin: trim([title, summaryP ? htmlText(summaryP[1]!) : ""].filter(Boolean).join("\n"), 1200),
+        metin: trim(
+          [title, summaryP ? htmlText(summaryP[1]!) : ""].filter(Boolean).join("\n"),
+          1200,
+        ),
         baglanti: `${SOURCE_ADDRESSES.site}${path}`,
       });
       break;
@@ -273,7 +275,10 @@ export function parseNews(html: string): RawItem[] {
 
 export function readFile(path: string): UpdateFile {
   try {
-    const d = storedRead<Partial<UpdateFile>>(JSON.parse(readFileSync(path, "utf8")), UPDATES_FILE_KEYS);
+    const d = storedRead<Partial<UpdateFile>>(
+      JSON.parse(readFileSync(path, "utf8")),
+      UPDATES_FILE_KEYS,
+    );
     return {
       kayitlar: Array.isArray(d.kayitlar) ? d.kayitlar : [],
       durum: { ...d.durum, gorulen: d.durum?.gorulen ?? [] },
@@ -319,7 +324,11 @@ export function recordPrompt(
     .map((o) => `<oge id="${o.id}" tarih="${o.tarih ?? "?"}">\n${o.metin}\n</oge>`)
     .join("\n");
   return [
-    "Task: turn the changes Anthropic has just published into records (cards) for " + address() + ", written in " + (language === "tr" ? "Turkish" : "English") + " (the interface language), and for each card suggest what we could do better in Mensyn.",
+    "Task: turn the changes Anthropic has just published into records (cards) for " +
+      address() +
+      ", written in " +
+      (language === "tr" ? "Turkish" : "English") +
+      " (the interface language), and for each card suggest what we could do better in Mensyn.",
     "",
     "<workspace_baglami>",
     context,
@@ -342,7 +351,9 @@ export function recordPrompt(
     `- "baslik": in ${language === "tr" ? "Turkish" : "English"}, at most 70 characters, the news itself (e.g. "Session billing group can now be named"). The version number does not go in the title.`,
     `- "ozet": 1–3 short sentences, plain ${language === "tr" ? "Turkish" : "English"}, no jargon (explain in one sentence if needed). Command, setting and model names go in \`backticks\`, as they are.`,
     '- "oneri": a concrete suggestion for Mensyn: "ozellik" (which feature/command/setting; short, at most 15 words), "nerede" (which section of Mensyn, or which rule/flow in the team setup), "kazanc" (what it gains, one sentence). If it is something already done in the Mensyn context, useless to us, or needs an API key/extra cost, use "oneri": null.',
-    "- The suggestion is read-only; do not change anything yourself, " + address() + " asks for it in the chat.",
+    "- The suggestion is read-only; do not change anything yourself, " +
+      address() +
+      " asks for it in the chat.",
     '- "konu": a short English key of the news (model id or feature name, lowercase with hyphens: e.g. "claude-fable-5-2", "release-channel-desktop"). The same news gets the same key whichever source it comes from.',
     '- Each card lists in its "ogeler" field the ids of the items it is based on. Put items for which no card is written into "atlananlar".',
     "- Keep the number of cards low: skip something trivial rather than making it a card.",
@@ -419,7 +430,9 @@ export function resolveAnswer(
             const feature = plain(o.ozellik, 320);
             const where = plain(o.nerede, 320);
             const gain = plain(o.kazanc, 360);
-            return feature && where && gain ? { ozellik: feature, nerede: where, kazanc: gain } : null;
+            return feature && where && gain
+              ? { ozellik: feature, nerede: where, kazanc: gain }
+              : null;
           })()
         : null;
     // Tarih ve bağlantı modelden değil, kaynaktan: en yeni dayanak öğe.
@@ -491,7 +504,8 @@ export function titleSimilarity(a: string, b: string): number {
   return common / (x.size + y.size - common);
 }
 
-const dayDifference = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
+const dayDifference = (a: string, b: string) =>
+  Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
 
 /** İki kart aynı yeniliği mi anlatıyor: farklı kaynak, yakın tarih ve aynı konu/model/başlık. */
 export function sameNovelty(a: UpdateRecord, b: UpdateRecord): boolean {
@@ -630,7 +644,9 @@ export function setupContext(p: {
 }): string {
   const profile = filePart(p.profil, 20_000);
   return [
-    "Mensyn: " + address() + "'s personal AI team. Electron + Next.js interface on a Windows 11 desktop, Node coordinator, SQLite. The team is Claude Code terminals open side by side (1 coordinator + 6 peer workers); it runs on the user's Claude subscription through the installed Claude Code, no API key is used.",
+    "Mensyn: " +
+      address() +
+      "'s personal AI team. Electron + Next.js interface on a Windows 11 desktop, Node coordinator, SQLite. The team is Claude Code terminals open side by side (1 coordinator + 6 peer workers); it runs on the user's Claude subscription through the installed Claude Code, no API key is used.",
     p.claudeVersion ? `Claude Code version in the team: ${p.claudeVersion}.` : "",
     "## Team rules (summary)",
     filePart(p.teamRules, 9_000),
@@ -766,8 +782,12 @@ export class UpdateTracking {
       for (const batch of batches(fresh)) {
         const previous = file.kayitlar.slice(0, 40).map((k) => k.baslik);
         const language = this.d.dil?.() ?? "en";
-        const answer = await this.d.sorgu(recordPrompt(batch[0]!.kaynak, batch, context, previous, language));
-        const records = answer ? resolveAnswer(answer, batch[0]!.kaynak, batch, now, language) : null;
+        const answer = await this.d.sorgu(
+          recordPrompt(batch[0]!.kaynak, batch, context, previous, language),
+        );
+        const records = answer
+          ? resolveAnswer(answer, batch[0]!.kaynak, batch, now, language)
+          : null;
         if (!records) {
           modelError = true;
           errors[batch[0]!.kaynak] = "model reply could not be read";

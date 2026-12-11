@@ -8,7 +8,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 
-/** Varsayılan üst sınır (dizüstü sunucu kararı, veri/makineler/laptop-cyborg15.md). */
+/** Varsayılan üst sınır (dizüstü sunucu kararı). */
 export const WORKER_THREAD_CEILING = 6;
 
 /**

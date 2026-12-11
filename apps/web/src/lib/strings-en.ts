@@ -381,7 +381,8 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
     ozet: "Summary",
     plan: "Plan",
     estimatedDuration: (minutes: number) => `Estimated ~${minutes} min`,
-    planSummary: (step: number, minutes: number) => `${step} ${plural(step, "step")} · ~${minutes} min`,
+    planSummary: (step: number, minutes: number) =>
+      `${step} ${plural(step, "step")} · ~${minutes} min`,
     learningOpportunity: "Learning note",
     notlar: "Assumptions & risks",
     changes: "Files changed",
@@ -585,7 +586,8 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
     sifirlanma: (when: string) => `Resets ${when}`,
     ses: "Voice",
     voiceCharacter: "ElevenLabs character quota",
-    voiceRemaining: (remaining: number, limit: number) => `${number(remaining)} / ${number(limit)} left`,
+    voiceRemaining: (remaining: number, limit: number) =>
+      `${number(remaining)} / ${number(limit)} left`,
     voicePlan: (plan: string) => `Plan: ${plan}`,
     voiceUpdate: (when: string) => `updated ${when}`,
     durum: {
@@ -740,6 +742,8 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
     planned: "Mensyn is updating; it will restart in a few minutes.",
     suruyor: "Mensyn is updating; it will restart in a few minutes.",
     successful: (commit: string) => `Mensyn updated (${commit}).`,
+    desktopDeferred: (commit: string) =>
+      `Mensyn updated (${commit}). The desktop app finishes updating when you close and reopen it.`,
     undone: "The last update failed the health check; rolled back to the previous version.",
     failed: "Update and rollback both failed. Manual intervention with Claude Code is required.",
   },
@@ -784,7 +788,8 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
     kapat: "Close (Esc)",
     section: { simdi: "Running", sirada: "Queued", biten: "Recently finished" },
     bos: "No background jobs",
-    emptyDescription: "Heavy jobs (tests, builds, renders) and agents' background commands appear here.",
+    emptyDescription:
+      "Heavy jobs (tests, builds, renders) and agents' background commands appear here.",
     emptyRight: "Pick a recently finished job on the left to see its output.",
     durum: {
       calisiyor: "Running",
@@ -864,7 +869,8 @@ export const texts: Loosen<TurkishTexts["texts"]> = {
     dahaFazla: (n: number) => `and ${n} more ${plural(n, "change")}`,
     innerChange: (n: number) => `${n} internal ${plural(n, "change")}`,
     hazirSurum: (v: string) => `Mensyn ${v} is ready`,
-    ipucuSurum: "The new version is prepared while the current one runs; if it doesn't start, it switches back by itself. Agent terminals aren't interrupted.",
+    ipucuSurum:
+      "The new version is prepared while the current one runs; if it doesn't start, it switches back by itself. Agent terminals aren't interrupted.",
   },
 
   health: {
@@ -977,7 +983,8 @@ export const queueText: Loosen<TurkishTexts["queueText"]> = {
 
 export const deliveryText: Loosen<TurkishTexts["deliveryText"]> = {
   baslik: "Deliverables",
-  upper: "Files the team left in projects' deliverables folders, plus general outputs without a project",
+  upper:
+    "Files the team left in projects' deliverables folders, plus general outputs without a project",
   ozet: { dosya: "Files", hafta: "Last 7 days", bugun: "Today", boyut: "Total size" },
   calendar: {
     thisMonth: "This month",
@@ -1219,7 +1226,8 @@ export const meetingTexts: Loosen<TurkishTexts["meetingTexts"]> = {
   bekleyenler: "Waiting on you",
   reminders: "Reminders",
   emptyTitle: "Nothing is waiting on you",
-  emptyDescription: "A new question, permission request, or approval appears here with a notification.",
+  emptyDescription:
+    "A new question, permission request, or approval appears here with a notification.",
   /** Ne zamandan beri bekliyor: "Just arrived", "Waiting 12 min", "Waiting 3 h", "Waiting 2 days". */
   bekleme: (ms: number) => {
     const minutes = Math.floor(ms / 60_000);
@@ -1248,7 +1256,8 @@ export const meetingTexts: Loosen<TurkishTexts["meetingTexts"]> = {
   goToTerminal: "Open terminal",
   ayrinti: "Details",
   sekmeler: "Home views",
-  decisionsDescription: "Work the team presented: cards in progress or settled after your decision.",
+  decisionsDescription:
+    "Work the team presented: cards in progress or settled after your decision.",
   suren: "In progress",
   lastDecisions: "Recent decisions",
   noDecision: "No decisions yet",
@@ -1286,7 +1295,9 @@ export const meetingTexts: Loosen<TurkishTexts["meetingTexts"]> = {
     soru: (who: string, summary: string | null) =>
       summary ? `${who} asks: ${summary}` : `${who} is waiting for your answer`,
     onay: (who: string, summary: string | null) =>
-      summary ? `${who} is waiting for your approval: ${summary}` : `${who} is waiting for your approval`,
+      summary
+        ? `${who} is waiting for your approval: ${summary}`
+        : `${who} is waiting for your approval`,
   },
   badge: (n: number) => `${n} waiting`,
   review: "Review answers",
@@ -1403,7 +1414,10 @@ export const commandCenterTexts: Loosen<TurkishTexts["commandCenterTexts"]> = {
   resultError: "Could not open the result card.",
   projeler: "Projects",
   projectsSub: "Roadmap progress",
-  interval: { 28: "Last 4 weeks", 56: "Last 8 weeks", 84: "Last 12 weeks" } as Record<number, string>,
+  interval: { 28: "Last 4 weeks", 56: "Last 8 weeks", 84: "Last 12 weeks" } as Record<
+    number,
+    string
+  >,
   intervalLabel: "Chart range",
   chartEmpty: "No projects with a roadmap yet",
   todayLabel: "Today",

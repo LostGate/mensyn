@@ -135,7 +135,11 @@ export function gatherIncoming(g: IncomingInput): IncomingItem[] {
       proje: p,
       kim: null,
       baslik: single(k.text),
-      alt: [p?.ad ?? k.project, commandCenterLibText.typeSub[k.kind], ...(k.kaynak ? [k.kaynak] : [])],
+      alt: [
+        p?.ad ?? k.project,
+        commandCenterLibText.typeSub[k.kind],
+        ...(k.kaynak ? [k.kaynak] : []),
+      ],
       zaman: k.olusturuldu,
       kaynak: { tip: "yol", id: k.id },
       kapatilabilir: true,

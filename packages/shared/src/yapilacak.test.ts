@@ -35,7 +35,11 @@ describe("yapilacak yardımcıları", () => {
   });
 
   it("Bu hafta: tarihi bu hafta ya da geçmiş açık kart, bu hafta biten kart", () => {
-    const open = (date: string | null) => ({ column: "yapilacak" as const, date: date, doneAt: null });
+    const open = (date: string | null) => ({
+      column: "yapilacak" as const,
+      date: date,
+      doneAt: null,
+    });
     expect(isThisWeek(open("2026-11-15"), now)).toBe(true);
     expect(isThisWeek(open("2026-11-01"), now)).toBe(true);
     expect(isThisWeek(open("2026-11-16"), now)).toBe(false);

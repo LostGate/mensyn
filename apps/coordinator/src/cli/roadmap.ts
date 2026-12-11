@@ -88,9 +88,7 @@ export function pathCommand(db: Db, argv: string[]): string {
     case "goster": {
       if (konum[0]) return goster(db, konum[0]);
       const all = pathMaps(db);
-      return all.length
-        ? all.map((h) => goster(db, h.project)).join("\n\n")
-        : "No roadmap.";
+      return all.length ? all.map((h) => goster(db, h.project)).join("\n\n") : "No roadmap.";
     }
     case "madde": {
       const [project, no, action] = konum;

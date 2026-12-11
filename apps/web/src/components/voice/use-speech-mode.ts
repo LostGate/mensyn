@@ -189,7 +189,9 @@ export function useSpeechMode(port: number, active = true): SpeechMode {
   const [credit, setCredit] = useState<VoiceCredit | null>(null);
   const [delay, setDelay] = useState<number | null>(null);
   const [closing, setClosing] = useState(false);
-  const [analysis, setAnalysis] = useState<{ giris: AnalyserNode; cikis: AnalyserNode } | null>(null);
+  const [analysis, setAnalysis] = useState<{ giris: AnalyserNode; cikis: AnalyserNode } | null>(
+    null,
+  );
   const [playback, setPlayback] = useState<PlaybackSetting>(() => {
     try {
       return readPlaybackSetting(window.localStorage.getItem(PLAYBACK_KEY));
@@ -334,7 +336,9 @@ export function useSpeechMode(port: number, active = true): SpeechMode {
     // Tahmin bitince yeniden bakılır; worklet boşalınca da ayrıca çağrılır.
     const remaining = s.ctx ? (s.sonraki - s.ctx.currentTime) * 1000 : 0;
     s.endTimer =
-      playing && remaining > 0 ? window.setTimeout(() => updateRef.current(), remaining + 30) : null;
+      playing && remaining > 0
+        ? window.setTimeout(() => updateRef.current(), remaining + 30)
+        : null;
   }, []);
 
   useEffect(() => {
@@ -446,7 +450,10 @@ export function useSpeechMode(port: number, active = true): SpeechMode {
     (m: VoiceServerMessage) => {
       const s = r.current;
       // Biten söz için sunucu kararını verdi (durum, kabul ya da yok sayma).
-      if ((m.t === "durum" || m.t === "soz" || m.t === "yoksayildi") && s.utterancePending !== null) {
+      if (
+        (m.t === "durum" || m.t === "soz" || m.t === "yoksayildi") &&
+        s.utterancePending !== null
+      ) {
         window.clearTimeout(s.utterancePending);
         s.utterancePending = null;
       }
@@ -581,7 +588,9 @@ export function useSpeechMode(port: number, active = true): SpeechMode {
       );
       ws.binaryType = "arraybuffer";
       // Tanı modu (ayar penceresi): açıksa sunucu bu oturumdaki sözleri yerelde kaydeder.
-      ws.addEventListener("open", () => ws.send(JSON.stringify({ t: "tani", acik: isDiagnoseOpen() })));
+      ws.addEventListener("open", () =>
+        ws.send(JSON.stringify({ t: "tani", acik: isDiagnoseOpen() })),
+      );
       // Konuşmacı doğrulama: sesini tanıttıysa her söz için karar gider; model önden yüklenir.
       const record = readRecord();
       s.validation = !!record?.acik;
