@@ -1,7 +1,7 @@
 // İş değişimi: koordinatörden (genel ya da proje) çalışana yeni iş giderken önceki iş bittiyse SDK kancası
 // mesajı bekletir, çalışandan devir notu ister, oturumu yeni oturumla açar, sonra mesaj gider. Aynı işin
 // devamında ([devam], DÜZELTME, kart revizesi, aynı konu) ve meşgul çalışanda sıfırlama yok.
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type {
@@ -27,6 +27,7 @@ import {
 import { CoordinatorSession } from "./coordinator-session";
 import { sessionSummary } from "./activity";
 import { isCoordinator, rolePrompt } from "./terminals";
+import { assignTask, openTaskOf, readLedger, writeStatus } from "./task-ledger";
 import type { MemberStatus } from "./terminal-server";
 
 // Beyin klasörü olmayan kök: rolePrompt depodaki istem tohumuna düşer (canlı kural metni girmez).
@@ -112,6 +113,21 @@ describe("isBilgisi / isDegisimiKarari", () => {
     expect(k("[sistem] iş", empty, null as never)).toBe("sifirla");
     // bağlam boyutuna bakılmaz: küçük bağlamda da farklı iş sıfırlanır
     expect(k("[sistem] calisma ac sistem ofis", { ...empty, context: 20_000 })).toBe("sifirla");
+  });
+
+  it("defterde açık iş varsa turu bitmiş çalışan sıfırlanmaz (2026-12-11 Luna #227 / Bolt #243)", () => {
+    const last = { ...taskInfo("[roblox] calisma ac roblox envanter"), time: 1 };
+    const k = (m: string, open: boolean) => taskChangeDecision(last, taskInfo(m), empty, open).kind;
+    expect(k("[sistem] calisma ac sistem ofis", false)).toBe("sifirla");
+    expect(k("[sistem] calisma ac sistem ofis", true)).toBe("ilet");
+    expect(
+      taskChangeDecision(last, taskInfo("[sistem] calisma ac sistem ofis"), empty, true),
+    ).toEqual({
+      kind: "ilet",
+      neden: "open task in the ledger",
+    });
+    // önceki iş bilinmiyor + bağlam dolu da açık işte sıfırlamaz
+    expect(taskChangeDecision(null, taskInfo("[sistem] iş"), empty, true).kind).toBe("ilet");
   });
 
   it("aynı proje etiketi, iş teslim edilmemişse → ilet; teslimden sonra [devam]'sız, farklı proje/konu → sıfırla", () => {
@@ -359,6 +375,56 @@ describe("iş değişimi (uçtan uca: koordinatör kancası → bekçi → ekip)
     team.events.length = 0;
     expect(await send("koordinator", "[sistem] bitti")).toEqual({});
     expect(team.events).toEqual([]);
+  });
+
+  it("açık görevli boştaki çalışan: yeni iş mesajı sıfırlamaz; teslimden sonra sıfırlar (gerçek defter)", async () => {
+    const hour = { t: 1_000_000 };
+    const team = fakeTeam(hour);
+    const ledgerDir = join(dir, "ekip");
+    mkdirSync(ledgerDir, { recursive: true });
+    const watcher = new TaskChangeWatcher(team, {
+      now: () => hour.t,
+      bekle: async (ms) => {
+        hour.t += ms;
+      },
+      ledger: {
+        assignTask: (g) => assignTask(ledgerDir, g),
+        handoverNote: () => {},
+        openTask: (role) => openTaskOf(readLedger(ledgerDir), role),
+      },
+    });
+    const send = (to: string, m: string) => watcher.before(to, m, "koordinator-workspace");
+    // İlk iş: defter boş → önceki iş bilinmiyor, bağlam 150k → sıfırlanır.
+    await send("calisan1", "[workspace] calisma ac system gunluk-test");
+    expect(team.events.at(-1)).toBe("yeniOturum calisan1");
+    expect(openTaskOf(readLedger(ledgerDir), "calisan1")?.topic).toBe("gunluk-test");
+    // Çalışan ara durum yazdı, turu bitti (boşta), bağlamı doldu; iş defterde açık.
+    writeStatus(ledgerDir, {
+      role: "calisan1",
+      status: "calisiyor",
+      text: "1. adım",
+      time: hour.t,
+    });
+    team.members.get("calisan1")!.context = 150_000;
+    team.events.length = 0;
+    hour.t += 60 * 60_000;
+    // Başka konuda yeni iş: açık iş var → sıfırlama yok, mesaj mevcut oturuma gider.
+    expect(await send("calisan1", "[workspace] calisma ac system baska-konu")).toBeNull();
+    expect(team.events).toEqual([]);
+    expect(watcher.kayitlar.at(-1)!.karar).toEqual({
+      kind: "ilet",
+      neden: "open task in the ledger",
+    });
+    // Teslimden sonra yeni iş: açık iş yok → sıfırlanır.
+    writeStatus(ledgerDir, {
+      role: "calisan1",
+      status: "teslim",
+      text: "Done: bitti",
+      time: hour.t,
+    });
+    hour.t += 60_000;
+    await send("calisan1", "[workspace] calisma ac system ucuncu-konu");
+    expect(team.events.at(-1)).toBe("yeniOturum calisan1");
   });
 
   it("02:39 olayı: genel + proje koordinatörü 3 sn arayla aynı işi takip eder, ikincisi [devam]'sız → sıfırlama yok", async () => {

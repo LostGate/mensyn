@@ -99,7 +99,12 @@ export const coordinatorEffort = (deepThink: boolean): "high" | "medium" =>
 /** Son okunan model ve komut listesi: oturum henüz açılmamışken de seçiciler dolu gelsin. */
 const OPTION_KEY = COORDINATOR_OPTIONS_KEY;
 
-/** Açıldıktan hemen sonra düşen `resume` bozuk sayılır, yeni oturum açılır. */
+/**
+ * Açıldıktan hemen sonra düşen `resume` bozuk sayılır, yeni oturum açılır. Süre tek başına yetmez:
+ * yeniden başlatmada dokuz oturum birden açılırken bozuk `resume` 10–40 sn'de düşüyordu ve 05:57–06:07
+ * (2026-12-11) her biri ~22 kez aynı oturumla yeniden açıldı. Başlatma isteği (initialize) hiç
+ * cevaplanmadan düşen `resume` da süresine bakılmadan bozuk sayılır.
+ */
 const QUICK_EXIT_MS = 8000;
 const RESTART_DELAY_MS = 5000;
 const PERMISSION_DETAIL_MAX = 4000;
@@ -231,6 +236,8 @@ export class CoordinatorSession {
   /** Akışı süren asistan öğeleri (yeni bağlanan pencereye yarım metin de gitsin). */
   private readonly flowing = new Map<string, ChatItem>();
   private restart: ReturnType<typeof setTimeout> | null = null;
+  /** Başlatma isteği cevaplanan son sorgu (oturum seçenekleri okundu). */
+  private initializedQuery: Query | null = null;
   private durdu = false;
   private closeRequested = false;
   /**
@@ -413,6 +420,8 @@ export class CoordinatorSession {
     let error: unknown;
     try {
       for await (const msg of q) {
+        // Akıştan mesaj geldiyse süreç başlamıştır (seçenek okuması başka sebeple düşmüş olabilir).
+        this.initializedQuery = q;
         this.lastActivityAt = this.now;
         this.measureContext(msg);
         this.measureModel(msg);
@@ -448,11 +457,18 @@ export class CoordinatorSession {
     else log.warn({ role: role.id, proje: this.project, err: error }, "coordinator session closed");
     if (this.durdu) return;
     const quick = this.now - startedAt < QUICK_EXIT_MS;
+    const initialized = this.initializedQuery === q;
+    const broken = resumed && (quick || !initialized);
+    if (broken)
+      log.warn(
+        { role: role.id, proje: this.project, quick, initialized },
+        "resumed coordinator session died before starting; opening a new session",
+      );
     this.systemNote("Coordinator session closed; restarting.", true);
     this.restart = setTimeout(
       () => {
         this.restart = null;
-        this.start(resumed && quick);
+        this.start(broken);
       },
       quick && !resumed ? RESTART_DELAY_MS * 6 : RESTART_DELAY_MS,
     );
@@ -755,9 +771,14 @@ export class CoordinatorSession {
   /** Açılışta oturumun model ve komut listesi okunur; gelince açık ekranlara gider. */
   private async loadOptions(q: Query): Promise<void> {
     try {
-      if (typeof q.supportedModels !== "function" || typeof q.supportedCommands !== "function")
+      // Seçenek okuyamayan sorgu (eski SDK, test sahtesi) başlamış sayılır: yalnız süreye bakılır.
+      if (typeof q.supportedModels !== "function" || typeof q.supportedCommands !== "function") {
+        this.initializedQuery = q;
         return;
+      }
       const [models, commands] = await Promise.all([q.supportedModels(), q.supportedCommands()]);
+      // Cevap geldi: süreç başlatma isteğini yanıtladı, `resume` sağlam.
+      this.initializedQuery = q;
       if (this.q !== q) return;
       this.modeller = models.map((m) => ({
         value: m.value,

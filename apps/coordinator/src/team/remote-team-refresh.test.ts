@@ -25,7 +25,7 @@ describe("yenilemeBirlestir", () => {
     const local = { time: 1000, kaynak: "kullanici" as const };
     expect(mergeRefresh(undefined, local)).toBe(local);
     expect(mergeRefresh({ time: 1200, kaynak: "kullanici" }, local)).toBe(local);
-    const log = { time: 90_000, kaynak: "gunluk" as const };
+    const log = { time: 90_000, kaynak: "acilis" as const };
     expect(mergeRefresh(log, local)).toBe(log);
     expect(mergeRefresh({ time: 500, kaynak: "sifirlama" }, local)).toBe(local);
   });

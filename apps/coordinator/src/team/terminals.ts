@@ -1054,7 +1054,13 @@ class RoleTerminal {
           this.ertele(k.delayMs, false);
           return;
         case "oturumsuz":
-          // Sürdürülecek oturum yok/bozuk: yeni oturumla aç.
+          // Sürdürülecek oturum yok/bozuk: yeni oturumla aç. Bağlam gider: yenileme olarak yayınlanır,
+          // açık görevi varsa farkındalık Genel koordinatöre hemen bildirir (2026-12-11 Luna/Bolt).
+          this.lastRefresh = { time: Date.now(), kaynak: "acilis" };
+          this.team.log.warn(
+            { role: this.role.id },
+            "saved session could not be resumed; new session",
+          );
           this.start(true);
           return;
         case "yinele":
@@ -1598,11 +1604,6 @@ export class TeamTerminals {
       this.log.info({ role: id }, "team shrank: terminal closed");
     }
     return result;
-  }
-
-  /** Tüm uzman terminallerini yeni oturumla açar (günlük yenileme). */
-  yenileHepsi(): void {
-    for (const t of this.terminals.values()) t.restart("gunluk");
   }
 
   get(id: string): RoleTerminal | undefined {

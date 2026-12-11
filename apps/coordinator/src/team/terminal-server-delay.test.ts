@@ -39,7 +39,6 @@ async function measure(changeMs?: number): Promise<number[]> {
     messages: () => [],
     addressList: () => [],
     submit: () => true,
-    yenileHepsi: () => {},
     stopAll: () => {},
     get: () => undefined,
   } as unknown as TeamTerminals;

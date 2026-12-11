@@ -190,7 +190,7 @@ function decide(
 const get = (f: Fixture, id: string) => f.db.select().from(tasks).where(eq(tasks.id, id)).get()!;
 
 // Gerçek git işlemleri tam paket yükünde 15 sn'yi aşabiliyor.
-const GIT_TIMEOUT = 60_000;
+const GIT_TIMEOUT = 120_000; // tek başına ~40 sn (2026-12-11 ölçümü)
 
 describe("otomatik teslim ve geri alma", { timeout: GIT_TIMEOUT }, () => {
   let f: Fixture;

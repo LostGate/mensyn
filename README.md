@@ -13,13 +13,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.3"><img src="https://img.shields.io/badge/release-v0.2.0--beta.3-EF6535" alt="Release v0.2.0-beta.3"></a>
+  <a href="https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.4"><img src="https://img.shields.io/badge/release-v0.2.0--beta.4-EF6535" alt="Release v0.2.0-beta.4"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555" alt="Platform: Windows 10 and 11">
 </p>
 
 <p align="center">
-  <a href="https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.3/Mensyn-Setup.exe"><b>Download for Windows</b></a>
+  <a href="https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.4/Mensyn-Setup.exe"><b>Download for Windows</b></a>
   &nbsp;·&nbsp; <a href="#install">Install</a>
   &nbsp;·&nbsp; <a href="#how-it-works">How it works</a>
   &nbsp;·&nbsp; <a href="#faq">FAQ</a>
@@ -37,7 +37,7 @@
 ## Install
 
 **Installer.** Download
-[`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.3/Mensyn-Setup.exe)
+[`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.4/Mensyn-Setup.exe)
 and open it. It asks for a folder (default `C:\Mensyn`), installs whatever is missing (Node.js 24, Git and
 Claude Code, each from its official source), adds Mensyn to the Start menu and opens the Claude sign-in
 window. Windows will probably warn about an [unknown publisher](#why-does-windows-say-unknown-publisher)
@@ -224,7 +224,7 @@ Mensyn from your phone or laptop over your Tailscale network. It is off by defau
 - [`docs/install.md`](docs/install.md): installing, updating and removing Mensyn
 - [`docs/usage.md`](docs/usage.md): the user guide
 - [`docs/architecture.md`](docs/architecture.md): how the parts fit together
-- [`CHANGELOG.md`](CHANGELOG.md) and the [v0.2.0-beta.3 release notes](docs/release-notes-v0.2.0-beta.3.md)
+- [`CHANGELOG.md`](CHANGELOG.md) and the [v0.2.0-beta.4 release notes](docs/release-notes-v0.2.0-beta.4.md)
 
 ## Contributing
 

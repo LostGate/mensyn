@@ -48,8 +48,11 @@ export type EventTurn =
   | "inceleme_bekliyor"
   | "yenilendi";
 
-/** Terminal oturumunu kim yeniledi: kullanıcı arayüzden ya da sistem (150k, 05:00, `ekip sifirla`). */
-export type RefreshSource = "kullanici" | "sifirlama" | "gunluk" | "ekip_sifirla" | "is_degisimi";
+/**
+ * Terminal oturumunu kim yeniledi: kullanıcı arayüzden ya da sistem (150k, `ekip sifirla`, iş değişimi,
+ * açılışta sürdürülemeyen oturum). Günlük 05:00 yenilemesi kaldırıldı (2026-12-11).
+ */
+export type RefreshSource = "kullanici" | "sifirlama" | "acilis" | "ekip_sifirla" | "is_degisimi";
 
 export interface TeamRefresh {
   time: number;
@@ -59,10 +62,50 @@ export interface TeamRefresh {
 const REFRESH_TEXT: Record<RefreshSource, () => string> = {
   kullanici: () => address(),
   sifirlama: () => "system: context passed 150k, reset automatically",
-  gunluk: () => "system: 05:00 daily refresh",
+  acilis: () => "system: the saved session could not be resumed on startup, a new one was opened",
   ekip_sifirla: () => "system: team reset command",
   is_degisimi: () => "system: reset on switching to a new task",
 };
+
+/** Eski kodlu terminal sunucusundan bilinmeyen kaynak gelebilir: metin yine üretilir. */
+const refreshText = (k: RefreshSource): string => (REFRESH_TEXT[k] ?? REFRESH_TEXT.kullanici)();
+
+/**
+ * Sıfırlamadan önce verilmiş ve hâlâ açık iş (defterde verildi/calisiyor/bekliyor); yoksa null. İş
+ * değişimi sıfırlaması sayılmaz: yalnız açık iş yokken olur (task-change.ts), açık iş yeni verilendir.
+ */
+export function lostOpenTask(
+  ledger: LedgerEntry[] | undefined,
+  role: string,
+  refresh: TeamRefresh,
+): LedgerEntry | null {
+  if (!ledger || refresh.kaynak === "is_degisimi") return null;
+  return (
+    ledger
+      .filter(
+        (k) =>
+          k.role === role &&
+          OPEN_STATES.has(k.status as TaskStatus) &&
+          (k.givenAt ?? k.updatedAt) < refresh.time,
+      )
+      .sort((a, b) => (b.givenAt ?? b.updatedAt) - (a.givenAt ?? a.updatedAt))[0] ?? null
+  );
+}
+
+function lostTaskText(label: string, refresh: TeamRefresh, task: LedgerEntry): string {
+  const what = [
+    task.no != null && `#${task.no}`,
+    task.project && `[${task.project}]`,
+    task.title ?? task.topic,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    `${label} terminal was reset while it had an open task${what ? ` (${what})` : ""}: ` +
+    `${refreshText(refresh.kaynak)}. Its session context is gone and the task will wait; ` +
+    `send it a [continue] message with the task details.`
+  );
+}
 
 /** Hedef: null genel oturum, slug proje oturumu, "hepsi" genel + açık proje oturumları. */
 export type Target = string | null | "hepsi";
@@ -297,20 +340,37 @@ export class Awareness {
           // ilk görülen (koordinatör açılmadan önceki) yenileme bildirilmez
           yenileme: u.yenileme?.time ?? null,
         });
+        // ...ama açık görevli üye koordinatör kapalıyken sıfırlandıysa (2026-12-11 05:53: terminal
+        // sunucusu yeniden başlarken Luna/Bolt yeni oturumla açıldı) yakın zamanlıysa yine bildirilir.
+        if (u.yenileme && g.now - u.yenileme.time < ASSIGNMENT_FRESH_MS) {
+          const lost = lostOpenTask(g.ledger, u.id, u.yenileme);
+          if (lost) add("yenilendi", lostTaskText(u.label, u.yenileme, lost), true, [null], true);
+        }
         continue;
       }
       // Terminal yenilendi (işi veren oturuma): kullanıcınınki hemen (acil), sistemin bilgi olarak.
       if (u.yenileme && u.yenileme.time !== trace.yenileme) {
         trace.yenileme = u.yenileme.time;
         const manual = u.yenileme.kaynak === "kullanici";
-        add(
-          "yenilendi",
-          `${u.label} terminal was refreshed (${REFRESH_TEXT[u.yenileme.kaynak]()}).`,
-          manual,
-          // Kullanıcının elle yenilemesi her zaman genel koordinatöre de gider.
-          manual ? [...new Set([null, ...memberTarget(u.id)])] : memberTarget(u.id),
-          manual,
-        );
+        // Açık görevi varken sıfırlandı: bağlam gitti, iş sessizce bekler. Genel koordinatöre hemen.
+        const lost = lostOpenTask(g.ledger, u.id, u.yenileme);
+        if (lost)
+          add(
+            "yenilendi",
+            lostTaskText(u.label, u.yenileme, lost),
+            true,
+            [...new Set([null, ...memberTarget(u.id)])],
+            true,
+          );
+        else
+          add(
+            "yenilendi",
+            `${u.label} terminal was refreshed (${refreshText(u.yenileme.kaynak)}).`,
+            manual,
+            // Kullanıcının elle yenilemesi her zaman genel koordinatöre de gider.
+            manual ? [...new Set([null, ...memberTarget(u.id)])] : memberTarget(u.id),
+            manual,
+          );
       }
       if (u.busy) for (const i of this.s.isler) if (i.uye === u.id) i.calisti = true;
       const active = u.busy || !!u.waiting;

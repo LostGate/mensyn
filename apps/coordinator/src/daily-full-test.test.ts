@@ -1,11 +1,12 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openDatabase, type Db } from "@workspace/db";
 import { defaultMigrationsFolder } from "@workspace/db/migrations";
 import type { Logger } from "./logger";
-import { LogFullTest, type RunResult } from "./daily-full-test";
+import { LogFullTest, machineLockPath, takeMachineLock, type RunResult } from "./daily-full-test";
 import { failingTests } from "./check-record";
 
 const log = { info() {}, warn() {}, debug() {}, error() {} } as unknown as Logger;
@@ -46,6 +47,8 @@ describe("günlük tam test koşusu", () => {
       },
       bildir: (m) => warnings.push(m),
       logFile: join(dir, "gunluk-tam-test.log"),
+      // gerçek makine kilidi değil: canlı koordinatörün gece koşusu testi bekletmesin
+      lockFile: join(dir, "tam-test.lock"),
       now: () => now,
     });
   });
@@ -94,6 +97,7 @@ describe("günlük tam test koşusu", () => {
         throw new Error("nazik açılamadı");
       },
       bildir: (m) => warnings.push(m),
+      lockFile: join(dir, "tam-test.lock"),
       now: () => now,
     });
     now = ist("2026-12-03T04:00");
@@ -102,6 +106,77 @@ describe("günlük tam test koşusu", () => {
     expect(warnings[0]).toContain("nazik açılamadı");
     expect(g.tick()).toBe("yok");
     expect(runs).toBe(1);
+  });
+
+  it("makinede başka kurulumun koşusu sürerken başlamaz, günü harcamaz; o bitince aynı gece koşar", async () => {
+    let finish!: () => void;
+    g = new LogFullTest({
+      db,
+      log,
+      run: () =>
+        new Promise<RunResult>((r) => {
+          runs++;
+          finish = () => r({ kod: 0, cikti: "ok" });
+        }),
+      bildir: (m) => warnings.push(m),
+      lockFile: join(dir, "tam-test.lock"),
+      now: () => now,
+    });
+    // ikinci kurulum: kendi veritabanı, aynı makine kilidi
+    const other = openDatabase({
+      path: join(dir, "o.db"),
+      migrationsFolder: defaultMigrationsFolder(),
+    });
+    const h = new LogFullTest({
+      db: other.db,
+      log,
+      run: async () => {
+        runs++;
+        return result;
+      },
+      bildir: (m) => warnings.push(m),
+      lockFile: join(dir, "tam-test.lock"),
+      now: () => now,
+    });
+    try {
+      now = ist("2026-12-11T03:02");
+      expect(g.tick()).toBe("basladi");
+      now = ist("2026-12-11T03:15");
+      expect(h.tick()).toBe("yok");
+      expect(h.tick()).toBe("yok");
+      finish();
+      await g.bekle();
+      expect(existsSync(join(dir, "tam-test.lock"))).toBe(false);
+      now = ist("2026-12-11T03:36");
+      expect(h.tick()).toBe("basladi");
+      await h.bekle();
+      expect(runs).toBe(2);
+    } finally {
+      other.sqlite.close();
+    }
+  });
+
+  it("makine kilidi: sahibi ölmüş kilit devralınır, canlı sahibinki alınmaz", () => {
+    const file = join(dir, "kilit", "tam-test.lock");
+    const release = takeMachineLock(file);
+    expect(release).toBeTypeOf("function");
+    expect(takeMachineLock(file)).toBeNull(); // bu süreç tutuyor
+    release!();
+    expect(existsSync(file)).toBe(false);
+    const dead = spawnSync(process.execPath, ["-e", ""], { windowsHide: true }).pid!;
+    writeFileSync(file, String(dead));
+    const again = takeMachineLock(file);
+    expect(again).toBeTypeOf("function");
+    expect(readFileSync(file, "utf8")).toBe(String(process.pid));
+    again!();
+  });
+
+  it("makine kilidi kurulumdan bağımsız yerde (ProgramData), yoksa geçici klasörde", () => {
+    if (process.platform === "win32")
+      expect(machineLockPath({ ProgramData: "C:\\ProgramData" })).toBe(
+        "C:\\ProgramData\\Mensyn\\daily-full-test.lock",
+      );
+    expect(machineLockPath({})).toContain("daily-full-test.lock");
   });
 
   it("renkli vitest çıktısından proje etiketli (çizgisiz) düşen test adlarını çıkarır (2026-12-02 koşusu)", () => {

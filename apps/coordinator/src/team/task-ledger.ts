@@ -262,6 +262,14 @@ export function lastTask(d: Ledger, role: string): TaskRecord | null {
   return most;
 }
 
+/** Rolün defterdeki açık işi (verildi/calisiyor/bekliyor; en yenisi); yoksa null. */
+export function openTaskOf(d: Ledger, role: string): TaskRecord | null {
+  let most: TaskRecord | null = null;
+  for (const i of d.tasks)
+    if (i.role === role && OPEN_STATES.has(i.status) && (!most || newer(i, most))) most = i;
+  return most;
+}
+
 /** Açık işin başka koordinatörce el değiştirmeden korunduğu süre; daha eski açık iş engel olmaz. */
 export const OWNER_PROTECTION_MS = 24 * 60 * 60_000;
 

@@ -16,8 +16,8 @@ There are two kinds of install:
 
 ## The installer
 
-Download [`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.3/Mensyn-Setup.exe)
-(from the [v0.2.0-beta.3 release](https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.3)) and open
+Download [`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.4/Mensyn-Setup.exe)
+(from the [v0.2.0-beta.4 release](https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.4)) and open
 it. It asks only for the root folder (default `C:\Mensyn`), then installs whatever is missing (Node.js 24,
 Git and Claude Code, each from its official source), unpacks a signed Mensyn release as a user install,
 writes your settings and adds a **Mensyn** shortcut to the Start menu. One screen asks whether Claude Code

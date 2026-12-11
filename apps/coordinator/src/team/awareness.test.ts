@@ -340,6 +340,85 @@ describe("farkındalık çekirdeği", () => {
     ]);
   });
 
+  it("açık görevliyken sıfırlanan terminal Genel koordinatöre hemen bildirilir (2026-12-11 Luna/Bolt)", () => {
+    const open: LedgerEntry = {
+      role: "calisan4",
+      status: "calisiyor",
+      no: 227,
+      project: "workspace",
+      title: "Günlük test zaman aşımı",
+      givenAt: T0 - 60 * min,
+      updatedAt: T0 - 30 * min,
+    };
+    const f = new Awareness();
+    f.tick({ ...empty, now: T0, uyeler: [member("calisan4")], ledger: [open] });
+    // Açılışta oturum sürdürülemedi, yeni oturum açıldı: açık iş var → acil, genel oturuma, hemen.
+    const reset = f.tick({
+      ...empty,
+      now: T0 + 2000,
+      uyeler: [member("calisan4", { yenileme: { time: T0 + 1500, kaynak: "acilis" } })],
+      ledger: [open],
+    });
+    expect(reset).toMatchObject([{ tur: "yenilendi", acil: true, hemen: true, target: [null] }]);
+    expect(reset[0]!.metin).toContain("open task (#227 [workspace] Günlük test zaman aşımı)");
+    expect(reset[0]!.metin).toContain("could not be resumed");
+    // Açık iş yokken (teslim edilmiş) sistem yenilemesi yalnız bilgi.
+    const delivered = { ...open, status: "teslim" };
+    const info = f.tick({
+      ...empty,
+      now: T0 + 4000,
+      uyeler: [member("calisan4", { yenileme: { time: T0 + 3500, kaynak: "acilis" } })],
+      ledger: [delivered],
+    });
+    expect(info.filter((e) => e.tur === "yenilendi")).toMatchObject([
+      { tur: "yenilendi", acil: false },
+    ]);
+    // İş değişimi sıfırlaması bildirilmez: o an açık iş yalnız yeni verilen iştir.
+    const fresh = { ...open, no: 228, givenAt: T0 + 5000, updatedAt: T0 + 5000 };
+    const change = f.tick({
+      ...empty,
+      now: T0 + 7000,
+      uyeler: [member("calisan4", { yenileme: { time: T0 + 6000, kaynak: "is_degisimi" } })],
+      ledger: [fresh],
+    });
+    expect(change.filter((e) => e.tur === "yenilendi")).toMatchObject([
+      { tur: "yenilendi", acil: false },
+    ]);
+  });
+
+  it("koordinatör kapalıyken açık görevli terminal sıfırlandıysa ilk tikte yine bildirilir; eskiyse bildirilmez", () => {
+    const open: LedgerEntry = {
+      role: "calisan5",
+      status: "verildi",
+      no: 243,
+      givenAt: T0 - 60 * min,
+      updatedAt: T0 - 60 * min,
+    };
+    const recent = new Awareness().tick({
+      ...empty,
+      now: T0,
+      uyeler: [member("calisan5", { yenileme: { time: T0 - 3 * min, kaynak: "acilis" } })],
+      ledger: [open],
+    });
+    expect(recent).toMatchObject([{ tur: "yenilendi", acil: true, target: [null] }]);
+    expect(recent[0]!.metin).toContain("#243");
+    const old = new Awareness().tick({
+      ...empty,
+      now: T0,
+      uyeler: [member("calisan5", { yenileme: { time: T0 - 30 * min, kaynak: "acilis" } })],
+      ledger: [open],
+    });
+    expect(old).toEqual([]);
+    // açık iş yoksa ilk görülen yenileme eskisi gibi sessiz
+    const none = new Awareness().tick({
+      ...empty,
+      now: T0,
+      uyeler: [member("calisan5", { yenileme: { time: T0 - 3 * min, kaynak: "acilis" } })],
+      ledger: [],
+    });
+    expect(none).toEqual([]);
+  });
+
   it("üye koordinatöre dönünce iş kapanır, bildirim gitmez", () => {
     const f = new Awareness();
     f.tick({ ...empty, now: T0, uyeler: [member("calisan6")] });

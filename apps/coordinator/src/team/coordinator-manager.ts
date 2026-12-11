@@ -3,7 +3,7 @@
 // kullanımda açılır ve oturum kaydıyla (resume) kalıcıdır.
 // Bağlam: her açılışta sistem istemine yalnız o projenin hafızası (kimlik, durum, kararlar) ve son sohbet
 // özeti girer; diğer projelerden yalnız tek satırlık liste.
-// Özet: bağlam eşiği aşılınca (oturum boştayken) ve günlük yenilemede sohbet kısa özete çevrilir
+// Özet: bağlam eşiği aşılınca (oturum boştayken) ya da "Yeni oturum" düğmesiyle sohbet kısa özete çevrilir
 // (önceki özetle birleşip sıkıştırılarak), sonra o özetle temiz oturum açılır. Özet dosyası: projenin
 // ana checkout'unda .memory/chat-summary.md (git'e girmez; ana checkout denetimi izlenmeyeni saymaz),
 // genel oturum için <veri>/koordinator/sohbet-ozeti.md.
@@ -543,11 +543,6 @@ export class CoordinatorManager {
   refreshManual(o: CoordinatorSession): Promise<boolean> {
     if (o.snapshot().busy) return Promise.resolve(false);
     return this.summarizeAndRefresh(o, MANUAL_NOTE, { ifIdle: true });
-  }
-
-  /** Günlük yenileme (GunlukYenileme): tüm oturumlar özetlenip yenilenir. */
-  yenile(not: string): void {
-    for (const o of this.hepsi()) void this.summarizeAndRefresh(o, not);
   }
 
   /** Ekip durumu için tek "koordinator" üyesi: herhangi bir oturum çalışıyorsa meşgul. */

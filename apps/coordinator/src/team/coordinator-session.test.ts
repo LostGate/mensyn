@@ -478,6 +478,56 @@ describe("KoordinatorOturumu", () => {
     expect(calls[1]!.options.sessionId).toBe(sessions.koordinator);
     o.stop();
   });
+  it("başlatma cevaplanmadan geç düşen resume da bozuk sayılır: döngü yok, yeni oturum (2026-12-11 05:57–06:07)", async () => {
+    vi.useFakeTimers();
+    const { query, calls } = fakeQuery();
+    // Sahte sorgu seçenek okumasını destekler; süreç cevap vermeden ölür (initialize yanıtsız).
+    const failing = ((p: Parameters<typeof query>[0]) => {
+      const q = query(p) as unknown as Record<string, unknown>;
+      const call = calls.at(-1)!;
+      return Object.assign(q, {
+        supportedModels: () =>
+          new Promise((_, reject) => {
+            const end = call.end;
+            call.end = () => {
+              reject(new Error("Claude Code exited before answering the control request"));
+              end();
+            };
+          }),
+        supportedCommands: () => new Promise(() => {}),
+      });
+    }) as unknown as typeof query;
+    const o = session(failing);
+    o.start();
+    expect(calls[0]!.options.resume).toBe("eski-oturum");
+    // Yük altında: süreç 25 sn sonra düşer (eski 8 sn hızlı çıkış eşiğinin üstünde).
+    await vi.advanceTimersByTimeAsync(25_000);
+    calls[0]!.end();
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.options.resume).toBeUndefined();
+    expect(calls[1]!.options.sessionId).toBe(sessions.koordinator);
+    o.stop();
+  });
+
+  it("başlatması cevaplanmış resume geç düşerse aynı oturumla yeniden açılır", async () => {
+    vi.useFakeTimers();
+    const { query, calls } = fakeQuery();
+    const healthy = ((p: Parameters<typeof query>[0]) =>
+      Object.assign(query(p) as object, {
+        supportedModels: async () => [],
+        supportedCommands: async () => [],
+      })) as unknown as typeof query;
+    const o = session(healthy);
+    o.start();
+    await vi.advanceTimersByTimeAsync(25_000);
+    calls[0]!.end();
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.options.resume).toBe("eski-oturum");
+    o.stop();
+  });
+
   it("yenile: süren oturum yeniden açılmadan kapanır, yeni oturum açılır; geçmiş kalır, ayıraç düşer", async () => {
     const { query, calls } = fakeQuery();
     const o = session(query);

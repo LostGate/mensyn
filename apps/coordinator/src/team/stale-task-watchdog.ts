@@ -1,8 +1,15 @@
 // Bayat iş bekçisi (2026-12-03): sahibi boştayken 3 saat ilerleme göstermeyen açık işi yarıda kapatır
 // (kural: @workspace/shared bayat-is.ts), nedeni deftere yazar ve işi veren koordinatöre tek satır
-// bildirir. Kapanan iş İşler panelinden düşer (yarida görünmez); sahibi `is ara | is teslim` yazarsa
+// bildirir. 15 dk boşta kalan açık iş ise kapatılmadan, bir kez işi veren koordinatöre haber verilir
+// (2026-12-11). Kapanan iş İşler panelinden düşer (yarida görünmez); sahibi `is ara | is teslim` yazarsa
 // yeniden açılır (is-defteri.ts durumYaz).
-import { type StaleMember, staleTasks, roleLabel, durationText } from "@workspace/shared";
+import {
+  type StaleMember,
+  IDLE_TASK_NOTICE_MS,
+  staleTasks,
+  roleLabel,
+  durationText,
+} from "@workspace/shared";
 import { type TaskRecord, closeStaleTasks, readLedger } from "./task-ledger";
 
 /** Bekçinin gördüğü üye (terminal sunucusu anlık görüntüsünün alt kümesi). */
@@ -22,8 +29,13 @@ export interface StaleWatcherDependency {
   members: () => readonly WatcherMember[];
   /** Ağır işi (sürüyor ya da sırada) olan roller. */
   heavyRoles: () => ReadonlySet<string>;
-  /** İşi veren koordinatörün oturumuna tek satır. */
-  notify: (task: TaskRecord, text: string) => void;
+  /** İşi veren koordinatörün oturumuna tek satır; `silent`: bilgi (kapanış), değilse dikkat ister. */
+  notify: (task: TaskRecord, text: string, silent: boolean) => void;
+  /**
+   * Boşta bildirimi yapılmış iş no → o anki son ilerleme (aynı boşluk bir kez bildirilir; ilerleme
+   * olup yeniden boşa düşerse tekrar). Verilmezse boşta bildirimi yapılmaz.
+   */
+  idleNotified?: Map<number, number>;
   now?: () => number;
   /** Çıktı varken "çalışıyor" sayılma süresi (queue-dispatcher WORKING_MS). */
   workMs: number;
@@ -34,6 +46,15 @@ export function staleNotification(task: TaskRecord, idleMs: number): string {
   return (
     `[#${task.no}] ${roleLabel(task.role)}${topic ? ` · ${topic}` : ""}: idle for ${durationText(idleMs)}, no progress; ` +
     `task closed midway by itself (reopens if its owner runs task progress/submit).`
+  );
+}
+
+export function idleNotification(task: TaskRecord, idleMs: number): string {
+  const topic = task.title ?? task.topic;
+  return (
+    `[#${task.no}] ${roleLabel(task.role)}${topic ? ` · ${topic}` : ""}: has an open task but has been idle for ` +
+    `${durationText(idleMs)} with no progress (session may have been reset or the turn ended without submitting). ` +
+    `Check its terminal or send it a [continue] message.`
   );
 }
 
@@ -51,12 +72,26 @@ export function staleTaskTick(b: StaleWatcherDependency): TaskRecord[] {
       yapilacakZamani: Number.isFinite(todo) ? todo : null,
     };
   }
-  const candidates = staleTasks(readLedger(b.stateDir).tasks, memberEntries, b.heavyRoles(), now);
-  if (!candidates.length) return [];
-  const closing = closeStaleTasks(b.stateDir, candidates, now);
+  const tasks = readLedger(b.stateDir).tasks;
+  const heavy = b.heavyRoles();
+  const candidates = staleTasks(tasks, memberEntries, heavy, now);
+  const closing = candidates.length ? closeStaleTasks(b.stateDir, candidates, now) : [];
   for (const task of closing) {
     const a = candidates.find((x) => x.no === task.no)!;
-    b.notify(task, staleNotification(task, a.idleMs));
+    b.notify(task, staleNotification(task, a.idleMs), true);
+  }
+  const notified = b.idleNotified;
+  if (notified) {
+    const idle = staleTasks(tasks, memberEntries, heavy, now, IDLE_TASK_NOTICE_MS);
+    const idleNos = new Set(idle.map((a) => a.no));
+    // Artık boşta olmayan (ilerledi, kapandı, sahibi çalışıyor) işin kaydı düşer.
+    for (const no of notified.keys()) if (!idleNos.has(no)) notified.delete(no);
+    for (const a of idle) {
+      if (closing.some((k) => k.no === a.no) || notified.get(a.no) === a.lastProgress) continue;
+      notified.set(a.no, a.lastProgress);
+      const task = tasks.find((k) => k.no === a.no)!;
+      b.notify(task, idleNotification(task, a.idleMs), false);
+    }
   }
   return closing;
 }

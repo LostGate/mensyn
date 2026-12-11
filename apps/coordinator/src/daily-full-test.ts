@@ -8,8 +8,19 @@
 // yok: apps/web'in typecheck'i (next typegen) canlı checkout'a dosya yazar; teslim etkilenen paketlerin
 // ve onlara dayananların typecheck'ini zaten koşar.
 import { spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { processAlive } from "@workspace/shared/core-version";
 import { logFile } from "@workspace/shared/yerlesim";
 import { envBoth, FULL_TEST_LAST_DAY_KEY } from "@workspace/shared";
 import { type Db, readSetting, writeSetting } from "@workspace/db";
@@ -37,13 +48,74 @@ export interface LogFullTestDependency {
   bildir: (text: string) => void;
   /** Son koşunun tam çıktısı nereye yazılır (yoksa yazılmaz). */
   logFile?: string;
+  /** Makine geneli kilit dosyası (varsayılan machineLockPath()); null kilitsiz. */
+  lockFile?: string | null;
   now?: () => Date;
+}
+
+/**
+ * Aynı makinede aynı anda tek günlük tam test. nazik'in `--yalniz` sırası kurulumun veri klasörüne
+ * bağlı: ikinci bir kurulum (ör. data\temp altındaki deneme kökü) kendi sırasıyla aynı gece kendi tam
+ * testini başlatıyordu; iki tam takım üst üste binince canlı koşu ~2,3 kat uzadı, 9 test zaman
+ * aşımına düştü (2026-12-11). Kilit kurulumdan bağımsız, makine genelinde bir yerdedir.
+ */
+export function machineLockPath(env: NodeJS.ProcessEnv = process.env): string {
+  const base = process.platform === "win32" && env.ProgramData ? env.ProgramData : tmpdir();
+  return join(base, "Mensyn", "daily-full-test.lock");
+}
+
+/** Bu süreden eski kilit sahipsiz sayılır (PID yeniden kullanımı); pencere 4 saat. */
+const LOCK_OLD_MS = 6 * 60 * 60_000;
+
+/** Kilidi alır, bırakma işlevini döner; başka canlı koşu tutuyorsa null. */
+export function takeMachineLock(file: string, now = Date.now()): (() => void) | null {
+  const own = String(process.pid);
+  try {
+    mkdirSync(dirname(file), { recursive: true });
+  } catch {
+    // klasör açılamazsa açma denemesi hatayı söyler
+  }
+  for (let i = 0; i < 2; i++) {
+    try {
+      const fd = openSync(file, "wx");
+      writeSync(fd, own);
+      closeSync(fd);
+      return () => {
+        try {
+          if (readFileSync(file, "utf8").trim() === own) unlinkSync(file);
+        } catch {
+          // zaten yok
+        }
+      };
+    } catch (error) {
+      // kilit yazılamıyorsa (izin) koşu kilitsiz sürer: sessizce hiç koşmamaktan iyidir
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") return () => {};
+      let content = "";
+      let age = Number.POSITIVE_INFINITY;
+      try {
+        content = readFileSync(file, "utf8").trim();
+        age = now - statSync(file).mtimeMs;
+      } catch {
+        continue; // bu arada silindi
+      }
+      // yeni açılmış, içeriği henüz yazılmamış kilit: sahibi var say
+      if (!content && age < 5_000) return null;
+      if (processAlive(Number(content)) && age < LOCK_OLD_MS) return null;
+      try {
+        unlinkSync(file);
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
 }
 
 export type FullTestResult = "yok" | "suruyor" | "basladi";
 
 export class LogFullTest {
   private suren: Promise<void> | null = null;
+  private waitLogged = false;
 
   constructor(private readonly d: LogFullTestDependency) {}
 
@@ -63,10 +135,29 @@ export class LogFullTest {
     const day = p.date;
     if (p.hour < QUEUE_START_HOUR || p.hour >= QUEUE_END_HOUR || this.lastDay() === day)
       return "yok";
+    // Makinede başka kurulumun tam testi sürüyorsa gün yazılmaz: o bitince (pencere içinde) koşar.
+    const lockFile = this.d.lockFile === undefined ? machineLockPath() : this.d.lockFile;
+    const release = lockFile ? takeMachineLock(lockFile) : () => {};
+    if (!release) {
+      if (!this.waitLogged)
+        this.d.log.info(
+          { gun: day, kilit: lockFile },
+          "daily full test waits: another run on this machine",
+        );
+      this.waitLogged = true;
+      return "yok";
+    }
+    this.waitLogged = false;
     // Önce gün yazılır: koşu yarıda kalsa (yeniden başlatma) aynı gün tekrar denenmez.
-    this.writeLastDay(day);
+    try {
+      this.writeLastDay(day);
+    } catch (error) {
+      release();
+      throw error;
+    }
     this.d.log.info({ gun: day }, "daily full test run started");
     this.suren = this.calistir(day).finally(() => {
+      release();
       this.suren = null;
     });
     return "basladi";

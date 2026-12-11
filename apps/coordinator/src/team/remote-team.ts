@@ -134,8 +134,6 @@ export class RemoteTeam implements SessionRepo {
   private closed = false;
   private disconnectedStart = 0;
   private lastStarting = 0;
-  /** Sıradaki başlatma yeni oturumlarla mı (günlük yenilemede kod güncellemesi)? */
-  private nextNew = false;
   /** Eski kodlu sunucu boşta kapatıldı: yenisi beklemeden, oturumlar sürdürülerek açılır. */
   private restartNow = false;
   /** Bilgi dosyasındaki sürece art arda bağlanılamayan deneme sayısı. */
@@ -399,15 +397,13 @@ export class RemoteTeam implements SessionRepo {
     const now = this.now;
     const living = readInfo(this.d.stateDir);
     if (living && this.alive(living)) return;
-    if (now - this.disconnectedStart < STARTING_WAIT_MS && !this.nextNew && !this.restartNow)
-      return;
+    if (now - this.disconnectedStart < STARTING_WAIT_MS && !this.restartNow) return;
     if (now - this.lastStarting < STARTING_INTERVAL_MS) return;
     this.lastStarting = now;
-    const fresh = this.nextNew;
-    this.nextNew = false;
     this.restartNow = false;
-    this.d.log.info({ yeni: fresh }, "starting the terminal server");
-    this.d.startServer({ yeni: fresh });
+    // Sunucu her zaman kayıtlı oturumları sürdürerek açılır (günlük yenileme kaldırıldı, 2026-12-11).
+    this.d.log.info({ yeni: false }, "starting the terminal server");
+    this.d.startServer({ yeni: false });
   }
 
   private alive(info: ServerInfo): boolean {
@@ -653,22 +649,6 @@ export class RemoteTeam implements SessionRepo {
         resolve(false);
       });
     });
-  }
-
-  /**
-   * Günlük yenileme: terminaller yeni oturumla açılır. Sunucunun kodu eskidiyse sunucu kapatılır ve
-   * yeni kodla, yeni oturumlarla yeniden başlatılır (o saatte oturumlar zaten yenilenir).
-   */
-  yenileHepsi(): void {
-    const commit = this.status?.commit ?? null;
-    if (this.sunucuEskiMi()) {
-      this.d.log.info({ commit }, "terminal server code is stale: restarting with new code");
-      this.nextNew = true;
-      this.lastStarting = 0;
-      this.gonder({ t: "kapat" });
-      return;
-    }
-    this.gonder({ t: "yenileHepsi" });
   }
 
   /** Bağlı sunucu eski kodla mı çalışıyor (sunucu kodu ya da okuduğu dosyalar değişti, klasör taşındı)? */

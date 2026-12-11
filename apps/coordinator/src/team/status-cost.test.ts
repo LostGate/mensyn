@@ -39,7 +39,6 @@ describe("terminal sunucusu durum yayını", () => {
       messages: () => [],
       addressList: () => [],
       submit: () => true,
-      yenileHepsi: () => {},
       stopAll: () => {},
       get: () => undefined,
     } as unknown as TeamTerminals;

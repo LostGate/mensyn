@@ -126,7 +126,7 @@ export function fetchTags(root) {
 }
 
 /**
- * Kurulu sürümün kanalı: beta kurulum beta sürümleri de görür (yoksa beta.3 kullanıcısına beta.4 hiç
+ * Kurulu sürümün kanalı: beta kurulum beta sürümleri de görür (yoksa beta kullanıcısına yeni beta hiç
  * önerilmez), kararlı kurulum yalnız kararlıları. @param {string | null} current
  * @returns {"stable" | "beta"}
  */

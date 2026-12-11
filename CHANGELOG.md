@@ -4,6 +4,28 @@ All notable changes to Mensyn are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0-beta.4] - 2026-12-11
+
+A fix release for 0.2.0-beta.3. See the [release notes](docs/release-notes-v0.2.0-beta.4.md).
+
+### Fixed
+
+- The `reference` and `video` commands crashed on start with a syntax error in 0.2.0-beta.3.
+- After a restart, coordinator chats no longer fall into a loop of closing and reopening.
+- Agents with an open task are no longer reset at night or when they switch tasks; if one is reset, its
+  coordinator is told at once.
+- User installs no longer start the nightly full test run.
+
+### Added
+
+- An agent that has an open task and stays idle for 15 minutes is reported to its coordinator.
+
+### Changed
+
+- The code of conduct now says that **Report content** goes to GitHub's staff; there is no separate
+  private channel to the maintainers.
+- Releases are checked with the same typecheck and lint steps as CI before they are tagged.
+
 ## [0.2.0-beta.3] - 2026-12-09
 
 The first public release, as a beta for Windows 10 and 11. The project was called Workspace until this
@@ -84,4 +106,5 @@ never published, so this list covers everything since 0.1.0.
 
 Internal milestone under the name Workspace. It was never published.
 
+[0.2.0-beta.4]: https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.4
 [0.2.0-beta.3]: https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.3

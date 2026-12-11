@@ -44,6 +44,7 @@ export const UCTAN_UCA = [
   "scripts/language-switch-2.test.mjs",
   "scripts/installer/install-e2e.test.mjs",
   "apps/coordinator/src/deps-install.test.ts",
+  "scripts/core-update.test.mjs",
 ];
 
 export default defineConfig({
@@ -89,6 +90,12 @@ export default defineConfig({
         test: {
           name: "uctan-uca",
           include: UCTAN_UCA,
+          // Gerçek git deposu kuran testler bu makinede tek başına da 37–59 sn sürüyor (süreç açılışı
+          // 0,3–1,1 sn: Defender + Akıllı Uygulama Denetimi; test başına onlarca git/node süreci).
+          // 60 sn sınırı takılmayı değil yükü yakalıyordu: 2026-12-11 gece koşusunda 9 test düştü;
+          // core-update testi land yeniden denemesinde tek başına 124 sn sürdü. Sınır yalnız takılma içindir.
+          testTimeout: 180_000,
+          hookTimeout: 180_000,
           exclude: ["**/node_modules/**", "**/dist/**"],
           sequence: { groupOrder: 0 },
         },

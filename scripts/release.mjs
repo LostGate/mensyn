@@ -2,6 +2,7 @@
 //   1. kök package.json sürümü = etiket (main'e commit)
 //   2. main'in açık dışa aktarımı + kişisel iz taraması (scripts/temiz-kurulum/export.mjs; iz varsa durur)
 //   3. yayın deposunda (açık, geçmişli depo) önceki sürümün üstüne commit, "Surum-notu:" satırlarıyla
+//   2b. dışa aktarılan ağacın kopyasında CI'daki typecheck + lint (checkExport; düşerse etiket yok)
 //   4. yayın deposunda SSH imzalı etiket + depodaki allowed_signers ile doğrulama; sistem main'ine aynı etiket
 // Kullanıcı kurulumları yalnız `allowed_signers`taki anahtarla imzalı etiketi kurar (core-version.mjs).
 // GitHub'a gönderme (git push) bu betikte YOK: Level 2, Yöneticinin onayıyla elle; betik komutları yazar.
@@ -15,15 +16,20 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
+  symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   compareVersions,
@@ -224,6 +230,89 @@ export function exportOpen(o) {
   return { tree: join(o.out, "system"), report };
 }
 
+/** Dışa aktarılan ağaçta CI ile aynı denetimler (.github/workflows/ci.yml: Typecheck, Lint). */
+export const EXPORT_CHECKS = Object.freeze([
+  { name: "typecheck", args: ["scripts/typecheck-parallel.mjs"] },
+  { name: "lint", args: ["node_modules/eslint/bin/eslint.js", "."] },
+]);
+
+/**
+ * Kopyaya node_modules: kaynak checkout'unkine bağlantılar (junction), ama @workspace/* kopyanın kendi
+ * paketlerine; yoksa denetim dışa aktarılan değil kaynak kodu derlerdi. Kurulum (npm ci) gerekmez.
+ * @param {string} source kaynak checkout @param {string} copy @returns {string[]} kurulan bağlantılar
+ */
+function linkModules(source, copy) {
+  const from = join(source, "node_modules");
+  if (!existsSync(from))
+    throw new Error(`no node_modules in ${source}; run npm install there first`);
+  const to = join(copy, "node_modules");
+  mkdirSync(to, { recursive: true });
+  /** @type {string[]} */
+  const links = [];
+  const link = (/** @type {string} */ target, /** @type {string} */ path) => {
+    symlinkSync(target, path, "junction");
+    links.push(path);
+  };
+  for (const name of readdirSync(from)) {
+    if (name.startsWith(".") && name !== ".bin") continue; // önbellek ve kilitler paylaşılmaz
+    if (name !== "@workspace") {
+      link(join(from, name), join(to, name));
+      continue;
+    }
+    mkdirSync(join(to, name));
+    for (const pkg of readdirSync(join(from, name))) {
+      const target = resolve(join(from, name), readlinkSync(join(from, name, pkg)));
+      const inSource = relative(source, target);
+      if (inSource.startsWith("..")) throw new Error(`@workspace/${pkg} is outside ${source}`);
+      link(join(copy, inSource), join(to, name, pkg));
+    }
+  }
+  return links;
+}
+
+/**
+ * Dışa aktarılan ağacı CI gibi denetler; ilk açık betada temizleyici tırnaksız bir nesne anahtarını geçersiz
+ * TS'e çevirmiş, açık depodaki CI typecheck'te düşmüştü (2026-12-11). Yayınlanacak ağaca dokunmaz: bir
+ * kopyada çalışır, çıktı `<out>/denetim-<ad>.log`, kopya sonunda silinir. Biri düşerse hata.
+ * @param {{ tree: string, source: string, out: string, env?: NodeJS.ProcessEnv,
+ *   progress?: (s: string) => void, checks?: ReadonlyArray<{ name: string, args: string[] }> }} o
+ */
+export function checkExport(o) {
+  const say = o.progress ?? (() => {});
+  const copy = join(o.out, "denetim");
+  rmSync(copy, { recursive: true, force: true });
+  cpSync(o.tree, copy, {
+    recursive: true,
+    filter: (p) => relative(o.tree, p).split(/[\\/]/)[0] !== ".git",
+  });
+  /** @type {string[]} */
+  let links = [];
+  try {
+    links = linkModules(o.source, copy);
+    const env = { ...(o.env ?? process.env) };
+    delete env.TYPECHECK_ROOT;
+    delete env.TYPECHECK_KOK;
+    for (const c of o.checks ?? EXPORT_CHECKS) {
+      say(`checking the export: ${c.name}`);
+      const r = spawnSync(process.execPath, c.args, {
+        cwd: copy,
+        env,
+        encoding: "utf8",
+        windowsHide: true,
+        maxBuffer: 64 * 1024 * 1024,
+      });
+      const log = join(o.out, `denetim-${c.name}.log`);
+      writeFileSync(log, [r.stdout, r.stderr, r.error?.message].filter(Boolean).join("\n"));
+      if (r.status !== 0)
+        throw new Error(`the open export fails ${c.name} (exit ${r.status}); see ${log}`);
+    }
+  } finally {
+    // Önce bağlantılar: silme kaynak checkout'un node_modules'üne inmesin.
+    for (const l of links.reverse()) unlinkSync(l);
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
+
 /**
  * Dışa aktarılan ağacı yayın deposunda HEAD'in üstüne tek commit yapar (geçici index; depo çalışma ağacı
  * fast-forward ile güncellenir). Değişiklik yoksa hata.
@@ -278,8 +367,11 @@ export function pushCommands(publish, tag) {
 /**
  * Tek adımda sürüm: sürüm commit'i → açık dışa aktarım + iz taraması → yayın deposu commit'i → imzalı
  * etiket (yayın deposu ve sistem main'i). Göndermez; gönderme komutlarını döner.
+ * `check`: dışa aktarılan ağacın denetimi (varsayılan checkExport; testler sahte verir).
  * @param {{ root: string, version: string, yes?: boolean, publishRepo?: string, terms?: string,
- *   env?: NodeJS.ProcessEnv, progress?: (s: string) => void }} o
+ *   env?: NodeJS.ProcessEnv, progress?: (s: string) => void,
+ *   check?: (o: { tree: string, source: string, out: string, env?: NodeJS.ProcessEnv,
+ *     progress?: (s: string) => void }) => void }} o
  */
 export function cut(o) {
   if (!o.yes) throw new Error("cutting a release needs the maintainer's approval (--yes)");
@@ -308,6 +400,7 @@ export function cut(o) {
   say(`exporting main ${source.slice(0, 8)} and scanning it for personal traces`);
   const out = join(placeResolve(root, "veri", "gecici"), `mensyn-release-${tag}`);
   const exp = exportOpen({ dir, ref: source, out, terms: o.terms, env: o.env });
+  (o.check ?? checkExport)({ tree: exp.tree, source: dir, out, env: o.env, progress: say });
 
   const notes = st.notes;
   const commitMessage = [`Mensyn ${tag}`, "", ...notes.map((n) => `Surum-notu: ${n}`)]

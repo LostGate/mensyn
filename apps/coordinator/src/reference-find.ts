@@ -87,13 +87,15 @@ export function parseIndex(text: string): IndexLine[] {
 /**
  * Sorgu kelimesi → etiket/alan karşılıkları (sadeleştirilmiş). Kelime INDEX'te geçmese de iş
  * tarifinin dilini referansın etiketine bağlar ("robot kol" → #ornek-proje, "kart" → arayuz).
+ * Etiketin kendisi (ör. proje adı) anahtar olmaz: etiket eşleşmesi onu zaten tam puanla bulur. Anahtarlar
+ * tırnaksız ve proje adı içermez; açık dışa aktarım proje adlarını tireli karşılıklarla değiştirir,
+ * tırnaksız anahtarda bu geçersiz TS olurdu (ilk açık betanın CI'ı, 2026-12-11).
  */
 const SYNONYM: Record<string, string[]> = {
   robot: ["ornek-proje"],
   kol: ["ornek-proje"],
   cobot: ["ornek-proje"],
   reduktor: ["ornek-proje"],
-  ornek-proje: ["ornek-proje"],
   workspace: ["workspace"],
   ekip: ["workspace"],
   ajan: ["workspace"],
@@ -109,7 +111,6 @@ const SYNONYM: Record<string, string[]> = {
   oyun: ["uzay-oyunu"],
   piksel: ["pixel"],
   pixel: ["pixel"],
-  yeni-proje: ["yeni-proje"],
   logo: ["kimlik", "gorsel"],
   marka: ["kimlik"],
   maket: ["kimlik"],

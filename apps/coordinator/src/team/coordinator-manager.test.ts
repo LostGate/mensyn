@@ -332,7 +332,7 @@ describe("KoordinatorYoneticisi", () => {
     faulty.stop();
   });
 
-  it("bağlam eşiği: boştaki oturum aşınca özetlenip yenilenir; çalışırken beklenir; günlük yenileme hepsine", async () => {
+  it("bağlam eşiği: boştaki oturum aşınca özetlenip yenilenir; çalışırken beklenir", async () => {
     const { query, calls } = fakeQuery();
     const y = manager(query);
     const o = y.session("eski-oyun");
@@ -360,14 +360,6 @@ describe("KoordinatorYoneticisi", () => {
     await new Promise((r) => setTimeout(r, 10));
     expect(calls.length).toBe(before + 1);
     expect(summaryPrompts.length).toBe(1);
-
-    // günlük yenileme: genel + açık proje oturumları
-    y.general.gonder("g");
-    await wait();
-    const number = calls.length;
-    y.yenile("Yeni gün");
-    await new Promise((r) => setTimeout(r, 10));
-    expect(calls.length).toBe(number + 2);
     y.stop();
   });
 

@@ -7,7 +7,6 @@ export const CHAT_SESSION_KEY = "chat_session";
 export const BACKUP_STATE_KEY = "backup_state";
 export const PUSH_CURSOR_KEY = "push_cursor";
 export const MEETING_LAST_DAY_KEY = "meeting_last_day";
-export const SESSION_REFRESH_LAST_DAY_KEY = "session_refresh_last_day";
 export const FULL_TEST_LAST_DAY_KEY = "full_test_last_day";
 export const VOICE_CREDIT_KEY = "voice.credit";
 export const QUEUE_AUTO_RUN_KEY = "queue.auto_run";
@@ -47,7 +46,6 @@ export const LEGACY_SETTING_KEYS: Readonly<Record<string, string>> = {
   yedek_durum: BACKUP_STATE_KEY,
   push_imleci: PUSH_CURSOR_KEY,
   toplanti_son_gun: MEETING_LAST_DAY_KEY,
-  oturum_yenileme_son_gun: SESSION_REFRESH_LAST_DAY_KEY,
   tam_test_son_gun: FULL_TEST_LAST_DAY_KEY,
   "ses.kredi": VOICE_CREDIT_KEY,
   "kuyruk.otomatik": QUEUE_AUTO_RUN_KEY,

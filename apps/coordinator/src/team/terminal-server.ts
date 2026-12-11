@@ -1,7 +1,7 @@
 // Terminal sunucusu: rol terminallerini (node-pty) koordinatörden ayrı, uzun ömürlü bir süreçte tutar.
 // Koordinatör yeni kodla yeniden başlarken Claude Code oturumları kapanmaz; koordinatör yeniden açılınca
 // bu sürece bağlanır. Yalnızca 127.0.0.1, rastgele port; her bağlantı bilgi dosyasındaki anahtarla.
-//   /kontrol         → durum yayını (uyeler, mesajlar, adresler) ve komutlar (gonder, yenileHepsi, kapat)
+//   /kontrol         → durum yayını (uyeler, mesajlar, adresler) ve komutlar (gonder, kapat)
 //   /terminal/<rol>  → arayüzdeki terminal akışı (koordinatör tarayıcı bağlantısını buraya aktarır)
 import { contextLevel, SessionCleaner, type ContextLevel } from "./session-cleanup";
 import { resetBlocker, submitPending } from "./reset-guard";
@@ -117,7 +117,6 @@ export type ServerMessage = {
 
 export type CheckMessage =
   | { t: "gonder"; id: string; text: string }
-  | { t: "yenileHepsi" }
   /** Terminalleri kapatıp çık (kod güncellemesi; koordinatör yenisini başlatır). */
   | { t: "kapat" };
 
@@ -187,7 +186,7 @@ export function parseCheckMessage(raw: string): CheckMessage | null {
     const text = m.text ?? m.metin;
     if (m.t === "gonder" && typeof m.id === "string" && typeof text === "string")
       return { t: "gonder", id: m.id, text };
-    if (m.t === "yenileHepsi" || m.t === "kapat") return { t: m.t };
+    if (m.t === "kapat") return { t: m.t };
   } catch {
     // geçersiz ileti yok sayılır
   }
@@ -437,7 +436,6 @@ export async function openTerminalServer(
         const m = parseCheckMessage(String(data));
         if (!m) return;
         if (m.t === "gonder") team.submit(m.id, m.text);
-        else if (m.t === "yenileHepsi") team.yenileHepsi();
         else {
           opts.log.info("terminal server: shutdown requested (code update)");
           void close().then(() => opts.cikis?.());

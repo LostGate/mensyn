@@ -1,8 +1,10 @@
 // Otomatik oturum sıfırlamasının engelleri (terminal sunucusu): koordinatör hiç sıfırlanmaz; elinde
-// açık iş (farkındalık durumu) ya da commit'lenmemiş değişiklik olan çalışan da sıfırlanmaz.
+// açık iş (farkındalık durumu ya da iş defteri) ya da commit'lenmemiş değişiklik olan çalışan da
+// sıfırlanmaz. Defter 2026-12-11'de eklendi: farkındalık bellekte tutar, yeniden başlatmada iş unutulur.
 import { readFileSync } from "node:fs";
 import { stateFile } from "@workspace/shared/yerlesim";
 import { dirtyWorks, submitNotDoneWorks } from "./dirty-worktree";
+import { openTaskOf, readLedger } from "./task-ledger";
 
 const COORDINATOR_ROLE = "koordinator";
 
@@ -36,12 +38,24 @@ export function openTasks(stateDir: string, role: string): unknown[] | null {
 export function resetBlocker(root: string, stateDir: string) {
   return (role: string): string | null => {
     if (role === COORDINATOR_ROLE) return "coordinator";
+    const ledgerTask = ledgerOpenTask(stateDir, role);
+    if (ledgerTask) return ledgerTask;
     const tasks = openTasks(stateDir, role);
     // git status yalnız diğer şartlar sağlanınca çalışır
     if (tasks === null || tasks.length)
       return computeResetBlocker({ rol: role, isler: tasks, kirli: [] });
     return computeResetBlocker({ rol: role, isler: tasks, kirli: dirtyWorks(root, role) });
   };
+}
+
+/** Defterdeki açık iş engel metni; yoksa null. Defter okunamazsa engel (bilinmiyor). */
+export function ledgerOpenTask(stateDir: string, role: string): string | null {
+  try {
+    const task = openTaskOf(readLedger(stateDir), role);
+    return task ? `has an open task in the ledger (#${task.no})` : null;
+  } catch {
+    return "task ledger could not be read";
+  }
 }
 
 /** Sıfırlanan üyenin teslim edilmemiş işi (yoksa null): yeni oturuma devam mesajı için. */

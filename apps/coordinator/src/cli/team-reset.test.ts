@@ -188,7 +188,6 @@ describe("ekip sifirla uçtan uca (terminal sunucusu + komut)", () => {
       messages: () => [],
       addressList: () => [],
       submit: (id: string, text: string) => (sent.push([id, text]), true),
-      yenileHepsi: () => {},
       stopAll: () => {},
       get: (id: string) => terminal(id),
     } as unknown as TeamTerminals;

@@ -41,7 +41,7 @@ export interface ChangePlan {
   koordinator: boolean;
   web: boolean;
   dependency: boolean;
-  /** Terminal sunucusunun yüklediği kod (günlük yenilemede uygulanır). */
+  /** Terminal sunucusunun yüklediği kod (ekip boştayken sunucu yeniden başlatılarak uygulanır). */
   terminalSunucusu: boolean;
   /** Masaüstü kabuğu (Electron): bir sonraki açılışta. */
   masaustu: boolean;

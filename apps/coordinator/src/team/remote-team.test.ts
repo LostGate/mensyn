@@ -184,15 +184,12 @@ describe.skipIf(!windows)("terminal sunucusu (uçtan uca)", () => {
     killTree(b.child.pid!);
   }, 180_000);
 
-  it("kod eskiyince günlük yenilemede sunucu yeni kodla ve yeni oturumlarla açılır", async () => {
-    const old = readInfo(stateDir)!;
-    expect(processAlive(old.pid)).toBe(true);
+  it("iş değişimi: rolün penceresinden yeni oturum, kaynak is_degisimi", async () => {
     const team = new RemoteTeam({
       stateDir,
       workspaceRoot: tmp,
       log: createLogger(join(tmp, "logs"), "test-ekip.log"),
       startServer: terminalServerStarter(repoRoot, env),
-      isServerOld: () => true,
     });
     team.start();
     const port = await emptyPort();
@@ -202,23 +199,11 @@ describe.skipIf(!windows)("terminal sunucusu (uçtan uca)", () => {
       await wait(() => team.bagli);
       // Mesaj iletimi: sunucudaki terminale kullanıcı yazmış gibi gider.
       expect(team.submit("calisan4", "selam")).toBe(true);
-      team.yenileHepsi();
-      const fresh = await wait(() => {
-        const b = readInfo(stateDir);
-        return b && b.pid !== old.pid && team.bagli && team.sunucu?.pid === b.pid ? b : null;
-      }, 90_000);
-      // Eski sunucu kapanıyor olabilir: ölmesini bekle (yaşamaya devam ederse zaman aşımıyla düşer).
-      await wait(() => !processAlive(old.pid));
-      expect(fresh.pid).not.toBe(old.pid);
       await wait(
         () =>
           team.snapshot().length === terminalRoleList().length &&
           team.snapshot().every((u) => u.open),
       );
-      // Kayıtlı oturum sürdürülmez, yenisi açılır (--session-id).
-      const p = window(port, "calisan1");
-      await wait(() => /SAHTE-CLAUDE calisan1 pid=\d+ yeni/.test(p.metin));
-      p.ws.close();
       // İş değişimi: rolün penceresinden yeni oturum; sunucu kaynağı "is_degisimi" diye bildirir.
       const before = Date.now();
       expect(await team.newSession("calisan2")).toBe(true);

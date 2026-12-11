@@ -7,6 +7,13 @@
 
 /** Sahibi boştayken bu kadar ilerleme yoksa iş yarıda kapanır. */
 export const STALE_TASK_MS = 3 * 60 * 60_000;
+/**
+ * Sahibi boştayken bu kadar ilerleme yoksa işi veren koordinatöre bir kez bildirilir (2026-12-11:
+ * sıfırlanan Luna/Bolt 5+ saat bekledi, ilk haber yarıda kapanıştı). Bekçi 5 dk'da bir döner: haber
+ * 15–20 dk içinde düşer. Kapatma eşiği ayrı ve uzun kalır: kapatma geri alınabilse de işi panelden
+ * düşürür; ağır iş kuyruğunu bekleyen ya da koordinatörün cevabını uzun bekleyen işi kapatmamalı.
+ */
+export const IDLE_TASK_NOTICE_MS = 15 * 60_000;
 
 export interface StaleTaskInput {
   no: number;

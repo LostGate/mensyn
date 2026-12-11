@@ -121,7 +121,6 @@ describe("otomatik özetleme uçtan uca (jsonl → terminal sunucusu → koordin
         if (text === "/compact") appendFileSync(file, summaryLimit(new Date().toISOString()));
         return true;
       },
-      yenileHepsi: () => {},
       stopAll: () => {},
       get: () => undefined,
     } as unknown as TeamTerminals;

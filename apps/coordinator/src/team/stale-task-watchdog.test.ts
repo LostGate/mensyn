@@ -45,15 +45,24 @@ const member = (o: Partial<WatcherMember> = {}): WatcherMember => ({
   ...o,
 });
 
-function tick(now: number, o: { uye?: WatcherMember; bagli?: boolean; heavy?: string[] } = {}) {
-  const notifications: { task: TaskRecord; text: string }[] = [];
+function tick(
+  now: number,
+  o: {
+    uye?: WatcherMember;
+    bagli?: boolean;
+    heavy?: string[];
+    idle?: Map<number, number>;
+  } = {},
+) {
+  const notifications: { task: TaskRecord; text: string; silent: boolean }[] = [];
   const closing = staleTaskTick({
     stateDir: dir,
     bagli: () => o.bagli ?? true,
     members: () => [o.uye ?? member()],
     heavyRoles: () => new Set(o.heavy ?? []),
     workMs: 10_000,
-    notify: (task, text) => notifications.push({ task: task, text: text }),
+    notify: (task, text, silent) => notifications.push({ task: task, text: text, silent }),
+    ...(o.idle ? { idleNotified: o.idle } : {}),
     now: () => now,
   });
   return { kapanan: closing, bildirimler: notifications };
@@ -91,6 +100,53 @@ describe("bayat iş bekçisi", () => {
     expect(notifications[0]!.text).toMatch(/^\[#1\] Mochi · Bayat işi yarıda kapat: idle for 3 sa/);
     // İkinci tik aynı işi yeniden bildirmez.
     expect(tick(T0 + 4 * SA).bildirimler).toEqual([]);
+  });
+
+  it("açık iş + sahibi 15 dk boşta → işi verene bir kez dikkat bildirimi (2026-12-11; 5 sa değil)", () => {
+    const task = ver();
+    const idle = new Map<number, number>();
+    const MIN = 60_000;
+    expect(tick(T0 + 14 * MIN, { idle }).bildirimler).toEqual([]);
+    const first = tick(T0 + 15 * MIN, { idle }).bildirimler;
+    expect(first).toHaveLength(1);
+    expect(first[0]!.silent).toBe(false);
+    expect(first[0]!.task.coordinator).toBe("koordinator-workspace");
+    expect(first[0]!.text).toMatch(
+      /^\[#1\] Mochi · Bayat işi yarıda kapat: has an open task but has been idle for 15 dk/,
+    );
+    expect(first[0]!.text).not.toContain("\n");
+    // Bildirim işi kapatmaz; aynı boşluk tekrar bildirilmez (bekçi 5 dk'da bir döner).
+    expect(record(task.no).status).toBe("verildi");
+    expect(tick(T0 + 20 * MIN, { idle }).bildirimler).toEqual([]);
+    expect(tick(T0 + 60 * MIN, { idle }).bildirimler).toEqual([]);
+    // Sahibi çalışırken bildirilmez; ilerleyip yeniden boşa düşerse yeniden bildirilir.
+    expect(tick(T0 + 70 * MIN, { idle, uye: member({ busy: true }) }).bildirimler).toEqual([]);
+    writeStatus(dir, {
+      role: "calisan6",
+      status: "calisiyor",
+      text: "adım 1",
+      time: T0 + 80 * MIN,
+    });
+    expect(tick(T0 + 90 * MIN, { idle }).bildirimler).toEqual([]);
+    expect(tick(T0 + 95 * MIN, { idle }).bildirimler).toHaveLength(1);
+    // Kapatma eşiği ayrı: 3 sa'te yarıda kapanır, bilgi (sessiz) satırı gider.
+    const closed = tick(T0 + 80 * MIN + 3 * SA, { idle });
+    expect(closed.kapanan.map((k) => k.no)).toEqual([task.no]);
+    expect(closed.bildirimler).toMatchObject([{ silent: true }]);
+  });
+
+  it("15 dk bildirimi: ağır işte, onay beklerken, bağlantı yokken ve teslim edilmiş işte düşmez", () => {
+    const task = ver();
+    const idle = new Map<number, number>();
+    const later = T0 + 30 * 60_000;
+    expect(tick(later, { idle, heavy: ["calisan6"] }).bildirimler).toEqual([]);
+    expect(tick(later, { idle, uye: member({ action: { kind: "onay" } }) }).bildirimler).toEqual(
+      [],
+    );
+    expect(tick(later, { idle, bagli: false }).bildirimler).toEqual([]);
+    writeStatus(dir, { role: "calisan6", status: "teslim", text: "Done: x", time: T0 + 60_000 });
+    expect(tick(later, { idle }).bildirimler).toEqual([]);
+    expect(record(task.no).status).toBe("teslim");
   });
 
   it("sahibi çalışırken, ağır işi varken ya da bağlantı yokken kapanmaz", () => {

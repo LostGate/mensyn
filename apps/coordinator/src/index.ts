@@ -11,6 +11,7 @@ import {
 import { TaskChangeWatcher } from "./team/task-change";
 import {
   otherCoordinatorOfTask,
+  openTaskOf,
   readLedger,
   writeHandoverNote,
   assignTask,
@@ -112,7 +113,6 @@ import {
 } from "./team/queue-dispatcher";
 import { staleTaskTick } from "./team/stale-task-watchdog";
 import { panelData } from "@workspace/nazik/panel.mjs";
-import { LogRefresh } from "./team/daily-refresh";
 import { LogFullTest, runFullTest, fullTestLogPath } from "./daily-full-test";
 import { LogSummarizer, mainEntering, modelQuery } from "./daily-summary";
 import { FocusTracking } from "./agenda-focus";
@@ -330,7 +330,7 @@ async function main(): Promise<void> {
   // Yazışma yönlendirmesi: işi hangi koordinatörün verdiği kaydedilir; çalışan kancası cevabı ona çevirir.
   const teamStatus = teamFolder(dirname(env.DB_PATH));
   // Diskteki kanca kopyasını terminal sunucusu yazar; sunucu eski koddaysa kopya da eskidir
-  // (2026-11-16: 1ec68e3 düzeltmesi diske inmedi). Sunucu günlük yenilemede yeni kodla açılır.
+  // (2026-11-16: 1ec68e3 düzeltmesi diske inmedi). Sunucu ekip boştayken yeni kodla yeniden açılır.
   const oldHook = isHookCopyOld(teamStatus);
   if (oldHook)
     log.warn(
@@ -345,6 +345,7 @@ async function main(): Promise<void> {
       handoverNote: (no, written) => writeHandoverNote(teamStatus, no, written),
       otherTask: (role, coordinator) =>
         otherCoordinatorOfTask(readLedger(teamStatus), role, coordinator, Date.now()),
+      openTask: (role) => openTaskOf(readLedger(teamStatus), role),
     },
     isHandoverNoteExists: (role, since) => isHandoverNoteWritten(env.WORKSPACE_ROOT, role, since),
   });
@@ -823,20 +824,23 @@ async function main(): Promise<void> {
   const claudeVersionTimer = setInterval(claudeVersionTick, 60_000);
   setTimeout(claudeVersionTick, 30_000).unref();
 
-  // Günlük oturum yenileme: 05:00'ten sonra, ekip boştaysa yeni oturumlar (meşgulse 30 dk sonra).
-  const refresh = new LogRefresh({ db, log, coordinator: coordinator, ekip: team });
+  // Günlük oturum yenileme kaldırıldı (2026-12-11, Yönetici kararı): 05:31'de açık görevli ama turu
+  // bitmiş çalışanları da sıfırladı, iş 5+ saat bekledi. Yalnız bağlamı dolan boştaki koordinatör
+  // oturumu özetlenip yenilenir.
   const refreshTimer = setInterval(() => {
     if (!gate.acik(GATE_DELAY.refresh)) return;
     try {
-      refresh.tick();
-      coordinator.tick(); // bağlamı dolan boştaki oturum özetlenip yenilenir
+      coordinator.tick();
     } catch (error) {
-      log.error({ err: error }, "daily session refresh error");
+      log.error({ err: error }, "coordinator context refresh error");
     }
   }, MEETING_TICK_MS);
 
   // Günlük tam test: teslim yalnız etkilenen testleri koşar, gerçek Windows süreç/kilit testleri hiç
   // koşmaz; tam takım günde bir kez 03:00'ten sonra burada koşar, düşerse koordinatöre sağlık uyarısı.
+  // Kullanıcı kurulumunda (system → core\vX) koşmaz: kodu orada kimse değiştirmez; deneme kökündeki
+  // kurulum da canlı koşunun yanında ikinci bir tam takım başlatıyordu (2026-12-11).
+  const fullTestEnabled = installKind(dirname(logicalSystemDir(repoRoot))) !== "user";
   const fullTest = new LogFullTest({
     db,
     log,
@@ -845,7 +849,7 @@ async function main(): Promise<void> {
     logFile: fullTestLogPath(env.LOG_DIR),
   });
   const fullTestTimer = setInterval(() => {
-    if (!gate.acik(GATE_DELAY.refresh)) return;
+    if (!fullTestEnabled || !gate.acik(GATE_DELAY.refresh)) return;
     try {
       fullTest.tick();
     } catch (error) {
@@ -915,7 +919,8 @@ async function main(): Promise<void> {
     }
   }, SNAPSHOT_INTERVAL_MS);
   // Bayat iş (bayat-is-bekcisi.ts): sahibi 3 saattir boşta ve ilerlemesiz açık iş yarıda kapanır,
-  // işi veren koordinatöre tek satır gider.
+  // işi veren koordinatöre tek satır gider. 15 dk boşta kalan açık iş için önce bir kez haber verilir.
+  const idleTaskNotified = new Map<number, number>();
   const staleTick = () => {
     if (!gate.acik(GATE_DELAY.awareness)) return;
     try {
@@ -928,7 +933,8 @@ async function main(): Promise<void> {
           return new Set([...p.calisan, ...p.sirada].flatMap((a) => (a.rol ? [a.rol] : [])));
         },
         workMs: WORKING_MS,
-        notify: (is, text) => {
+        idleNotified: idleTaskNotified,
+        notify: (is, text, silent) => {
           const prefix = envValue("WORKSPACE_SESSION_PREFIX", "WORKSPACE_OTURUM_ONEKI") ?? "";
           const plain =
             prefix && is.coordinator.startsWith(prefix)
@@ -936,7 +942,7 @@ async function main(): Promise<void> {
               : is.coordinator;
           // İşi veren oturum (genel: null); ad tanınmazsa işin projesi.
           const session = coordinatorSession(plain);
-          coordinator.session(session === undefined ? is.project : session).notify(text, true);
+          coordinator.session(session === undefined ? is.project : session).notify(text, silent);
         },
       });
       for (const is of closedTasks)

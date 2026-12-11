@@ -100,7 +100,7 @@ beforeAll(() => {
   );
   git(["commit", "-qam", "Forged 0.7.0"], upstream);
   signedTag(otherKey, "v0.7.0", upstream);
-}, 60_000);
+});
 
 /** Sahte servisler: "çalışan" sürüm ve DB (göç sayısı) dosyada. */
 function fakeOps(root, o = {}) {
@@ -247,7 +247,7 @@ describe.skipIf(!win)("runUpdate", () => {
     expect(cv.readJournal(root).phase).toBe("done");
     expect(ops.records.at(-1).status).toBe("basarili");
     expect(existsSync(join(root, "core", "update.lock"))).toBe(false);
-  }, 60_000);
+  });
 
   it("sağlık geçmezse eski sürüme döner; göç yoksa DB'ye dokunmaz", () => {
     const root = newRoot();
@@ -261,7 +261,7 @@ describe.skipIf(!win)("runUpdate", () => {
     expect(cv.readState(root).current).toBe("v0.1.0");
     // Yeni sürüm klasörü yeniden deneme için kalır.
     expect(existsSync(join(root, "core", "v0.2.0"))).toBe(true);
-  }, 60_000);
+  });
 
   it("göç hatası: yeni sürüm açılmaz → DB anlık kopyadan, başarısız DB yedekte kalır", () => {
     const root = newRoot("v0.2.0");
@@ -272,14 +272,14 @@ describe.skipIf(!win)("runUpdate", () => {
     expect(db(root).migrations).toBe(0);
     const snap = cv.readJournal(root).snapshot;
     expect(JSON.parse(readFileSync(join(snap.dir, "failed-db.json"), "utf8")).migrations).toBe(1);
-  }, 60_000);
+  });
 
   it("ekip kontrolü geçmezse de geri döner", () => {
     const root = newRoot();
     const r = runUpdate({ root, to: "v0.2.0" }, fakeOps(root, { teamFailsFor: "0.2.0" }));
     expect(r.result).toBe("rolled-back");
     expect(active(root)).toBe("0.1.0");
-  }, 60_000);
+  });
 
   it("hazırlık hatası ve disk dolu: servisler hiç durmaz, bağlantı değişmez", () => {
     for (const o of [
@@ -295,7 +295,7 @@ describe.skipIf(!win)("runUpdate", () => {
       expect(active(root)).toBe("0.1.0");
       expect(ops.records.at(-1).status).toBe("basarisiz");
     }
-  }, 90_000);
+  });
 
   it("çevirdikten sonra süreç ölürse: recover eski sürüme döner, DB göç çalıştıysa geri gelir", () => {
     const root = newRoot("v0.2.0");
@@ -315,7 +315,7 @@ describe.skipIf(!win)("runUpdate", () => {
     expect(cv.readJournal(root).phase).toBe("rolled-back");
     // İkinci çağrı bir şey yapmaz.
     expect(recover({ root, alive: () => false }, ops).action).toBe("none");
-  }, 60_000);
+  });
 
   it("çevirmeden önce kesilirse (yarım bağlantı adımı): bağlantı eski, yalnız işaretlenir", () => {
     const root = newRoot();
@@ -328,7 +328,7 @@ describe.skipIf(!win)("runUpdate", () => {
     expect(r.action).toBe("rolled-back");
     expect(r.junctionChanged).toBe(false);
     expect(active(root)).toBe("0.1.0");
-  }, 60_000);
+  });
 
   it("yaşayan süreç varken recover dokunmaz; kilit tutuluyken ikinci güncelleme beklemez, çıkar", () => {
     const root = newRoot();
@@ -343,7 +343,7 @@ describe.skipIf(!win)("runUpdate", () => {
     const r = runUpdate({ root, to: "v0.3.0", alive: () => false }, ops);
     expect(r.result).toBe("done");
     expect(active(root)).toBe("0.3.0");
-  }, 90_000);
+  });
 
   it("eski sürüme kendiliğinden geçmez; elle 'önceki sürüme dön' geçer", () => {
     const root = newRoot();
@@ -356,7 +356,7 @@ describe.skipIf(!win)("runUpdate", () => {
     expect(cv.readState(root)).toMatchObject({ current: "v0.1.0", previous: "v0.2.0" });
     // Önceki sürüm klasörü hazır: yeniden kurulum/derleme yok.
     expect(ops.calls.filter((c) => c[0] === "install").length).toBe(1);
-  }, 90_000);
+  });
 
   it("en yeniye günceller ve etkin + önceki dışındaki sürümleri kaldırır", () => {
     const root = newRoot();
@@ -366,7 +366,7 @@ describe.skipIf(!win)("runUpdate", () => {
     expect(r).toMatchObject({ result: "done", to: "v0.4.0" });
     expect(cv.installedVersions(root)).toEqual(["v0.2.0", "v0.4.0"]);
     expect(runUpdate({ root }, ops).result).toBe("up-to-date");
-  }, 90_000);
+  });
 
   it("sürüm klasörü düzeni yoksa (geliştirici kurulumu) hiçbir şey yapmaz", () => {
     const root = temp("core-dev-");
@@ -394,7 +394,7 @@ describe.skipIf(!win)("imza ve bütünlük (Aşama 2, çekirdek kilidi)", () => 
     }
     expect(runUpdate({ root }, ops).result).toBe("up-to-date");
     expect(active(root)).toBe("0.4.0");
-  }, 60_000);
+  });
 
   it("imzasız etiketle ilk kurulum reddedilir", () => {
     const root = temp("core-root-");
@@ -402,7 +402,7 @@ describe.skipIf(!win)("imza ve bütünlük (Aşama 2, çekirdek kilidi)", () => 
       adopt({ root, upstream, tag: "v0.6.0", skipInstall: true }, fakeOps(root)),
     ).toThrow(/signature: unsigned/);
     expect(existsSync(join(root, "system"))).toBe(false);
-  }, 60_000);
+  });
 
   it("git'li dosyalar salt okunur; elle değişiklik yakalanır, temiz sürüme dönülür", () => {
     const root = newRoot("v0.2.0");
@@ -429,7 +429,7 @@ describe.skipIf(!win)("imza ve bütünlük (Aşama 2, çekirdek kilidi)", () => 
     expect(ops.calls.map((c) => c[0])).toEqual(["stop", "build", "start"]);
     expect(ops.records.at(-1).status).toBe("basarili");
     expect(restore({ root }, ops).result).toBe("clean");
-  }, 60_000);
+  });
 
   it("önceden hazırlanmış hedef klasör değiştiyse güncelleme onu etiketten yeniden açar", () => {
     const root = newRoot("v0.1.0");
@@ -441,7 +441,7 @@ describe.skipIf(!win)("imza ve bütünlük (Aşama 2, çekirdek kilidi)", () => 
     expect(runUpdate({ root, rollback: true }, ops).result).toBe("done");
     expect(active(root)).toBe("0.1.0");
     expect(cv.checkIntegrity(root).state).toBe("clean");
-  }, 90_000);
+  });
 
   it("etiket doğrulandıktan hemen sonra başka commit'e taşınsa da doğrulanan commit kurulur", () => {
     const root = newRoot("v0.1.0");
@@ -460,7 +460,7 @@ describe.skipIf(!win)("imza ve bütünlük (Aşama 2, çekirdek kilidi)", () => 
     expect(git(["rev-parse", "v0.2.0^{commit}"], repo)).toBe(unsigned);
     expect(active(root)).toBe("0.2.0");
     expect(git(["rev-parse", "HEAD"], join(root, "core", "v0.2.0"))).toBe(signed);
-  }, 90_000);
+  });
 
   it("etiket imzasız commit'e taşınmışsa temiz sürüme dönüş ve hazırlık o kodu açmaz", () => {
     const root = newRoot("v0.2.0");
@@ -476,5 +476,5 @@ describe.skipIf(!win)("imza ve bütünlük (Aşama 2, çekirdek kilidi)", () => 
     expect(ops.calls).toEqual([]);
     expect(readFileSync(file, "utf8")).toBe("hacked");
     expect(() => prepareVersion(root, "v0.6.0", ops)).toThrow(/verified commit/);
-  }, 60_000);
+  });
 });

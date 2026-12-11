@@ -75,12 +75,17 @@ export function taskChangeDecision(
   last: LastTask | null,
   fresh: TaskInfo,
   member: Pick<MemberStatus, "open" | "busy" | "context" | "lastDelivery" | "waiting">,
+  /** Mesaj gelmeden önce defterde açık işi (verildi/calisiyor/bekliyor) var mıydı. */
+  openTask = false,
 ): Decision {
   if (!member.open) return { kind: "ilet", neden: "terminal closed" };
   if (member.busy) return { kind: "ilet", neden: "worker busy (mid-task)" };
   // Turu bitti ama ağır/arka plan işi sürüyor: sıfırlama oturumla birlikte işi de kapatırdı.
   if (member.waiting && member.waiting.kind !== "task")
     return { kind: "ilet", neden: "worker waiting on a running job" };
+  // Defterde açık iş: turu bitmiş olsa da işin bağlamı oturumda; sıfırlanmaz (2026-12-11, Yönetici
+  // kararı: Luna #227 / Bolt #243 boşta sayılıp sıfırlandı, iş 5+ saat bekledi).
+  if (openTask) return { kind: "ilet", neden: "open task in the ledger" };
   // Baştaki [devam] koordinatörün açık kararıdır: son kaydın projesi farklı olsa da oturum kalır
   // (çalışan iki projede açık iş tutabilir; 2026-11-16 çalışan: [workspace] [devam] iki kez sıfırladı).
   if (fresh.continueLabel) return { kind: "ilet", neden: "explicit [continue] tag" };
@@ -118,6 +123,8 @@ export interface TaskChangeLedger {
   handoverNote(no: number, written: boolean): void;
   /** Çalışanın başka koordinatöre ait süren işi (is-defteri.ts baskaKoordinatorunIsi); yoksa null. */
   otherTask?(role: string, coordinator: string): TaskRecord | null;
+  /** Çalışanın açık işi (task-ledger.ts openTaskOf); yoksa null. Verilmezse bilinmiyor sayılır. */
+  openTask?(role: string): TaskRecord | null;
 }
 
 /** `[devral]` mesajın başındaki etiketlerden biri: koordinatör başkasının süren işini açıkça devralır. */
@@ -221,10 +228,12 @@ export class TaskChangeWatcher {
   async before(to: string, text: string, sender?: string): Promise<string | null> {
     const id = workerIdentity(to);
     if (!id) return null;
+    // Defter, bu mesajın açtığı iş yazılmadan (ve eski açık iş yarıda kapanmadan) önce okunur.
+    const openTask = this.hasOpenTask(id);
     if (sender) this.writeOwner(id, text, sender);
     const previous = this.ongoing.get(id);
     if (previous) await previous.catch(() => null);
-    const task = this.process(id, text).finally(() => this.ongoing.delete(id));
+    const task = this.process(id, text, openTask).finally(() => this.ongoing.delete(id));
     this.ongoing.set(id, task);
     return task;
   }
@@ -309,14 +318,26 @@ export class TaskChangeWatcher {
     }
   }
 
-  private async process(id: string, text: string): Promise<string | null> {
+  private hasOpenTask(id: string): boolean {
+    const read = this.opts.ledger?.openTask;
+    if (!read) return false;
+    try {
+      return read(id) !== null;
+    } catch (err) {
+      // Defter okunamadı: açık iş olabilir; sıfırlamamak işi kaybetmekten iyidir.
+      this.uyar({ rol: id, err }, "could not read open task from ledger");
+      return true;
+    }
+  }
+
+  private async process(id: string, text: string, openTask = false): Promise<string | null> {
     const member = this.uye(id);
     if (!member) return null;
     const fresh = taskInfo(text);
-    // Çalışanın oturumu başka yoldan yenilendiyse (kullanıcı, 150k, 05:00) son iş bilgisi geçersiz.
+    // Çalışanın oturumu başka yoldan yenilendiyse (kullanıcı, 150k, açılış) son iş bilgisi geçersiz.
     let last = this.son(id);
     if (last && member.yenileme && member.yenileme.time > last.time) last = null;
-    const decision = taskChangeDecision(last, fresh, member);
+    const decision = taskChangeDecision(last, fresh, member, openTask);
     this.kayitlar.push({ id, karar: decision, time: this.now() });
     if (this.kayitlar.length > 100) this.kayitlar.shift();
     this.opts.log?.info({ rol: id, karar: decision }, "task switch");

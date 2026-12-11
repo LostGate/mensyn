@@ -444,7 +444,7 @@ export function ReleaseGroup() {
     s: "idle",
   });
   if (!st) return null;
-  // Son sürüm betaysa varsayılan bir sonraki beta (ör. beta.3 → beta.4).
+  // Son sürüm betaysa varsayılan bir sonraki beta (ör. beta.4 → beta.5).
   const part = picked ?? (st.suggest.beta ? "beta" : "minor");
   const version = (part === "beta" ? st.suggest.beta : st.suggest[part]) ?? st.suggest.minor;
   const cut = async () => {

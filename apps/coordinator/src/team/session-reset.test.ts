@@ -369,7 +369,6 @@ describe("otomatik sıfırlama terminal sunucusuna bağlı (kok verilince)", () 
         news.push(id);
         return true;
       },
-      yenileHepsi: () => {},
       stopAll: () => {},
       get: () => undefined,
     } as unknown as TeamTerminals;

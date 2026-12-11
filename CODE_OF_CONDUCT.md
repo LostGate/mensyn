@@ -36,9 +36,9 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement privately through GitHub. Reports are accepted only through GitHub; there is no e-mail address for them.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately through GitHub. Reports are accepted only through GitHub; there is no e-mail address for them.
 
-- **About a comment, issue, pull request or discussion:** open its **···** menu, choose **Report content**, then **Report to repository admins**. Only the maintainers see the report.
+- **About a comment, issue, pull request or discussion:** open its **···** menu and choose **Report content**. The report goes to GitHub's staff; this repository has no separate private channel to the maintainers.
 - **About an account, or anything that is not a single piece of content, or about a maintainer:** use [GitHub's abuse report form](https://github.com/contact/report-abuse). GitHub's own staff review it.
 
 Please do not describe an incident in a public issue or discussion. The security reporting form is only for vulnerabilities. All complaints will be reviewed and investigated promptly and fairly.
