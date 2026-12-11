@@ -35,6 +35,8 @@ export interface CoreUpdateDependency {
   view: () => CoreView;
   /** Ana depodan etiketleri indirir (yavaş olabilir; arka planda). */
   fetch: () => Promise<void>;
+  /** Günlük indirme açık mı (.env WORKSPACE_UPDATE_CHECK=off kapatır); verilmezse açık. */
+  autoFetch?: () => boolean;
   bodies: (from: string, to: string) => string[];
   busyManual: () => string | null;
   coordinatorBusy?: () => string | null;
@@ -168,6 +170,7 @@ export class CoreUpdate {
 
   private maybeFetch(): void {
     if (this.fetching || this.now - this.lastFetch < FETCH_INTERVAL_MS) return;
+    if (this.d.autoFetch && !this.d.autoFetch()) return;
     this.fetching = true;
     this.lastFetch = this.now;
     this.d

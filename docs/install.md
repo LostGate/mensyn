@@ -16,8 +16,8 @@ There are two kinds of install:
 
 ## The installer
 
-Download [`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.4/Mensyn-Setup.exe)
-(from the [v0.2.0-beta.4 release](https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.4)) and open
+Download [`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.5/Mensyn-Setup.exe)
+(from the [v0.2.0-beta.5 release](https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.5)) and open
 it. It asks only for the root folder (default `C:\Mensyn`), then installs whatever is missing (Node.js 24,
 Git and Claude Code, each from its official source), unpacks a signed Mensyn release as a user install,
 writes your settings and adds a **Mensyn** shortcut to the Start menu. One screen asks whether Claude Code
@@ -41,8 +41,24 @@ $env:MENSYN_KIND = "user"; irm https://raw.githubusercontent.com/LostGate/mensyn
 ```
 
 It asks for the root folder (Enter = `C:\Mensyn`), offers to install the missing prerequisites, installs
-the same signed version the exe would, and registers the same **Installed apps** entry. Do not turn Smart
-App Control off to get around this: on most Windows editions it cannot be turned back on.
+the same signed version the exe would, and registers the same **Installed apps** entry. Prefer this to
+turning Smart App Control off. Current Windows 11 updates can turn it back on from **Windows Security >
+App & browser control** when optional diagnostic data is on; older builds need a Windows reset.
+
+What Smart App Control checks: a program runs if Microsoft's cloud service predicts it is safe, or, when
+the cloud has no answer, if it is signed with a certificate Microsoft trusts. Unknown unsigned files are
+blocked ([Microsoft](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview)).
+Node.js, Git and PowerShell are signed. The Mensyn installer and the Electron window are not, so they run
+only once the cloud knows that exact file.
+
+### If Smart App Control blocks the Mensyn window
+
+The desktop window is Electron's `electron.exe`, which is unsigned. A newly released Electron build can be
+blocked until Microsoft's cloud knows it (2026-12-11: Electron 44.4.5 ran, 44.12.2 was blocked). When an
+update changes Electron on a PC with Smart App Control on, Mensyn first starts the new `electron.exe`
+hidden; if it is blocked, the old one stays and the update is retried after 24 hours
+(`data\logs\update.log` says so). If the window does not open after a fresh install, the same interface
+works in your browser at http://127.0.0.1:4100 (or the port the setup picked).
 
 ### Removing Mensyn
 

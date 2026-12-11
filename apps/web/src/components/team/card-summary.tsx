@@ -53,9 +53,11 @@ export function CardSummary({
           ? idle.teslim
             ? // Teslim edilmiş iş: sakin ibare önce (satır dar; başlık kesilse de durum okunur).
               [idle.teslim, idle.sonIs].filter(Boolean).join(" · ")
-            : idle.sonIs
-              ? `${teamExtraText.sonIs}${idle.sonIs}`
-              : teamExtraText.taskWaiting
+            : idle.acik
+              ? [idle.acik.label, idle.sonIs].filter(Boolean).join(" · ")
+              : idle.sonIs
+                ? `${teamExtraText.sonIs}${idle.sonIs}`
+                : teamExtraText.taskWaiting
           : teamExtraText.terminalClosed;
   return (
     <div

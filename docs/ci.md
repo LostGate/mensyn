@@ -54,3 +54,7 @@ Tests that involve a Claude sign-in, Tailscale or the network use fakes (fake `c
 ## Running the same steps locally
 
 Clone into a fresh folder and run the steps above in order with `CI=true`. To check that tests do not reach the network, run `npm test` with `NODE_USE_ENV_PROXY=1 HTTP_PROXY=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 NO_PROXY=127.0.0.1,localhost,::1`.
+
+## Release build
+
+`.github/workflows/release.yml` runs on a pushed `v*` tag (or by hand with a tag). On `windows-latest` it builds `Mensyn-Setup.exe` with `npm run installer -- --tag <tag>`, which stops unless the tag is signed with a key in `allowed_signers`, and uploads the unsigned installer as a workflow artifact. When the repository has the `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_POLICY_SLUG` variables and the `SIGNPATH_API_TOKEN` secret, a second job submits that artifact to SignPath, waits for the manual approval, checks the Authenticode signature and uploads the signed installer with its SHA-256 file. The workflow never creates or edits a GitHub release. See [`CODE_SIGNING_POLICY.md`](../CODE_SIGNING_POLICY.md).

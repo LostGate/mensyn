@@ -11,6 +11,7 @@ import {
   WaitingReader,
   jobKind,
   memberDelivered,
+  memberOpenTask,
   memberWaiting,
   type WaitingMember,
   type WaitingTask,
@@ -64,6 +65,7 @@ const task = (o: Partial<WaitingTask> = {}): WaitingTask => ({
   deliveredAt: null,
   followUpAt: null,
   questionAnsweredAt: null,
+  interimStatus: "a bitti",
   ...o,
 });
 const decide = (member: WaitingMember, heavy: SiraDurumGirisi[] = [], tasks: WaitingTask[] = []) =>
@@ -139,32 +141,73 @@ describe("bekliyor kuralı (memberWaiting)", () => {
     ).toBe("heavy");
   });
 
-  it("açık görev ve soru: görev bekliyor; teslim/onaylı/yarıda/eski değil", () => {
-    expect(decide(idle(), [], [task()])).toEqual({
+  it("cevapsız soru görev beklemesidir; açık görev bekleme değil, boşta + açık görev ibaresi", () => {
+    expect(decide(idle(), [], [task({ status: "bekliyor" })])).toEqual({
       kind: "task",
       job: "other",
-      detail: "#12 · Bekliyor durumu · 1/3",
-      task: "open",
+      detail: "#12 · Bekliyor durumu",
+      task: "question",
       since: iso(T0 - 10 * min),
     });
-    expect(decide(idle(), [], [task({ status: "bekliyor" })])?.task).toBe("question");
+    // Pixel (2026-12-11): turu bitmiş, terminali boş istemde; kart "meşgul" demesin
+    expect(decide(idle(), [], [task()])).toBeUndefined();
     expect(
-      decide(idle(), [], [task({ status: "bekliyor", questionAnsweredAt: T0 - min })])?.task,
-    ).toBe("open");
+      decide(idle(), [], [task({ status: "bekliyor", questionAnsweredAt: T0 - min })]),
+    ).toBeUndefined();
     // teslim edip incelemeyi bekleyen üye bekliyor değil, boştadır (2026-12-06: kart takılı görünüyordu)
     expect(
       decide(idle(), [], [task({ status: "teslim", deliveredAt: T0 - 2 * min })]),
     ).toBeUndefined();
-    // koordinatör teslimden sonra cevap verdi (ör. "kart aç"): top artık çalışanda değil
-    expect(decide(idle(), [], [task({ status: "teslim", followUpAt: T0 - min })])).toBeUndefined();
-    expect(decide(idle(), [], [task({ status: "onay" })])).toBeUndefined();
     expect(decide(idle(), [], [task({ status: "yarida" })])).toBeUndefined();
-    expect(decide(idle(), [], [task({ updatedAt: T0 - TASK_WAIT_MAX_MS - 1 })])).toBeUndefined();
-    // son görev sayılır: eski açık kayıt yeni onaylı işin önüne geçmez
-    expect(
-      decide(idle(), [], [task({ no: 11 }), task({ no: 12, status: "onay" })]),
-    ).toBeUndefined();
     expect(decide(idle(), [], [task({ role: "calisan4" })])).toBeUndefined();
+  });
+
+  it("açık görev ibaresi: başladı/başlamadı, adımlar; çalışan, soru, kapalı ve eski işte yok", () => {
+    const open = (member: WaitingMember, tasks: WaitingTask[], heavy: SiraDurumGirisi[] = []) =>
+      memberOpenTask({ member, heavy, tasks, now: T0 });
+    expect(open(idle(), [task()])).toEqual({
+      no: 12,
+      title: "Bekliyor durumu",
+      started: true,
+      done: 1,
+      total: 3,
+      since: iso(T0 - 10 * min),
+    });
+    // verildi, ara durum yok, adım bitmedi: başlamadı (ilk adımın "suruyor" olması ilerleme değil)
+    const fresh = task({
+      status: "verildi",
+      interimStatus: null,
+      steps: [
+        { text: "a", status: "suruyor" },
+        { text: "b", status: "bekliyor" },
+      ],
+    });
+    expect(open(idle(), [fresh])).toMatchObject({ started: false, done: 0, total: 2 });
+    const noSteps = (o: Partial<WaitingTask>) => {
+      const t = task(o);
+      delete t.steps;
+      return t;
+    };
+    expect(open(idle(), [noSteps({ status: "verildi" })])).toMatchObject({ started: true });
+    expect(open(idle(), [noSteps({ status: "verildi", interimStatus: null })])).toEqual({
+      no: 12,
+      title: "Bekliyor durumu",
+      started: false,
+      since: iso(T0 - 10 * min),
+    });
+    expect(
+      open(idle(), [task({ status: "bekliyor", questionAnsweredAt: T0 - min })])?.started,
+    ).toBe(true);
+    expect(open(idle({ busy: true }), [task()])).toBeUndefined();
+    expect(open(idle({ open: false }), [task()])).toBeUndefined();
+    expect(open(idle({ action: { kind: "onay", time: iso(T0) } }), [task()])).toBeUndefined();
+    expect(open(idle(), [task()], [job()])).toBeUndefined();
+    expect(open(idle(), [task({ status: "bekliyor" })])).toBeUndefined();
+    for (const status of ["teslim", "onay", "yarida", "kapatildi"] as const)
+      expect(open(idle(), [task({ status })])).toBeUndefined();
+    expect(open(idle(), [task({ updatedAt: T0 - TASK_WAIT_MAX_MS - 1 })])).toBeUndefined();
+    // son görev sayılır: eski açık kayıt yeni onaylı işin önüne geçmez
+    expect(open(idle(), [task({ no: 11 }), task({ no: 12, status: "onay" })])).toBeUndefined();
   });
 
   it("teslim edilmiş iş: boşta + teslim ibaresi; onay kartı açıksa kart; devam/onay/eski değil", () => {
@@ -248,7 +291,7 @@ describe("kaynak okuyucu (WaitingReader)", () => {
     expect(r.forMember(idle())).toBeUndefined();
     now += WAITING_READ_MS;
     expect(r.forMember(idle())).toMatchObject({ kind: "heavy", job: "test", detail: "vitest" });
-    // iş bitti (süreç öldü): açık görevi varsa görev beklemesine düşer
+    // iş bitti (süreç öldü): açık görev bekleme değildir, boştaki üyenin ibaresidir
     alive.clear();
     assignTask(dir, {
       role: "calisan5",
@@ -260,10 +303,12 @@ describe("kaynak okuyucu (WaitingReader)", () => {
       time: now,
     });
     now += WAITING_READ_MS;
-    expect(r.forMember(idle())).toMatchObject({ kind: "task", task: "open" });
+    expect(r.forMember(idle())).toBeUndefined();
+    expect(r.openTask(idle())).toMatchObject({ no: 1, started: false });
     writeStatus(dir, { role: "calisan5", status: "teslim", text: "Done: x", time: now });
     now += WAITING_READ_MS;
     expect(r.forMember(idle())).toBeUndefined();
+    expect(r.openTask(idle())).toBeUndefined();
     expect(r.delivered("calisan5")).toMatchObject({ no: 1, since: iso(now - WAITING_READ_MS) });
     expect(r.delivered("calisan5")?.card).toBeUndefined();
   });
@@ -290,6 +335,18 @@ describe("farkındalık: bekleyen üye boşta sayılmaz", () => {
     expect(f.tick({ ...empty, now: T0 + 31 * min, uyeler: [m()] })).toEqual([]);
     const out = f.tick({ ...empty, now: T0 + 31 * min + IDLE_DELAY_MS, uyeler: [m()] });
     expect(out.map((o) => [o.tur, o.metin])).toEqual([["bosta", "Bolt went idle."]]);
+  });
+
+  it("turu bitmiş açık görev boşta sayılır: 'boşta' bildirimi görev numarasıyla", () => {
+    const f = new Awareness();
+    f.tick({ ...empty, now: T0, uyeler: [m({ busy: true })] });
+    expect(f.tick({ ...empty, now: T0 + 1000, uyeler: [m({ openTask: 244 })] })).toEqual([]);
+    const out = f.tick({
+      ...empty,
+      now: T0 + 1000 + IDLE_DELAY_MS,
+      uyeler: [m({ openTask: 244 })],
+    });
+    expect(out.map((o) => o.metin)).toEqual(["Bolt went idle with open task #244 not submitted."]);
   });
 
   it("ağır iş sürerken 'dönmedi' tahmini yapılmaz; açık görevle tur bitince yapılır", () => {
@@ -389,6 +446,21 @@ describe("farkındalık: bekleyen üye boşta sayılmaz", () => {
       const deliveredLine = statusText(deliveredView, () => null);
       expect(deliveredLine).toContain("(@calisan5): idle · delivered #12, awaiting review");
       expect(deliveredLine).not.toMatch(/waiting \(|waiting:/);
+      // turu bitmiş açık görev: boşta + açık görev ibaresi (Pixel, 2026-12-11)
+      members[0] = {
+        id: "calisan5",
+        open: true,
+        busy: false,
+        lastOutputAt: T0,
+        openTask: { no: 244, title: "x", started: false, done: 0, total: 5, since: iso(T0) },
+      };
+      now += 5000;
+      loop.tick();
+      const openView = readStatus(file)!;
+      expect(openView.uyeler[0]).toMatchObject({ durum: "bosta", openTask: { no: 244 } });
+      expect(statusText(openView, () => null)).toContain(
+        "(@calisan5): idle · open task #244 not started (0/5), not submitted",
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -429,6 +501,10 @@ describe("bekleyen üyeyle kararlar", () => {
       since: iso(T0),
     };
     expect(resetDecision({ ...base, durum: "waiting", waiting: open }, clean).tur).toBe("devir");
+    // turu bitmiş açık görev artık boşta sayılır ama yine devir notu istenir (bağlam gitmesin)
+    const openTask = { no: 12, title: "x", started: false, since: iso(T0) };
+    expect(resetDecision({ ...base, durum: "bosta", openTask }, clean).tur).toBe("devir");
+    expect(resetDecision({ ...base, durum: "bosta" }, clean).tur).toBe("sifirla");
   });
 
   it("yeni iş: ağır işi süren üyenin oturumu sıfırlanmaz (iş kapanırdı)", () => {

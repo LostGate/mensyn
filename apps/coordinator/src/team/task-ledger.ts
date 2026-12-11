@@ -3,7 +3,9 @@
 // - Koordinatör çalışana SendMessage atınca (is-degisimi.ts → `isVer`) iş açılır ya da aynı işin
 //   devamıysa mevcut kayıt tazelenir; çalışanın açık eski işi "yarida" kapanır.
 // - Çalışan `is ara | is soru | is teslim` (cli/is.ts) ile durumu yazar; teslim bloğu kayda girer ve
-//   araç SendMessage için doğru adres + etiketi verir. Koordinatör `is onay <no>` ile kapatır.
+//   araç SendMessage için doğru adres + etiketi verir. Koordinatör `is onay <no>` ile kapatır;
+//   teslim edilmeden biten ya da vazgeçilen işi Direktör'ün onayıyla `is kapat <no> "<neden>"` kapatır
+//   (durum "kapatildi", kayıt silinmez; 2026-12-11).
 // - Çalışan kancası (is-sahibi.ts) mesajdaki `[#<no>]` etiketiyle cevabı o işi veren koordinatöre çevirir.
 // is-sahipleri.json (eski kayıt) aynen yazılmaya devam eder; okuyanlar bozulmaz.
 // Yazanlar birden çok süreç (koordinatör, CLI): her değişiklik kilit dosyası altında oku-değiştir-yaz,
@@ -41,6 +43,7 @@ export const TASK_STATUSES = [
   "teslim",
   "onay",
   "yarida",
+  "kapatildi",
 ] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 /** Çalışanın elinde süren iş. */
@@ -67,7 +70,7 @@ export interface TaskRecord {
   givenAt: number;
   /** Son değişiklik (ms). */
   updatedAt: number;
-  /** Teslim bloğu (teslim/onay) ya da kapanış nedeni (yarida). */
+  /** Teslim bloğu (teslim/onay) ya da kapanış nedeni (yarida, kapatildi). */
   result: string | null;
   /** Son ara durum ya da soru. */
   interimStatus: string | null;
@@ -94,6 +97,8 @@ export interface TaskRecord {
    * sonra `is ara | is teslim` yazarsa (arada rolüne yeni iş verilmediyse) iş yeniden açılır.
    */
   staleClosedAt?: number | null;
+  /** Koordinatörün `is kapat` ile kapattığı an (ms); neden `result`'ta. */
+  closedAt?: number | null;
 }
 
 export interface Ledger {
@@ -438,9 +443,12 @@ export function writeStatus(
       task.staleClosedAt = null;
       task.result = null;
     }
-    // Onaylanan iş yalnız onaydan sonra devam mesajı geldiyse (revize) ara durumla yeniden açılır.
+    // Onaylanan ya da koordinatörün kapattığı iş yalnız sonra devam mesajı geldiyse (revize) ara
+    // durumla yeniden açılır.
     if (task.status === "onay" && g.status !== "teslim" && !task.followUpAt)
       throw new LedgerError(`#${task.no} was approved and closed`);
+    if (task.status === "kapatildi" && g.status !== "teslim" && !task.followUpAt)
+      throw new LedgerError(`#${task.no} was closed by the coordinator (${task.result ?? ""})`);
     const text = trim(g.text.trim());
     if (g.status === "teslim") {
       task.result = text;
@@ -508,6 +516,27 @@ export function approve(stateDir: string, no: number, time: number): TaskRecord 
     if (!submitDone(task))
       throw new LedgerError(`#${no} was not delivered (status: ${task.status})`);
     task.status = "onay";
+    task.followUpAt = null;
+    task.updatedAt = time;
+    return { ...task };
+  });
+}
+
+/**
+ * Koordinatör işi teslimsiz kapatır (Direktör'ün onayıyla; teslim edilmeden bitmiş ya da vazgeçilmiş iş).
+ * Kayıt silinmez: durum "kapatildi", neden `result`'a yazılır. Onaylı ya da zaten kapatılmış işte hata.
+ */
+export function closeTask(stateDir: string, no: number, reason: string, time: number): TaskRecord {
+  const why = reason.trim();
+  if (!why) throw new LedgerError("a reason is required");
+  return changeLedger(stateDir, (d) => {
+    const task = d.tasks.find((i) => i.no === no);
+    if (!task) throw new LedgerError(`no task numbered #${no}`);
+    if (task.status === "onay") throw new LedgerError(`#${no} was already approved and closed`);
+    if (task.status === "kapatildi") throw new LedgerError(`#${no} is already closed`);
+    task.result = trim(`closed by the coordinator: ${why}`);
+    task.status = "kapatildi";
+    task.closedAt = time;
     task.followUpAt = null;
     task.updatedAt = time;
     return { ...task };

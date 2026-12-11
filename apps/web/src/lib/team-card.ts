@@ -4,7 +4,8 @@
 import type { TaskStep, TaskCourse } from "@workspace/shared";
 import type { MemberActivity } from "@/lib/workshop/status";
 import { teamLibText } from "./strings-lib";
-import { deliveredLabel, waitingLabel } from "./terminal-badge";
+import { teamExtraText } from "./strings-extra";
+import { deliveredLabel, openTaskLabel, waitingLabel } from "./terminal-badge";
 
 /** Kartın hâli: çalışan (canlı), kullanıcıyı bekleyen, boşta (durağan), kapalı (durağan, koyu). */
 export type CardState = "calisiyor" | "bekliyor" | "bosta" | "kapali";
@@ -64,6 +65,11 @@ export interface IdleInfo {
   beri: number | null;
   /** Son iş teslim edildi, incelemede: küçük ikincil ibare ("Teslim etti · incelemede"); yoksa null. */
   teslim: string | null;
+  /**
+   * Tur bitti, açık görev teslim edilmedi: başlık rozetinin metni ("Görev açık · başlamadı") ve küçük
+   * satır ("#244 · 0/5 adım · teslim yok", adımsız kısa hâli `short`); yoksa null. Kartta "Son iş" yerine "Açık görev" yazar.
+   */
+  acik: { label: string; line: string; short: string } | null;
 }
 
 /** Boştaki kartın küçük yazısı: son iş ve ne zamandır boşta. */
@@ -80,6 +86,17 @@ export function idleInfo(member: MemberActivity | undefined, is: TaskCourse | un
     proje: member?.task?.project ?? is?.project ?? null,
     beri: times.length ? Math.max(...times) : null,
     teslim: member?.delivered ? deliveredLabel(member.delivered) : null,
+    acik: member?.openTask
+      ? {
+          label: openTaskLabel(member.openTask),
+          line: teamExtraText.openTaskLine(
+            member.openTask.no,
+            member.openTask.done,
+            member.openTask.total,
+          ),
+          short: teamExtraText.openTaskLine(member.openTask.no),
+        }
+      : null,
   };
 }
 

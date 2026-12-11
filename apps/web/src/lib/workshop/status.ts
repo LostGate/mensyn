@@ -49,6 +49,8 @@ export interface MemberActivity {
   waiting?: MemberWaiting;
   /** Son işini teslim etti, incelemede (kart boşta, küçük "Teslim etti" ibaresi); yoksa yok. */
   delivered?: MemberDelivered;
+  /** Tur bitti, açık görev teslim edilmedi (kart boşta, "Görev açık · başlamadı/durdu"); yoksa yok. */
+  openTask?: MemberOpenTask;
 }
 
 /** Turu bitmiş ama işi sürmekte olan üyenin beklemesi; @workspace/db TeamWaiting ile aynı. */
@@ -58,6 +60,17 @@ export interface MemberWaiting {
   detail: string;
   queued?: boolean;
   task?: "open" | "question";
+  since: string;
+}
+
+/** Boştaki üyenin teslim edilmemiş açık görevi; @workspace/db TeamOpenTask ile aynı. */
+export interface MemberOpenTask {
+  no: number;
+  title: string;
+  /** Çalışan ilerleme yazdı mı; yazmadıysa "başlamadı". */
+  started: boolean;
+  done?: number;
+  total?: number;
   since: string;
 }
 

@@ -8,6 +8,8 @@ export const LEGACY_DEFAULTS: Record<
   string
 >;
 export function remoteAccessEnabled(env?: Record<string, string | undefined>): boolean;
+export const UPDATE_CHECK_KEY: "WORKSPACE_UPDATE_CHECK";
+export function updateCheckEnabled(env?: Record<string, string | undefined>): boolean;
 export function teamPermissionMode(env?: Record<string, string | undefined>): TeamPermissionMode;
 export function pinSecurityDefaults(
   envPath: string,

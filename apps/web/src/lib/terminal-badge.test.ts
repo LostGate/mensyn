@@ -119,6 +119,34 @@ describe("terminalRozeti", () => {
     expect(waitingLabel({ kind: "task", job: "other", detail: "#12", since })).toBe("Görev açık");
   });
 
+  it("turu bitmiş açık görev: kart boşta, 'Görev açık · başlamadı/durdu' (meşgul değil)", () => {
+    const since = "2026-12-11T03:08:00.000Z";
+    const openTask = { no: 244, title: "Yaşam döngüsü", started: false, done: 0, total: 5, since };
+    const member = { open: true, running: false, lastOutput: null, openTask };
+    const b = terminalBadge("acik", member);
+    expect(b).toMatchObject({ kind: "bosta", label: "Görev açık · başlamadı", detail: "#244" });
+    expect(cardState(b.kind, false)).toBe("bosta");
+    expect(
+      terminalBadge("acik", { ...member, openTask: { ...openTask, started: true } }).label,
+    ).toBe("Görev açık · durdu");
+    expect(idleInfo(member, undefined)).toMatchObject({
+      teslim: null,
+      acik: {
+        label: "Görev açık · başlamadı",
+        line: "#244 · 0/5 adım · teslim yok",
+        short: "#244 · teslim yok",
+      },
+    });
+    const [row] = teamMembers(
+      [{ id: "calisan1", label: "Pixel" }],
+      { calisan1: member },
+      [],
+      () => undefined,
+      Date.parse(since),
+    );
+    expect(row).toMatchObject({ durum: "bosta", is: "Görev açık · başlamadı · Yaşam döngüsü" });
+  });
+
   it("bekleyen kart canlı gövdeyle çizilir; şu an satırı beklemedir", () => {
     const since = "2026-12-04T10:00:00.000Z";
     expect(cardState("waiting", false)).toBe("calisiyor");

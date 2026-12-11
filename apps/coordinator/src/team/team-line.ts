@@ -42,6 +42,11 @@ function memberLine(u: Member): string {
   const parts = [`${u.label} @${u.id}: ${STATUS[u.durum]}`];
   const wait = u.durum === "waiting" ? waitingWhat(u) : null;
   if (wait) parts.push(wait);
+  if (u.openTask) {
+    const o = u.openTask;
+    const steps = o.total ? ` ${o.done ?? 0}/${o.total}` : "";
+    parts.push(`#${o.no} görev açık, ${o.started ? "durdu" : "başlamadı"}${steps}, teslim yok`);
+  }
   if (u.delivered)
     parts.push(
       `#${u.delivered.no} teslim etti, ${u.delivered.card ? "kart onayda" : "inceleme bekliyor"}`,

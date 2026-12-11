@@ -95,14 +95,23 @@ export function taskDeliverablesDir(
   project: string | null,
   repo: string | null,
 ): string | null {
-  const repoPath =
+  const repoPath = taskRepoPath(root, project, repo);
+  return repoPath ? projectPlaceResolve(repoPath, "teslim", { kok: root }) : null;
+}
+
+/** İşin deposu: workspace/system → sistem, proje → projeler\<ad>; yoksa ya da bilinmiyorsa null. */
+export function taskRepoPath(
+  root: string,
+  project: string | null,
+  repo: string | null,
+): string | null {
+  const path =
     project === "workspace" || repo === "system"
       ? placeResolve(root, "sistem")
       : project && /^[a-z0-9][a-z0-9._-]*$/i.test(project)
         ? join(placeResolve(root, "projeler"), project)
         : null;
-  if (!repoPath || !existsSync(repoPath)) return null;
-  return projectPlaceResolve(repoPath, "teslim", { kok: root });
+  return path && existsSync(path) ? path : null;
 }
 
 const SHOWN = 8;

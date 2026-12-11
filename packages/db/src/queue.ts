@@ -357,6 +357,25 @@ export interface TeamMemberActivity {
   waiting?: TeamWaiting;
   /** Son işini teslim etti, koordinatörün incelemesinde (boşta sayılır; member-waiting.ts). */
   delivered?: TeamDelivered;
+  /** Turu bitmiş, hiçbir şey çalışmıyor ama defterde açık görevi var (boşta sayılır; member-waiting.ts). */
+  openTask?: TeamOpenTask;
+}
+
+/**
+ * Boştaki üyenin teslim edilmemiş açık görevi (2026-12-11 Pixel: terminal boş istemde beklerken kart
+ * "meşgul · açık iş" diyordu). Üye boşta sayılır; kart "Görev açık · başlamadı" ya da "durdu" der.
+ */
+export interface TeamOpenTask {
+  no: number;
+  /** Görev başlığı ya da konusu; yoksa boş. */
+  title: string;
+  /** Çalışan ilerleme yazdı mı (ara durum, biten adım); yazmadıysa "başlamadı". */
+  started: boolean;
+  /** Biten / toplam adım (adım listesi yoksa yok). */
+  done?: number;
+  total?: number;
+  /** Defterdeki son değişiklik (ISO). */
+  since: string;
 }
 
 /**
@@ -378,8 +397,8 @@ export interface TeamDelivered {
  * Çalışanın "bekliyor" hâli: turu bitti ama işi bitmedi.
  * - heavy: kendi ağır işi (throttle) çalışıyor ya da sırada
  * - background: tur bittikten sonra arka plan komutu ya da yardımcı ajan sürüyor
- * - task: teslim edilmemiş açık görev ya da koordinatöre sorulmuş soru (teslim edilen iş beklemede
- *   sayılmaz: TeamDelivered)
+ * - task: koordinatöre sorulmuş, cevabı beklenen soru (teslim edilen iş TeamDelivered, turu bitmiş
+ *   açık görev TeamOpenTask: ikisi de boşta sayılır)
  */
 export interface TeamWaiting {
   kind: "heavy" | "background" | "task";

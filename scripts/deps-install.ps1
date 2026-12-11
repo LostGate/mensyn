@@ -5,6 +5,9 @@
 # bırakılır, servislerin bağımlılıkları kurulur, masaüstü adımı bir kayıtla ertelenir. Uygulama
 # kapanınca (main.cjs → desktop-deps.ps1) ya da soğuk başlangıçta (start.ps1) tamamlanır.
 # Açık pencereye dokunulmaz: süreç kapatma, öne getirme yok.
+# 2026-12-11: Akıllı Uygulama Denetimi (Smart App Control) açık makinede imzasız Electron 44.12.2
+# engellendi (44.4.5 bulut itibarıyla geçiyordu) ve uygulama hiç açılmadı. SAC açıkken yeni ikili
+# kurulunca gizli bir açılış denemesi yapılır; engellenirse eski ikili geri konur, 24 sa denenmez.
 
 $script:DesktopWorkspace = "apps/desktop"
 # Güncelleme kaydına eklenen not; arayüz "(masaustu-ertelendi)" işaretinden tanır (update-status.ts).
@@ -22,10 +25,48 @@ function Get-DesktopPending([string]$root) {
     catch { return [pscustomobject]@{ reason = "kayıt okunamadı"; log = "" } }
 }
 
-function Set-DesktopPending([string]$root, [string]$reason, [string]$log) {
+function Set-DesktopPending([string]$root, [string]$reason, [string]$log, [string]$sacBlocked = "") {
     $info = [ordered]@{ reason = $reason; log = $log; time = (Get-Date).ToUniversalTime().ToString("o") }
+    if ($sacBlocked) { $info.sacBlocked = $sacBlocked }
     # BOM'suz UTF-8: main.cjs JSON.parse ile okur.
     [System.IO.File]::WriteAllText((Get-DesktopPendingFile $root), ($info | ConvertTo-Json -Compress), (New-Object System.Text.UTF8Encoding($false)))
+}
+
+# Akıllı Uygulama Denetimi durumu: 0 kapalı, 1 açık (engeller), 2 değerlendirme; okunamazsa 0.
+function Get-SmartAppControlState {
+    try {
+        $v = Get-ItemPropertyValue -Path "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy" -Name "VerifiedAndReputablePolicyState" -ErrorAction Stop
+        return [int]$v
+    }
+    catch { return 0 }
+}
+
+# Kurulu electron.exe bu makinede açılabiliyor mu: pencere açmadan Node kipinde çalışıp çıkar.
+# SAC engellerse süreç hiç başlamaz (Process.Start hata verir) ya da sıfır dışı kodla döner.
+function Test-ElectronStarts([string]$root) {
+    $exe = Join-Path $root "node_modules\electron\dist\electron.exe"
+    if (-not (Test-Path -LiteralPath $exe)) { return $false }
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = $exe
+    $info.Arguments = '-e "process.exit(0)"'
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $info.EnvironmentVariables["ELECTRON_RUN_AS_NODE"] = "1"
+    try {
+        $p = [System.Diagnostics.Process]::Start($info)
+        if (-not $p.WaitForExit(60000)) { try { $p.Kill() } catch { }; return $false }
+        return ($p.ExitCode -eq 0)
+    }
+    catch { return $false }
+}
+
+# SAC'ın engellediği sürüm hâlâ bekleniyorsa 24 sa içinde yeniden denenmez (her kapanışta kurulum +
+# engelleme tekrarlanmasın; bulut itibarı zamanla oluşabilir).
+$script:SacRetryHours = 24
+function Test-SacBlockedRecently($pending, [string]$wanted) {
+    if (-not $wanted -or -not $pending -or "$($pending.sacBlocked)" -ne $wanted) { return $false }
+    try { $t = [DateTime]::Parse("$($pending.time)").ToUniversalTime() } catch { return $false }
+    return (((Get-Date).ToUniversalTime() - $t).TotalHours -lt $script:SacRetryHours)
 }
 
 function Clear-DesktopPending([string]$root) {
@@ -163,6 +204,11 @@ function Invoke-DepsInstall([string]$root, [string]$log) {
         # npm'i düşeceği belli olan yola sokma: doğrudan masaüstü paketi hariç kur.
         $reason = "electron $($v.Installed) -> $($v.Wanted); masaüstü uygulaması açık"
     }
+    elseif ($changed -and (Get-SmartAppControlState) -eq 1) {
+        # SAC açık: yeni ikili engellenebilir. Eski ikiliyi yedekleyip açılışı deneyen yoldan
+        # (Complete-DesktopDeps) kurulsun; live-update.ps1 onu hemen ardından çalıştırır.
+        $reason = "electron $($v.Installed) -> $($v.Wanted); Akıllı Uygulama Denetimi açık, açılış denenecek"
+    }
     else {
         $from = if (Test-Path -LiteralPath $log) { (Get-Item -LiteralPath $log).Length } else { 0 }
         if ((Invoke-NpmInstall $root $log) -eq 0) {
@@ -186,14 +232,18 @@ function Invoke-DepsInstall([string]$root, [string]$log) {
 }
 
 # Ertelenmiş masaüstü adımını tamamlar. Dönen: "none" (bekleyen yok), "locked" (uygulama hâlâ açık),
-# "done" ya da "failed" (kayıt durur, sonra yeniden denenir; eski ikili yerine konur).
+# "done", "failed" ya da "blocked" (SAC yeni ikiliyi engelledi). failed/blocked: kayıt durur, eski
+# ikili yerine konur, sonra yeniden denenir (blocked: 24 sa sonra).
 function Complete-DesktopDeps([string]$root, [string]$log) {
-    if (-not (Get-DesktopPending $root)) { return "none" }
+    $pending = Get-DesktopPending $root
+    if (-not $pending) { return "none" }
     if (Test-ElectronLocked $root) { return "locked" }
     $electron = Join-Path $root "node_modules\electron"
     $dist = Join-Path $electron "dist"
     $keep = Join-Path $root "node_modules\.electron-dist-prev"
     $v = Get-ElectronVersions $root
+    $sac = (Get-SmartAppControlState) -eq 1
+    if ($sac -and (Test-SacBlockedRecently $pending $v.Wanted)) { return "blocked" }
 
     # Yeni ikiliyi önce önbelleğe indir: ağ yoksa hiçbir şeye dokunmadan çık (uygulama açılabilir kalsın).
     if ($v.Wanted -and $v.Wanted -ne $v.Installed -and (Test-Path -LiteralPath (Join-Path $root "node_modules\@electron\get"))) {
@@ -214,6 +264,14 @@ function Complete-DesktopDeps([string]$root, [string]$log) {
     $ok = $false
     try { $ok = ((Invoke-NpmInstall $root $log) -eq 0) -and (Install-ElectronBinary $root $log) }
     catch { $ok = $false }
+    $blocked = $false
+    if ($ok -and $sac -and $kept -and -not (Test-ElectronStarts $root)) {
+        # Yeni ikili bu makinede açılmıyor: uygulama kırılmasın, eskisi geri konur.
+        $ok = $false
+        $blocked = $true
+        "$(Get-Date -Format s) Akıllı Uygulama Denetimi yeni electron'u ($($v.Wanted)) engelledi; eski ikili geri konuyor." |
+            Add-Content -Path $log -Encoding UTF8 -ErrorAction SilentlyContinue
+    }
     if ($ok) {
         if ($kept) { Remove-Item -LiteralPath $keep -Recurse -Force -ErrorAction SilentlyContinue }
         Clear-DesktopPending $root
@@ -226,6 +284,10 @@ function Complete-DesktopDeps([string]$root, [string]$log) {
             [System.IO.File]::WriteAllText((Join-Path $electron "path.txt"), "electron.exe")
         }
         catch { }
+    }
+    if ($blocked) {
+        Set-DesktopPending $root "Akıllı Uygulama Denetimi electron $($v.Wanted) ikilisini engelledi; eski sürüm yerinde" "$($pending.log)" $v.Wanted
+        return "blocked"
     }
     return "failed"
 }

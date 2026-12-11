@@ -35,6 +35,19 @@ describe("güncelleme betikleri bağımlılık adımı (metin)", () => {
     }
   });
 
+  it("electron tam sürüme sabit ve kökte kurulur (SAC: 44.12.2 engellendi, 2026-12-11)", () => {
+    const desktop = JSON.parse(
+      readFileSync(join(repoRoot, "apps", "desktop", "package.json"), "utf8"),
+    );
+    const wanted: string = desktop.devDependencies.electron;
+    // Aralık yok: yeni Electron ikilisi Akıllı Uygulama Denetimi açık makinede denenmeden gelmesin.
+    expect(wanted).toMatch(/^\d+\.\d+\.\d+$/);
+    const lock = JSON.parse(readFileSync(join(repoRoot, "package-lock.json"), "utf8"));
+    // Kısayol, deps-install.ps1 ve masaüstü güncellemesi kökteki node_modules\electron'u kullanır.
+    expect(lock.packages["node_modules/electron"]?.version).toBe(wanted);
+    expect(lock.packages["apps/desktop/node_modules/electron"]).toBeUndefined();
+  });
+
   it("masaüstü uygulamasını kapatan ya da öne getiren komut yok", () => {
     for (const name of ["deps-install.ps1", "desktop-deps.ps1"]) {
       const s = readFileSync(join(repoRoot, "scripts", name), "utf8");
@@ -137,7 +150,8 @@ describe.skipIf(!run)("deps-install.ps1 (geçici workspace deposunda, gerçek np
         "-ExecutionPolicy",
         "Bypass",
         "-Command",
-        `$ErrorActionPreference = 'Stop'; . '${scriptFile}'; ${commands}`,
+        // Makinenin Akıllı Uygulama Denetimi durumu testi etkilemesin: varsayılan kapalı (testler ezer).
+        `$ErrorActionPreference = 'Stop'; . '${scriptFile}'; function Get-SmartAppControlState { 0 }; ${commands}`,
       ],
       { windowsHide: true },
     )
@@ -262,6 +276,65 @@ describe.skipIf(!run)("deps-install.ps1 (geçici workspace deposunda, gerçek np
     const ok = JSON.parse(ps(`Invoke-DepsInstall '${psRoot}' '${log}' | ConvertTo-Json -Compress`));
     expect(ok.Deferred).toBe(false);
     expect([installed("electron"), installed("svcdep")]).toEqual(["2.0.0", "2.0.0"]);
+    expect(existsSync(pendingFile)).toBe(false);
+  }, 300_000);
+
+  it("Akıllı Uygulama Denetimi açıkken yeni electron açılmazsa eski ikili geri konur, 24 sa denenmez (2026-12-11)", () => {
+    const sac = (starts: boolean) =>
+      `function Get-SmartAppControlState { 1 }; function Test-ElectronStarts([string]$r) { $${starts} }; `;
+    const pending = () => JSON.parse(readFileSync(pendingFile, "utf8"));
+    // Önceki testin sonu: 2.0.0 kurulu, bekleyen kayıt yok.
+    expect(exe()).toBe("2.0.0");
+
+    // 1) SAC açık, uygulama kapalı, electron değişiyor: doğrudan kurulmaz, yedekli yola ertelenir.
+    switchTo("1.0.0");
+    const deferred = JSON.parse(
+      ps(`${sac(true)}Invoke-DepsInstall '${psRoot}' '${log}' | ConvertTo-Json -Compress`),
+    );
+    expect(deferred.Deferred).toBe(true);
+    expect(deferred.Detail).toContain("Uygulama Denetimi");
+    expect(installed("svcdep")).toBe("1.0.0");
+    expect(exe()).toBe("2.0.0");
+    // Yeni ikili açılıyor: tamamlanır.
+    expect(ps(`${sac(true)}Complete-DesktopDeps '${psRoot}' '${log}'`)).toBe("done");
+    expect(exe()).toBe("1.0.0");
+    expect(existsSync(pendingFile)).toBe(false);
+
+    // 2) Yeni ikili SAC'a takılıyor: eski ikili geri konur, kayıt engellenen sürümü tutar.
+    switchTo("2.0.0");
+    expect(
+      JSON.parse(
+        ps(`${sac(false)}Invoke-DepsInstall '${psRoot}' '${log}' | ConvertTo-Json -Compress`),
+      ).Deferred,
+    ).toBe(true);
+    expect(ps(`${sac(false)}Complete-DesktopDeps '${psRoot}' '${log}'`)).toBe("blocked");
+    expect(exe()).toBe("1.0.0");
+    expect(existsSync(join(root, "node_modules", ".electron-dist-prev"))).toBe(false);
+    expect(pending().sacBlocked).toBe("2.0.0");
+    expect(readFileSync(log, "utf8")).toMatch(
+      /Akıllı Uygulama Denetimi yeni electron'u \(2\.0\.0\) engelledi/,
+    );
+
+    // 3) 24 sa dolmadan yeniden denenmez: hiçbir şeye dokunulmaz.
+    const size = readFileSync(log, "utf8").length;
+    expect(ps(`${sac(false)}Complete-DesktopDeps '${psRoot}' '${log}'`)).toBe("blocked");
+    expect(readFileSync(log, "utf8").length).toBe(size);
+    expect(exe()).toBe("1.0.0");
+    // 24 sa geçince yeniden denenir (engellenmeye devam ediyor).
+    writeFileSync(
+      pendingFile,
+      JSON.stringify({ ...pending(), time: new Date(Date.now() - 25 * 3_600_000).toISOString() }),
+    );
+    expect(ps(`${sac(false)}Complete-DesktopDeps '${psRoot}' '${log}'`)).not.toBe("blocked");
+    expect(readFileSync(log, "utf8").length).toBeGreaterThan(size);
+    expect(exe()).toBe("1.0.0");
+
+    // 4) SAC kapalıyken açılış denemesi yapılmaz, eski davranış: kayıt temizlenir.
+    switchTo("2.0.0");
+    const off = JSON.parse(
+      ps(`Invoke-DepsInstall '${psRoot}' '${log}' | ConvertTo-Json -Compress`),
+    );
+    expect(off.Deferred).toBe(false);
     expect(existsSync(pendingFile)).toBe(false);
   }, 300_000);
 

@@ -14,6 +14,7 @@ import {
   type TeamBackgroundCommand,
   type TeamWaiting,
   type TeamDelivered,
+  type TeamOpenTask,
   type TeamContextDump,
   type TeamAction,
   type TeamTask,
@@ -53,6 +54,7 @@ export interface TeamLike {
     backgroundCommands?: TeamBackgroundCommand[];
     waiting?: TeamWaiting;
     delivered?: TeamDelivered;
+    openTask?: TeamOpenTask;
     leaving?: boolean;
   }[];
   /** Ekip içi SendMessage'lar (ekip atölyesi kâğıt uçakları). */
@@ -120,6 +122,7 @@ export function writeTeamActivity(db: Db, team: TeamLike, now = Date.now()): boo
         ...(m.backgroundCommands?.length ? { backgroundCommands: m.backgroundCommands } : {}),
         ...(m.waiting ? { waiting: m.waiting } : {}),
         ...(m.delivered ? { delivered: m.delivered } : {}),
+        ...(m.openTask ? { openTask: m.openTask } : {}),
         ...(m.leaving ? { leaving: true } : {}),
         lastOutput: m.lastOutputAt
           ? new Date(

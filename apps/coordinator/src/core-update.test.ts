@@ -72,6 +72,28 @@ describe("CoreUpdate", () => {
     expect(state.fetched).toBe(2);
   });
 
+  it("WORKSPACE_UPDATE_CHECK=off: günlük indirme yapılmaz", () => {
+    let on = false;
+    const { state } = setup();
+    const u = new CoreUpdate({
+      log,
+      view: () => ({ current: "v0.4.0", previous: null, newest: null, journal: null }),
+      autoFetch: () => on,
+      fetch: async () => {
+        state.fetched++;
+      },
+      bodies: () => [],
+      busyManual: () => null,
+      apply: () => {},
+      recover: () => {},
+    });
+    u.tick();
+    expect(state.fetched).toBe(0);
+    on = true;
+    u.tick();
+    expect(state.fetched).toBe(1);
+  });
+
   it("Güncelle: meşgulken bekler (neden görünür), boşalınca betiği başlatır", () => {
     const { u, applied, state } = setup();
     state.busy = "süren görev var";

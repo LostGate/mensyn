@@ -146,6 +146,9 @@ const DISCONNECT_MAX = 3;
 /** Süreç açılmadan gelen açılış hatasında yeniden deneme aralığı. */
 export const START_RETRY_MS = 60_000;
 const ACTIVE_WINDOW_MS = 120_000;
+/** Sürdürülemeyen oturum bu kadar kez (pencere içinde) üst üste açılırsa otomatik açma durur. */
+const RESUME_GIVE_UP = 3;
+const RESUME_GIVE_UP_WINDOW_MS = 5 * 60_000;
 /** Ekip değişikliği (kapatma, model değişimi) için terminalin sessiz kalması gereken süre. */
 export const TEAM_CHANGE_QUIET_MS = 15_000;
 const SUBMIT_DELAY_MS = 600;
@@ -714,6 +717,12 @@ class RoleTerminal {
   versionError: { time: number; gereken: string } | null = null;
   /** Sürüm hatası araması için son çıktı (parçalara bölünen satırlar). */
   private exitQueue = "";
+  /** Son açılıştan beri çıktının sonu (sürdürülen oturumun "No conversation found" hatası için). */
+  private startTail = "";
+  /** Sürdürülemeyen oturum kapanma zamanları (art arda döngüyü kesmek için). */
+  private resumeFailures: number[] = [];
+  /** Sonraki açılış kayıtlı oturumu sürdürmez (sürdürülemeyen oturuma bir daha dönülmez). */
+  private forceFresh = false;
   /** Kurulu claude'un açılıştaki değişme zamanı: `claude update` sonrası boştayken yeniden açmak için. */
   private exeMtime = 0;
   /** Sürecin açıldığı model (Ayarlar'da model değişince boştayken aynı oturumla yeniden açılır). */
@@ -963,7 +972,11 @@ class RoleTerminal {
   private startPty(fresh: boolean): void {
     const saved = this.team.sessionOf(this.role.id);
     const session =
-      saved && !fresh ? { id: saved, resume: true } : { id: randomUUID(), resume: false };
+      saved && !fresh && !this.forceFresh
+        ? { id: saved, resume: true }
+        : { id: randomUUID(), resume: false };
+    this.forceFresh = false;
+    this.startTail = "";
     this.team.saveSession(this.role.id, session.id);
     const files = this.team.writeRoleFiles(this.role);
     const startedAt = Date.now();
@@ -1026,6 +1039,7 @@ class RoleTerminal {
         exitCode,
         sureMs: Date.now() - startedAt,
         resume: session.resume,
+        oturumKayip: /No conversation found/i.test(this.startTail),
         otomatik: auto,
         kapanis: this.team.kapanis.kalanMs() > 0,
         onceki: previous,
@@ -1058,9 +1072,14 @@ class RoleTerminal {
           // açık görevi varsa farkındalık Genel koordinatöre hemen bildirir (2026-12-11 Luna/Bolt).
           this.lastRefresh = { time: Date.now(), kaynak: "acilis" };
           this.team.log.warn(
-            { role: this.role.id },
+            {
+              role: this.role.id,
+              sureMs: Date.now() - startedAt,
+              cikti: this.startTail.trim().slice(-300),
+            },
             "saved session could not be resumed; new session",
           );
+          if (this.giveUpResume()) return;
           this.start(true);
           return;
         case "yinele":
@@ -1076,6 +1095,34 @@ class RoleTerminal {
       this.output("\r\n\x1b[2m[Session closed. Press Enter to reopen.]\x1b[0m\r\n");
       this.emit(statusFrame(false));
     });
+  }
+
+  /**
+   * Sürdürülemeyen oturum art arda ${RESUME_GIVE_UP} kez (pencere içinde) yeniden açıldıysa döngü kesilir:
+   * otomatik açma durur, sağlık uyarısı Genel koordinatöre haber verir, Enter yeni oturumla açar.
+   */
+  private giveUpResume(): boolean {
+    const now = Date.now();
+    this.resumeFailures = [...this.resumeFailures, now].filter(
+      (z) => now - z < RESUME_GIVE_UP_WINDOW_MS,
+    );
+    if (this.resumeFailures.length < RESUME_GIVE_UP) return false;
+    this.resumeFailures = [];
+    this.forceFresh = true;
+    this.acilisHatasi = {
+      zaman: new Date(now).toISOString(),
+      mesaj: "the saved session could not be resumed several times in a row",
+      durdu: true,
+    };
+    this.team.log.error(
+      { role: this.role.id },
+      "session keeps dying on resume; automatic reopening stopped",
+    );
+    this.output(
+      "\r\n\x1b[2m[The session keeps closing on startup. Press Enter to open a new one.]\x1b[0m\r\n",
+    );
+    this.emit(statusFrame(false));
+    return true;
   }
 
   /**
@@ -1175,6 +1222,7 @@ class RoleTerminal {
   }
 
   private output(d: string): void {
+    this.startTail = (this.startTail + d).slice(-2000);
     this.screen.write(d);
     this.emit({ t: "o", d });
     this.versionErrorSearch(d);

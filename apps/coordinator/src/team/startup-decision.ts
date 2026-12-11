@@ -10,6 +10,11 @@ import { ENV_CODES } from "./claude-version";
 
 /** Bu süreden önce sıfırdan farklı kodla kapanan açılış "hızlı çıkış"tır. */
 export const QUICK_EXIT_MS = 30_000;
+/**
+ * Sürdürülen oturum bu süreden önce sıfırdan farklı kodla kapanırsa açılmamış sayılır: altı terminal
+ * birden açılırken "No conversation found" 30 sn'yi aşıp aynı oturumla döngüye giriyordu (2026-12-11).
+ */
+export const RESUME_QUICK_EXIT_MS = 120_000;
 /** Ortam kodlu hızlı çıkışta işaretlemeden önceki toplam deneme (aralıklı). */
 export const ENV_ATTEMPT = 3;
 /** Ortam kodlu yeniden denemeler arası bekleme (n. denemede n katı). */
@@ -37,6 +42,8 @@ export interface OpeningInput {
   otomatik: boolean;
   /** Toplu kapanış penceresi sürüyor. */
   kapanis: boolean;
+  /** Çıktıda "No conversation found" görüldü: sürdürülen oturumun kaydı yok (süreden bağımsız). */
+  oturumKayip?: boolean;
   /** Bu sürümde bu terminalin ardışık hızlı çıkışları (bu çıkış hariç). */
   onceki: { ortam: number; diger: number };
   /** Ortam kodlu denemeler arası taban bekleme (varsayılan ORTAM_ARALIK_MS). */
@@ -59,11 +66,14 @@ export type OpeningDecision =
 
 export function openingDecision(g: OpeningInput): OpeningDecision {
   const fast = g.exitCode !== 0 && g.sureMs < QUICK_EXIT_MS;
-  if (!fast) return { tur: "olagan" };
+  const lostResume =
+    g.resume && g.exitCode !== 0 && (g.oturumKayip === true || g.sureMs < RESUME_QUICK_EXIT_MS);
+  if (!fast && !lostResume) return { tur: "olagan" };
   // Konsol oturumu dışarıdan sonlandırıldı: açılış hatası değil, kopma (yeniden açma kapanışı bekler).
   if (g.exitCode === CONSOLE_CLOSED) return { tur: "olagan" };
   if (g.kapanis) return { tur: "kapanis" };
   if (envCode(g.exitCode)) {
+    if (!fast) return { tur: "olagan" };
     const attempt = g.onceki.ortam + 1;
     if (attempt < ENV_ATTEMPT)
       return {

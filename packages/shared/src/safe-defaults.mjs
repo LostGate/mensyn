@@ -26,6 +26,18 @@ export function remoteAccessEnabled(env = process.env) {
   );
 }
 
+/** Günlük güncelleme denetimi (ana depodan etiket indirme). Yalnız açıkça "off" ise kapalı. */
+export const UPDATE_CHECK_KEY = "WORKSPACE_UPDATE_CHECK";
+const OFF = new Set(["0", "off", "false", "no", "kapali", "kapalı"]);
+
+export function updateCheckEnabled(env = process.env) {
+  return !OFF.has(
+    String(env[UPDATE_CHECK_KEY] ?? "")
+      .trim()
+      .toLowerCase(),
+  );
+}
+
 /** Ekip oturumlarının izin kipi; tanınmayan ya da boş değer güvenli kipe düşer. */
 export function teamPermissionMode(env = process.env) {
   const v = String(env[PERMISSION_MODE_KEY] ?? "").trim();

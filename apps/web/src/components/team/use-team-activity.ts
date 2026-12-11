@@ -84,6 +84,7 @@ export function useTeamActivity(roles: readonly { id: string }[]) {
             ...(u.fableHelpers ? { fableHelpers: u.fableHelpers } : {}),
             ...(u.waiting ? { waiting: u.waiting } : {}),
             ...(u.delivered ? { delivered: u.delivered } : {}),
+            ...(u.openTask ? { openTask: u.openTask } : {}),
           };
         }
         return keepTheSame(prev, next);

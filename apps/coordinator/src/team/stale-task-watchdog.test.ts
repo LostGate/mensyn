@@ -7,6 +7,7 @@ import { courseCompute } from "@workspace/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { run, type Environment } from "../cli/task";
 import { type WatcherMember, staleTaskTick } from "./stale-task-watchdog";
+import type { MergedBranch } from "./merged-open-task";
 import { progressText } from "./progress-text";
 import {
   LedgerError,
@@ -52,17 +53,21 @@ function tick(
     bagli?: boolean;
     heavy?: string[];
     idle?: Map<number, number>;
+    merged?: (task: TaskRecord) => MergedBranch | null;
   } = {},
 ) {
-  const notifications: { task: TaskRecord; text: string; silent: boolean }[] = [];
+  const notifications: { task: TaskRecord; text: string; silent: boolean; general?: boolean }[] =
+    [];
   const closing = staleTaskTick({
     stateDir: dir,
     bagli: () => o.bagli ?? true,
     members: () => [o.uye ?? member()],
     heavyRoles: () => new Set(o.heavy ?? []),
     workMs: 10_000,
-    notify: (task, text, silent) => notifications.push({ task: task, text: text, silent }),
+    notify: (task, text, silent, general) =>
+      notifications.push({ task: task, text: text, silent, ...(general ? { general } : {}) }),
     ...(o.idle ? { idleNotified: o.idle } : {}),
+    ...(o.merged ? { merged: o.merged } : {}),
     now: () => now,
   });
   return { kapanan: closing, bildirimler: notifications };
@@ -110,6 +115,8 @@ describe("bayat iş bekçisi", () => {
     const first = tick(T0 + 15 * MIN, { idle }).bildirimler;
     expect(first).toHaveLength(1);
     expect(first[0]!.silent).toBe(false);
+    // genel koordinatöre de gider (2026-12-11: başlamamış görev yalnız proje oturumunda kalıyordu)
+    expect(first[0]!.general).toBe(true);
     expect(first[0]!.task.coordinator).toBe("koordinator-workspace");
     expect(first[0]!.text).toMatch(
       /^\[#1\] Mochi · Bayat işi yarıda kapat: has an open task but has been idle for 15 dk/,
@@ -133,6 +140,33 @@ describe("bayat iş bekçisi", () => {
     const closed = tick(T0 + 80 * MIN + 3 * SA, { idle });
     expect(closed.kapanan.map((k) => k.no)).toEqual([task.no]);
     expect(closed.bildirimler).toMatchObject([{ silent: true }]);
+  });
+
+  it("boştaki açık görevin dalı main'e girmişse: 'bitmiş görünüyor, kapat?' (Pixel #244)", () => {
+    const task = ver();
+    const idle = new Map<number, number>();
+    const seen: number[] = [];
+    const merged = (t: TaskRecord): MergedBranch | null => {
+      seen.push(t.no);
+      return { branch: "origin/calisan6/bayat-is", base: "main", sha: "a944c47" };
+    };
+    const out = tick(T0 + 15 * 60_000, { idle, merged }).bildirimler;
+    expect(seen).toEqual([task.no]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ silent: false, general: true });
+    expect(out[0]!.text).toMatch(
+      /^\[#1\] Mochi · Bayat işi yarıda kapat: looks finished but was never submitted — branch origin\/calisan6\/bayat-is is already in main \(a944c47\)/,
+    );
+    expect(out[0]!.text).toContain(`task close ${task.no} "<reason>"`);
+    // denetim hata verirse düz boşta bildirimi
+    const idle2 = new Map<number, number>();
+    const failing = tick(T0 + 15 * 60_000, {
+      idle: idle2,
+      merged: () => {
+        throw new Error("git yok");
+      },
+    }).bildirimler;
+    expect(failing[0]!.text).toContain("has an open task but has been idle");
   });
 
   it("15 dk bildirimi: ağır işte, onay beklerken, bağlantı yokken ve teslim edilmiş işte düşmez", () => {

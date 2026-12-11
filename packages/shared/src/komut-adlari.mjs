@@ -52,7 +52,14 @@ export const COMMANDS = {
   },
   is: {
     yeni: "task",
-    alt: { submit: "teslim", progress: "ara", ask: "soru", approve: "onay", status: "durum" },
+    alt: {
+      submit: "teslim",
+      progress: "ara",
+      ask: "soru",
+      approve: "onay",
+      close: "kapat",
+      status: "durum",
+    },
     bayrak: { "--id": "--no", "--file": "--dosya", "--step": "--adim", ...ALL, ...ROLE },
     rolBayraklari: ["--rol"],
   },

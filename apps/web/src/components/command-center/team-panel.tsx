@@ -8,7 +8,7 @@ import type { MemberActivity } from "@/lib/workshop/status";
 import type { Timeline, IncomingItem, CommandCenterData } from "@/lib/command-center-types";
 import { local, percent as yuzdeMetni } from "@/lib/language";
 import { commandCenterTexts } from "@/lib/strings";
-import { deliveredLabel, waitingLabel } from "@/lib/terminal-badge";
+import { deliveredLabel, openTaskLabel, waitingLabel } from "@/lib/terminal-badge";
 import { Face, shortDuration, durationText } from "./parts";
 
 const t = commandCenterTexts;
@@ -58,11 +58,13 @@ export function teamMembers(
     const is =
       status === "bosta" && u?.delivered
         ? [deliveredLabel(u.delivered), u.delivered.title].filter(Boolean).join(" · ")
-        : taskOngoing
-          ? [projectName(u!.task!.project), u!.task!.title].filter(Boolean).join(" · ")
-          : u?.lastDelivery
-            ? t.sonTeslim(shortDuration(u.lastDelivery, now))
-            : t.noIs;
+        : status === "bosta" && u?.openTask
+          ? [openTaskLabel(u.openTask), u.openTask.title].filter(Boolean).join(" · ")
+          : taskOngoing
+            ? [projectName(u!.task!.project), u!.task!.title].filter(Boolean).join(" · ")
+            : u?.lastDelivery
+              ? t.sonTeslim(shortDuration(u.lastDelivery, now))
+              : t.noIs;
     const duration =
       status === "bekliyor"
         ? shortDuration(pending!.zaman, now)

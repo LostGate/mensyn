@@ -6,7 +6,8 @@
 
 import { type TaskStep, stepCount } from "./is-adimlari";
 
-export type TaskLedgerStatus = "verildi" | "calisiyor" | "bekliyor" | "teslim" | "onay" | "yarida";
+export type TaskLedgerStatus =
+  "verildi" | "calisiyor" | "bekliyor" | "teslim" | "onay" | "yarida" | "kapatildi";
 
 export interface CourseTask {
   no: number;

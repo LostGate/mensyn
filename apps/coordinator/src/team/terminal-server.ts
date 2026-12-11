@@ -29,6 +29,7 @@ import type {
   TeamTodo,
   TeamWaiting,
   TeamDelivered,
+  TeamOpenTask,
 } from "@workspace/db";
 import { MEMBER_LEGACY_KEYS, MESSAGE_LEGACY_KEYS } from "@workspace/db";
 import type { Logger } from "../logger";
@@ -78,11 +79,15 @@ export interface MemberStatus {
   waiting?: TeamWaiting;
   /** Son işini teslim etti, incelemede (member-waiting.ts; koordinatör ekler). Boşta sayılır. */
   delivered?: TeamDelivered;
+  /** Turu bitmiş, açık görevi teslim edilmemiş (member-waiting.ts; koordinatör ekler). Boşta sayılır. */
+  openTask?: TeamOpenTask;
   /** Ekipten çıktı (Ayarlar'da sayı azaldı); elindeki işi bitirince terminali kapanır. */
   leaving?: boolean;
 }
 
 export interface TeamStartError {
+  /** Otomatik yeniden deneme durdu (Enter ile elle açılır). */
+  durdu?: boolean;
   /** Hatanın ilk görüldüğü deneme anı (ISO). */
   zaman: string;
   mesaj: string;

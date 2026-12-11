@@ -90,6 +90,11 @@ const workshopTextTr = {
     question: "Cevap bekliyor",
   },
   /** Boştaki kartın küçük teslim ibaresi: iş teslim edildi, koordinatörün ya da onay kartının elinde. */
+  /** Boştaki kartın açık görev ibaresi: tur bitti, görev teslim edilmedi (coordinator memberOpenTask). */
+  openTask: {
+    notStarted: "Görev açık · başlamadı",
+    stalled: "Görev açık · durdu",
+  },
   delivered: {
     review: "Teslim etti · incelemede",
     card: "Onayında",

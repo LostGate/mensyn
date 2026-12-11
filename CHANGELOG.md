@@ -4,6 +4,32 @@ All notable changes to Mensyn are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0-beta.5] - 2026-12-11
+
+A fix release for 0.2.0-beta.4. See the [release notes](docs/release-notes-v0.2.0-beta.5.md).
+
+### Fixed
+
+- On a PC with Smart App Control turned on, a desktop update no longer leaves the app unable to open: if
+  the new desktop app does not start, the working one is kept and the update waits a day.
+- The desktop app is back on an Electron version that Smart App Control does not block.
+- An idle agent with an open task no longer shows as busy; its card says the task is open and not started.
+- After an update, "The update is finished" no longer appears as an agent's task title.
+- A project coordinator or agent terminal whose saved session cannot be resumed no longer restarts in an
+  endless loop: it opens a new session, and after three failed starts in five minutes it stops and tells
+  the general coordinator.
+
+### Added
+
+- A coordinator can close a task that finished without being submitted, with your approval and a reason.
+  It is warned when a task looks finished but was never submitted.
+- The daily update check can be turned off with `WORKSPACE_UPDATE_CHECK=off` in `.env`.
+- [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md) and [`PRIVACY.md`](PRIVACY.md).
+
+### Changed
+
+- The test suite passes on GitHub's Windows runners, where the temp folder is a short (8.3) path.
+
 ## [0.2.0-beta.4] - 2026-12-11
 
 A fix release for 0.2.0-beta.3. See the [release notes](docs/release-notes-v0.2.0-beta.4.md).

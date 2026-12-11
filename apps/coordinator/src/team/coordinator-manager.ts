@@ -360,6 +360,7 @@ export class CoordinatorManager {
         chatSource: () => this.chatSource(p.slug),
         forwardCoordinator: (to, message, sender) =>
           this.forwardCoordinator(p.slug, to, message, sender),
+        notifyGeneral: (text) => void this.general.notify(text),
       });
       this.withProject.set(p.slug, o);
       this.archive(o);

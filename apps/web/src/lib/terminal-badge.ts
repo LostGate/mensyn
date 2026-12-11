@@ -6,6 +6,7 @@ import type {
   ActionType,
   MemberActivity,
   MemberDelivered,
+  MemberOpenTask,
   MemberWaiting,
 } from "@/lib/workshop/status";
 import { STATUS, type FaceStatus } from "@/components/face/face-state";
@@ -53,6 +54,11 @@ export function deliveredLabel(d: MemberDelivered): string {
   return d.card ? workshopText.delivered.card : workshopText.delivered.review;
 }
 
+/** Boştaki kartın açık görev ibaresi: "Görev açık · başlamadı" ya da "Görev açık · durdu". */
+export function openTaskLabel(o: MemberOpenTask): string {
+  return o.started ? workshopText.openTask.stalled : workshopText.openTask.notStarted;
+}
+
 /** Bekleme başlığı: "Test bekleniyor", "Sırada bekliyor", "Cevap bekliyor". */
 export function waitingLabel(w: MemberWaiting): string {
   const t = workshopText.waiting;
@@ -68,7 +74,7 @@ export function waitingLabel(w: MemberWaiting): string {
  */
 export function terminalBadge(
   connection: "baglaniyor" | "acik" | "kapali" | "kopuk",
-  member: Pick<MemberActivity, "running" | "action" | "waiting"> | undefined,
+  member: Pick<MemberActivity, "running" | "action" | "waiting" | "openTask"> | undefined,
   refreshing = false,
 ): Badge {
   if (connection === "kopuk") return badge("kapali", "", workshopText.noConnection);
@@ -97,5 +103,8 @@ export function terminalBadge(
   }
   // Tur sürüyor ama araç bilgisi yok: Düşünüyor.
   if (member?.running) return badge("dusunuyor");
+  // Tur bitti, açık görev teslim edilmedi: boştur (yüz boşta), etiket görevin hâlini söyler.
+  if (member?.openTask)
+    return badge("bosta", `#${member.openTask.no}`, openTaskLabel(member.openTask));
   return badge("bosta");
 }

@@ -11,6 +11,7 @@ import {
   ShutdownWatcher,
   ENV_INTERVAL_MS,
   QUICK_EXIT_MS,
+  RESUME_QUICK_EXIT_MS,
   openingDecision,
 } from "./startup-decision";
 import { BAD_DURATION_MS, CHAIN_MS, markBad, badVersions } from "./claude-version";
@@ -63,6 +64,31 @@ describe("acilisKarari", () => {
       ortam: false,
     });
     expect(openingDecision({ ...g, otomatik: false })).toEqual({ tur: "olagan" });
+  });
+});
+
+describe("acilisKarari: sürdürülen oturum geç düşerse", () => {
+  const g = {
+    exitCode: 1 as number | undefined,
+    sureMs: 50_000,
+    resume: true,
+    otomatik: false,
+    kapanis: false,
+    onceki: clean(),
+  };
+  it("30 sn'yi aşsa da 2 dk içinde kod 1 ile düşen resume yeni oturum açar (2026-12-11 calisan7 döngüsü)", () => {
+    expect(openingDecision(g)).toEqual({ tur: "oturumsuz" });
+    expect(openingDecision({ ...g, sureMs: RESUME_QUICK_EXIT_MS })).toEqual({ tur: "olagan" });
+  });
+  it("çıktıda No conversation found varsa süreye bakılmaz", () => {
+    expect(openingDecision({ ...g, sureMs: 10 * 60_000, oturumKayip: true })).toEqual({
+      tur: "oturumsuz",
+    });
+  });
+  it("yeni oturum (resume yok) geç düşerse olağan akış; 0 kodu ve ortam kodu etkilenmez", () => {
+    expect(openingDecision({ ...g, resume: false })).toEqual({ tur: "olagan" });
+    expect(openingDecision({ ...g, exitCode: 0 })).toEqual({ tur: "olagan" });
+    expect(openingDecision({ ...g, exitCode: DLL_INIT })).toEqual({ tur: "olagan" });
   });
 });
 

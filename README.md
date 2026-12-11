@@ -13,13 +13,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.4"><img src="https://img.shields.io/badge/release-v0.2.0--beta.4-EF6535" alt="Release v0.2.0-beta.4"></a>
+  <a href="https://github.com/LostGate/mensyn/releases/tag/v0.2.0-beta.5"><img src="https://img.shields.io/badge/release-v0.2.0--beta.5-EF6535" alt="Release v0.2.0-beta.5"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555" alt="Platform: Windows 10 and 11">
 </p>
 
 <p align="center">
-  <a href="https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.4/Mensyn-Setup.exe"><b>Download for Windows</b></a>
+  <a href="https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.5/Mensyn-Setup.exe"><b>Download for Windows</b></a>
   &nbsp;·&nbsp; <a href="#install">Install</a>
   &nbsp;·&nbsp; <a href="#how-it-works">How it works</a>
   &nbsp;·&nbsp; <a href="#faq">FAQ</a>
@@ -37,7 +37,7 @@
 ## Install
 
 **Installer.** Download
-[`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.4/Mensyn-Setup.exe)
+[`Mensyn-Setup.exe`](https://github.com/LostGate/mensyn/releases/download/v0.2.0-beta.5/Mensyn-Setup.exe)
 and open it. It asks for a folder (default `C:\Mensyn`), installs whatever is missing (Node.js 24, Git and
 Claude Code, each from its official source), adds Mensyn to the Start menu and opens the Claude sign-in
 window. Windows will probably warn about an [unknown publisher](#why-does-windows-say-unknown-publisher)
@@ -51,7 +51,15 @@ PowerShell instead (open PowerShell from the Start menu and paste):
 $env:MENSYN_KIND = "user"; irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex
 ```
 
-Do not turn Smart App Control off for this: on most PCs it cannot be turned back on.
+Prefer this to turning Smart App Control off. Current Windows 11 updates can turn it back on from
+**Windows Security > App & browser control** when optional diagnostic data is on; older builds need a
+Windows reset to turn it back on.
+
+**If Smart App Control blocks the Mensyn window.** The desktop window runs Electron, which is not
+code-signed either. Smart App Control lets an unsigned program run once Microsoft's cloud knows that exact
+build, so a newly released Electron can be blocked for a while. Updates check this first and keep the
+working Electron when the new one would be blocked. If the window still does not open, the same interface
+opens in your browser at http://127.0.0.1:4100.
 
 **Developers, in one line.** In PowerShell:
 
@@ -178,7 +186,9 @@ instead (open PowerShell from the Start menu and paste):
 $env:MENSYN_KIND = "user"; irm https://raw.githubusercontent.com/LostGate/mensyn/main/scripts/get-mensyn.ps1 | iex
 ```
 
-Do not turn Smart App Control off for this: on most PCs it cannot be turned back on.
+Prefer this to turning Smart App Control off: on older Windows 11 builds it can only be turned back on by
+resetting Windows. The Mensyn window (Electron) is unsigned too; if Smart App Control blocks it, open
+http://127.0.0.1:4100 in your browser.
 </details>
 
 <details>
@@ -224,13 +234,23 @@ Mensyn from your phone or laptop over your Tailscale network. It is off by defau
 - [`docs/install.md`](docs/install.md): installing, updating and removing Mensyn
 - [`docs/usage.md`](docs/usage.md): the user guide
 - [`docs/architecture.md`](docs/architecture.md): how the parts fit together
-- [`CHANGELOG.md`](CHANGELOG.md) and the [v0.2.0-beta.4 release notes](docs/release-notes-v0.2.0-beta.4.md)
+- [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md) and [`PRIVACY.md`](PRIVACY.md): code signing and privacy
+- [`CHANGELOG.md`](CHANGELOG.md) and the [v0.2.0-beta.5 release notes](docs/release-notes-v0.2.0-beta.5.md)
 
 ## Contributing
 
 Bug reports, ideas and pull requests are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first, and
 please follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately as described
 in [`SECURITY.md`](SECURITY.md).
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org). Mensyn is applying to this program; until a release says
+otherwise, `Mensyn-Setup.exe` is unsigned. Only the installer built by this repository's release workflow
+from a signed version tag is submitted, and each signing request is approved by hand. Team roles, what is
+signed and the rules are in [`CODE_SIGNING_POLICY.md`](CODE_SIGNING_POLICY.md). Mensyn sends no telemetry;
+the [privacy policy](PRIVACY.md) lists every network connection it makes.
 
 ## Claude, Claude Code and Anthropic
 

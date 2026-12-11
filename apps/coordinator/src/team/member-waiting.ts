@@ -3,14 +3,17 @@
 //   1) heavy: kendi throttle işi çalışıyor ya da sırada (sıra girişinin rolü, süreç canlı)
 //   2) background: tur bittikten sonra arka plan komutu ya da yardımcı ajan sürüyor
 //      (activity.ts memberAction "arkaplan", turu olmayan "bekliyor")
-//   3) task: iş defterinde son görevi açık (verildi/calisiyor) ya da soru sormuş (bekliyor);
+//   3) task: iş defterinde son görevi koordinatöre soru sormuş ve cevap bekliyor (bekliyor);
 //      24 sa'ten eskisi sayılmaz
+// Turu bitmiş, hiçbir şey çalışmayan ama açık görevi olan üye (2026-12-11 Pixel) bekliyor sayılmaz:
+// terminali boş istemde durur, kart "meşgul" diyordu. Boştadır; `memberOpenTask` kartta "Görev açık ·
+// başlamadı/durdu" ibaresini verir (koordinatör ve bayat iş bekçisi bunu görür).
 // Teslim edip incelemeyi bekleyen üye bekliyor sayılmaz (2026-12-06: kart "takılı" görünüyordu):
 // boştadır, yeni iş alabilir; `memberDelivered` yalnız küçük bir "teslim etti" ibaresi verir.
 // `busy` değişmez (oturum sıfırlama, sunucu yenileme gibi güvenlik kararları ona bakar); bekleme ayrı alandır.
 import { readableLabel, entries, queueStatus, configSlots } from "@workspace/nazik/queue.mjs";
 import type { SiraDurumGirisi } from "@workspace/nazik/queue.mjs";
-import type { TeamAction, TeamDelivered, TeamWaiting } from "@workspace/db";
+import type { TeamAction, TeamDelivered, TeamOpenTask, TeamWaiting } from "@workspace/db";
 import { processAlive } from "./throttle-queue";
 import { readLedger, type TaskRecord } from "./task-ledger";
 
@@ -41,6 +44,7 @@ export type WaitingTask = Pick<
   | "deliveredAt"
   | "followUpAt"
   | "questionAnsweredAt"
+  | "interimStatus"
 >;
 
 export interface WaitingInput {
@@ -107,26 +111,37 @@ export function memberWaiting(g: WaitingInput): TeamWaiting | undefined {
 
   const last = lastTask(g.tasks, u.id);
   if (!last || now - last.updatedAt > TASK_WAIT_MAX_MS) return undefined;
-  const state: TeamWaiting["task"] | undefined =
-    last.status === "verildi" || last.status === "calisiyor"
-      ? "open"
-      : last.status === "bekliyor"
-        ? last.questionAnsweredAt
-          ? "open"
-          : "question"
-        : undefined;
-  if (!state) return undefined;
-  const title = last.title || last.topic || "";
+  // Yalnız cevapsız soru bekleme sayılır; açık görev boştadır (memberOpenTask).
+  if (last.status !== "bekliyor" || last.questionAnsweredAt) return undefined;
+  const detail = [`#${last.no}`, last.title || last.topic || ""].filter(Boolean).join(" · ");
+  return { kind: "task", job: "other", detail, task: "question", since: iso(last.updatedAt) };
+}
+
+/** Açık görev (verildi/calisiyor ya da cevabı gelmiş soru). */
+const openTask = (t: WaitingTask) =>
+  t.status === "verildi" ||
+  t.status === "calisiyor" ||
+  (t.status === "bekliyor" && Boolean(t.questionAnsweredAt));
+
+/**
+ * Saf karar: turu bitmiş, beklemesi olmayan üyenin teslim edilmemiş açık görevi (24 sa'ten yeni).
+ * Çalışan, izin/cevap bekleyen ya da `memberWaiting` bekleyen üyede yok: o hâller kendi rozetini taşır.
+ */
+export function memberOpenTask(g: WaitingInput): TeamOpenTask | undefined {
+  const { member: u, now } = g;
+  if (!u.open || u.busy || u.action) return undefined;
+  if (memberWaiting(g)) return undefined;
+  const last = lastTask(g.tasks, u.id);
+  if (!last || !openTask(last) || now - last.updatedAt > TASK_WAIT_MAX_MS) return undefined;
   const steps = last.steps ?? [];
   const done = steps.filter((s) => s.status === "bitti").length;
-  const detail = [
-    `#${last.no}`,
-    title,
-    steps.length && state === "open" ? `${done}/${steps.length}` : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return { kind: "task", job: "other", detail, task: state, since: iso(last.updatedAt) };
+  return {
+    no: last.no,
+    title: last.title || last.topic || "",
+    started: last.status !== "verildi" || Boolean(last.interimStatus) || done > 0,
+    ...(steps.length ? { done, total: steps.length } : {}),
+    since: iso(last.updatedAt),
+  };
 }
 
 /** Açık onay kartı (rol ve açılış anı); member-waiting yalnız bunlara bakar. */
@@ -235,6 +250,11 @@ export class WaitingReader {
   forMember(member: WaitingMember, now = this.o.now?.() ?? Date.now()): TeamWaiting | undefined {
     const s = this.sources(now);
     return memberWaiting({ member, heavy: s.heavy, tasks: s.tasks, now });
+  }
+
+  openTask(member: WaitingMember, now = this.o.now?.() ?? Date.now()): TeamOpenTask | undefined {
+    const s = this.sources(now);
+    return memberOpenTask({ member, heavy: s.heavy, tasks: s.tasks, now });
   }
 
   delivered(role: string, now = this.o.now?.() ?? Date.now()): TeamDelivered | undefined {

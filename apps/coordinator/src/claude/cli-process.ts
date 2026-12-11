@@ -214,7 +214,12 @@ export class ClaudeProcess implements AsyncIterable<CliMessage> {
         this.done = true;
         for (const p of this.pending.values()) {
           clearTimeout(p.timer);
-          p.reject(new ClaudeCallError("Claude Code exited before answering the control request"));
+          const tail = this.stderrTail.trim();
+          p.reject(
+            new ClaudeCallError(
+              `Claude Code exited before answering the control request${tail ? ` (stderr: ${tail.slice(-500)})` : ""}`,
+            ),
+          );
         }
         this.pending.clear();
         cleanup();

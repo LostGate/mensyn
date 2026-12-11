@@ -286,7 +286,8 @@ try {
     $desktop = "none"
     try { $desktop = Complete-DesktopDeps $root $log } catch { $desktop = "failed"; Log "Masaüstü adımı: $($_.Exception.Message)" }
     if ($desktop -eq "done") { Log "Ertelenmiş masaüstü güncellemesi tamamlandı." }
-    if ($desktop -eq "locked" -or $desktop -eq "failed") {
+    if ($desktop -eq "blocked") { Log "Masaüstü adımı: Akıllı Uygulama Denetimi yeni electron'u engelledi; eski sürüm yerinde." }
+    if ($desktop -eq "locked" -or $desktop -eq "failed" -or $desktop -eq "blocked") {
         Record "basarili" "Yeni sürüm canlıda; terminaller açık kaldı. $DesktopDeferredNote"
     }
     else { Record "basarili" "Yeni sürüm canlıda; terminaller açık kaldı" }

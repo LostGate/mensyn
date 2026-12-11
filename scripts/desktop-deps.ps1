@@ -56,6 +56,7 @@ try {
         "done" { Log "Masaüstü güncellemesi tamamlandı (electron $((Get-ElectronVersions $root).Installed))." }
         "locked" { Log "Masaüstü güncellemesi: uygulama hâlâ açık; bir sonraki kapanışta denenecek." }
         "failed" { Log "Masaüstü güncellemesi tamamlanamadı; eski sürüm yerinde, sonra yeniden denenecek." }
+        "blocked" { Log "Masaüstü güncellemesi: Akıllı Uygulama Denetimi yeni electron'u engelliyor; eski sürüm yerinde, 24 sa sonra yeniden denenecek." }
     }
     if ($result -eq "failed") { exit 1 }
 }

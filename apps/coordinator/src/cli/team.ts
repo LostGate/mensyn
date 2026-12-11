@@ -46,6 +46,7 @@ import {
   getTeamActivity,
   openDatabase,
   type TeamDelivered,
+  type TeamOpenTask,
   type TeamWaiting,
 } from "@workspace/db";
 import { answerBody } from "../team/worker-question";
@@ -129,6 +130,12 @@ export function waitingText(w: TeamWaiting, now = Date.now()): string {
   return `${what}${body ? `: ${body}` : ""}${minutes !== null ? ` · ${minutes} min` : ""}`;
 }
 
+/** Boştaki üyenin açık görev ibaresi: "open task #244 not started (0/5), not submitted" (saf). */
+export function openTaskText(o: TeamOpenTask): string {
+  const steps = o.total ? ` (${o.done ?? 0}/${o.total})` : "";
+  return `open task #${o.no} ${o.started ? "stalled" : "not started"}${steps}, not submitted`;
+}
+
 /** Boştaki üyenin teslim ibaresi: "delivered #12, awaiting review" (saf). */
 export function deliveredText(d: TeamDelivered): string {
   return `delivered #${d.no}, ${d.card ? "approval card open, awaiting approval" : "awaiting review"}`;
@@ -142,7 +149,7 @@ export function statusText(d: StatusView, commit: (role: string) => string | nul
   );
   for (const u of d.uyeler) {
     lines.push(
-      `- ${u.label} (@${u.id}): ${STATUS[u.durum]}${u.delivered ? ` · ${deliveredText(u.delivered)}` : ""}${u.eylem ? ` · ${u.eylem}` : ""} · last activity ${hour(u.sonEtkinlik)}`,
+      `- ${u.label} (@${u.id}): ${STATUS[u.durum]}${u.delivered ? ` · ${deliveredText(u.delivered)}` : ""}${u.openTask ? ` · ${openTaskText(u.openTask)}` : ""}${u.eylem ? ` · ${u.eylem}` : ""} · last activity ${hour(u.sonEtkinlik)}`,
     );
     if (u.waiting) lines.push(`    waiting: ${waitingText(u.waiting)}`);
     for (const i of u.isler)
@@ -206,7 +213,8 @@ export function resetDecision(
     turnEnded &&
     (u.sonEtkinlik ?? "") > o.handoverRequested &&
     !((o.now ?? Date.now()) - requestedAt < HANDOVER_MIN_MS);
-  if ((busy || u.isler.length > 0) && !handoverDone) {
+  // Turu bitmiş açık görev (boşta) da devir notu ister: defterde iş var, oturumla bağlamı gider.
+  if ((busy || u.isler.length > 0 || u.openTask) && !handoverDone) {
     if (o.handoverRequested === null)
       return { tur: "devir", neden: busy ? "working" : "has an open task" };
     return {

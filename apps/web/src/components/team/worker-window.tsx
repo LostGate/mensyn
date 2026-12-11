@@ -234,7 +234,7 @@ function TaskSection({
   const ratio = numbered ? (p.tamam ?? 0) / p.toplam! : null;
   return (
     <Section
-      title={running ? t.windowCurrentTask : t.windowLastTask}
+      title={running ? t.windowCurrentTask : idle.acik ? t.windowOpenTask : t.windowLastTask}
       aside={numbered ? t.windowSteps(p.tamam ?? 0, p.toplam!) : undefined}
     >
       <div data-pencere-is className="flex flex-col gap-1 pb-1">
@@ -252,6 +252,10 @@ function TaskSection({
             </>
           )}
           {!running && idle.teslim && <span className="truncate">{idle.teslim}</span>}
+          {/* Adım listesi varsa sayısı başlığın sağında: burada yalnız numara ve teslim durumu. */}
+          {!running && !idle.teslim && idle.acik && (
+            <span className="truncate">{numbered ? idle.acik.short : idle.acik.line}</span>
+          )}
         </p>
         {ratio !== null && (
           <span className="mt-2 h-[3px] overflow-hidden rounded-full bg-white/[0.08]" aria-hidden>

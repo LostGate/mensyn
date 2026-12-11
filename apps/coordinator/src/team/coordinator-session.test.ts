@@ -510,6 +510,60 @@ describe("KoordinatorOturumu", () => {
     o.stop();
   });
 
+  it("kayıtsız oturumda hata sonucu (num_turns 0) gelip geç düşen resume bozuk sayılır: yeni oturum (2026-12-11 18:00)", async () => {
+    vi.useFakeTimers();
+    const { query, calls } = fakeQuery();
+    const o = session(query);
+    o.start();
+    expect(calls[0]!.options.resume).toBe("eski-oturum");
+    await vi.advanceTimersByTimeAsync(20_000);
+    calls[0]!.push({
+      type: "result",
+      subtype: "error_during_execution",
+      is_error: true,
+      num_turns: 0,
+    });
+    calls[0]!.end();
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.options.resume).toBeUndefined();
+    expect(calls[1]!.options.sessionId).toBe(sessions.koordinator);
+    o.stop();
+  });
+
+  it("art arda üç başlamama: yeniden deneme durur, Genel'e haber gider, yeni mesaj yeni oturum açar", async () => {
+    vi.useFakeTimers();
+    const { query, calls } = fakeQuery();
+    const notify = vi.fn();
+    const o = new CoordinatorSession({
+      role,
+      db,
+      log,
+      repo,
+      query,
+      notifyGeneral: notify,
+      extraPath: () => null,
+    });
+    o.start();
+    // Her oturum açılır açılmaz düşer (hızlı çıkış); yeniden açılma 5 sn, yeni oturumda 30 sn sonra.
+    await vi.advanceTimersByTimeAsync(1000);
+    calls[0]!.end();
+    await vi.advanceTimersByTimeAsync(5500);
+    calls[1]!.end();
+    await vi.advanceTimersByTimeAsync(30_500);
+    calls[2]!.end();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(calls).toHaveLength(3);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify.mock.calls[0]![0]).toContain("3 times in a row");
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(calls).toHaveLength(3);
+    o.gonder("tekrar dene");
+    expect(calls).toHaveLength(4);
+    expect(calls[3]!.options.resume).toBeUndefined();
+    o.stop();
+  });
+
   it("başlatması cevaplanmış resume geç düşerse aynı oturumla yeniden açılır", async () => {
     vi.useFakeTimers();
     const { query, calls } = fakeQuery();

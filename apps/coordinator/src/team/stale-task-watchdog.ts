@@ -1,7 +1,8 @@
 // Bayat iş bekçisi (2026-12-03): sahibi boştayken 3 saat ilerleme göstermeyen açık işi yarıda kapatır
 // (kural: @workspace/shared bayat-is.ts), nedeni deftere yazar ve işi veren koordinatöre tek satır
-// bildirir. 15 dk boşta kalan açık iş ise kapatılmadan, bir kez işi veren koordinatöre haber verilir
-// (2026-12-11). Kapanan iş İşler panelinden düşer (yarida görünmez); sahibi `is ara | is teslim` yazarsa
+// bildirir. 15 dk boşta kalan açık iş ise kapatılmadan, bir kez işi veren koordinatöre ve genel
+// koordinatöre haber verilir (2026-12-11); görevin dalı main'e girmişse haber "bitmiş görünüyor, kapat?"
+// olur (merged-open-task.ts). Kapanan iş İşler panelinden düşer (yarida görünmez); sahibi `is ara | is teslim` yazarsa
 // yeniden açılır (is-defteri.ts durumYaz).
 import {
   type StaleMember,
@@ -11,6 +12,7 @@ import {
   durationText,
 } from "@workspace/shared";
 import { type TaskRecord, closeStaleTasks, readLedger } from "./task-ledger";
+import { type MergedBranch, mergedNotification } from "./merged-open-task";
 
 /** Bekçinin gördüğü üye (terminal sunucusu anlık görüntüsünün alt kümesi). */
 export interface WatcherMember {
@@ -29,8 +31,13 @@ export interface StaleWatcherDependency {
   members: () => readonly WatcherMember[];
   /** Ağır işi (sürüyor ya da sırada) olan roller. */
   heavyRoles: () => ReadonlySet<string>;
-  /** İşi veren koordinatörün oturumuna tek satır; `silent`: bilgi (kapanış), değilse dikkat ister. */
-  notify: (task: TaskRecord, text: string, silent: boolean) => void;
+  /**
+   * İşi veren koordinatörün oturumuna tek satır; `silent`: bilgi (kapanış), değilse dikkat ister.
+   * `general`: genel koordinatöre de gider (boşta bildirimi; işi veren genelse bir kez).
+   */
+  notify: (task: TaskRecord, text: string, silent: boolean, general?: boolean) => void;
+  /** Boştaki açık görevin dalı main'e girmiş mi (merged-open-task.ts); verilmezse bakılmaz. */
+  merged?: (task: TaskRecord) => MergedBranch | null;
   /**
    * Boşta bildirimi yapılmış iş no → o anki son ilerleme (aynı boşluk bir kez bildirilir; ilerleme
    * olup yeniden boşa düşerse tekrar). Verilmezse boşta bildirimi yapılmaz.
@@ -90,7 +97,18 @@ export function staleTaskTick(b: StaleWatcherDependency): TaskRecord[] {
       if (closing.some((k) => k.no === a.no) || notified.get(a.no) === a.lastProgress) continue;
       notified.set(a.no, a.lastProgress);
       const task = tasks.find((k) => k.no === a.no)!;
-      b.notify(task, idleNotification(task, a.idleMs), false);
+      let merged: MergedBranch | null = null;
+      try {
+        merged = b.merged?.(task) ?? null;
+      } catch {
+        // depo okunamadı: düz boşta bildirimi
+      }
+      b.notify(
+        task,
+        merged ? mergedNotification(task, merged, a.idleMs) : idleNotification(task, a.idleMs),
+        false,
+        true,
+      );
     }
   }
   return closing;

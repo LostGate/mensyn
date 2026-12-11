@@ -1,5 +1,6 @@
 // Ekip ızgarası için sahte veri (?sahte=1): koordinatör ve terminal sunucusu yokken kartların
-// çalışan / cevap bekleyen / bekliyor (ağır iş) / boşta / teslim etti (incelemede, onayında) / kapalı hâllerini denemek, ekran görüntüsü ve CPU ölçümü için.
+// çalışan / cevap bekleyen / bekliyor (ağır iş) / boşta / teslim etti (incelemede, onayında) / açık görevi
+// teslim edilmemiş boşta / kapalı hâllerini denemek, ekran görüntüsü ve CPU ölçümü için.
 // `&ekip=olcum` → 2 çalışan + 4 boşta (CPU önce/sonra ölçümünün sabit senaryosu).
 import type { TaskCourse } from "@workspace/shared";
 import type { MemberActivity } from "@/lib/workshop/status";
@@ -177,7 +178,21 @@ export function fakeTeam(scenario: FakeScenario, now = Date.now()): FakeTeam {
         time: before(now, 25),
       },
     },
-    calisan4: idle(now, "Automatically close stalled tasks", "Mensyn", 42),
+    // Turu bitti, terminali boş istemde; açık görevi teslim edilmedi: boştadır, "Görev açık · başlamadı".
+    calisan4: {
+      open: true,
+      running: false,
+      lastOutput: null,
+      task: { title: "Sheep grow up", project: "Sheep Coin", time: before(now, 50) },
+      openTask: {
+        no: 244,
+        title: "Sheep grow up",
+        started: false,
+        done: 0,
+        total: 5,
+        since: before(now, 50),
+      },
+    },
     // Turu bitti, kendi teslim kontrolü (work land) ağır iş sırasında koşuyor: bekliyor.
     calisan5: {
       open: true,
@@ -245,21 +260,18 @@ export function fakeTeam(scenario: FakeScenario, now = Date.now()): FakeTeam {
       false,
       18,
     ),
-    {
-      // 72 dk önce başladı, 30 dk sürdü: 42 dk önce teslim edildi.
-      ...taskRecord(
-        now,
-        99,
-        "calisan4",
-        "Automatically close stalled tasks",
-        "workspace",
-        ["Watchdog", "Tests"],
-        2,
-        true,
-        30,
-      ),
-      basladi: now - 72 * 60_000,
-    },
+    // 50 dk önce verildi, hiç ilerleme yazılmadı (terminal boş istemde): 0/5.
+    taskRecord(
+      now,
+      244,
+      "calisan4",
+      "Sheep grow up",
+      "koyun-coin",
+      ["Stages by shear count", "Old age", "Ascend at day end", "Mixed start flock", "Tests"],
+      0,
+      false,
+      50,
+    ),
     taskRecord(
       now,
       103,

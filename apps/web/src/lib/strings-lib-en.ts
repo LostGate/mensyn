@@ -86,6 +86,10 @@ export const workshopText: Loosen<TurkishLibTexts["workshopText"]> = {
     open: "Task open",
     question: "Awaiting reply",
   },
+  openTask: {
+    notStarted: "Task open · not started",
+    stalled: "Task open · stalled",
+  },
   delivered: {
     review: "Delivered · in review",
     card: "Delivered · on approval card",

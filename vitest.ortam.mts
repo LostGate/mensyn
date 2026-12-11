@@ -5,10 +5,24 @@
 // "meşgul" ya da "teslim kontrolü" sanıyorlardı. Testin istediği değeri kendisi verir.
 // Ağır iş sırası da test başına geçici klasördür: gerçek sırada (veri\nazik-sira) testi saran
 // `nazik calistir`'ın slotunu bekleyip asılmasınlar.
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, vi } from "vitest";
+
+// %TEMP% uzun yola çevrilir. GitHub runner'ında TEMP 8.3 kısa yol (kullanıcı klasörü RUNNER~1); git ve
+// bağlantı hedefleri uzun yolu (runneradmin) döndürünce yol karşılaştırmaları tutmuyor, CI'da
+// core-update/work/approval testleri kırılıyordu (2026-12-11, beta.4). Testler geçici klasörü kurulum
+// kökü yerine kullanır; gerçek kökler (C:\Workspace, kurulum klasörü) kısa yol değildir.
+if (process.platform === "win32") {
+  try {
+    const uzun = realpathSync.native(tmpdir());
+    process.env.TEMP = uzun;
+    process.env.TMP = uzun;
+  } catch {
+    // TEMP yoksa olduğu gibi kalır
+  }
+}
 
 // Bu dosya her test dosyasından önce koşar; açtığı geçici klasörler dosya bitince silinir. Silinmiyordu:
 // 2026-12-06'da %TEMP%'te test-nazik-*/test-claude-surum-/test-kurulum- adlı ~350 bin klasör birikmişti.

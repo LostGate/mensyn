@@ -71,11 +71,20 @@ export function taskText(text: string): Task | null {
   // eski kayıtlar/oturumlar Türkçe `[kapanis]` işareti gönderebilir
   // Kapanış hazırlığı mesajları (kapanis-komutu.ts) iş değildir: kartın iş başlığı değişmez.
   if (body.startsWith("[shutdown]") || body.startsWith("[kapanis]")) return null;
+  // Sistemin terminale doğrudan yazdığı devam dürtüsü ("[proje] [devam] The update is finished",
+  // yeniden açılış, "[System] … limit") iş değildir: kart önceki işi gösterir (2026-12-11 Pixel).
+  if (!messages.length && systemNudge(body)) return null;
   const label = /^\[([\w.-]{1,40})\]/.exec(body)?.[1];
   const project = label ?? /^koordinator-(.+)$/.exec(sender)?.[1];
   const distinct =
     Boolean(label) || /\b(?:calisma\s+ac|work\s+open)\b/.test(body) || body.length > 160;
   return { govde: body, ...(project ? { proje: project } : {}), distinct: distinct };
+}
+
+/** Baştaki etiketlerden biri sistem devamı mı (`[devam]`, `[continue]`, `[System]`, `[Sistem]`). */
+export function systemNudge(body: string): boolean {
+  const labels = /^(?:\[[^\]\n]{1,40}\]\s*)+/.exec(body)?.[0] ?? "";
+  return /\[(?:devam|continue|system|sistem)\]/i.test(labels);
 }
 
 /** Uzun metni kelime sınırında kırpar. */

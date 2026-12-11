@@ -142,6 +142,8 @@ export interface MemberInput {
    * üye boşta sayılmaz; "boşta" olayı bekleme bitip gerçekten boşalınca düşer.
    */
   waiting?: "heavy" | "background" | "task";
+  /** Turu bitmiş ama teslim edilmemiş açık görevin numarası (boşta sayılır; bildirimde yazılır). */
+  openTask?: number;
 }
 
 export type UpdateRecord = LiveUpdateRecord;
@@ -390,7 +392,14 @@ export class Awareness {
       if (!active && trace.idleSince !== null && !trace.idleNotified && !u.cevap) {
         if (g.now - trace.idleSince >= IDLE_DELAY_MS) {
           trace.idleNotified = true;
-          add("bosta", `${u.label} went idle.`, false, ["hepsi"]);
+          add(
+            "bosta",
+            u.openTask
+              ? `${u.label} went idle with open task #${u.openTask} not submitted.`
+              : `${u.label} went idle.`,
+            false,
+            ["hepsi"],
+          );
         }
       }
       if (u.onay) {

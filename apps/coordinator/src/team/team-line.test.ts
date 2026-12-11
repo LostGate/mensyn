@@ -75,6 +75,35 @@ describe("canlı ekip satırı (gövde)", () => {
     expect(b).not.toContain("Uyarı");
   });
 
+  it("turu bitmiş açık görev: boşta, başlamadı/durdu ibaresi (meşgul değil)", () => {
+    const base = view().uyeler[1]!;
+    const b = teamLineBody(
+      view({
+        uyeler: [
+          {
+            ...base,
+            id: "calisan1",
+            label: "Pixel",
+            openTask: {
+              no: 244,
+              title: "Yaşam döngüsü",
+              started: false,
+              done: 0,
+              total: 5,
+              since: "",
+            },
+          },
+          { ...base, openTask: { no: 245, title: "Aletler", started: true, since: "" } },
+        ],
+      }),
+      heavy(),
+    )!;
+    expect(b.split("\n")).toEqual([
+      "- Pixel @calisan1: boşta · #244 görev açık, başlamadı 0/5, teslim yok",
+      "- Byte @calisan2: boşta · #245 görev açık, durdu, teslim yok",
+    ]);
+  });
+
   it("ağır iş sırası ve uyarı varsa eklenir; uzun özet tek satıra kesilir", () => {
     const v = view({ uyarilar: ["Claude Code sürümü eski"] });
     v.uyeler[1]!.isler = [{ proje: null, ozet: "a".repeat(200), verildi: "" }];

@@ -107,6 +107,19 @@ const OPTION_KEY = COORDINATOR_OPTIONS_KEY;
  */
 const QUICK_EXIT_MS = 8000;
 const RESTART_DELAY_MS = 5000;
+/**
+ * Aynı oturum art arda bu kadar kez (pencere içinde) başlamadan düşerse yeniden denenmez: Genel'e
+ * haber verilir (2026-12-11 18:00: kayıtsız oturum kimliğiyle `--resume` her ~35 sn döngüye girdi).
+ */
+const GIVE_UP_FAILURES = 3;
+const GIVE_UP_WINDOW_MS = 5 * 60_000;
+const STDERR_KEEP = 2000;
+
+/** İlk turu bile tamamlamadan biten sonuç (ör. "No conversation found with session ID"). */
+function emptyFailure(msg: unknown): boolean {
+  const m = msg as { type?: string; is_error?: boolean; num_turns?: number };
+  return m.type === "result" && m.is_error === true && (m.num_turns ?? 0) === 0;
+}
 const PERMISSION_DETAIL_MAX = 4000;
 
 /** Oturum kaydı ve rol dosyaları (TeamTerminals bunları sağlar). */
@@ -155,6 +168,8 @@ export interface CoordinatorDependency {
    * koordinatöre değilse null.
    */
   forwardCoordinator?: (to: string, message: string, sender: string) => string | null;
+  /** Oturum yeniden denemeyi bıraktığında Genel koordinatöre sistem bildirimi gider (proje oturumları). */
+  notifyGeneral?: (text: string) => void;
   query?: typeof sdkQuery;
   /**
    * Oturum dökümündeki mesaj zinciri (eskiden yeniye); mesaj düzenlemede geri sarma noktasını bulur.
@@ -238,6 +253,12 @@ export class CoordinatorSession {
   private restart: ReturnType<typeof setTimeout> | null = null;
   /** Başlatma isteği cevaplanan son sorgu (oturum seçenekleri okundu). */
   private initializedQuery: Query | null = null;
+  /** Bu sorgu hiç tur çalıştırmadan hata sonucu verdi (kayıtsız oturum vb.). */
+  private emptyFailureQuery: Query | null = null;
+  private stderrTail = "";
+  /** Sonraki açılış sürdürmez, yeni oturum açar (bozuk `resume` bir daha denenmesin). */
+  private forceFresh = false;
+  private failureTimes: number[] = [];
   private durdu = false;
   private closeRequested = false;
   /**
@@ -325,7 +346,9 @@ export class CoordinatorSession {
     if (this.q || this.durdu) return;
     const { role, repo: repo, log } = this.d;
     const saved = repo.sessionOf(this.anahtar);
-    const resume = !fresh && saved ? saved : undefined;
+    const resume = !fresh && !this.forceFresh && saved ? saved : undefined;
+    this.forceFresh = false;
+    this.stderrTail = "";
     const sessionId = resume ? undefined : randomUUID();
     if (sessionId) repo.saveSession(this.anahtar, sessionId);
     this.sessionIdentity = resume ?? sessionId ?? null;
@@ -402,7 +425,10 @@ export class CoordinatorSession {
           // Ekipten gelen mesajlar ancak kullanıcı mesajları geri yansıtılınca akışta görünür.
           "replay-user-messages": null,
         },
-        stderr: (data: string) => log.debug({ role: role.id, stderr: data.trim() }, "sdk stderr"),
+        stderr: (data: string) => {
+          this.stderrTail = (this.stderrTail + data).slice(-STDERR_KEEP);
+          log.debug({ role: role.id, stderr: data.trim() }, "sdk stderr");
+        },
       },
     });
     this.q = q;
@@ -420,8 +446,13 @@ export class CoordinatorSession {
     let error: unknown;
     try {
       for await (const msg of q) {
-        // Akıştan mesaj geldiyse süreç başlamıştır (seçenek okuması başka sebeple düşmüş olabilir).
-        this.initializedQuery = q;
+        // Akıştan mesaj geldiyse süreç başlamıştır (seçenek okuması başka sebeple düşmüş olabilir);
+        // tur çalıştırmadan gelen hata sonucu (kayıtsız oturum) başlamış sayılmaz.
+        if (emptyFailure(msg)) this.emptyFailureQuery = q;
+        else {
+          this.initializedQuery = q;
+          this.failureTimes = [];
+        }
         this.lastActivityAt = this.now;
         this.measureContext(msg);
         this.measureModel(msg);
@@ -457,13 +488,34 @@ export class CoordinatorSession {
     else log.warn({ role: role.id, proje: this.project, err: error }, "coordinator session closed");
     if (this.durdu) return;
     const quick = this.now - startedAt < QUICK_EXIT_MS;
-    const initialized = this.initializedQuery === q;
-    const broken = resumed && (quick || !initialized);
-    if (broken)
+    const noConversation = /No conversation found/i.test(this.stderrTail);
+    const initialized = this.initializedQuery === q && this.emptyFailureQuery !== q;
+    const failedStart = quick || !initialized || noConversation;
+    const broken = resumed && failedStart;
+    if (failedStart)
       log.warn(
-        { role: role.id, proje: this.project, quick, initialized },
-        "resumed coordinator session died before starting; opening a new session",
+        {
+          role: role.id,
+          proje: this.project,
+          quick,
+          initialized,
+          resumed,
+          stderr: this.stderrTail.trim() || undefined,
+        },
+        broken
+          ? "resumed coordinator session died before starting; opening a new session"
+          : "coordinator session died before starting",
       );
+    if (broken) this.forceFresh = true;
+    if (failedStart) {
+      this.failureTimes = [...this.failureTimes, this.now].filter(
+        (t) => this.now - t < GIVE_UP_WINDOW_MS,
+      );
+      if (this.failureTimes.length >= GIVE_UP_FAILURES) {
+        this.giveUp(this.failureTimes.length);
+        return;
+      }
+    }
     this.systemNote("Coordinator session closed; restarting.", true);
     this.restart = setTimeout(
       () => {
@@ -471,6 +523,26 @@ export class CoordinatorSession {
         this.start(broken);
       },
       quick && !resumed ? RESTART_DELAY_MS * 6 : RESTART_DELAY_MS,
+    );
+  }
+
+  /** Art arda başlamayan oturum: döngü durur, Genel'e haber gider; yeni mesaj yeni oturum açar. */
+  private giveUp(count: number): void {
+    const { log, role } = this.d;
+    const detail = this.stderrTail.trim().slice(-300);
+    log.error(
+      { role: role.id, proje: this.project, count, stderr: detail || undefined },
+      "coordinator session keeps dying before starting; giving up retries",
+    );
+    this.failureTimes = [];
+    this.forceFresh = true;
+    this.systemNote(
+      "Coordinator session could not be started after repeated attempts; retries stopped. Send a message to try again.",
+      false,
+    );
+    this.d.notifyGeneral?.(
+      `The ${this.sessionName} session died ${count} times in a row before starting; automatic retries are stopped` +
+        `${detail ? ` (last stderr: ${detail})` : ""}. It will open a new session on the next message.`,
     );
   }
 

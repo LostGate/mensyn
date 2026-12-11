@@ -1,0 +1,118 @@
+# Release build: builds Mensyn-Setup.exe from a signed version tag on a GitHub-hosted runner and, once the
+# SignPath Foundation project is set up, submits it for code signing (CODE_SIGNING_POLICY.md).
+# Until the SignPath variables exist the workflow only builds and uploads the unsigned installer.
+# It never creates or edits a GitHub release; the maintainer attaches the files by hand.
+#
+# SignPath setup (repository settings, after approval):
+#   variables: SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG (mensyn), SIGNPATH_POLICY_SLUG (release-signing)
+#   secret:    SIGNPATH_API_TOKEN (CI user token from SignPath)
+# SignPath artifact configuration: the uploaded artifact is a ZIP holding Mensyn-Setup.exe, so its root is
+# <zip-file> with a <pe-file path="Mensyn-Setup.exe"> inside.
+name: Release build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to build (for example v0.2.0-beta.5)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  installer:
+    name: Build installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      # The installer carries the source, not node_modules; Electron is not needed to build it.
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+
+      # The build checks the tag's SSH signature (git verify-tag); keep the annotated tag object and use
+      # Git for Windows' own ssh-keygen.
+      - name: Tags and signature tools
+        shell: pwsh
+        run: |
+          git fetch --force --tags origin
+          git config --global gpg.ssh.program "C:/Program Files/Git/usr/bin/ssh-keygen.exe"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        timeout-minutes: 15
+
+      - name: Build Mensyn-Setup.exe
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP "installer\Mensyn-Setup.exe"
+          npm run installer -- --tag $env:TAG --out $out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "INSTALLER_DIR=$(Split-Path $out)" >> $env:GITHUB_ENV
+
+      - name: Upload unsigned installer
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mensyn-Setup-${{ env.TAG }}-unsigned
+          path: ${{ env.INSTALLER_DIR }}\Mensyn-Setup.exe
+          if-no-files-found: error
+
+  sign:
+    name: Sign installer (SignPath)
+    needs: installer
+    if: vars.SIGNPATH_ORGANIZATION_ID != ''
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      # Waits for the manual approval in SignPath (every release is approved by hand).
+      - name: Submit signing request
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ needs.installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Check signature and write checksum
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path "signed\Mensyn-Setup.exe"
+          $sig = Get-AuthenticodeSignature -LiteralPath $exe
+          if ($sig.Status -ne "Valid") { throw "signature check failed: $($sig.Status)" }
+          "Signer: $($sig.SignerCertificate.Subject)"
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Mensyn-Setup.exe" | Set-Content -LiteralPath "signed\Mensyn-Setup.exe.sha256" -Encoding ascii
+          "SHA-256: $hash"
+
+      - name: Upload signed installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mensyn-Setup-${{ env.TAG }}-signed
+          path: |
+            signed\Mensyn-Setup.exe
+            signed\Mensyn-Setup.exe.sha256
+          if-no-files-found: error

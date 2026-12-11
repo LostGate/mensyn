@@ -40,6 +40,11 @@ export const teamExtraText: Loosen<TurkishExtraTexts["teamExtraText"]> = {
   terminalClosed: "Terminal offline",
   closeEsc: "Close (Esc)",
   sonIs: "Last task: ",
+  openTaskPrefix: "Open task: ",
+  openTaskLine: (no: number, done?: number, total?: number) =>
+    [`#${no}`, total ? `${done ?? 0}/${total} steps` : "", "not submitted"]
+      .filter(Boolean)
+      .join(" · "),
   taskWaiting: "Waiting for a task",
   contextNotMeasured: "Context not measured",
   baglamToken: (k: string) => `Context ${k} tokens; open breakdown`,
@@ -116,6 +121,7 @@ export const teamExtraText: Loosen<TurkishExtraTexts["teamExtraText"]> = {
   calisiyor: " working",
   windowCurrentTask: "Current task",
   windowLastTask: "Last task",
+  windowOpenTask: "Open task",
   windowBranch: "Branch",
   windowBackground: "Background jobs",
   windowLastActivity: "Last activity",

@@ -10,6 +10,6 @@
     "kure": "esbuild ../web/src/components/voice/live-light.ts --bundle --format=iife --global-name=Kure --target=es2022 --outfile=mini-kure.js"
   },
   "devDependencies": {
-    "electron": "^44.4.5"
+    "electron": "44.4.5"
   }
 }

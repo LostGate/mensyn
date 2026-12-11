@@ -41,6 +41,7 @@ import {
   releaseBodies,
 } from "@workspace/shared/core-version";
 import { installKind } from "@workspace/shared/install-kind";
+import { updateCheckEnabled } from "@workspace/shared/safe-defaults";
 import { logicalSystemDir } from "@workspace/shared/yerlesim";
 import { CoreUpdate, coreView, startCoreScript } from "./core-update";
 import { ChatService, recoverChat } from "./chat/chat";
@@ -112,6 +113,7 @@ import {
   WORKING_MS,
 } from "./team/queue-dispatcher";
 import { staleTaskTick } from "./team/stale-task-watchdog";
+import { mergedBranch, taskRepoPath } from "./team/merged-open-task";
 import { panelData } from "@workspace/nazik/panel.mjs";
 import { LogFullTest, runFullTest, fullTestLogPath } from "./daily-full-test";
 import { LogSummarizer, mainEntering, modelQuery } from "./daily-summary";
@@ -283,7 +285,8 @@ async function main(): Promise<void> {
   // Terminal sunucusu canlı güncellemede yeniden başlamaz: rol modelleri her oturum açılışında bu
   // dosyadan okunur (terminals.ts guncelRol).
   writeRoleModels(teamFolder(dirname(env.DB_PATH)));
-  // Turu bitmiş ama ağır işi, arka plan işi ya da açık görevi süren üye "bekliyor" (member-waiting.ts).
+  // Turu bitmiş ama ağır işi, arka plan işi ya da cevapsız sorusu olan üye "bekliyor" (member-waiting.ts);
+  // turu bitmiş, açık görevi teslim edilmemiş üye boştadır, kart "Görev açık · başlamadı/durdu" der.
   // Teslim edip incelemede bekleyen üye boştadır; açık onay kartı varsa kart "Onayında" der.
   const openCards = () =>
     approvalList(db).map((k) => ({
@@ -298,6 +301,7 @@ async function main(): Promise<void> {
     stateDir: teamFolder(dirname(env.DB_PATH)),
     waiting: (member) => waitingReader.forMember(member),
     delivered: (role) => waitingReader.delivered(role),
+    openTask: (member) => waitingReader.openTask(member),
     workspaceRoot: trustedSpelling(env.WORKSPACE_ROOT),
     log,
     startServer: terminalServerStarter(),
@@ -934,7 +938,11 @@ async function main(): Promise<void> {
         },
         workMs: WORKING_MS,
         idleNotified: idleTaskNotified,
-        notify: (is, text, silent) => {
+        merged: (is) => {
+          const repo = taskRepoPath(env.WORKSPACE_ROOT, is.project, is.repo);
+          return repo ? mergedBranch(repo, is) : null;
+        },
+        notify: (is, text, silent, general) => {
           const prefix = envValue("WORKSPACE_SESSION_PREFIX", "WORKSPACE_OTURUM_ONEKI") ?? "";
           const plain =
             prefix && is.coordinator.startsWith(prefix)
@@ -942,7 +950,10 @@ async function main(): Promise<void> {
               : is.coordinator;
           // İşi veren oturum (genel: null); ad tanınmazsa işin projesi.
           const session = coordinatorSession(plain);
-          coordinator.session(session === undefined ? is.project : session).notify(text, silent);
+          const target = session === undefined ? is.project : session;
+          coordinator.session(target).notify(text, silent);
+          // Boşta bildirimi genel koordinatöre de (işi veren proje oturumuysa; aynı oturuma iki kez gitmez).
+          if (general && target !== null) coordinator.session(null).notify(text, silent);
         },
       });
       for (const is of closedTasks)
@@ -1087,6 +1098,7 @@ async function main(): Promise<void> {
     ? new CoreUpdate({
         log,
         view: coreViewer.view,
+        autoFetch: () => updateCheckEnabled(),
         fetch: async () => {
           fetchTags(coreRoot);
           coreViewer.refresh();

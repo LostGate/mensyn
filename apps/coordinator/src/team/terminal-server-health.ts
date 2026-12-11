@@ -118,7 +118,7 @@ export class TerminalServerHealth {
         this.closedNotified.add(u.id);
         this.d.log.error({ role: u.id, mesaj: error.mesaj }, "team terminal could not start");
         this.d.notify(
-          `Health warning · the ${u.id} terminal could not start: ${error.mesaj}. It retries every minute.${staleNote}`,
+          `Health warning · the ${u.id} terminal could not start: ${error.mesaj}. ${error.durdu ? "Automatic retries stopped; it opens a new session on Enter." : "It retries every minute."}${staleNote}`,
         );
       }
       if (u.open) {

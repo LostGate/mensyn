@@ -161,6 +161,7 @@ describe("boştaki kart kare saatine bağlanmaz", () => {
           proje: "Workspace",
           beri: Date.now() - 42 * 60_000,
           teslim: null,
+          acik: null,
         },
       }),
     );
@@ -178,11 +179,33 @@ describe("boştaki kart kare saatine bağlanmaz", () => {
           proje: "Workspace",
           beri: Date.now(),
           teslim: "Teslim etti · incelemede",
+          acik: null,
         },
       }),
     );
     expect(delivered).toContain('data-uyuyan-siluet="bosta"');
     expect(delivered).toMatch(/data-teslim[^>]*text-terminal-muted/);
+    // turu bitmiş açık görev: "Açık görev:" başlığı, işaretsiz küçük satır (bitmiş gibi okunmasın)
+    const open = renderToStaticMarkup(
+      createElement(IdleBody, {
+        kapali: false,
+        bilgi: {
+          sonIs: "Koyunlar büyür",
+          proje: "koyun-coin",
+          beri: Date.now(),
+          teslim: null,
+          acik: {
+            label: "Görev açık · başlamadı",
+            line: "#244 · 0/5 adım · teslim yok",
+            short: "#244 · teslim yok",
+          },
+        },
+      }),
+    );
+    expect(open).toContain("Açık görev: ");
+    expect(open).toContain("#244 · 0/5 adım · teslim yok");
+    expect(open).not.toContain("data-teslim");
+    expect(open).not.toContain("Son iş");
     expect(delivered).toContain("Teslim etti · incelemede");
     expect(delivered).not.toContain("terminal-onay");
   });

@@ -11,6 +11,7 @@ import type {
   TeamTodo,
   TeamWaiting,
   TeamDelivered,
+  TeamOpenTask,
 } from "@workspace/db";
 import {
   isWorkerId,
@@ -123,6 +124,8 @@ export interface RemoteTeamDependency {
   waiting?: (member: WaitingMember) => TeamWaiting | undefined;
   /** Son işini teslim edip incelemede bekleyen üye (member-waiting.ts memberDelivered); yoksa hesaplanmaz. */
   delivered?: (role: string) => TeamDelivered | undefined;
+  /** Turu bitmiş, beklemesi olmayan üyenin açık görevi (member-waiting.ts memberOpenTask). */
+  openTask?: (member: WaitingMember) => TeamOpenTask | undefined;
 }
 
 export class RemoteTeam implements SessionRepo {
@@ -488,19 +491,22 @@ export class RemoteTeam implements SessionRepo {
         }
         const task = this.isler.is(id);
         const busy = action !== undefined && !PENDING.has(action.kind);
-        const waiting = this.d.waiting?.({
+        const waitingMember: WaitingMember = {
           id,
           open: u.open,
           busy,
           ...(action ? { action: action } : {}),
           ...(headTurn ? { turnStartedAt: headTurn } : {}),
-        });
+        };
+        const waiting = this.d.waiting?.(waitingMember);
         const delivered = this.d.delivered?.(id);
+        const openTask = waiting ? undefined : this.d.openTask?.(waitingMember);
         return {
           ...member,
           busy,
           ...(waiting ? { waiting } : {}),
           ...(delivered ? { delivered } : {}),
+          ...(openTask ? { openTask } : {}),
           ...(action ? { action: action } : {}),
           ...(steps.length ? { steps: steps } : {}),
           ...(task ? { task: task } : {}),

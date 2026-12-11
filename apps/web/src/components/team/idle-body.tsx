@@ -115,12 +115,18 @@ export function IdleBody({
             title={info.sonIs}
             className="line-clamp-2 max-w-[min(100%,340px)] text-[13px] leading-[19px] tracking-[-0.005em] text-terminal-muted [overflow-wrap:anywhere]"
           >
-            <span>{teamExtraText.sonIs}</span>
+            <span>{info.acik ? teamExtraText.openTaskPrefix : teamExtraText.sonIs}</span>
             {info.sonIs}
           </span>
         ) : (
           <span className="text-[13px] leading-[19px] text-terminal-muted">
             {teamExtraText.taskWaiting}
+          </span>
+        )}
+        {!closed && info.acik && (
+          // Açık görev teslim edilmedi: işaret yok (bitmiş gibi okunmasın), yalnız numara ve adımlar.
+          <span data-acik-gorev className="text-[12px] leading-4 text-terminal-muted tabular-nums">
+            {info.acik.line}
           </span>
         )}
         {!closed && info.teslim && (

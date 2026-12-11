@@ -12,7 +12,13 @@ import {
 } from "@workspace/shared";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { stateFile } from "@workspace/shared/yerlesim";
-import type { TeamAction, TeamDelivered, TeamMessage, TeamWaiting } from "@workspace/db";
+import type {
+  TeamAction,
+  TeamDelivered,
+  TeamMessage,
+  TeamOpenTask,
+  TeamWaiting,
+} from "@workspace/db";
 import {
   EMPTY_STATUS,
   Awareness,
@@ -45,6 +51,8 @@ export interface MemberInstant {
   waiting?: TeamWaiting;
   /** Son işini teslim etti, incelemede (member-waiting.ts); boşta sayılır. */
   delivered?: TeamDelivered;
+  /** Turu bitmiş, açık görevi teslim edilmemiş (member-waiting.ts); boşta sayılır. */
+  openTask?: TeamOpenTask;
 }
 
 export interface SessionLike {
@@ -92,6 +100,8 @@ export interface StatusView {
     waiting?: TeamWaiting;
     /** durum "bosta" ve son işi teslim edilip incelemedeyse. */
     delivered?: TeamDelivered;
+    /** durum "bosta" ama defterde teslim edilmemiş açık görevi var (başlamadı ya da durdu). */
+    openTask?: TeamOpenTask;
     sonEtkinlik: string | null;
     isler: { proje: string | null; ozet: string; verildi: string }[];
   }[];
@@ -256,6 +266,7 @@ export class AwarenessLoop {
               : {}),
             lastOutputAt: u.lastOutputAt,
             ...(u.waiting ? { waiting: u.waiting.kind } : {}),
+            ...(u.openTask ? { openTask: u.openTask.no } : {}),
             ...(u.yenileme ? { yenileme: u.yenileme } : {}),
           }))
       : [];
@@ -306,6 +317,7 @@ export class AwarenessLoop {
           ...(action ? { eylem: [action.kind, action.detail].filter(Boolean).join(" · ") } : {}),
           ...(status === "waiting" && u?.waiting ? { waiting: u.waiting } : {}),
           ...(status === "bosta" && u?.delivered ? { delivered: u.delivered } : {}),
+          ...(status === "bosta" && u?.openTask ? { openTask: u.openTask } : {}),
           sonEtkinlik: u?.lastOutputAt ? iso(u.lastOutputAt) : null,
           isler: k.isler
             .filter((i) => i.uye === r.id)

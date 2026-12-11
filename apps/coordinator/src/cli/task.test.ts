@@ -210,6 +210,32 @@ describe("is ara / soru / onay / durum", () => {
     ]);
   });
 
+  it("kapat: teslimsiz işi nedenle kapatır, kayıt kalır; ara durum artık yazılamaz (Pixel #244)", () => {
+    ver("koordinator-koyun-coin", "koyun-coin");
+    // `task approve` teslim edilmemiş işi kapatamıyordu: kapatma yolu yoktu
+    expect(run(["onay", "1"], environment())).toBe(2);
+    expect(run(["kapat", "1"], environment())).toBe(1);
+    expect(err.at(-1)).toBe('usage: task close <no> "<reason>"');
+    expect(
+      run(["kapat", "#1", "branch", "already", "in", "main", "(a944c47)"], environment()),
+    ).toBe(0);
+    expect(out.at(-1)).toBe("Task #1 closed without delivery: branch already in main (a944c47)");
+    const k = readLedger(dir).tasks[0]!;
+    expect(k).toMatchObject({
+      status: "kapatildi",
+      closedAt: 5000,
+      result: "closed by the coordinator: branch already in main (a944c47)",
+    });
+    expect(run(["kapat", "1", "tekrar"], environment())).toBe(2);
+    expect(err.at(-1)).toBe("#1 is already closed");
+    expect(run(["ara", "devam ediyorum"], environment())).toBe(2);
+    expect(err.at(-1)).toMatch(/^#1 was closed by the coordinator/);
+    out = [];
+    run(["durum", "--hepsi"], environment());
+    expect(out[0]).toMatch(/^#1 calisan1 · closed · .* — closed by the coordinator: branch/);
+    expect(run(["kapat", "9", "yok"], environment())).toBe(2);
+  });
+
   it("boş defter ve bilinmeyen komut", () => {
     expect(run(["durum"], environment())).toBe(0);
     expect(out[0]).toMatch(/No open tasks/);

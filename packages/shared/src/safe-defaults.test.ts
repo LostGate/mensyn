@@ -3,7 +3,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 import { describe, expect, it } from "vitest";
-import { pinSecurityDefaults, remoteAccessEnabled, teamPermissionMode } from "./safe-defaults.mjs";
+import {
+  pinSecurityDefaults,
+  remoteAccessEnabled,
+  teamPermissionMode,
+  updateCheckEnabled,
+} from "./safe-defaults.mjs";
 import { remoteAccess } from "./tailnet";
 
 const repo = resolve(import.meta.dirname, "..", "..", "..");
@@ -18,6 +23,13 @@ describe("güvenli varsayılanlar", () => {
     expect(teamPermissionMode({})).toBe("default");
     expect(teamPermissionMode({ WORKSPACE_PERMISSION_MODE: "bypassPermissions" })).toBe("default");
     expect(teamPermissionMode({ WORKSPACE_PERMISSION_MODE: "auto" })).toBe("auto");
+  });
+
+  it("güncelleme denetimi varsayılan açık, yalnız açıkça kapatılınca kapalı", () => {
+    expect(updateCheckEnabled({})).toBe(true);
+    expect(updateCheckEnabled({ WORKSPACE_UPDATE_CHECK: "on" })).toBe(true);
+    expect(updateCheckEnabled({ WORKSPACE_UPDATE_CHECK: "off" })).toBe(false);
+    expect(updateCheckEnabled({ WORKSPACE_UPDATE_CHECK: " OFF " })).toBe(false);
   });
 
   it("yeni kurulum: kurulum betiğinin .env.example'dan yazdığı .env kapalı başlar", () => {

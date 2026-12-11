@@ -3,7 +3,8 @@ import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { JsonlQueue, sessionSummary } from "./activity";
-import { TITLE_MAX, TaskTitles, taskText, haikuTitle, ruleTitle } from "./task-title";
+import { TITLE_MAX, TaskTitles, taskText, haikuTitle, ruleTitle, systemNudge } from "./task-title";
+import { continueMessage } from "../update-resume";
 
 const cross = (body: string, name = "koordinator") =>
   `<cross-session-message from="uds:\\\\.\\pipe\\x" from-name="${name}" from-mode="prompting">\n${body}\n</cross-session-message>`;
@@ -34,6 +35,18 @@ describe("gorevMetni", () => {
       govde: "Raporu PDF yap",
       distinct: false,
     });
+  });
+
+  it("sistemin terminale yazdığı devam dürtüsü iş değildir; koordinatörün [devam]'ı iştir", () => {
+    // Pixel (2026-12-11): kartta "The update is finished · devam" görünüyordu
+    expect(taskText(continueMessage("koyun-coin"))).toBeNull();
+    expect(taskText(continueMessage(null))).toBeNull();
+    expect(taskText("[System] The usage limit has reset; continue where you left off.")).toBeNull();
+    expect(taskText("[Workspace] [devam] Oturumun yenilendi. Devir notunu oku.")).toBeNull();
+    expect(taskText(cross("[koyun-coin] [devam] Değnek için nudge ekle."))?.proje).toBe(
+      "koyun-coin",
+    );
+    expect(systemNudge("Metinde [devam] geçiyor")).toBe(false);
   });
 });
 

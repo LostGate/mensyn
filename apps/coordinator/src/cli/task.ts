@@ -5,6 +5,7 @@
 //   is ara "<ne bitti, sırada ne var>" [--adim <n>] [--no <n>] [--json]  (--adim: biten adımın numarası; yoksa sıradaki adıma geçer)
 //   is soru "<tek net soru>" [--no <n>] [--json]
 //   is onay <no> [--json]                                         (koordinatör)
+//   is kapat <no> "<neden>" [--json]                              (koordinatör; Direktör'ün onayıyla)
 //   is durum [--hepsi] [--json]
 // Rol: WORKSPACE_ROLE ya da --rol <rol>. teslim/soru çıktısındaki to ve message SendMessage'a
 // aynen verilir (ara yalnız deftere ve sohbetteki adımlara yazılır, mesaj gönderilmez: 2026-12-02); mesaj [<proje>] [#<no>] etiketiyle başlar, çalışan kancası iş numarasından işi veren
@@ -22,6 +23,7 @@ import {
   readLedger,
   writeStatus,
   approve,
+  closeTask,
 } from "../team/task-ledger";
 import { coordinatorProject } from "../team/task-owner";
 import { loadEnv } from "../env";
@@ -31,6 +33,7 @@ export const HELP = `task submit [--id <n>] [--file <path>] [--json] [<delivery 
 task progress "<what is done, what is next>" [--step <n>] [--id <n>] [--json]  (ledger only; no message)
 task ask "<one clear question>" [--id <n>] [--json]
 task approve <no> [--json]
+task close <no> "<reason>" [--json]  (coordinator; only with the user's approval: closes an undelivered task, keeps the record)
 task status [--all] [--json]
 Role: WORKSPACE_ROLE or --role <role>.
 (The old Turkish command and flag names still work.)`;
@@ -102,12 +105,17 @@ const STATUS_NAME: Record<TaskRecord["status"], string> = {
   teslim: "delivered",
   onay: "approved",
   yarida: "interrupted",
+  kapatildi: "closed",
 };
 
 export function taskLine(i: TaskRecord): string {
   const who = [i.project, i.topic].filter(Boolean).join(" · ");
   const result =
-    (i.status === "teslim" || i.status === "onay" || i.status === "yarida") && i.result
+    (i.status === "teslim" ||
+      i.status === "onay" ||
+      i.status === "yarida" ||
+      i.status === "kapatildi") &&
+    i.result
       ? ` — ${i.result.split(/\r?\n/)[0]!.slice(0, 120)}`
       : i.interimStatus && OPEN_STATES.has(i.status)
         ? ` — ${i.interimStatus.split(/\r?\n/)[0]!.slice(0, 120)}`
@@ -281,6 +289,18 @@ export function run(argv: string[], o: Environment): number {
       }
       const is = approve(o.stateDir, no, o.now());
       o.out(s.json ? JSON.stringify(is) : `Task #${is.no} approved and closed.`);
+      return 0;
+    }
+    if (command === "kapat") {
+      const [first, ...rest] = s.location;
+      const no = Number((first ?? "").replace(/^#/, ""));
+      const reason = rest.join(" ").trim();
+      if (!Number.isInteger(no) || no < 1 || !reason) {
+        o.err('usage: task close <no> "<reason>"');
+        return 1;
+      }
+      const is = closeTask(o.stateDir, no, reason, o.now());
+      o.out(s.json ? JSON.stringify(is) : `Task #${is.no} closed without delivery: ${reason}`);
       return 0;
     }
     if (command === "durum") {

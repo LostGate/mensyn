@@ -49,6 +49,11 @@ const teamExtraTextTr = {
   terminalClosed: "Terminal kapalı",
   closeEsc: "Kapat (Esc)",
   sonIs: "Son iş: ",
+  /** Boştaki kartta teslim edilmemiş açık görevin başlığından önce. */
+  openTaskPrefix: "Açık görev: ",
+  /** Açık görevin küçük satırı: "#244 · 0/5 adım · teslim yok". */
+  openTaskLine: (no: number, done?: number, total?: number) =>
+    [`#${no}`, total ? `${done ?? 0}/${total} adım` : "", "teslim yok"].filter(Boolean).join(" · "),
   taskWaiting: "İş bekliyor",
   contextNotMeasured: "Bağlam ölçülmedi",
   baglamToken: (k: string) => `Bağlam ${k} token; dökümü aç`,
@@ -141,6 +146,8 @@ const teamExtraTextTr = {
   // Çalışan penceresi (karttan büyüyen pencere: solda bilgiler, sağda terminal)
   windowCurrentTask: "Şimdiki iş",
   windowLastTask: "Son iş",
+  /** Boştaki üyenin teslim edilmemiş açık görevi (tur bitti, görev açık). */
+  windowOpenTask: "Açık görev",
   windowBranch: "Dal",
   windowBackground: "Arkadaki işleri",
   windowLastActivity: "Son etkinlik",

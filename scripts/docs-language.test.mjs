@@ -63,11 +63,23 @@ const subNames = (/** @type {string} */ old) => {
     ...new Set([...Object.keys(alt), ...Object.values(alt), "pdf", "office-pdf", "help", "yardim"]),
   ];
 };
+/** Eski komut adı aynı zamanda İngilizce sözcük olanlar (düz metinde aranmaz). */
+const ENGLISH_WORDS = new Set(["is"]);
 const OLD_COMMAND_PATTERNS = Object.entries(COMMANDS).flatMap(([old, t]) => {
   const desenler = [];
   if (old !== t.yeni) {
     const subs = subNames(old).map(kac).join("|");
-    desenler.push(new RegExp(`(?<![\\w-])${kac(old)}\\s+(?:${subs})(?![\\w-])`, "g"));
+    if (ENGLISH_WORDS.has(old)) {
+      // "is" İngilizcede sıradan sözcük ("the depth is close"): eski `is` + Türkçe alt komut her yerde,
+      // `is` + İngilizce alt komut yalnız kod bağlamında (ters tırnaktan hemen sonra ya da satır başı).
+      const inner = new Set(Object.values(t.alt ?? {}));
+      const tr = subNames(old).filter((n) => inner.has(n));
+      if (tr.length)
+        desenler.push(
+          new RegExp(`(?<![\\w-])${kac(old)}\\s+(?:${tr.map(kac).join("|")})(?![\\w-])`, "g"),
+        );
+      desenler.push(new RegExp(`(?:(?<=\`)|(?<=^\\s*))${kac(old)}\\s+(?:${subs})(?![\\w-])`, "g"));
+    } else desenler.push(new RegExp(`(?<![\\w-])${kac(old)}\\s+(?:${subs})(?![\\w-])`, "g"));
     desenler.push(new RegExp(`\`${kac(old)}\``, "g"));
   }
   const oldSubs = Object.entries(t.alt ?? {})
@@ -160,6 +172,9 @@ describe("docs and README are in English", () => {
     expect(old("this is enabled; is teslim is old")).toBe(true);
     expect(old("use `work land` and `throttle run -- npm test`")).toBe(false);
     expect(old("this is enabled and the onay is pending")).toBe(false);
+    // "is close" düz metinde İngilizcedir; kodda eski komuttur
+    expect(old("The depth is close to JARVIS")).toBe(false);
+    expect(old('run `is close 3 "done"`')).toBe(true);
     expect(oldFolders("C:\\Workspace\\veri\\logs")).toEqual(["veri\\"]);
     expect(oldFolders("C:\\Workspace\\sistem and calisan3")).toEqual([
       "Workspace\\sistem",
