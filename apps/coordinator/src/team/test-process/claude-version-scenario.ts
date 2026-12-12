@@ -1,12 +1,11 @@
 // Claude Code otomatik yükseltmenin uçtan uca senaryosu (ayrı node sürecinde; claude-surum-uctan.test.ts
 // ve elle: node --import tsx <bu dosya>). Gerçek TeamTerminals + node-pty + ClaudeGuncelleyici; npm
-// sahte (ağ yok), sürüm exe'leri node.exe bağı + sahte-claude-surum.mjs. Her adım "ADIM …" satırı,
+// sahte (ağ yok), sürüm exe'leri node.exe kopyası + sahte-claude-surum.mjs. Her adım "ADIM …" satırı,
 // sonunda "SONUC <json>".
 import { execFile } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
-  linkSync,
   mkdirSync,
   mkdtempSync,
   renameSync,
@@ -65,7 +64,7 @@ async function wait<T>(fn: () => T | undefined | null | false, ms = 60_000): Pro
   }
 }
 
-// Sahte npm kayıt defteri: en yeni sürüm elle ayarlanır; kurulum = node.exe bağı.
+// Sahte npm kayıt defteri: en yeni sürüm elle ayarlanır; kurulum = node.exe kopyası.
 let recordLedger = "0.3.900";
 const npm: NpmClient = {
   async enYeni(paket) {
@@ -75,11 +74,9 @@ const npm: NpmClient = {
   async kur(paket, version, target) {
     const exe = join(target, "node_modules", ...paket.split("/"), "claude.exe");
     mkdirSync(dirname(exe), { recursive: true });
-    try {
-      linkSync(process.execPath, exe);
-    } catch {
-      copyFileSync(process.execPath, exe);
-    }
+    // Hep kopya: node.exe yazılabilir bir yerdeyse (CI hostedtoolcache) hard link kurulur ve çalışan exe'nin
+    // bağı silinebilir, kilit sınanamaz (2026-12-12, beta.5 CI). Gerçek npm kurulumu da ayrı dosya yazar.
+    copyFileSync(process.execPath, exe);
     step("npm install (sahte)", { paket: `${paket}@${version}`, hedef: target });
   },
 };

@@ -50,7 +50,18 @@ const watcher = new ClosingWatcher({
 });
 team.start();
 let ready = false;
+// Üretimdeki gibi (index.ts closingTimer) tik hatası süreci düşürmez: Windows'ta görüntünün
+// yeniden adlandırılması tarayıcı kilidine (EPERM/EBUSY) takılabilir; sonraki tik yeniden yazar.
 setInterval(() => {
+  try {
+    tick();
+  } catch (err) {
+    process.stdout.write(`HATA ${String(err)}\n`);
+    log.error({ err }, "shutdown simulation tick error");
+  }
+}, 500);
+
+function tick() {
   const memberEntries = team.snapshot();
   if (!team.bagli) return;
   watcher.tick();
@@ -79,4 +90,4 @@ setInterval(() => {
       `HAZIR ${JSON.stringify({ sunucuPid: team.sunucu?.pid, oturumlar: memberEntries.map((u) => [u.id, team.sessionOf(u.id)]) })}\n`,
     );
   }
-}, 500);
+}

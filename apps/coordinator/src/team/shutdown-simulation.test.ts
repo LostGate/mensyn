@@ -151,17 +151,39 @@ function env(name: string) {
     }
   }
   /** Bekleme düşerse tanı: taklidin çıktısı, günlük sonu ve kapanış dosyaları. */
+  function diagnose(what: string, b: { cikti: () => string }): Error {
+    const read = (f: string) => (existsSync(f) ? readFileSync(f, "utf8") : "(yok)");
+    const root = env.FAKE_CLAUDE_PROJECTS!;
+    const transcripts = existsSync(root)
+      ? readdirSync(root).flatMap((k) =>
+          readdirSync(join(root, k)).map(
+            (f) => `${k}/${f}:\n${read(join(root, k, f)).slice(-600)}`,
+          ),
+        )
+      : [];
+    return new Error(
+      [
+        `zaman aşımı: ${what}`,
+        `çıktı:\n${b.cikti().slice(-3000)}`,
+        `günlük:\n${read(join(env.LOG_DIR!, "kapanis-benzetim.log")).slice(-4000)}`,
+        `anlık:\n${read(join(stateDir, SNAPSHOT_FILE))}`,
+        `devam:\n${read(join(stateDir, "kapanis-devam.json"))}`,
+        `istem kayıtları:\n${transcripts.join("\n") || "(yok)"}`,
+      ].join("\n---\n"),
+    );
+  }
   async function waitContinue(b: { cikti: () => string }) {
     await wait(() => /^DEVAM /m.test(b.cikti()), 90_000).catch(() => {
-      const read = (f: string) => (existsSync(f) ? readFileSync(f, "utf8") : "(yok)");
-      throw new Error(
-        [
-          `çıktı:\n${b.cikti().slice(-3000)}`,
-          `günlük:\n${read(join(env.LOG_DIR!, "kapanis-benzetim.log")).slice(-4000)}`,
-          `anlık:\n${read(join(stateDir, SNAPSHOT_FILE))}`,
-          `devam:\n${read(join(stateDir, "kapanis-devam.json"))}`,
-        ].join("\n---\n"),
-      );
+      throw diagnose("DEVAM", b);
+    });
+  }
+  /** Görüntü üyeyi çalışıyor yazana dek: gönderilen iş istemi turu başlattı. */
+  async function waitRunning(b: { cikti: () => string }, id: string): Promise<Snapshot> {
+    return wait(() => {
+      const x = instant();
+      return x?.uyeler.find((u) => u.id === id)?.calisiyor ? x : null;
+    }, 90_000).catch(() => {
+      throw diagnose(`${id} çalışıyor`, b);
     });
   }
   return {
@@ -170,9 +192,9 @@ function env(name: string) {
     koordinator: coordinator,
     gonder: send,
     istemler: prompts,
-    anlik: instant,
     bilgisayariKapat: closeComputer,
     devamBekle: waitContinue,
+    calisiyorBekle: waitRunning,
     temizle: clear,
   };
 }
@@ -196,10 +218,7 @@ describe.skipIf(!windows)("kapanış benzetimi (uçtan uca)", () => {
     });
     await o.gonder("calisan1", "[workspace] Yeni iş: kapanış benzetimi");
     // Görüntü çalışan üyeyi ve işini yazana dek beklenir.
-    const g = await wait(() => {
-      const x = o.anlik();
-      return x?.uyeler.find((y) => y.id === "calisan1")?.calisiyor ? x : null;
-    });
+    const g = await o.calisiyorBekle(a, "calisan1");
     expect(g.sunucu.startsWith(`${a.sunucuPid}@`)).toBe(true);
     expect(g.uyeler.filter((u) => u.calisiyor).map((u) => u.id)).toEqual(["calisan1"]);
     expect(g.uyeler.find((u) => u.id === "calisan1")!.is?.no).toBe(1);
@@ -230,7 +249,7 @@ describe.skipIf(!windows)("kapanış benzetimi (uçtan uca)", () => {
     environments.push(o);
     const a = await o.koordinator();
     await o.gonder("calisan2", "[workspace] Yeni iş: planlı kapanış");
-    await wait(() => o.anlik()?.uyeler.find((u) => u.id === "calisan2")?.calisiyor);
+    await o.calisiyorBekle(a, "calisan2");
     const lines: string[] = [];
     const old = console.log;
     console.log = (s: string) => void lines.push(s);

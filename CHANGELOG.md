@@ -4,6 +4,17 @@ All notable changes to Mensyn are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0-beta.6] - 2026-12-12
+
+A maintenance release for 0.2.0-beta.5 with no change in the app. See the
+[release notes](docs/release-notes-v0.2.0-beta.6.md).
+
+### Fixed
+
+- The Claude Code version-switch test copies `node.exe` instead of hard-linking it, so it passes on
+  GitHub's Windows runner.
+- The shutdown simulation test waits for each step instead of relying on fixed timings.
+
 ## [0.2.0-beta.5] - 2026-12-11
 
 A fix release for 0.2.0-beta.4. See the [release notes](docs/release-notes-v0.2.0-beta.5.md).
